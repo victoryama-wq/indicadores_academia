@@ -1,6 +1,6 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación al 1 de diciembre de 2026.** La revisión funcional de las vistas con datos simulados está cerrada. Sistemas confirmó la asignatura del piloto y la matrícula de la cuenta técnica. La primera lectura real de la Unidad 1 de esta asignatura está pendiente de cotejo.
+**Punto de reanudación al 1 de diciembre de 2026.** La revisión funcional de las vistas con datos simulados está cerrada. Sistemas confirmó la asignatura del piloto y la matrícula de la cuenta técnica. Se identificaron el curso, el grupo comunicado por Sistemas y las tres actividades de la Unidad 1. Ya se consultó el resumen de la tarea en Moodle y queda pendiente cotejarlo con el servicio web.
 
 ## Última implementación y evidencia
 
@@ -14,14 +14,17 @@
 
 ## Piloto de la Unidad 1
 
-**Asignatura seleccionada:** 5. FUNDAMENTOS DE ADMINISTRACIÓN Y GESTIÓN 27-1. El 1 de diciembre Sistemas informó que la Actividad Integradora (Tarea), el Foro y el Examen tienen fechas configuradas en Moodle y que la cuenta del servicio web ya está matriculada en el curso.
+Sistemas identificó el grupo SPAI **27-1 LAF 11 01a** y confirmó la matrícula de la cuenta del servicio web. La consulta directa en Moodle del 1 de diciembre de 2026 confirmó el título **5. FUNDAMENTOS DE ADMINISTRACIÓN Y GESTIÓN 27-1** en el [curso 4377](https://moodle2.tecplayacar.edu.mx/course/view.php?id=4377).
 
-| Elemento | Punto de partida |
-| --- | --- |
-| Actividad Integradora (Tarea) | Primer cotejo con el lector local de tareas. Faltan la vinculación con el curso y el grupo, la comprobación de acceso a envíos y calificaciones y el resultado al corte. |
-| Foro y Examen | Fechas configuradas según Sistemas. La lectura de participaciones e intentos queda fuera del alcance del lector actual de tareas. |
+| Actividad | Módulo del curso (cmid) | Fechas mostradas en Moodle, septiembre de 2026 |
+| --- | --- | --- |
+| [Actividad Integradora](https://moodle2.tecplayacar.edu.mx/mod/assign/view.php?id=51941) | 51941 | Abrió el 15 a las 08:00 y cerró el 18 a las 23:59. |
+| [Foro de Participación](https://moodle2.tecplayacar.edu.mx/mod/forum/view.php?id=51942) | 51942 | Fecha esperada el 14 a las 08:00. |
+| [Examen](https://moodle2.tecplayacar.edu.mx/mod/quiz/view.php?id=51943) | 51943 | Abrió el 9 a las 08:00 y cerró el 20 a las 23:59. |
 
-**Siguiente acción de Sistemas.** Localizar la impartición en SPAI 27-1, confirmar su grupo y comparar el ID vinculado con el de la URL del curso en Moodle. Abrir la Actividad Integradora de la Unidad 1 desde el piloto y anotar la fecha límite efectiva y la hora del cotejo en Cancún. Comparar las entregas recibidas, calificadas y pendientes de calificar. Para contrastar «Sin entrega», confirmar además a quién corresponde la tarea y excluir la cuenta técnica del padrón. Registrar los resultados agregados y cualquier diferencia. [Guía del piloto local](MOODLE-LECTURA-PILOTO.md)
+El resumen de la tarea en Moodle mostró **20 participantes, 20 enviados y 20 en «Necesita calificarse»**. Son cifras de referencia de la actividad en la sesión web. Quedan por verificar el alcance del grupo, los destinatarios académicos y el resultado del servicio web al mismo corte.
+
+**Siguiente acción de Sistemas.** Iniciar el piloto local y verificar que la fila de SPAI para el grupo seleccionado se vincule con el curso `4377`. Seleccionar la tarea de la Unidad 1 por su módulo `51941` y obtener el ID interno de la tarea de la respuesta de Moodle. Cotejar los indicadores con el resumen y las entregas en Moodle para el mismo ámbito y hora de Cancún. Confirmar quién debía entregar y excluir la cuenta técnica antes de validar «Sin entrega». La primera lectura del piloto abarca la tarea. [Guía del piloto local](MOODLE-LECTURA-PILOTO.md)
 
 ## Cómo mantener este registro
 
