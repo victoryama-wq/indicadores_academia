@@ -4,6 +4,20 @@
 
 **Lectura de la tarea validada en producción.** Al corte del **1 de diciembre de 2026 a las 13:44:17 de Cancún**, el piloto y Moodle coincidieron en **20 entregas pendientes de calificar**. La revisión activa en ese corte fue `vistaacademia-00005-yef`, con el 100 % del tráfico, y la versión de Hosting fue `6e8d7620323fa85c`. El cruce posterior confirmó el vínculo del grupo **27-1 LAF 11 01a** con el curso **4377**. Las 19 matrículas esperadas figuran en la tarea y hay una adicional. La atribución de esa persona y el cálculo de «Sin entrega» quedan pendientes. [Cotejo por identidad](#cotejo-por-identidad-del-grupo-27-1-laf-11-01a)
 
+## Cruce automático por ciclo en Firebase · en revisión
+
+La rama `feat/cruce-ciclo-firebase` parte de `1683a8e` e incorpora el recorrido **Sistemas → seleccionar ciclo e insumo SPAI → ejecutar cruce → revisar excepciones**. La implementación guarda las versiones y sus vínculos en Firestore y conserva el último resultado válido si falla el catálogo. El PR queda abierto para revisión. La publicación en el dominio y la comprobación de persistencia con la sesión institucional están pendientes. La revisión publicada sigue siendo `vistaacademia-00005-yef`. [PR #21](https://github.com/victoryama-wq/indicadores_academia/pull/21)
+
+**Cotejo operativo del 1 de diciembre de 2026, 16:22:11 de Cancún.** Desde el equipo de Sistemas se validó el XLSX institucional de SPAI del 12 de noviembre y se consultó el catálogo visible de Moodle para 27-1. Se recibieron los 815 cursos anunciados, con IDs únicos. El cruce de la función coincidió fila por fila con el piloto local.
+
+| Ciclo | Recibidas | Excluidas por Inglés | Elegibles | Vinculadas | Sin coincidencia | Por revisar |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 27-1 | 730 | 40 | 690 | 559 | 129 | 2 |
+
+El insumo completo superó la estimación inicial de 450 asignaturas. Las 131 excepciones requieren atención de Sistemas. El vínculo de **27-1 LAF 11 01a** con el curso **4377** quedó confirmado también en este lote. El cotejo de población de las 13:54 permanece vigente como evidencia histórica de la tarea 21491: 19 coincidencias, 0 esperados sin correspondencia y 1 participante adicional. **«Sin entrega» sigue pendiente.**
+
+**Pruebas de la rama.** En Windows se compilaron la demo y la vista privada. Se probaron el lector, la compatibilidad, el acceso, los casos de coincidencia y ambigüedad, la búsqueda incompleta y la persistencia transaccional con Firestore emulado, incluidos reintentos y ejecuciones tardías. Pasaron 55 pruebas Angular, 4 de compatibilidad, 29 del lector y 5 de la función y el emulador con Node 22. El recorrido privado en Edge pasó a 1440, 375 y 320 px con el XLSX ficticio, incluida la recarga de la selección. Las compilaciones avisaron que el paquete inicial supera el umbral de 500 kB en aproximadamente 1,3 kB. [Comprobaciones de Ubuntu](https://github.com/victoryama-wq/indicadores_academia/pull/21/checks) La comprobación institucional anterior utilizó Moodle en modo de lectura; los datos del lote permanecieron fuera de la base de producción. [Procedimiento de la vista privada](VISTA-FIREBASE.md#cruce-por-ciclo-de-sistemas)
+
 ## Última implementación y evidencia
 
 | Ámbito | Resultado confirmado | Evidencia |
@@ -78,7 +92,7 @@ Para la tarea **21491** (módulo **51941**), se cruzaron los identificadores de 
 
 La matrícula adicional de la tarea tampoco aparece en el padrón activo completo consultado. Sistemas debe conciliar su adscripción y la vigencia del padrón con Escolares. Por separado, el curso contiene una cuenta activa sin matrícula identificable, pendiente de aclarar su función. Tanto esa cuenta como la cuenta técnica estaban ausentes de las 20 filas de participantes de la tarea. El **0** de esperados sin correspondencia mide cobertura de identidades. El indicador **«Sin entrega» del grupo sigue sin calcularse** hasta resolver el alcance académico.
 
-**Siguiente entregable.** Llevar el cruce automático por ciclo a Firebase para procesar las **450 asignaturas** previstas y presentar a Sistemas únicamente las excepciones de vinculación o población. [PR documental del cotejo](https://github.com/victoryama-wq/indicadores_academia/pull/20)
+El [PR documental del cotejo](https://github.com/victoryama-wq/indicadores_academia/pull/20) dejó como siguiente entregable automatizar el cruce por ciclo en Firebase. La implementación y los totales del lote se registran arriba. Sistemas tiene pendiente conciliar la población de la tarea con Escolares.
 
 ## Cómo mantener este registro
 

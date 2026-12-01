@@ -1,0 +1,131 @@
+<nav aria-label="Ruta de navegación"><a routerLink="/reportes">Reportes</a> / Sistemas</nav>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">SISTEMAS</p>
+    <h1>Cruce SPAI–Moodle por ciclo</h1>
+  </div>
+</div>
+<section class="panel" aria-label="Insumo para vincular cursos">
+  <label for="ciclo-spai">Ciclo</label
+  ><select
+    id="ciclo-spai"
+    #cycleSelect
+    [value]="cycle()"
+    (change)="file.value = ''; open(cycleSelect.value === 'p02' ? 'p02' : 'p01')"
+  >
+    <option value="p01">27-1</option>
+    <option value="p02">27-2</option>
+  </select>
+  <label for="version-spai">Versión guardada de SPAI</label
+  ><select
+    id="version-spai"
+    #version
+    [value]="selected()"
+    [disabled]="busy()"
+    (change)="file.value = ''; rows.set(null); selected.set(version.value); message.set('')"
+  >
+    <option value="">Seleccionar versión</option>
+    @for (v of data()?.versions; track v.id) {
+      <option [selected]="v.id === selected()" [value]="v.id">Versión {{ v.serial }}</option>
+    }
+  </select>
+  <label
+    >Cargar insumo SPAI (XLSX)
+    <input
+      #file
+      type="file"
+      accept=".xlsx"
+      [disabled]="busy() || !data()"
+      (change)="prepare(file.files?.[0])"
+    />
+  </label>
+  <div>
+    <button
+      mat-flat-button
+      [disabled]="busy() || (!rows() && !selected())"
+      (click)="execute(); file.value = ''"
+    >
+      Ejecutar cruce
+    </button>
+    <button mat-button [disabled]="busy()" (click)="file.value = ''; open(cycle())">
+      Volver a consultar
+    </button>
+  </div>
+</section>
+<p role="status">{{ message() }}</p>
+@if (data(); as state) {
+  @if (state.at && state.status !== 'complete') {
+    <p class="panel">
+      Versión {{ activeSerial(state) }} ·
+      {{ state.status === 'running' ? 'Ejecución iniciada' : 'Ejecución incompleta' }} ·
+      {{ stamp(state.at) }} de Cancún. Puedes volver a consultar o ejecutar el cruce.
+    </p>
+  }
+  @if (state.result; as result) {
+    <section class="panel">
+      <h2>Último cruce válido</h2>
+      <p>
+        Ciclo {{ cycle() === 'p01' ? '27-1' : '27-2' }} · Versión {{ result.serial }} de SPAI ·
+        {{ stamp(result.at) }} de Cancún
+      </p>
+      <dl>
+        <div>
+          <dt>Recibidas</dt>
+          <dd>{{ result.counts.received }}</dd>
+        </div>
+        <div>
+          <dt>Excluidas por Inglés</dt>
+          <dd>{{ result.counts.excluded }}</dd>
+        </div>
+        <div>
+          <dt>Elegibles</dt>
+          <dd>{{ result.counts.eligible }}</dd>
+        </div>
+        <div>
+          <dt>Vinculadas automáticamente</dt>
+          <dd>{{ result.counts.linked }}</dd>
+        </div>
+        <div>
+          <dt>Sin coincidencia</dt>
+          <dd>{{ result.counts.missing }}</dd>
+        </div>
+        <div>
+          <dt>Por revisar</dt>
+          <dd>{{ result.counts.review }}</dd>
+        </div>
+      </dl>
+      <p>
+        El vínculo identifica el curso de cada impartición. «Sin entrega» queda pendiente de
+        acreditar los destinatarios de cada tarea.
+      </p>
+    </section>
+    @if (result.controlLinked) {
+      <section class="panel">
+        <h2>Población del grupo de control</h2>
+        <p>27-1 LAF 11 01a · Curso Moodle 4377 vinculado.</p>
+        <p>
+          Cotejo por identidad del 1 de diciembre de 2026, tarea 21491: 19 coincidencias, 0
+          esperados sin correspondencia y 1 participante adicional. La cuenta técnica fue excluida.
+          Una cuenta del curso sin matrícula identificable sigue por revisar.
+        </p>
+        <p><strong>Sin entrega: pendiente de acreditar los destinatarios.</strong></p>
+      </section>
+    }
+    <section class="panel">
+      <h2>Excepciones</h2>
+      <ul>
+        @for (row of result.exceptions; track row.fila) {
+          <li>
+            <strong>Fila {{ row.fila }} · {{ row.materia }}</strong> · {{ row.grupo }}<br />{{
+              row.reason
+            }}
+          </li>
+        } @empty {
+          <li>No hay excepciones en este cruce.</li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <p>Todavía no hay un cruce válido guardado para este ciclo.</p>
+  }
+}

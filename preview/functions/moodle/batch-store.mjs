@@ -1,0 +1,106 @@
+import { BatchError } from './cycle-batch.mjs';
+
+const stale = () =>
+  new BatchError(
+    409,
+    'Otra ejecución cambió la versión vigente. Revisa el ciclo y vuelve a ejecutar.',
+  );
+const size = 20;
+
+// Each payload is bounded and stored as bytes instead of an indexed map per offering.
+function writePages(tx, ref, name, rows) {
+  for (let start = 0; start < rows.length; start += size) {
+    tx.set(ref.collection(name).doc(String(start / size)), {
+      payload: Buffer.from(JSON.stringify(rows.slice(start, start + size))),
+    });
+  }
+  return Math.ceil(rows.length / size);
+}
+async function readPages(tx, ref, name, count) {
+  if (!count) return [];
+  const refs = Array.from({ length: count }, (_, i) => ref.collection(name).doc(String(i)));
+  return (await tx.getAll(...refs)).flatMap((doc) =>
+    JSON.parse(doc.get('payload').toString('utf8')),
+  );
+}
+
+export function firestoreBatchStore(db) {
+  const root = (cycle) => db.collection('academiaCrucesSpai').doc(cycle);
+  return {
+    begin(cycle, version, uploaded, expected) {
+      return db.runTransaction(async (tx) => {
+        const head = root(cycle),
+          ref = head.collection('versiones').doc(version);
+        const [state, input] = await tx.getAll(head, ref);
+        const current = state.data() ?? {};
+        if ((current.revision ?? 0) !== expected) throw stale();
+        if (!input.exists && !uploaded)
+          throw new BatchError(404, 'La versión no existe en este ciclo.');
+        const rows = uploaded ?? (await readPages(tx, ref, 'insumo', input.get('pages')));
+        let serial = current.serial ?? 0;
+        if (!input.exists) {
+          serial++;
+          tx.set(ref, { serial, pages: writePages(tx, ref, 'insumo', rows) });
+        }
+        const revision = expected + 1;
+        tx.set(
+          head,
+          { serial, revision, version, status: 'running', at: new Date().toISOString() },
+          { merge: true },
+        );
+        return { revision, rows };
+      });
+    },
+    finish(cycle, version, revision, result) {
+      return db.runTransaction(async (tx) => {
+        const head = root(cycle);
+        const state = await tx.get(head);
+        if (state.get('revision') !== revision || state.get('version') !== version) throw stale();
+        const at = new Date().toISOString();
+        if (!result) {
+          tx.update(head, { status: 'incomplete', at });
+          return;
+        }
+        const ref = head.collection('versiones').doc(version);
+        const { counts, controlLinked, links, exceptions } = result;
+        // Immutable input fixes the number of rows; store one classification per eligible row.
+        const rows = [...links, ...exceptions];
+        tx.update(ref, {
+          result: { counts, controlLinked, at, pages: writePages(tx, ref, 'resultado', rows) },
+        });
+        tx.update(head, { status: 'complete', at, lastValid: version });
+      });
+    },
+    state(cycle) {
+      return db.runTransaction(
+        async (tx) => {
+          const head = root(cycle);
+          const state = (await tx.get(head)).data() ?? {};
+          const inputs = await tx.get(head.collection('versiones').orderBy('serial', 'desc'));
+          const versions = inputs.docs.map((doc) => ({ id: doc.id, serial: doc.get('serial') }));
+          const valid = inputs.docs.find((doc) => doc.id === state.lastValid);
+          let result = null;
+          if (valid) {
+            const { pages, ...summary } = valid.get('result');
+            const rows = await readPages(tx, valid.ref, 'resultado', pages);
+            result = {
+              ...summary,
+              serial: valid.get('serial'),
+              exceptions: rows.filter((r) => r.reason),
+            };
+          }
+          return {
+            cycle,
+            revision: state.revision ?? 0,
+            status: state.status ?? 'empty',
+            at: state.at ?? null,
+            version: state.version ?? null,
+            versions,
+            result,
+          };
+        },
+        { readOnly: true },
+      );
+    },
+  };
+}

@@ -60,6 +60,7 @@ export class App {
     { path: '/calidad', label: 'Calidad de información', icon: 'check' },
   ];
   readonly failedPage = signal<string | null>(null);
+  readonly operational = signal(false);
 
   constructor() {
     const router = inject(Router);
@@ -68,6 +69,7 @@ export class App {
     router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         hasOpenedPage = true;
+        this.operational.set(event.urlAfterRedirects.split(/[?#]/)[0] === '/sistemas/cruce');
         this.failedPage.set(null);
       }
       if (!(event instanceof NavigationError)) return;
