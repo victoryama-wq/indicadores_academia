@@ -1,22 +1,31 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación al 1 de diciembre de 2026.** El [PR #19](https://github.com/victoryama-wq/indicadores_academia/pull/19) integró la consulta privada de la tarea Moodle en `main`, SHA `266ce7e64c70ab2e199f9148dcac43294f74ec55`. Validación Angular y E2E Edge aprobaron en el [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/46710961649). El visto bueno de Academia corresponde a las vistas con datos simulados.
+**Punto de reanudación al 1 de diciembre de 2026.** Cruce automático SPAI–Moodle por ciclo — **Publicado y validado en producción**. El [PR #21](https://github.com/victoryama-wq/indicadores_academia/pull/21) se integró y publicó desde el SHA `9132721082c1207363212c87fd7e2fe7ff449ae9`. Validación Angular y E2E Edge aprobaron en el [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/46752247773). El piloto de la tarea se incorporó en el [PR #19](https://github.com/victoryama-wq/indicadores_academia/pull/19), SHA `266ce7e64c70ab2e199f9148dcac43294f74ec55`, con [CI aprobado](https://github.com/victoryama-wq/indicadores_academia/actions/runs/46710961649). El visto bueno de Academia corresponde a las vistas con datos simulados.
 
 **Lectura de la tarea validada en producción.** Al corte del **1 de diciembre de 2026 a las 13:44:17 de Cancún**, el piloto y Moodle coincidieron en **20 entregas pendientes de calificar**. La revisión activa en ese corte fue `vistaacademia-00005-yef`, con el 100 % del tráfico, y la versión de Hosting fue `6e8d7620323fa85c`. El cruce posterior confirmó el vínculo del grupo **27-1 LAF 11 01a** con el curso **4377**. Las 19 matrículas esperadas figuran en la tarea y hay una adicional. La atribución de esa persona y el cálculo de «Sin entrega» quedan pendientes. [Cotejo por identidad](#cotejo-por-identidad-del-grupo-27-1-laf-11-01a)
 
-## Cruce automático por ciclo en Firebase · en revisión
+## Cruce automático SPAI–Moodle por ciclo · Publicado y validado en producción
 
-La rama `feat/cruce-ciclo-firebase` parte de `1683a8e` e incorpora el recorrido **Sistemas → seleccionar ciclo e insumo SPAI → ejecutar cruce → revisar excepciones**. La implementación guarda las versiones y sus vínculos en Firestore y conserva el último resultado válido si falla el catálogo. El PR queda abierto para revisión. La publicación en el dominio y la comprobación de persistencia con la sesión institucional están pendientes. La revisión publicada sigue siendo `vistaacademia-00005-yef`. [PR #21](https://github.com/victoryama-wq/indicadores_academia/pull/21)
+Sistemas validó el recorrido **Sistemas → seleccionar ciclo e insumo SPAI → ejecutar cruce → revisar excepciones**. La implementación guarda las versiones y sus vínculos en Firestore y conserva el último resultado válido si falla el catálogo. [PR #21](https://github.com/victoryama-wq/indicadores_academia/pull/21)
 
-**Cotejo operativo del 1 de diciembre de 2026, 16:22:11 de Cancún.** Desde el equipo de Sistemas se validó el XLSX institucional de SPAI del 12 de noviembre y se consultó el catálogo visible de Moodle para 27-1. Se recibieron los 815 cursos anunciados, con IDs únicos. El cruce de la función coincidió fila por fila con el piloto local.
+**Publicación del 1 de diciembre de 2026, hora de Cancún.** La función pasó de `vistaacademia-00005-yef` a `vistaacademia-00006-kes` a las **16:53:04**, con el 100 % del tráfico en la nueva revisión y la versión 2 del secreto. Hosting pasó de `6e8d7620323fa85c` a `0032213de1070cee` a las **16:53:23**. Se verificó que los dos recursos públicos de ingreso coinciden con el artefacto local. La página privada redirigió al ingreso (302), la API del ciclo devolvió 401 sin sesión y Firestore rechazó la lectura anónima directa (403). La identidad de ejecución dispone de permisos para consultar, crear y actualizar los documentos del lote.
 
-| Ciclo | Recibidas | Excluidas por Inglés | Elegibles | Vinculadas | Sin coincidencia | Por revisar |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 27-1 | 730 | 40 | 690 | 559 | 129 | 2 |
+**Validación del ciclo 27-1.** Sistemas cotejó el XLSX institucional de SPAI del 12 de noviembre contra los 815 cursos que Moodle anunció y devolvió en la consulta de referencia. El archivo contenía 730 imparticiones, por encima de las 450 estimadas inicialmente. La tabla distingue la referencia local y las dos ejecuciones que Sistemas confirmó en el dominio publicado el 1 de diciembre de 2026.
 
-El insumo completo superó la estimación inicial de 450 asignaturas. Las 131 excepciones requieren atención de Sistemas. El vínculo de **27-1 LAF 11 01a** con el curso **4377** quedó confirmado también en este lote. El cotejo de población de las 13:54 permanece vigente como evidencia histórica de la tarea 21491: 19 coincidencias, 0 esperados sin correspondencia y 1 participante adicional. **«Sin entrega» sigue pendiente.**
+| Entorno y ejecución | Hora de Cancún | Recibidas | Excluidas por Inglés | Elegibles | Vinculadas | Sin coincidencia | Por revisar |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Equipo de Sistemas · referencia local | 16:22:11 | 730 | 40 | 690 | 559 | 129 | 2 |
+| Producción · carga del XLSX, versión 1 | 17:00:06 | 730 | 40 | 690 | 559 | 129 | 2 |
+| Producción · reejecución de la versión 1 guardada | 17:02:08 | 730 | 40 | 690 | 559 | 129 | 2 |
 
-**Pruebas de la rama.** En Windows se compilaron la demo y la vista privada. Se probaron el lector, la compatibilidad, el acceso, los casos de coincidencia y ambigüedad, la búsqueda incompleta y la persistencia transaccional con Firestore emulado, incluidos reintentos y ejecuciones tardías. Pasaron 55 pruebas Angular, 4 de compatibilidad, 29 del lector y 5 de la función y el emulador con Node 22. El recorrido privado en Edge pasó a 1440, 375 y 320 px con el XLSX ficticio, incluida la recarga de la selección. Las compilaciones avisaron que el paquete inicial supera el umbral de 500 kB en aproximadamente 1,3 kB. [Comprobaciones de Ubuntu](https://github.com/victoryama-wq/indicadores_academia/pull/21/checks) La comprobación institucional anterior utilizó Moodle en modo de lectura; los datos del lote permanecieron fuera de la base de producción. [Procedimiento de la vista privada](VISTA-FIREBASE.md#cruce-por-ciclo-de-sistemas)
+El cruce local coincidió fila por fila con el piloto existente. En producción, las **131 excepciones** coincidieron fila por fila entre ambas ejecuciones. Tras cerrar sesión y volver a ingresar, Sistemas recuperó la **versión 1**, el corte de las **17:02:08**, los seis conteos y las mismas **131 excepciones**. Con esa comprobación de persistencia quedó cerrado el hito técnico. [PR #22 de cierre documental](https://github.com/victoryama-wq/indicadores_academia/pull/22)
+
+**Pendientes operativos posteriores al cierre**
+
+- **Sistemas** revisará las **2 imparticiones ambiguas** y las **129 sin coincidencia** en el catálogo visible de Moodle.
+- **Sistemas y Escolares** aclararán la matrícula adicional del grupo **27-1 LAF 11 01a** antes de calcular «Sin entrega». La impartición quedó vinculada al curso **4377**. Para la tarea **21491**, el cotejo por identidad de las 13:54 registró **19 coincidencias, 0 esperados sin correspondencia y 1 participante adicional**.
+
+**Pruebas de la rama.** En Windows se compilaron la demo y la vista privada. Se probaron el lector, la compatibilidad, el acceso, los casos de coincidencia y ambigüedad, la búsqueda incompleta y la persistencia transaccional con Firestore emulado, incluidos reintentos y ejecuciones tardías. Pasaron 55 pruebas Angular, 4 de compatibilidad, 29 del lector y 5 de la función y el emulador con Node 22. El recorrido privado en Edge pasó a 1440, 375 y 320 px con el XLSX ficticio, incluida la recarga de la selección. Las compilaciones avisaron que el paquete inicial supera el umbral de 500 kB en aproximadamente 1,3 kB. [Comprobaciones de Ubuntu](https://github.com/victoryama-wq/indicadores_academia/pull/21/checks) La consulta local de las 16:22:11 utilizó Moodle en modo de lectura. La persistencia en producción se comprobó después con la sesión de Sistemas. [Procedimiento de la vista privada](VISTA-FIREBASE.md#cruce-por-ciclo-de-sistemas)
 
 ## Última implementación y evidencia
 
@@ -92,7 +101,7 @@ Para la tarea **21491** (módulo **51941**), se cruzaron los identificadores de 
 
 La matrícula adicional de la tarea tampoco aparece en el padrón activo completo consultado. Sistemas debe conciliar su adscripción y la vigencia del padrón con Escolares. Por separado, el curso contiene una cuenta activa sin matrícula identificable, pendiente de aclarar su función. Tanto esa cuenta como la cuenta técnica estaban ausentes de las 20 filas de participantes de la tarea. El **0** de esperados sin correspondencia mide cobertura de identidades. El indicador **«Sin entrega» del grupo sigue sin calcularse** hasta resolver el alcance académico.
 
-El [PR documental del cotejo](https://github.com/victoryama-wq/indicadores_academia/pull/20) dejó como siguiente entregable automatizar el cruce por ciclo en Firebase. La implementación y los totales del lote se registran arriba. Sistemas tiene pendiente conciliar la población de la tarea con Escolares.
+El [PR documental del cotejo](https://github.com/victoryama-wq/indicadores_academia/pull/20) dejó como siguiente entregable automatizar el cruce por ciclo en Firebase. El apartado «Cruce automático SPAI–Moodle por ciclo» registra el cierre técnico y los totales de producción. Sistemas tiene pendiente conciliar la población de la tarea con Escolares.
 
 ## Cómo mantener este registro
 
