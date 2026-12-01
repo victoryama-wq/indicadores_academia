@@ -2,6 +2,8 @@
 
 Aplicación de Tec Playa para consultar entregas y calificaciones por grupo, asignatura y docente. La vista privada de Coordinación está publicada en Firebase y utiliza datos simulados. Sistemas accede con su cuenta institucional de Google. La demo local incluye además el selector de perfiles y la administración de insumos. [Abrir la vista privada](https://indicadores-academia.web.app/reportes)
 
+La integración del piloto añade en **Reportes** una consulta de solo lectura de la Actividad Integradora de la Unidad 1 del curso 4377. La [guía de Firebase](docs/VISTA-FIREBASE.md) indica cómo habilitarla y el [estado actual](docs/ESTADO-ACTUAL.md) registra si ya se validó en producción.
+
 ## Cómo retomar el proyecto
 
 1. Lee el [estado actual](docs/ESTADO-ACTUAL.md) para identificar la última implementación, la publicación confirmada y la siguiente acción.

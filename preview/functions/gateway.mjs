@@ -1,9 +1,10 @@
+import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
 import { join } from 'node:path';
 
 const duration = 60 * 60 * 1000;
 
-export function previewGateway({ auth, origin, systemsUid, directory }) {
+export function previewGateway({ auth, origin, systemsUid, directory, readPilot }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -74,6 +75,14 @@ export function previewGateway({ auth, origin, systemsUid, directory }) {
   app.use((req, res, next) => {
     if (/^\/(api|admin|reportes\/moodle)(\/|$)/i.test(req.path)) return res.sendStatus(403);
     next();
+  });
+  app.head('/piloto-moodle', (_req, res) => res.sendStatus(200));
+  app.get('/piloto-moodle', async (_req, res) => {
+    try {
+      res.type('html').send(pilotPage(await readPilot()));
+    } catch {
+      res.status(503).type('html').send(pilotPage(null));
+    }
   });
   app.use(express.static(directory, { index: false, redirect: false, cacheControl: false }));
   app.use((req, res) => {

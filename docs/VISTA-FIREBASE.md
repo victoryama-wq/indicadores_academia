@@ -1,6 +1,6 @@
 # Reemplazo de Seguimiento académico en el sitio predeterminado
 
-La publicación prevista de **Indicadores de Academia** sustituye la portada y las rutas de **Seguimiento académico** en `https://indicadores-academia.web.app`. Sistemas ingresa con su cuenta institucional y ve Coordinación con datos ficticios. El lector Moodle, su token, los XLSX institucionales y los cotejos permanecen en el equipo de Sistemas.
+La publicación prevista de **Indicadores de Academia** sustituye la portada y las rutas de **Seguimiento académico** en `https://indicadores-academia.web.app`. Sistemas ingresa con su cuenta institucional y ve Coordinación con datos ficticios. Los XLSX institucionales y los cotejos del piloto local permanecen en el equipo de Sistemas. La ruta privada del piloto en Firebase consulta una tarea predeterminada con el token de servicio vinculado a la función.
 
 ## Revisión local
 
@@ -13,6 +13,13 @@ El directorio público de Hosting es `preview/public`, con el formulario de ingr
 - Proyecto y sitio predeterminado: `indicadores-academia`. En `firebase.json` el destino de Hosting es `vista-sistemas`. En `.firebaserc` ese destino apunta únicamente al sitio `indicadores-academia`. Comprueba la asociación local con `firebase target --project indicadores-academia`.
 - Al autorizar la habilitación de Google, revisar primero qué permiten las reglas y funciones existentes a cualquier usuario autenticado. Firebase Authentication es compartido por las aplicaciones del proyecto. Conservar la aplicación web registrada y comprobar el dominio autorizado `indicadores-academia.web.app` y la configuración pública de Hosting en `/__/firebase/init.json`.
 - En `preview/functions/.env.indicadores-academia`, fuera de Git, configurar `VISTA_ORIGEN=https://indicadores-academia.web.app` y `VISTA_SISTEMAS_UID` con **un único UID de Firebase Authentication**. Si la persona aún carece de UID, completar su primer ingreso con Google tras autorizar el proveedor. La función deniega el acceso mientras el UID autorizado esté vacío.
+
+## Activar y cotejar el piloto Moodle
+
+1. En el proyecto `indicadores-academia`, comprobar si existe el secreto `MOODLE_PILOTO_TOKEN` y tiene una versión habilitada con el token de solo lectura de la cuenta técnica. Si se necesita crear la primera versión, ejecutar `firebase functions:secrets:set MOODLE_PILOTO_TOKEN --project indicadores-academia` e introducir el valor en el indicador interactivo de la terminal. La función obtiene el valor al atender la consulta autenticada.
+2. Registrar la revisión de la función, el reparto de tráfico y la versión de Hosting vigentes. Usar el procedimiento de publicación de esta guía. La función contiene el lector y la vista privada. El archivo de ingreso de Hosting conserva el regreso a `/piloto-moodle` después de Google.
+3. Desde **Reportes → Consultar la tarea piloto con datos reales de Moodle**, verificar curso 4377 y módulo 51941. La aplicación obtiene el ID de tarea del catálogo, consulta solo al abrir o actualizar la pantalla y devuelve conteos agregados de los estudiantes con matrícula identificada. Se excluye a la cuenta técnica. Si Moodle falla, se muestra lectura no disponible (HTTP 503). Comparar con la tarea en Moodle con igual alcance y hora de Cancún. Una diferencia requiere revisar visibilidad, matrículas e intentos antes de validar el resultado.
+4. Comprobar el regreso de Google al enlace directo y el acceso anónimo. Verificar que los demás reportes siguen identificados como simulados. Registrar SHA, revisiones y resultado agregado en el estado actual. El denominador del grupo y «Sin entrega» requieren cotejo de destinatarios con SPAI.
 
 ## Identificar la versión vigente antes de publicar
 

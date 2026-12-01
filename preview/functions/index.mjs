@@ -1,17 +1,21 @@
 import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { defineString } from 'firebase-functions/params';
+import { defineSecret, defineString } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 import { previewGateway } from './gateway.mjs';
+import { moodleReader } from './moodle/reader.mjs';
+import { readPilot } from './moodle/piloto.mjs';
 
 initializeApp();
+const token = defineSecret('MOODLE_PILOTO_TOKEN');
 const origin = defineString('VISTA_ORIGEN');
 const uid = defineString('VISTA_SISTEMAS_UID');
 export const vistaAcademia = onRequest(
-  { maxInstances: 2 },
+  { maxInstances: 2, timeoutSeconds: 120, secrets: [token] },
   previewGateway({
     auth: getAuth(),
+    readPilot: () => readPilot(moodleReader(token.value())),
     origin: () => origin.value(),
     systemsUid: () => uid.value(),
     directory: fileURLToPath(new URL('./app/browser/', import.meta.url)),
