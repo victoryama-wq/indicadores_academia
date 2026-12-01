@@ -4,6 +4,8 @@ Aplicación de Tec Playa para consultar entregas y calificaciones por grupo, asi
 
 La integración del piloto añade en **Reportes** una consulta de solo lectura de la Actividad Integradora de la Unidad 1 del curso 4377. La [guía de Firebase](docs/VISTA-FIREBASE.md) indica cómo habilitarla y el [estado actual](docs/ESTADO-ACTUAL.md) registra si ya se validó en producción.
 
+La vista privada incorpora **Sistemas → Cruce por ciclo**. Selecciona el ciclo, carga el XLSX de asignaciones SPAI o elige una versión guardada y pulsa **Ejecutar cruce**. Se muestran los vínculos automáticos en el resumen y las excepciones con su fila de origen. [Persistencia y acceso](docs/VISTA-FIREBASE.md#cruce-por-ciclo-de-sistemas) · [Estado de publicación](docs/ESTADO-ACTUAL.md)
+
 ## Cómo retomar el proyecto
 
 1. Lee el [estado actual](docs/ESTADO-ACTUAL.md) para identificar la última implementación, la publicación confirmada y la siguiente acción.

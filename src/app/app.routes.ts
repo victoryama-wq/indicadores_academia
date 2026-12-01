@@ -7,6 +7,12 @@ const systemsOnly = () =>
     queryParams: inject(NavigationContext).query(),
   });
 export const routes: Routes = [
+  {
+    path: 'sistemas/cruce',
+    title: 'Cruce SPAI–Moodle · Sistemas',
+    canMatch: [() => inject(NavigationContext).vistaCoordinacion],
+    loadComponent: () => import('./features/admin/cycle-match/cycle-match').then(m => m.CycleMatch),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {
     path: 'inicio',

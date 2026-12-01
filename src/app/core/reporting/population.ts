@@ -23,26 +23,10 @@ export interface TeachingRow extends Source {
   docente?: string;
   celdaNumerica: boolean;
 }
-export const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toUpperCase();
-export const canonical = (s: string) =>
-  fold(s)
-    .replace(/\bCOMPUB\b/g, 'CONPUB')
-    .replace(/\b27-\s+([12])\b/g, '27-$1');
+import { fold, canonical, excluded, excludedCourse } from '../../../../preview/functions/moodle/offering-rules.mjs';
+export { fold, canonical, excludedCourse, declaredCycles } from '../../../../preview/functions/moodle/offering-rules.mjs';
 export const registration = (s: string) => s.trim().toUpperCase();
 export const validRegistration = (s: string) => /^TUP[0-9]+$/i.test(s.trim());
-// An empty list means no cycle was declared; unknown and conflicting cycles must not look empty.
-export function declaredCycles(label: string): string[] {
-  return Array.from(fold(label).matchAll(/\b(?:20)?(\d{2})\s*-\s*(\d+)\b/g), ([, year, term]) =>
-    year === '27' && /^0?[12]$/.test(term) ? 'p0' + Number(term) : 'unsupported',
-  );
-}
-
 // Inspect the XLSX numeric literal before JS can round a fractional value to an integer.
 function numericRegistrationDigits(raw: string): string | null {
   const match = /^\+?(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(raw);
@@ -57,9 +41,6 @@ function numericRegistrationDigits(raw: string): string | null {
     return null;
   return String(Number(raw));
 }
-const excluded = (s: string) => /(?:^|\s)ING(?:-FCS)?(?:\s|$)/.test(s);
-export const excludedCourse = (row: TeachingRow) =>
-  excluded(canonical(row.carrera)) || excluded(canonical(row.grupo));
 const excludedStudent = (p: Student) => excluded(p.group) || /^(?:ING|ING-FCS)$/.test(p.plan);
 const special = (s: string) => /C\.\s*A\.?$/.test(s) || s === 'CASO ESPECIAL';
 const parts = (s: string) =>

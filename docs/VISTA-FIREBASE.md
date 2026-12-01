@@ -21,6 +21,14 @@ El directorio público de Hosting es `preview/public`, con el formulario de ingr
 3. Desde **Reportes → Consultar la tarea piloto con datos reales de Moodle**, verificar curso 4377 y módulo 51941. La aplicación obtiene el ID de tarea del catálogo, consulta solo al abrir o actualizar la pantalla y devuelve conteos agregados de los estudiantes con matrícula identificada. Se excluye a la cuenta técnica. Si Moodle falla, se muestra lectura no disponible (HTTP 503). Comparar con la tarea en Moodle con igual alcance y hora de Cancún. Una diferencia requiere revisar visibilidad, matrículas e intentos antes de validar el resultado.
 4. Comprobar el regreso de Google al enlace directo y el acceso anónimo. Verificar que los demás reportes siguen identificados como simulados. Registrar SHA, revisiones y resultado agregado en el estado actual. El denominador del grupo y «Sin entrega» requieren cotejo de destinatarios con SPAI.
 
+## Cruce por ciclo de Sistemas
+
+Desde **Sistemas → Cruce por ciclo**, o desde el enlace de Reportes, selecciona 27-1 o 27-2, carga un XLSX de asignaciones SPAI o elige una versión guardada y pulsa **Ejecutar cruce**. Al volver a ingresar, selecciona el ciclo para recuperar su última ejecución y el último resultado válido. La versión se identifica por la huella SHA-256 del XLSX y las filas utilizadas. Subir el mismo archivo o volver a ejecutar una versión conserva su número. [Formato del insumo](CRUCE-SAEKO-SPAI-27-1.md#archivos-y-vigencia)
+
+El XLSX se valida en el navegador. A la función llegan la huella, la fila, el ciclo de origen, el número, la materia, la carrera, el grupo base y «Comparte con». El archivo, los nombres de docentes y las matrículas permanecen en el equipo. La función verifica la sesión de Sistemas y el origen de la operación, consulta el catálogo con el secreto existente y comprueba el total devuelto, la integridad de los cursos y la unicidad de sus IDs. Una consulta incompleta deja visible la versión y la hora del último resultado válido.
+
+El SDK Admin de la función guarda en Firestore `academiaCrucesSpai/{ciclo}` y su subcolección `versiones`. Cada versión contiene las filas de su insumo y los resultados por fila. Las transacciones comprueban la revisión vigente antes de guardar. Al preparar la publicación, comprobar que la identidad de ejecución puede leer y escribir esta colección y que los clientes de Firestore siguen sin acceso directo. Verificar con la sesión de Sistemas la carga, la reejecución y la recuperación después de salir. Los cambios en Firebase y la prueba en el dominio se registran en el [estado de publicación](ESTADO-ACTUAL.md).
+
 ## Identificar la versión vigente antes de publicar
 
 Ejecutar esta consulta de solo lectura y guardar su resultado con el registro de la publicación. Repetirla inmediatamente antes de cualquier reemplazo.

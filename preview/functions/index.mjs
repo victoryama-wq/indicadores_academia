@@ -1,6 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
+import { firestoreBatchStore } from './moodle/batch-store.mjs';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 import { previewGateway } from './gateway.mjs';
@@ -15,6 +17,8 @@ export const vistaAcademia = onRequest(
   { maxInstances: 2, timeoutSeconds: 120, secrets: [token] },
   previewGateway({
     auth: getAuth(),
+    batchStore: firestoreBatchStore(getFirestore()),
+    catalogReader: () => moodleReader(token.value()),
     readPilot: () => readPilot(moodleReader(token.value())),
     origin: () => origin.value(),
     systemsUid: () => uid.value(),

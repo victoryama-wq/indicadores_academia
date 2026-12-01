@@ -87,6 +87,12 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
     assert.match(response.headers.get('cache-control'), /no-store/);
   }
   assert.equal((await call('/api/moodle', { headers })).status, 403);
+  const path='/api/sistemas/cruces/p01';
+  assert.equal((await call(path,{headers:{Accept:'application/json'}})).status,401);
+  const write = {method:'POST',headers:{...headers,Origin:'https://otra.example',Accept:'application/json','Content-Type':'application/json'},body:'{}'};
+  assert.equal((await call(path,write)).status,403);
+  assert.equal((await call(path,{...write,headers:{Origin:'https://demo.example',Accept:'application/json'}})).status,401);
+  assert.equal((await call('/api/sistemas/cruces/p03',{headers})).status,403);
   assert.equal(reads, 0);
   assert.equal((await call('/piloto-moodle', { method: 'HEAD', headers })).status, 200);
   assert.equal(reads, 0);

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { previewGateway } from '../preview/functions/gateway.mjs';
+import { validateRows, resolveBatch } from '../preview/functions/moodle/cycle-batch.mjs';
 
 // El navegador usa el formulario, las rutas y la cookie reales. Solo se simula Firebase.
 test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas', async (t) => {
@@ -104,6 +105,36 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
           await expect(page).toHaveURL(origin + '/reportes');
           await page.reload();
           await expect(page.getByRole('heading', { name: 'Reportes', exact: true })).toBeVisible();
+          await viewportTest.test('Sistemas carga SPAI, revisa excepciones y retoma el ciclo', async () => {
+            let saved = null;
+            await page.route('**/api/sistemas/cruces/*', async route => {
+              const cycle = new URL(route.request().url()).pathname.split('/').at(-1);
+              const empty = { cycle, revision:0, version:null, status:'empty', at:null, versions:[], result:null };
+              if (route.request().method() === 'GET')
+                return route.fulfill({json:cycle === 'p01' && saved ? saved : empty});
+              const {rows, sourceHash} = route.request().postDataJSON();
+              assert.match(sourceHash,/^[a-f0-9]{64}$/);
+              const projected = validateRows('p01', rows);
+              const result = resolveBatch('p01', projected, [{id:10, fullname:'101. Seminario ficticio 27-1'}]);
+              const at='2026-12-01T18:00:00Z';
+              saved={cycle, revision:1, version:'demo', status:'complete', at, versions:[{id:'demo',serial:1}],
+                result:{...result,at,serial:1}};
+              return route.fulfill({status:204});
+            });
+            await page.getByRole('link',{name:'Sistemas · Cruce SPAI–Moodle por ciclo'}).click();
+            await page.getByLabel('Cargar insumo SPAI').setInputFiles(fileURLToPath(new URL('../docs/ejemplos-insumos/asignaciones-27-1-ficticio.xlsx',import.meta.url)));
+            await page.getByRole('button',{name:'Ejecutar cruce'}).click();
+            await expect(page.getByRole('heading',{name:'Último cruce válido'})).toBeVisible();
+            await expect(page.getByText('Sin coincidencia en el catálogo visible',{exact:false})).toBeVisible();
+            const audit = await new AxeBuilder({page}).include('main').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+            assert.deepEqual(audit.violations.map(v=>v.id),[]);
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+            await page.reload();
+            await expect(page.getByLabel('Versión guardada de SPAI')).toHaveValue('demo');
+            await page.getByLabel('Ciclo',{exact:true}).selectOption('p02');
+            await expect(page.getByText('Todavía no hay un cruce válido',{exact:false})).toBeVisible();
+            await page.getByRole('link',{name:'Reportes',exact:true}).last().click();
+          });
           await viewportTest.test(
             'actividad, listas, corte y cambio de contexto a ' + width + ' px',
             async () => {

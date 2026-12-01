@@ -1,10 +1,12 @@
 import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
+import { BatchError, runBatch } from './moodle/cycle-batch.mjs';
 import { join } from 'node:path';
 
 const duration = 60 * 60 * 1000;
 
-export function previewGateway({ auth, origin, systemsUid, directory, readPilot }) {
+const batchPath = /^\/api\/sistemas\/cruces\/(p01|p02)$/;
+export function previewGateway({ auth, origin, systemsUid, directory, readPilot, batchStore, catalogReader }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -54,7 +56,9 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot 
     }
   });
   app.use(async (req, res, next) => {
-    if (!['GET', 'HEAD'].includes(req.method)) return res.sendStatus(405);
+    const writeBatch = req.method === 'POST' && batchPath.test(req.path);
+    if (!['GET', 'HEAD'].includes(req.method) && !writeBatch) return res.sendStatus(405);
+    if (writeBatch && (!origin() || req.get('Origin') !== origin())) return res.sendStatus(403);
     const cookie = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith('__session='));
     if (cookie) {
       try {
@@ -71,6 +75,29 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot 
       return res.redirect(302, login + '?continuar=' + encodeURIComponent(req.originalUrl));
     }
     return res.sendStatus(401);
+  });
+  app.get(batchPath, async (req,res) => {
+    try {
+      res.json(await batchStore.state(req.params[0]));
+    } catch {
+      res.status(503).json({error:'No se pudo recuperar el estado del ciclo.'});
+    }
+  });
+  app.post(batchPath, express.json({limit:'3mb'}), async (req,res) => {
+    if (!req.is('application/json')) return res.sendStatus(415);
+    if (req.rawBody?.length > 3 * 1024 * 1024) return res.sendStatus(413);
+    try {
+      await runBatch(batchStore, catalogReader(), req.params[0], req.body);
+      res.sendStatus(204);
+    } catch (error) {
+      if (error instanceof BatchError) return res.status(error.status).json({error:error.message});
+      res.status(503).json({error:'No se pudo guardar el cruce. Consulta el estado y reintenta.'});
+    }
+  });
+  // Body parser errors can contain the submitted payload. Return only a safe status.
+  app.use((error, req, res, next) => {
+    if (!batchPath.test(req.path)) return next(error);
+    res.status(error.status === 413 ? 413 : 400).json({error:'Solicitud de cruce inválida.'});
   });
   app.use((req, res, next) => {
     if (/^\/(api|admin|reportes\/moodle)(\/|$)/i.test(req.path)) return res.sendStatus(403);

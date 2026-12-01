@@ -63,6 +63,12 @@
         </span></a
       >
     }
+    @if (nav.vistaCoordinacion) {
+      <p class="nav-label">SISTEMAS</p>
+      <a routerLink="/sistemas/cruce" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <app-ui-icon name="settings" /><span>Cruce por ciclo</span>
+      </a>
+    }
     @if (nav.profile() === 'sistemas') {
       <p class="nav-label">ADMINISTRACIÓN · SISTEMAS</p>
       <a
@@ -93,7 +99,7 @@
   <div class="sidebar-footer">
     <span class="status-dot"></span>
     {{ nav.vistaCoordinacion ? 'Vista previa de Coordinación' : 'Entorno local de demostración'
-    }}<small>Versión 0.1 · Sin conexión a Moodle</small>
+    }}<small>{{ operational() ? 'Catálogo visible de Moodle' : 'Versión 0.1 · Datos de demostración' }}</small>
   </div>
 </aside>
 <div class="workspace" [inert]="menuOpen()">
@@ -117,7 +123,7 @@
       </div>
     </div>
     <div class="flex items-center gap-3">
-      <span class="demo-badge">Datos simulados</span>
+      <span class="demo-badge">{{ operational() ? 'SPAI · Moodle' : 'Datos simulados' }}</span>
       @if (nav.vistaCoordinacion) {
         <form method="post" action="/salir"><button type="submit" mat-button>Salir</button></form>
       } @else {
@@ -134,6 +140,7 @@
       }}</span>
     </div>
   </header>
+  @if (!operational()) {
   <div class="context-bar" role="region" aria-label="Contexto del periodo, corte y grupo">
     <span><b>Periodo</b> {{ nav.periodLabel() }}</span
     ><span><b>Corte</b> {{ nav.cutLabel() }} · Cancún</span
@@ -144,6 +151,7 @@
       }}</span
     >
   </div>
+  }
   <main #mainContent id="main" tabindex="-1">
     @if (nav.profile() === 'direccion') {
       <div class="notice info compact">
@@ -156,12 +164,12 @@
         <p>Vuelve a cargar la página para continuar con los filtros seleccionados.</p>
         <a mat-flat-button [href]="target">Volver a intentar</a>
       </section>
-    } @else if (store.result().status === 'loading') {
+    } @else if (!operational() && store.result().status === 'loading') {
       <section class="panel loading" aria-live="polite">
         <p>Cargando datos simulados del corte…</p>
         <mat-progress-bar mode="indeterminate" aria-label="Cargando datos"></mat-progress-bar>
       </section>
-    } @else if (store.result().status === 'error') {
+    } @else if (!operational() && store.result().status === 'error') {
       <section class="panel empty" role="alert">
         <h1>No pudimos consultar este corte</h1>
         <p>Error simulado. No se muestran ceros ni se mezclan resultados de otros cortes.</p>
@@ -175,7 +183,7 @@
     }
     <footer class="page-footer">
       <span>TEC PLAYA / Academia</span>
-      <span>Datos ficticios · {{ nav.vistaCoordinacion ? 'Vista de Coordinación' : 'Demo local' }} · America/Cancun</span>
+      <span>{{ operational() ? 'Sistemas · Cruce SPAI–Moodle' : 'Datos ficticios · ' + (nav.vistaCoordinacion ? 'Vista de Coordinación' : 'Demo local') }} · America/Cancun</span>
     </footer>
   </main>
 </div>
