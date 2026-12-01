@@ -1,6 +1,6 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación al 30 de noviembre de 2026.** Coordinación Académica aprobó las vistas con datos simulados, sin sugerencias de cambio. La revisión funcional de estas vistas queda cerrada.
+**Punto de reanudación al 1 de diciembre de 2026.** La revisión funcional de las vistas con datos simulados está cerrada. Sistemas confirmó la asignatura del piloto y la matrícula de la cuenta técnica. La primera lectura real de la Unidad 1 de esta asignatura está pendiente de cotejo.
 
 ## Última implementación y evidencia
 
@@ -12,9 +12,16 @@
 | Recorrido en el dominio | Sistemas abrió ENF-301 y Docente Demo A desde Reportes. El regreso a cada listado conservó ENF-301. Al ingresar con Google desde un enlace sin sesión, volvió a **Grupos y asignaturas** con el grupo `g01`, periodo `p01` y corte `c01`. | [Repetir el recorrido filtrado](https://indicadores-academia.web.app/grupos?corte=c01&grupo=g01&periodo=p01) |
 | Aceptación funcional | Coordinación Académica dio el visto bueno a las vistas con datos simulados de Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. Sin ajustes solicitados. | Confirmación comunicada por Sistemas el 30 de noviembre de 2026. |
 
-## Siguiente acción propuesta
+## Piloto de la Unidad 1
 
-**Sistemas** puede preparar el cotejo de un grupo piloto. El primer paso es acordar el grupo, la asignatura, el ciclo y el corte que se usarán para comparar los indicadores con Moodle. La elección del grupo y la validación con registros reales quedan pendientes. [Guía del piloto local](MOODLE-LECTURA-PILOTO.md)
+**Asignatura seleccionada:** 5. FUNDAMENTOS DE ADMINISTRACIÓN Y GESTIÓN 27-1. El 1 de diciembre Sistemas informó que la Actividad Integradora (Tarea), el Foro y el Examen tienen fechas configuradas en Moodle y que la cuenta del servicio web ya está matriculada en el curso.
+
+| Elemento | Punto de partida |
+| --- | --- |
+| Actividad Integradora (Tarea) | Primer cotejo con el lector local de tareas. Faltan la vinculación con el curso y el grupo, la comprobación de acceso a envíos y calificaciones y el resultado al corte. |
+| Foro y Examen | Fechas configuradas según Sistemas. La lectura de participaciones e intentos queda fuera del alcance del lector actual de tareas. |
+
+**Siguiente acción de Sistemas.** Localizar la impartición en SPAI 27-1, confirmar su grupo y comparar el ID vinculado con el de la URL del curso en Moodle. Abrir la Actividad Integradora de la Unidad 1 desde el piloto y anotar la fecha límite efectiva y la hora del cotejo en Cancún. Comparar las entregas recibidas, calificadas y pendientes de calificar. Para contrastar «Sin entrega», confirmar además a quién corresponde la tarea y excluir la cuenta técnica del padrón. Registrar los resultados agregados y cualquier diferencia. [Guía del piloto local](MOODLE-LECTURA-PILOTO.md)
 
 ## Cómo mantener este registro
 
