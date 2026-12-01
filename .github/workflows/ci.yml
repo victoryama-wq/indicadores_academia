@@ -57,7 +57,7 @@ jobs:
         run: npm ci --engine-strict --prefix preview/functions
 
       - name: Comprobar acceso a la vista previa con identidades ficticias
-        run: node --test preview/functions/gateway.test.mjs
+        run: node --test preview/functions/gateway.test.mjs preview/functions/moodle/unit-activities.test.mjs
       - name: Verificar el cruce por ciclo con Firestore emulado
         env:
           FIRESTORE_EMULATOR_HOST: 127.0.0.1:18481

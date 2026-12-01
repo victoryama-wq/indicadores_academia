@@ -20,6 +20,7 @@ export const vistaAcademia = onRequest(
     batchStore: firestoreBatchStore(getFirestore()),
     catalogReader: () => moodleReader(token.value()),
     readPilot: () => readPilot(moodleReader(token.value())),
+    readUnitActivity: kind => moodleReader(token.value()).unitActivity(kind),
     origin: () => origin.value(),
     systemsUid: () => uid.value(),
     directory: fileURLToPath(new URL('./app/browser/', import.meta.url)),

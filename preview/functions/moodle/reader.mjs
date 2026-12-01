@@ -1,4 +1,5 @@
 import { effectiveDueDates } from './due-dates.mjs';
+import { readUnitActivity } from './unit-activities.mjs';
 
 const endpoint = 'https://moodle2.tecplayacar.edu.mx/webservice/rest/server.php';
 const accessPending = () => new Error('Curso localizado · acceso a entregas pendiente');
@@ -293,7 +294,8 @@ export function moodleReader(token, request = fetch, readAudience) {
       confirmed: dates.get(userId) != null ? 1 : 0,
     };
   }
-  return { searchCourses, catalog, snapshot, siteInfo, participants, probeDueDates };
+  return { searchCourses, catalog, snapshot, siteInfo, participants, probeDueDates,
+    unitActivity: kind => readUnitActivity(kind, read, registrationOf) };
 }
 
 function latestByUser(rows) {

@@ -1,5 +1,21 @@
 # Estado actual de Indicadores de Academia
 
+**Punto de reanudación · Foro de Participación y Examen de Unidad 1.** Rama `feat/piloto-foro-examen` desde `1c58b50`. La vista privada de revisión permite a Sistemas abrir ambas actividades del curso 4377. Sistemas está habilitando las operaciones de lectura. El siguiente paso es repetir el cotejo en esa vista y en los informes de Moodle, con el mismo alcance académico. La publicación vigente sigue en el SHA `9132721`.
+
+### Cotejo del 1 de diciembre de 2026 · hora de Cancún
+
+La vista privada se ejecutó en el equipo de Sistemas con el lector real y una sesión simulada de la función. La referencia independiente se obtuvo en Brave con la sesión institucional de Moodle. Las consultas sucesivas tienen horas distintas dentro del mismo intervalo.
+
+| Indicador | Informe de Moodle, 17:52:50–17:52:59 | Vista privada local, 17:52:27 foro y 17:52:30 examen |
+| --- | --- | --- |
+| Foro, módulo 51942, instancia 6807 | 19 estudiantes publicaron 20 temas y 20 respuestas. El informe sin filtrar suma una respuesta adicional fuera del padrón académico identificado. | Participantes e intervenciones por confirmar. `mod_forum_get_forum_discussions` devolvió `accessexception`. |
+| Calificación global del foro | 20 notas, promedio 92,50/100. | 20 notas, promedio 92,50/100. Diferencia de conteo y promedio: 0. Configuración de valoraciones pendiente de lectura del catálogo. |
+| Examen, módulo 51943 | 20 estudiantes, 20 intentos terminados, ninguno en curso. 20 notas, promedio mostrado de 9,58/10. | ID interno, intentos y notas pendientes. `mod_quiz_get_quizzes_by_courses` y `core_course_get_contents` devolvieron `accessexception`. El libro visible al servicio omitió el ítem. |
+
+La matrícula TUP activa del curso define el alcance de estos indicadores. La cuenta técnica queda excluida. Las fechas se configuraron después de la participación. La conciliación con Escolares por la matrícula adicional sigue pendiente antes de calcular «Sin entrega» del grupo 27-1 LAF 11 01a.
+
+**Prueba local.** Pasaron las ocho pruebas de acceso, tarea y actividades con Node 22, las 29 del lector de tareas y el recorrido privado con Edge a 1440, 375 y 320 px. La compilación privada conserva el aviso de tamaño inicial (+1,27 kB). [Procedimiento para repetir el cotejo](MOODLE-LECTURA-PILOTO.md#foro-y-examen-de-unidad-1-en-la-vista-privada)
+
 **Punto de reanudación al 1 de diciembre de 2026.** Cruce automático SPAI–Moodle por ciclo — **Publicado y validado en producción**. El [PR #21](https://github.com/victoryama-wq/indicadores_academia/pull/21) se integró y publicó desde el SHA `9132721082c1207363212c87fd7e2fe7ff449ae9`. Validación Angular y E2E Edge aprobaron en el [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/46752247773). El piloto de la tarea se incorporó en el [PR #19](https://github.com/victoryama-wq/indicadores_academia/pull/19), SHA `266ce7e64c70ab2e199f9148dcac43294f74ec55`, con [CI aprobado](https://github.com/victoryama-wq/indicadores_academia/actions/runs/46710961649). El visto bueno de Academia corresponde a las vistas con datos simulados.
 
 **Lectura de la tarea validada en producción.** Al corte del **1 de diciembre de 2026 a las 13:44:17 de Cancún**, el piloto y Moodle coincidieron en **20 entregas pendientes de calificar**. La revisión activa en ese corte fue `vistaacademia-00005-yef`, con el 100 % del tráfico, y la versión de Hosting fue `6e8d7620323fa85c`. El cruce posterior confirmó el vínculo del grupo **27-1 LAF 11 01a** con el curso **4377**. Las 19 matrículas esperadas figuran en la tarea y hay una adicional. La atribución de esa persona y el cálculo de «Sin entrega» quedan pendientes. [Cotejo por identidad](#cotejo-por-identidad-del-grupo-27-1-laf-11-01a)

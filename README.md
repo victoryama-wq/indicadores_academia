@@ -136,3 +136,5 @@ Quedan por desarrollar los reportes institucionales definitivos y su descarga, l
 Sistemas activa las imparticiones de SPAI desde Insumos por ciclo, revisa las coincidencias con el catálogo Moodle y abre una asignatura vinculada para consultar sus tareas e indicadores. La [guía de arranque y verificación](docs/MOODLE-LECTURA-PILOTO.md) incluye las instrucciones para PowerShell y el alcance de la población.
 
 La [guía de la vista de Coordinación para Sistemas](docs/VISTA-FIREBASE.md) describe las pruebas locales, la publicación en `indicadores-academia.web.app` y la restauración de una versión anterior.
+
+En la vista privada, Sistemas puede pasar de la tarea piloto al foro y al examen de Unidad 1. [Indicadores y recorrido de cotejo](docs/MOODLE-LECTURA-PILOTO.md#foro-y-examen-de-unidad-1-en-la-vista-privada)

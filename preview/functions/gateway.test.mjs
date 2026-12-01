@@ -36,6 +36,10 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
       if (unavailable) throw Error('detalle privado');
       return { calificadas: 13, pendientes: 6, borradores: 2, revisar: 1, readAt: '2026-12-01T18:00:00Z' };
     },
+    async readUnitActivity(kind) {
+      return { readAt: '2026-12-01T18:00:00Z', instance: 32, counts: null, grades: [],
+        grading: null, issues: [kind === 'foro' ? 'mod_forum_get_discussion_posts' : 'mod_quiz_get_user_attempts'] };
+    },
     origin: () => 'https://demo.example',
     systemsUid: () => 'sistemas',
     auth: {
@@ -72,6 +76,9 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
     assert.equal(loginUrl.pathname, '/ingreso.html');
     assert.equal(loginUrl.searchParams.get('continuar'), path);
   }
+  const anonymousForum = await call('/piloto-moodle?actividad=foro');
+  assert.equal(anonymousForum.status, 302);
+  assert.equal(new URL(anonymousForum.headers.get('location'), 'http://localhost').searchParams.get('continuar'), '/piloto-moodle?actividad=foro');
   assert.equal((await call('/main.js')).status, 401);
   for (const id of ['externo', 'sinVerificar', 'coordinacion', 'otroProveedor'])
     assert.equal((await login(id)).status, 403);
@@ -101,6 +108,15 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
   assert.match(pilot.headers.get('cache-control'), /no-store/);
   assert.match(await pilot.text(), /Entregas pendientes de calificar<\/th><td>6</);
   assert.equal(reads, 1);
+  for (const [kind, title] of [['foro','Foro de Participación'], ['examen','Examen']]) {
+    const partial = await call('/piloto-moodle?actividad=' + kind, {headers});
+    assert.equal(partial.status, 503);
+    const html = await partial.text();
+    assert.ok(html.includes('<h1>'+title));
+    assert.match(html, /Por confirmar/);
+    assert.ok(html.includes('href="/piloto-moodle?actividad='+kind+'"'));
+  }
+  assert.equal((await call('/piloto-moodle?actividad=otro',{headers})).status,404);
   unavailable = true;
   const missing = await call('/piloto-moodle', { headers });
   assert.equal(missing.status, 503);
