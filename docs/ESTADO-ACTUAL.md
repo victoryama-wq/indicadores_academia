@@ -18,7 +18,7 @@ Sistemas validó el recorrido **Sistemas → seleccionar ciclo e insumo SPAI →
 | Producción · carga del XLSX, versión 1 | 17:00:06 | 730 | 40 | 690 | 559 | 129 | 2 |
 | Producción · reejecución de la versión 1 guardada | 17:02:08 | 730 | 40 | 690 | 559 | 129 | 2 |
 
-El cruce local coincidió fila por fila con el piloto existente. En producción, las **131 excepciones** coincidieron fila por fila entre ambas ejecuciones. Tras cerrar sesión y volver a ingresar, Sistemas recuperó la **versión 1**, el corte de las **17:02:08**, los seis conteos y las mismas **131 excepciones**. Con esa comprobación de persistencia quedó cerrado el hito técnico. [PR de cierre documental](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Adocs%2Fpublicacion-cruce-21)
+El cruce local coincidió fila por fila con el piloto existente. En producción, las **131 excepciones** coincidieron fila por fila entre ambas ejecuciones. Tras cerrar sesión y volver a ingresar, Sistemas recuperó la **versión 1**, el corte de las **17:02:08**, los seis conteos y las mismas **131 excepciones**. Con esa comprobación de persistencia quedó cerrado el hito técnico. [PR #22 de cierre documental](https://github.com/victoryama-wq/indicadores_academia/pull/22)
 
 **Pendientes operativos posteriores al cierre**
 
