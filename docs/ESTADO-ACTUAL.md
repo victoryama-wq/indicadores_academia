@@ -1,14 +1,16 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación al 1 de diciembre de 2026.** La revisión funcional de las vistas con datos simulados está cerrada. Sistemas confirmó la asignatura del piloto y la matrícula de la cuenta técnica. Se identificaron el curso, el grupo comunicado por Sistemas y las tres actividades de la Unidad 1. Ya se consultó el resumen de la tarea en Moodle y queda pendiente cotejarlo con el servicio web.
+**Punto de reanudación al 1 de diciembre de 2026.** El [PR #19](https://github.com/victoryama-wq/indicadores_academia/pull/19) integró la consulta privada de la tarea Moodle en `main`, SHA `266ce7e64c70ab2e199f9148dcac43294f74ec55`. Validación Angular y E2E Edge aprobaron en el [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/46710961649). El visto bueno de Academia corresponde a las vistas con datos simulados.
+
+**Lectura de la tarea validada en producción.** Al corte del **1 de diciembre de 2026 a las 13:44:17 de Cancún**, el piloto y Moodle coincidieron en **20 entregas pendientes de calificar**. La revisión activa en ese corte fue `vistaacademia-00005-yef`, con el 100 % del tráfico, y la versión de Hosting fue `6e8d7620323fa85c`. El cruce posterior confirmó el vínculo del grupo **27-1 LAF 11 01a** con el curso **4377**. Las 19 matrículas esperadas figuran en la tarea y hay una adicional. La atribución de esa persona y el cálculo de «Sin entrega» quedan pendientes. [Cotejo por identidad](#cotejo-por-identidad-del-grupo-27-1-laf-11-01a)
 
 ## Última implementación y evidencia
 
 | Ámbito | Resultado confirmado | Evidencia |
 | --- | --- | --- |
-| Implementación integrada | El PR #14 incorporó **Grupos y asignaturas** y el retorno al módulo con sus filtros tras renovar la sesión. SHA de aplicación `f17ee45b545b550c7864b68fddcb6797193cba50`. | [PR #14](https://github.com/victoryama-wq/indicadores_academia/pull/14) · [Commit integrado](https://github.com/victoryama-wq/indicadores_academia/commit/f17ee45b545b550c7864b68fddcb6797193cba50) |
+| Publicación anterior (PR #14) | Incorporó **Grupos y asignaturas** y el retorno al módulo con sus filtros tras renovar la sesión. SHA de aplicación `f17ee45b545b550c7864b68fddcb6797193cba50`. | [PR #14](https://github.com/victoryama-wq/indicadores_academia/pull/14) · [Commit integrado](https://github.com/victoryama-wq/indicadores_academia/commit/f17ee45b545b550c7864b68fddcb6797193cba50) |
 | Pruebas del código integrado | **Validación Angular** y **E2E Edge** aprobadas para ese SHA en `main`. | [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/45440265034) |
-| Publicación confirmada por Sistemas | Proyecto `indicadores-academia`. Función `vistaAcademia`, revisión `vistaacademia-00003-vug`, con el 100 % del tráfico al validar. Hosting `vista-sistemas`, versión `9c6a9af4f3b6be4b`, publicada el 24 de noviembre de 2026 a las 11:51:50 de Cancún. | Cierre de publicación comunicado por Sistemas el 24 de noviembre. [Dominio publicado](https://indicadores-academia.web.app/reportes) |
+| Publicación del PR #14 confirmada por Sistemas | Proyecto `indicadores-academia`. Función `vistaAcademia`, revisión `vistaacademia-00003-vug`, con el 100 % del tráfico al validar. Hosting `vista-sistemas`, versión `9c6a9af4f3b6be4b`, publicada el 24 de noviembre de 2026 a las 11:51:50 de Cancún. | Cierre de publicación comunicado por Sistemas el 24 de noviembre. [Dominio publicado](https://indicadores-academia.web.app/reportes) |
 | Recorrido en el dominio | Sistemas abrió ENF-301 y Docente Demo A desde Reportes. El regreso a cada listado conservó ENF-301. Al ingresar con Google desde un enlace sin sesión, volvió a **Grupos y asignaturas** con el grupo `g01`, periodo `p01` y corte `c01`. | [Repetir el recorrido filtrado](https://indicadores-academia.web.app/grupos?corte=c01&grupo=g01&periodo=p01) |
 | Aceptación funcional | Coordinación Académica dio el visto bueno a las vistas con datos simulados de Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. Sin ajustes solicitados. | Confirmación comunicada por Sistemas el 30 de noviembre de 2026. |
 
@@ -22,9 +24,61 @@ Sistemas identificó el grupo SPAI **27-1 LAF 11 01a** y confirmó la matrícula
 | [Foro de Participación](https://moodle2.tecplayacar.edu.mx/mod/forum/view.php?id=51942) | 51942 | Fecha esperada el 14 a las 08:00. |
 | [Examen](https://moodle2.tecplayacar.edu.mx/mod/quiz/view.php?id=51943) | 51943 | Abrió el 9 a las 08:00 y cerró el 20 a las 23:59. |
 
-El resumen de la tarea en Moodle mostró **20 participantes, 20 enviados y 20 en «Necesita calificarse»**. Son cifras de referencia de la actividad en la sesión web. Quedan por verificar el alcance del grupo, los destinatarios académicos y el resultado del servicio web al mismo corte.
+El resumen inicial de la tarea en Moodle mostró **20 participantes, 20 enviados y 20 en «Necesita calificarse»**. En ese primer corte faltaban la lectura del servicio web y la comprobación por identidad del grupo.
 
-**Siguiente acción de Sistemas.** Se preparó la lectura bajo demanda en Firebase en la rama `codex/piloto-moodle-firebase`. [PR #19 y comprobaciones](https://github.com/victoryama-wq/indicadores_academia/pull/19). Pasaron las 31 pruebas locales del lector y de acceso con datos ficticios mediante `node --test preview/functions/gateway.test.mjs scripts/moodle/reader.test.mjs`. Falta configurar o verificar el secreto en el proyecto, publicar y cotejar los totales desde **Reportes → Consultar la tarea piloto con datos reales de Moodle** con la tarea abierta al mismo corte. El estado de producción confirmado sigue siendo el de la tabla anterior. Falta verificar la correspondencia de la fila SPAI con el curso y sus destinatarios antes de atribuir los totales al grupo o calcular «Sin entrega». [Procedimiento de Firebase](VISTA-FIREBASE.md) · [Piloto local](MOODLE-LECTURA-PILOTO.md)
+**Publicación del PR #19 el 1 de diciembre de 2026, hora de Cancún.** En la copia del SHA integrado compilaron la demo y la vista privada con Node 24.14.1. Pasaron las 31 pruebas del lector y de acceso con Node 22 y la prueba de la vista privada en Edge a 1440, 375 y 320 px con datos ficticios.
+
+| Recurso | Antes | Después |
+| --- | --- | --- |
+| Función `vistaAcademia` | `vistaacademia-00003-vug`, 100 % del tráfico | `vistaacademia-00004-heb`, actualización a las 13:29:14. Se verificó estado activo, 100 % del tráfico y vínculo a la versión habilitada `1` de `MOODLE_PILOTO_TOKEN`. |
+| Hosting `vista-sistemas` | `9c6a9af4f3b6be4b` | Versión `6e8d7620323fa85c`, release `1796149784267000`, a las 13:29:44. El formulario de ingreso y su JavaScript coinciden con el SHA publicado. |
+
+Una solicitud anónima a `/piloto-moodle` recibió HTTP 302 hacia `/ingreso.html?continuar=%2Fpiloto-moodle`. La respuesta conservó el destino y protegió los datos académicos.
+
+**Validación en producción del 1 de diciembre de 2026.** Después de Google, la sesión de Sistemas regresó a `/piloto-moodle`. La página identificó la Actividad Integradora de la Unidad 1 de Fundamentos de Administración y Gestión 27-1, curso 4377, módulo 51941. Desde Reportes, el enlace «Consultar la tarea piloto con datos reales de Moodle» abrió la misma actividad.
+
+| Fuente consultada a las 13:31:57–13:31:59 de Cancún | Resultado observado |
+| --- | --- |
+| [Tarea en Moodle](https://moodle2.tecplayacar.edu.mx/mod/assign/view.php?id=51941), sumario de calificaciones actualizado en la sesión web | 20 participantes, 20 enviados y 20 en «Necesita calificarse». |
+| [Piloto publicado](https://indicadores-academia.web.app/piloto-moodle), consulta desde Reportes en el mismo intervalo | «Lectura no disponible». Cloud Run registró HTTP 503 para la solicitud GET en la revisión `vistaacademia-00004-heb`. La pantalla no emitió conteos ni hora de lectura. |
+
+**Resultado a las 13:31.** El acceso y el retorno a la tarea quedaron verificados. En ese intento faltaron los conteos del lector para comparar las fuentes.
+
+El diagnóstico de ese intento comprobó por separado el catálogo, la matrícula activa, los envíos y las calificaciones. [Procedimiento de Firebase](VISTA-FIREBASE.md)
+
+**Diagnóstico de la credencial.** Cloud Logging confirmó dos GET con HTTP 503 a las 13:31:58 y 13:31:59 de Cancún en `vistaacademia-00004-heb`. La configuración de esa revisión apunta a la versión `1` del secreto. Desde el equipo de Sistemas, con esa misma versión, Moodle respondió HTTP 200 con el error de aplicación `invalidtoken` y sin advertencias en `core_webservice_get_site_info`, `mod_assign_get_assignments` y `core_enrol_get_enrolled_users`. El lector de Firebase reprodujo el error en el catálogo. El catálogo no devolvió datos para verificar título, compatibilidad del módulo o ID interno de tarea. Envíos y notas quedaron pendientes hasta obtener ese ID. La causa del rechazo del token dentro de Moodle requiere confirmación de Sistemas.
+
+**Recomprobación a las 13:38:43 de Cancún.** La lista de versiones y el alias `latest` de Secret Manager devolvieron únicamente la versión `1`, habilitada. Al probarla de nuevo, identidad, catálogo y matrícula activa respondieron HTTP 200 con `invalidtoken`. El lector se detuvo en el catálogo. El punto de reanudación es comprobar una versión nueva por número antes de actualizar la función y repetir el cotejo.
+
+### Recuperación y cotejo del 1 de diciembre de 2026
+
+Sistemas registró la versión `2` de `MOODLE_PILOTO_TOKEN`. Se probó esa versión por número antes de publicar la función. Las cinco operaciones desde el equipo de Sistemas devolvieron HTTP 200 sin errores ni advertencias de Moodle.
+
+| Operación de solo lectura | Resultado agregado |
+| --- | --- |
+| `core_webservice_get_site_info` | Identidad de la cuenta técnica verificada. |
+| `mod_assign_get_assignments` | Un curso devuelto, ID `4377`, con coincidencia exacta del título. El módulo `51941` correspondió a una única tarea compatible, ID interno `21491`. |
+| `core_enrol_get_enrolled_users` | 22 cuentas activas en el curso. Tras excluir la cuenta técnica, el lector identificó 20 matrículas y encontró una cuenta sin matrícula identificable. |
+| `mod_assign_get_submissions` | Para la tarea `21491`, 21 registros de envío de 21 usuarios distintos, antes de clasificar el estado. |
+| `mod_assign_get_grades` | Para la misma tarea, 20 registros de 20 usuarios distintos. El lector clasificó 0 entregas como calificadas. |
+
+El lector usado por Firebase devolvió localmente 0 calificadas, 20 pendientes, 0 borradores y 0 por revisar. Se actualizó solo `vistaAcademia` desde el SHA del PR #19. A las 13:43:43 de Cancún quedó activa la revisión `vistaacademia-00005-yef`, con el 100 % del tráfico y la versión `2` vinculada. Hosting continuó en `6e8d7620323fa85c`.
+
+**Cotejo en el dominio.** Se actualizaron las dos vistas entre las 13:44:15 y las 13:44:18 de Cancún. El [piloto publicado](https://indicadores-academia.web.app/piloto-moodle) indicó las **13:44:17** como hora de lectura y mostró **0 calificadas, 20 pendientes, 0 borradores y 0 por revisar**. Cloud Run registró el GET con HTTP 200 en la nueva revisión. El sumario de la [misma tarea en Moodle](https://moodle2.tecplayacar.edu.mx/mod/assign/view.php?id=51941) mostró **20 participantes, 20 enviados y 20 en «Necesita calificarse»**. La diferencia agregada fue **0** en entregas enviadas con estado determinado y **0** en pendientes de calificar.
+
+### Cotejo por identidad del grupo 27-1 LAF 11 01a
+
+El 1 de diciembre, entre las **13:54:48 y las 13:54:53 de Cancún**, se consultaron el catálogo visible de Moodle y los participantes de la tarea. En el equipo de Sistemas se validaron el padrón activo de Saeko del ciclo 27-1 (2,611 matrículas únicas, fecha de corte sin confirmar) y el catálogo SPAI del 12 de noviembre (730 imparticiones). El cruce por lote comparó las 690 imparticiones elegibles con los 815 cursos devueltos por la búsqueda. Por número de asignatura **5**, título normalizado y ciclo, una sola impartición quedó vinculada al curso **4377**. Su grupo base es **27-1 LAF 11 01a**. SPAI dejó vacíos «Comparte con» y «Matrícula(s)». Las 19 matrículas esperadas provienen del grupo base.
+
+Para la tarea **21491** (módulo **51941**), se cruzaron los identificadores de usuario de `mod_assign_list_participants` con la matrícula activa del curso. Se excluyó el ID verificado de la cuenta técnica y se compararon matrículas completas, conservando los ceros iniciales. Las 20 filas de la tarea correspondieron a 20 matrículas identificables distintas.
+
+| Grupo base SPAI | Esperados según Saeko–SPAI | Coincidencias por matrícula | Esperados sin correspondencia | Participantes adicionales en la tarea |
+| --- | ---: | ---: | ---: | ---: |
+| 27-1 LAF 11 01a | 19 | 19 | 0 | 1 |
+
+La matrícula adicional de la tarea tampoco aparece en el padrón activo completo consultado. Sistemas debe conciliar su adscripción y la vigencia del padrón con Escolares. Por separado, el curso contiene una cuenta activa sin matrícula identificable, pendiente de aclarar su función. Tanto esa cuenta como la cuenta técnica estaban ausentes de las 20 filas de participantes de la tarea. El **0** de esperados sin correspondencia mide cobertura de identidades. El indicador **«Sin entrega» del grupo sigue sin calcularse** hasta resolver el alcance académico.
+
+**Siguiente entregable.** Llevar el cruce automático por ciclo a Firebase para procesar las **450 asignaturas** previstas y presentar a Sistemas únicamente las excepciones de vinculación o población. [PR documental del cotejo](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Adocs%2Fvalidacion-piloto-firebase-4377)
 
 ## Cómo mantener este registro
 
