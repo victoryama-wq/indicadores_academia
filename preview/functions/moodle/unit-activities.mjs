@@ -168,7 +168,7 @@ export async function readUnitActivity(kind, read, registrationOf) {
     optional('Catálogo de la actividad', async () => {
       const value = await call(spec.catalog, { 'courseids[0]': courseid });
       const matches = rows(kind === 'foro' ? value : value.quizzes).filter(
-        (x) => x.course === courseid && x.cmid === spec.cmid,
+        (x) => x.course === courseid && (kind === 'foro' ? x.cmid : x.coursemodule) === spec.cmid,
       );
       if (matches.length !== 1 || !id(matches[0].id)) throw incomplete();
       return matches[0];

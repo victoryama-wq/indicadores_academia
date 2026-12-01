@@ -1,8 +1,23 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Foro de Participación y Examen de Unidad 1.** [PR #23](https://github.com/victoryama-wq/indicadores_academia/pull/23), rama `feat/piloto-foro-examen` desde `1c58b50`. La vista privada de revisión permite a Sistemas abrir ambas actividades del curso 4377. Sistemas está habilitando las operaciones de lectura. El siguiente paso es repetir el cotejo en esa vista y en los informes de Moodle, con el mismo alcance académico. La publicación vigente sigue en el SHA `9132721`.
+**Punto de reanudación · Foro de Participación y Examen de Unidad 1.** Cotejo validado en la vista privada local con Moodle real. El [PR #23](https://github.com/victoryama-wq/indicadores_academia/pull/23) queda para integración y publicación. La aplicación publicada en Firebase sigue en `9132721`.
 
-### Cotejo del 1 de diciembre de 2026 · hora de Cancún
+### Cotejo validado el 1 de diciembre de 2026, de 18:32:21 a 18:33:26 de Cancún
+
+Se comprobó por identidad que las 20 matrículas académicas activas consultadas por el lector correspondían a las mismas 20 del informe del curso 4377. La cuenta técnica quedó excluida. Se abrió la vista privada local con una sesión simulada de Sistemas y la conexión real de Moodle. En Brave se consultaron el libro, el reporte del foro y el informe de intentos con la sesión institucional.
+
+| Indicador | Vista privada local | Informe de Moodle |
+| --- | --- | --- |
+| Foro 51942, instancia 6807 | 18:32:22 · 19 estudiantes y 40 intervenciones. La lectura de publicaciones a las 18:32:21 desglosó 20 temas y 20 respuestas. | 18:33:05 · 19 estudiantes, 20 temas y 20 respuestas. El informe general incluía una respuesta adicional fuera del padrón cotejado. |
+| Nota global del foro | 20 notas, promedio 92,50/100. Calificación global habilitada y valoraciones deshabilitadas. | 18:32:54 · 20 notas, promedio 92,50/100. |
+| Examen 51943, instancia 15895 | 18:32:24 · 20 estudiantes, 20 intentos terminados y 0 en curso. | 18:33:26 · 20 estudiantes, 20 intentos terminados y 0 en curso. |
+| Nota final del examen | 20 notas en el libro, promedio 9,575/10, mostrado como 9,58/10. | 20 notas, promedio mostrado 9,58/10. |
+
+El catálogo de exámenes y el contenido del curso confirmaron la instancia 15895. El lector usa el campo `coursemodule` del catálogo del examen. Las consultas incluyeron todos los estados e intentos históricos, sin filtrar por las fechas configuradas posteriormente. El libro devolvió las notas del examen en este corte. La alternativa `mod_quiz_get_user_best_grade` se cubre con pruebas ficticias para cuando el libro omita el ítem. Las dos rutas privadas locales respondieron HTTP 200 y el lector terminó sin avisos. La atribución de «Sin entrega» al grupo sigue pendiente de la conciliación con Escolares.
+
+### Primer cotejo con acceso parcial
+
+El siguiente registro corresponde al corte anterior de las 17:52, hora de Cancún.
 
 La vista privada se ejecutó en el equipo de Sistemas con el lector real y una sesión simulada de la función. La referencia independiente se obtuvo en Brave con la sesión institucional de Moodle. Las consultas sucesivas tienen horas distintas dentro del mismo intervalo.
 

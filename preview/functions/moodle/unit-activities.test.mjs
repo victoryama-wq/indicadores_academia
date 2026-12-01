@@ -20,7 +20,7 @@ function fixture(overrides = {}) {
       { id: 41, course: 4377, cmid: 51942, numdiscussions: 1, assessed: 0, grade_forum: 100 },
     ],
     mod_quiz_get_quizzes_by_courses: {
-      quizzes: [{ id: 52, course: 4377, cmid: 51943, grade: 10 }],
+      quizzes: [{ id: 52, course: 4377, coursemodule: 51943, grade: 10 }],
     },
     mod_forum_get_forum_discussions: { discussions: [{ id: 1, discussion: 7, numreplies: 3 }] },
     mod_forum_get_discussion_posts: {
@@ -81,6 +81,7 @@ test('el tema y dos respuestas cuentan tres intervenciones del mismo estudiante;
 });
 test('dos intentos en estados diferentes cuentan una persona', async () => {
   const data = await fixture().unitActivity('examen');
+  assert.deepEqual(data.issues, []);
   assert.deepEqual(data.counts, {
     started: 1,
     attempts: 2,
