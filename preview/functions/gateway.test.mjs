@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { readPilot } from './moodle/piloto.mjs';
 import { previewGateway } from './gateway.mjs';
 
 test('la vista y sus recursos requieren una sesión Google de Sistemas', async (t) => {
@@ -26,8 +27,15 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
     otroProveedor: { ...valid, firebase: { sign_in_provider: 'password' } },
   };
   let revoked = false;
+  let reads = 0;
+  let unavailable = false;
   const app = previewGateway({
     directory,
+    async readPilot() {
+      reads++;
+      if (unavailable) throw Error('detalle privado');
+      return { calificadas: 13, pendientes: 6, borradores: 2, revisar: 1, readAt: '2026-12-01T18:00:00Z' };
+    },
     origin: () => 'https://demo.example',
     systemsUid: () => 'sistemas',
     auth: {
@@ -57,7 +65,7 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
       headers: { Origin: origin, 'Content-Type': 'application/json' },
       body: JSON.stringify({ idToken }),
     });
-  for (const path of ['/grupos?periodo=p01&grupo=g01', '/docentes/d01?corte=c01', '/reportes']) {
+  for (const path of ['/grupos?periodo=p01&grupo=g01', '/docentes/d01?corte=c01', '/reportes', '/piloto-moodle']) {
     const unauthenticated = await call(path);
     assert.equal(unauthenticated.status, 302);
     const loginUrl = new URL(unauthenticated.headers.get('location'), 'http://localhost');
@@ -79,6 +87,20 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
     assert.match(response.headers.get('cache-control'), /no-store/);
   }
   assert.equal((await call('/api/moodle', { headers })).status, 403);
+  assert.equal(reads, 0);
+  assert.equal((await call('/piloto-moodle', { method: 'HEAD', headers })).status, 200);
+  assert.equal(reads, 0);
+  const pilot = await call('/piloto-moodle', { headers });
+  assert.equal(pilot.status, 200);
+  assert.match(pilot.headers.get('cache-control'), /no-store/);
+  assert.match(await pilot.text(), /Entregas pendientes de calificar<\/th><td>6</);
+  assert.equal(reads, 1);
+  unavailable = true;
+  const missing = await call('/piloto-moodle', { headers });
+  assert.equal(missing.status, 503);
+  const failure = await missing.text();
+  assert.match(failure, /Lectura no disponible/);
+  assert.doesNotMatch(failure, /detalle privado|<table>/);
   const exit = await call('/salir', {
     method: 'POST',
     headers: { ...headers, Origin: 'https://demo.example' },
@@ -87,4 +109,25 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
   assert.match(exit.headers.get('set-cookie'), /__session=;/);
   revoked = true;
   assert.equal((await call('/main.js', { headers })).status, 401);
+});
+
+test('el piloto resuelve el módulo y devuelve solo conteos de la tarea autorizada', async () => {
+  const activity = { id: 83, cmid: 51941, supported: true };
+  const reader = {
+    async catalog(link) {
+      assert.equal(link.courseId, 4377);
+      return { activities: [activity] };
+    },
+    async snapshot(id, link) {
+      assert.equal(id, 83);
+      return {
+        courseId: link.courseId, activity, readAt: '2026-12-01T18:00:00Z',
+        students: [{ name: 'Privado', state: 'pendientes' }, { state: 'revisar' }],
+      };
+    },
+  };
+  assert.deepEqual(await readPilot(reader), {
+    pendientes: 1, calificadas: 0, borradores: 0, revisar: 1, readAt: '2026-12-01T18:00:00Z',
+  });
+  await assert.rejects(readPilot({ ...reader, catalog: async () => ({ activities: [] }) }));
 });

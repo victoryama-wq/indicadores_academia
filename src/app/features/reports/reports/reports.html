@@ -28,6 +28,12 @@
     }
   </mat-select></mat-form-field
 >
+@if (nav.vistaCoordinacion) {
+  <p class="mb-5">
+    <a class="pilot-link" href="/piloto-moodle">Consultar la tarea piloto con datos reales de Moodle</a>
+    · Fundamentos de Administración y Gestión, Unidad 1.
+  </p>
+}
 @if (localDemo && nav.profile() === 'sistemas') {
   <p class="mb-5">
     <a

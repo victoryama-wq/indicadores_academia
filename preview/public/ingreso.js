@@ -8,7 +8,7 @@ function destinationAfterLogin() {
     const target = new URL(path, location.origin);
     if (
       target.origin === location.origin &&
-      /^\/(?:inicio|reportes|grupos(?:\/[\w-]+)?|docentes(?:\/[\w-]+)?|(?:asignaturas|actividades|seguimiento)\/[\w-]+)\/?$/.test(target.pathname)
+      /^\/(?:inicio|piloto-moodle|reportes|grupos(?:\/[\w-]+)?|docentes(?:\/[\w-]+)?|(?:asignaturas|actividades|seguimiento)\/[\w-]+)\/?$/.test(target.pathname)
     ) {
       target.hash = location.hash;
       return target.href;
