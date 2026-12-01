@@ -78,7 +78,7 @@ Para la tarea **21491** (módulo **51941**), se cruzaron los identificadores de 
 
 La matrícula adicional de la tarea tampoco aparece en el padrón activo completo consultado. Sistemas debe conciliar su adscripción y la vigencia del padrón con Escolares. Por separado, el curso contiene una cuenta activa sin matrícula identificable, pendiente de aclarar su función. Tanto esa cuenta como la cuenta técnica estaban ausentes de las 20 filas de participantes de la tarea. El **0** de esperados sin correspondencia mide cobertura de identidades. El indicador **«Sin entrega» del grupo sigue sin calcularse** hasta resolver el alcance académico.
 
-**Siguiente entregable.** Llevar el cruce automático por ciclo a Firebase para procesar las **450 asignaturas** previstas y presentar a Sistemas únicamente las excepciones de vinculación o población. [PR documental del cotejo](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Adocs%2Fvalidacion-piloto-firebase-4377)
+**Siguiente entregable.** Llevar el cruce automático por ciclo a Firebase para procesar las **450 asignaturas** previstas y presentar a Sistemas únicamente las excepciones de vinculación o población. [PR documental del cotejo](https://github.com/victoryama-wq/indicadores_academia/pull/20)
 
 ## Cómo mantener este registro
 
