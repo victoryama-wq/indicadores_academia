@@ -1,6 +1,6 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Foro de Participación y Examen de Unidad 1.** Rama `feat/piloto-foro-examen` desde `1c58b50`. La vista privada de revisión permite a Sistemas abrir ambas actividades del curso 4377. Sistemas está habilitando las operaciones de lectura. El siguiente paso es repetir el cotejo en esa vista y en los informes de Moodle, con el mismo alcance académico. La publicación vigente sigue en el SHA `9132721`.
+**Punto de reanudación · Foro de Participación y Examen de Unidad 1.** [PR #23](https://github.com/victoryama-wq/indicadores_academia/pull/23), rama `feat/piloto-foro-examen` desde `1c58b50`. La vista privada de revisión permite a Sistemas abrir ambas actividades del curso 4377. Sistemas está habilitando las operaciones de lectura. El siguiente paso es repetir el cotejo en esa vista y en los informes de Moodle, con el mismo alcance académico. La publicación vigente sigue en el SHA `9132721`.
 
 ### Cotejo del 1 de diciembre de 2026 · hora de Cancún
 
