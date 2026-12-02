@@ -1,6 +1,22 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Foro de Participación y Examen de Unidad 1.** Cotejo validado en la vista privada local con Moodle real. El [PR #23](https://github.com/victoryama-wq/indicadores_academia/pull/23) queda para integración y publicación. La aplicación publicada en Firebase sigue en `9132721`.
+**Punto de reanudación · Tarea, foro y examen de Unidad 1 publicados y validados en Firebase.** Sistemas puede consultar las tres actividades del curso 4377 desde el [piloto privado](https://indicadores-academia.web.app/piloto-moodle). El siguiente entregable es incorporar estos resultados en las vistas de **Reportes** aprobadas por Coordinación.
+
+### Publicación y cotejo del 1 de diciembre de 2026 · hora de Cancún
+
+El [PR #23](https://github.com/victoryama-wq/indicadores_academia/pull/23) se integró desde `c532a30`. El SHA de la aplicación publicada es `597643d243f681a3fbed7a8cd9b2085462195c0a`. **Validación Angular** y **E2E Edge** aprobaron en el [CI del push a main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/46777723262).
+
+Se publicó únicamente la función `vistaAcademia` de la base de código `vista-academia`. El servicio quedó listo a las **19:30:56** y se confirmó el **100 % del tráfico** en `vistaacademia-00007-moq`, que sustituyó a `vistaacademia-00006-kes`. El diferencial conservó los archivos públicos y el enrutamiento. Hosting mantuvo la versión `0032213de1070cee`.
+
+La sesión de Sistemas abrió las tres actividades en el dominio publicado. Los registros de la nueva revisión confirmaron los tres GET con HTTP 200. Las páginas del foro y del examen terminaron sin avisos de lectura pendiente.
+
+| Actividad | Corte de Firebase | Resultado verificado |
+| --- | --- | --- |
+| Actividad Integradora · módulo 51941, tarea 21491 | 19:35:46 | 20 entregas pendientes de calificar, 0 calificadas, 0 borradores y 0 casos por revisar. Se comprobó el regreso desde Google a la tarea. |
+| Foro de Participación · módulo 51942, instancia 6807 | 19:36:16 | Firebase mostró 19 estudiantes y 40 intervenciones. Moodle confirmó 20 temas y 20 respuestas académicas. En ambas fuentes hubo 20 notas globales con promedio 92,50/100. |
+| Examen · módulo 51943, instancia 15895 | 19:36:22 | En ambas fuentes hubo 20 estudiantes, 20 intentos históricos finalizados, 0 en curso y 20 notas finales con promedio mostrado de 9,58/10. El piloto obtuvo las notas del libro. |
+
+A las 19:33:46 la cuenta técnica identificó las 20 matrículas académicas del curso y el ID de la tarea. Entre las 19:34:47 y las 19:35:03 se cotejaron esas mismas identidades en el libro y en los informes de Moodle. La respuesta adicional que elevaba a 21 las respuestas del foro sin filtrar quedó fuera del padrón académico. Los indicadores de foro y examen coincidieron con la referencia local de las 18:32–18:33. **«Sin entrega» del grupo 27-1 LAF 11 01a sigue pendiente** hasta que Sistemas y Escolares concilien la matrícula adicional.
 
 ### Cotejo validado el 1 de diciembre de 2026, de 18:32:21 a 18:33:26 de Cancún
 
