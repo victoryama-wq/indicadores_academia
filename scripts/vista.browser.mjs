@@ -19,6 +19,12 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
     auth_time: Math.floor(Date.now() / 1000),
   });
   const gateway = previewGateway({
+    readPilot: async () => ({readAt:new Date().toISOString(), calificadas:1, pendientes:3,borradores:0,revisar:0}),
+    readUnitActivity: async kind => ({
+      readAt:new Date().toISOString(), instance:kind === 'foro' ? 10 : 11, grades:[], issues:[],
+      counts:kind === 'foro' ? {participants:1,interventions:3} :
+        {started:1,attempts:2,inprogress:1,finished:1,overdue:0,abandoned:0}
+    }),
     origin: () => origin,
     systemsUid: () => 'sistemas-demo',
     directory: fileURLToPath(new URL('../preview/functions/app/browser/', import.meta.url)),
@@ -105,6 +111,14 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
           await expect(page).toHaveURL(origin + '/reportes');
           await page.reload();
           await expect(page.getByRole('heading', { name: 'Reportes', exact: true })).toBeVisible();
+          await viewportTest.test('Sistemas consulta foro y examen de Unidad 1', async () => {
+            await page.getByRole('link',{name:'Consultar la tarea piloto con datos reales de Moodle'}).click();
+            await page.getByRole('link',{name:'Foro de Participación',exact:true}).click();
+            await expect(page.getByRole('row',{name:'Intervenciones (temas y respuestas) 3'})).toBeVisible();
+            await page.getByRole('link',{name:'Examen',exact:true}).click();
+            await expect(page.getByRole('row',{name:'Intentos registrados 2'})).toBeVisible();
+            await page.getByRole('link',{name:'Volver a Reportes'}).click();
+          });
           await viewportTest.test('Sistemas carga SPAI, revisa excepciones y retoma el ciclo', async () => {
             let saved = null;
             await page.route('**/api/sistemas/cruces/*', async route => {
