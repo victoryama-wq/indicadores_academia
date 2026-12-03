@@ -7,6 +7,7 @@ import { defineSecret, defineString } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
 import { previewGateway } from './gateway.mjs';
 import { moodleReader } from './moodle/reader.mjs';
+import { readUnitReport } from './moodle/unit-report.mjs';
 import { readPilot } from './moodle/piloto.mjs';
 
 initializeApp();
@@ -19,6 +20,7 @@ export const vistaAcademia = onRequest(
     auth: getAuth(),
     batchStore: firestoreBatchStore(getFirestore()),
     catalogReader: () => moodleReader(token.value()),
+    readReport: () => readUnitReport(moodleReader(token.value())),
     readPilot: () => readPilot(moodleReader(token.value())),
     readUnitActivity: kind => moodleReader(token.value()).unitActivity(kind),
     origin: () => origin.value(),

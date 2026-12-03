@@ -79,6 +79,8 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
   const anonymousForum = await call('/piloto-moodle?actividad=foro');
   assert.equal(anonymousForum.status, 302);
   assert.equal(new URL(anonymousForum.headers.get('location'), 'http://localhost').searchParams.get('continuar'), '/piloto-moodle?actividad=foro');
+  const reportApi = '/api/sistemas/reporte-unidad-1';
+  assert.equal((await call(reportApi, {headers:{Accept:'application/json'}})).status, 401);
   assert.equal((await call('/main.js')).status, 401);
   for (const id of ['externo', 'sinVerificar', 'coordinacion', 'otroProveedor'])
     assert.equal((await login(id)).status, 403);
@@ -130,6 +132,7 @@ test('la vista y sus recursos requieren una sesión Google de Sistemas', async (
   assert.equal(exit.status, 303);
   assert.match(exit.headers.get('set-cookie'), /__session=;/);
   revoked = true;
+  assert.equal((await call(reportApi, {headers:{...headers, Accept:'application/json'}})).status, 401);
   assert.equal((await call('/main.js', { headers })).status, 401);
 });
 
@@ -149,7 +152,7 @@ test('el piloto resuelve el módulo y devuelve solo conteos de la tarea autoriza
     },
   };
   assert.deepEqual(await readPilot(reader), {
-    pendientes: 1, calificadas: 0, borradores: 0, revisar: 1, readAt: '2026-12-01T18:00:00Z',
+    pendientes: 1, calificadas: 0, borradores: 0, revisar: 1, instance: 83, readAt: '2026-12-01T18:00:00Z',
   });
   await assert.rejects(readPilot({ ...reader, catalog: async () => ({ activities: [] }) }));
 });

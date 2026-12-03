@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readUnitReport } from '../preview/functions/moodle/unit-report.mjs';
+import { reportFixture } from './fixtures/unit-report-reader.mjs';
+
+test('la tarea, la nota global y la nota final acreditan un par por actividad', async () => {
+  const report = await readUnitReport(reportFixture());
+  assert.deepEqual(report.summary, { students: 20, graded: 40, pending: 20, determined: 60 });
+  assert.deepEqual(report.activities[0].summary, {
+    students: 20,
+    graded: 0,
+    pending: 20,
+    determined: 20,
+  });
+  for (const row of report.activities.slice(1)) {
+    assert.equal(row.summary.pending, null);
+    assert.equal(row.summary.determined, 20);
+  }
+  assert.equal(JSON.stringify(report).includes('"people"'), false);
+});
+
+test('la unión por identidad funciona incluso con poblaciones disjuntas y evidencia repetida', async () => {
+  const reader = reportFixture();
+  const original = reader.unitActivity;
+  reader.unitActivity = (kind, observe) =>
+    original(kind, (ids) => observe([...ids].map((id) => (kind === 'foro' ? id + 10 : id + 20))));
+  assert.equal((await readUnitReport(reader)).summary.students, 40);
+});
+
+test('la falta de lectura no se convierte en cero ni borra los indicadores comprobados', async () => {
+  const reader = reportFixture();
+  reader.snapshot = () => {
+    throw Error('fallo simulado');
+  };
+  const report = await readUnitReport(reader);
+  assert.deepEqual(report.summary, {
+    students: null,
+    graded: null,
+    pending: null,
+    determined: null,
+  });
+  assert.deepEqual(report.activities[0].metrics, []);
+  assert.equal(report.activities[1].summary.graded, 20);
+});

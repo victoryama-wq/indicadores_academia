@@ -1,6 +1,21 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Tarea, foro y examen de Unidad 1 publicados y validados en Firebase.** Sistemas puede consultar las tres actividades del curso 4377 desde el [piloto privado](https://indicadores-academia.web.app/piloto-moodle). El siguiente entregable es incorporar estos resultados en las vistas de **Reportes** aprobadas por Coordinación.
+**Punto de reanudación · Reportes con Moodle real en revisión.** El [PR de integración de Reportes](https://github.com/victoryama-wq/indicadores_academia/pull/25) parte de `26e6fe0`. Sistemas puede revisar el recorrido **Reportes → Moodle real · Unidad 1 → Ver detalle → Volver al resumen**. La siguiente acción es revisar el PR y su CI. La versión publicada sigue ofreciendo las tres actividades en el [piloto privado](https://indicadores-academia.web.app/piloto-moodle).
+
+### Reportes · lectura local del servicio real del 3 de diciembre de 2026
+
+El lector del PR consultó el curso 4377 a las **13:28:28 de Cancún**. Las tres actividades terminaron sin avisos. Los conteos coinciden con los informes cotejados el 1 de diciembre, que se conservan abajo. Esta lectura se ejecutó desde el equipo de Sistemas. A las **13:39:50 de Cancún**, Edge abrió la compilación privada local con sesión simulada de Sistemas y conexión real a Moodle. La pantalla reprodujo los conteos del lector en los tres detalles y devolvió el foco al botón de origen. El E2E de CI utiliza exclusivamente datos ficticios.
+
+| Filtro | Evidencia del curso 4377, Unidad 1 |
+| --- | --- |
+| Todos en mi ámbito | 1 curso, 3 actividades, 20 estudiantes distintos con evidencia, 40 calificadas, 20 pendientes y 67 % (40 de 60 pares estudiante–actividad acreditados). |
+| Tarea | 0 entregas calificadas y 20 pendientes. Avance de calificación de 0 %. |
+| Foro | 19 participantes distintos, 40 intervenciones y 20 notas globales. |
+| Examen | 20 estudiantes, 20 intentos finalizados, 0 en curso y 20 notas finales. |
+
+Los identificadores de Moodle se usan en memoria del servidor para deduplicar. El navegador recibe conteos y cortes agregados. La lectura actual se conserva en memoria al explorar sus actividades. Un corte sin lectura disponible muestra «Sin datos para este corte». **Sistemas y Escolares** mantienen pendiente la conciliación de «Sin entrega» del grupo 27-1 LAF 11 01a.
+
+La validación local en Windows cubrió las dos compilaciones, 55 pruebas Angular, 4 de compatibilidad, 29 del lector de tareas y 12 de la función y los lectores de Unidad 1 en Node 22. Edge probó el recorrido de la vista privada a 1440, 375 y 320 px, el piloto local y los 36 escenarios de la demo. El PR enlaza las comprobaciones de Ubuntu del SHA en revisión.
 
 ### Publicación y cotejo del 1 de diciembre de 2026 · hora de Cancún
 

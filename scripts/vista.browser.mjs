@@ -6,6 +6,8 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { readUnitReport } from '../preview/functions/moodle/unit-report.mjs';
+import { reportFixture } from './fixtures/unit-report-reader.mjs';
 import { previewGateway } from '../preview/functions/gateway.mjs';
 import { validateRows, resolveBatch } from '../preview/functions/moodle/cycle-batch.mjs';
 
@@ -19,6 +21,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
     auth_time: Math.floor(Date.now() / 1000),
   });
   const gateway = previewGateway({
+    readReport: () => readUnitReport(reportFixture()),
     readPilot: async () => ({readAt:new Date().toISOString(), calificadas:1, pendientes:3,borradores:0,revisar:0}),
     readUnitActivity: async kind => ({
       readAt:new Date().toISOString(), instance:kind === 'foro' ? 10 : 11, grades:[], issues:[],
@@ -111,6 +114,61 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
           await expect(page).toHaveURL(origin + '/reportes');
           await page.reload();
           await expect(page.getByRole('heading', { name: 'Reportes', exact: true })).toBeVisible();
+          await viewportTest.test('Reportes reales conserva corte, filtro y foco por actividad', async () => {
+            await page.getByRole('link', {name:'Moodle real · Unidad 1'}).click();
+            const panel = page.getByRole('region', {name:'Reporte de Moodle'});
+            await expect(panel).toContainText('1 curso y 3 actividades');
+            const cards = panel.locator('dl[aria-label="Indicadores del corte"]');
+            await expect(cards.locator('dt')).toHaveText(['Estudiantes únicos', 'Entregas calificadas', 'Entregas pendientes', 'Avance de calificación']);
+            await expect(cards.locator('dd')).toHaveText(['20','40','20','67 %']);
+            await expect(panel).toContainText('40 de 60 pares');
+            await expect(page.getByText('Docente Demo E', {exact:true})).toHaveCount(0);
+            const cut = await panel.locator('time').getAttribute('datetime');
+            for (const [type, title, metrics] of [
+              ['tarea','Actividad Integradora',['Entregas calificadas','Entregas pendientes']],
+              ['foro','Foro de Participación',['Participantes distintos','Intervenciones','Notas globales']],
+              ['examen','Examen',['Estudiantes con intentos','Intentos finalizados','Notas finales']],
+            ]) {
+              const filter = panel.getByLabel('Tipo de actividad');
+              await filter.selectOption(type);
+              if (type === 'tarea') await expect(cards.locator('dd')).toHaveText(['20','0','20','0 %']);
+              else await expect(cards.locator('dd').nth(2)).toHaveText('Por confirmar');
+              const opener = panel.getByRole('button',{name:'Ver detalle de ' + title});
+              await opener.click();
+              const detail = panel.getByRole('region',{name:'Detalle de la actividad · ' + title});
+              await expect(detail.getByRole('heading')).toBeFocused();
+              const values = type === 'tarea' ? [0,20] : type === 'foro' ? [19,40,20] : [20,20,20];
+              for (const [i,label] of metrics.entries())
+                await expect(detail.locator('dl div').filter({has:page.getByText(label,{exact:true})}).locator('dd')).toHaveText(String(values[i]));
+              await detail.getByRole('button',{name:'Volver al resumen'}).click();
+              await expect(opener).toBeFocused();
+              await expect(filter).toHaveValue(type);
+              await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
+            }
+            const date = panel.getByLabel('Consultar corte por fecha');
+            let liveReads = 0;
+            page.on('request', request => {
+              if (new URL(request.url()).pathname === '/api/sistemas/reporte-unidad-1') liveReads++;
+            });
+            await date.fill('2020-01-01');
+            await panel.getByRole('button',{name:'Consultar el corte seleccionado'}).click();
+            await expect(panel).toContainText('Sin datos para este corte');
+            await expect(panel.locator('article')).toHaveCount(0);
+            await expect(date).toHaveValue('2020-01-01');
+            await expect(page).toHaveURL(/fechaReal=2020-01-01/);
+            await page.reload();
+            await expect(date).toHaveValue('2020-01-01');
+            await expect(panel).toContainText('Sin datos para este corte');
+            assert.equal(liveReads, 0);
+            await panel.getByRole('button',{name:'Ver la lectura actual'}).click();
+            await expect(cards.locator('dd')).toHaveCount(4);
+            await expect(date).toHaveValue('');
+            await expect(panel.getByLabel('Tipo de actividad')).toHaveValue('examen');
+            await expect(page).not.toHaveURL(/fechaReal=/);
+            assert.equal(liveReads, 1);
+            await page.getByRole('link',{name:'Datos simulados',exact:true}).click();
+            await expect(panel).toHaveCount(0);
+          });
           await viewportTest.test('Sistemas consulta foro y examen de Unidad 1', async () => {
             await page.getByRole('link',{name:'Consultar la tarea piloto con datos reales de Moodle'}).click();
             await page.getByRole('link',{name:'Foro de Participación',exact:true}).click();

@@ -6,9 +6,17 @@
   <div>
     <span class="eyebrow">SEGUIMIENTO A PLATAFORMA MOODLE</span>
     <h1>Reportes</h1>
-    <p>Información al {{ nav.cutLabel() }} · Cancún</p>
+    @if (!real()) { <p>Información al {{ nav.cutLabel() }} · Cancún</p> }
   </div>
 </div>
+@if (nav.vistaCoordinacion) {
+  <nav aria-label="Fuente del reporte" class="flex flex-wrap gap-3 mb-4">
+    <a mat-stroked-button routerLink="/reportes" [queryParams]="{ fuente: 'moodle' }"
+      [attr.aria-current]="real() ? 'page' : null">Moodle real · Unidad 1</a>
+    <a mat-stroked-button routerLink="/reportes" [attr.aria-current]="!real() ? 'page' : null">Datos simulados</a>
+  </nav>
+}
+@if (real()) { <app-moodle-unit-report /> } @else {
 <div class="query-desktop" role="group" aria-label="Consulta académica">
   @for (q of queries; track q.id) {
     <button type="button" [attr.aria-pressed]="view() === q.id" (click)="setView(q.id)">
@@ -452,3 +460,4 @@
     />
   }
 </ng-template>
+}

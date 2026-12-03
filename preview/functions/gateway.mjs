@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const duration = 60 * 60 * 1000;
 
 const batchPath = /^\/api\/sistemas\/cruces\/(p01|p02)$/;
-export function previewGateway({ auth, origin, systemsUid, directory, readPilot, readUnitActivity, batchStore, catalogReader }) {
+export function previewGateway({ auth, origin, systemsUid, directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -93,6 +93,10 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
       if (error instanceof BatchError) return res.status(error.status).json({error:error.message});
       res.status(503).json({error:'No se pudo guardar el cruce. Consulta el estado y reintenta.'});
     }
+  });
+  app.get('/api/sistemas/reporte-unidad-1', async (_req, res) => {
+    try { res.json(await readReport()); }
+    catch { res.status(503).json({ error: 'No se pudo leer el reporte de Moodle.' }); }
   });
   // Body parser errors can contain the submitted payload. Return only a safe status.
   app.use((error, req, res, next) => {
