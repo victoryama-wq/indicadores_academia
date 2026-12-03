@@ -2,6 +2,8 @@
 
 Aplicación de Tec Playa para consultar entregas y calificaciones por grupo, asignatura y docente. La vista privada de Coordinación está publicada en Firebase y utiliza datos simulados. Sistemas accede con su cuenta institucional de Google. La demo local incluye además el selector de perfiles y la administración de insumos. [Abrir la vista privada](https://indicadores-academia.web.app/reportes)
 
+En la rama de Reportes, **Moodle real · Unidad 1** permite consultar la tarea, el foro y el examen de Fundamentos de Administración y Gestión 27-1 con la sesión privada de Sistemas. El resumen indica la cobertura y el corte. **Datos simulados** conserva el recorrido de revisión de Coordinación. [Contrato y unidades de conteo](docs/MOODLE-LECTURA-PILOTO.md#reportes-de-coordinación--fuente-moodle-real)
+
 La integración del piloto añade en **Reportes** una consulta de solo lectura de la Actividad Integradora de la Unidad 1 del curso 4377. La [guía de Firebase](docs/VISTA-FIREBASE.md) indica cómo habilitarla y el [estado actual](docs/ESTADO-ACTUAL.md) registra si ya se validó en producción.
 
 La vista privada incorpora **Sistemas → Cruce por ciclo**. Selecciona el ciclo, carga el XLSX de asignaciones SPAI o elige una versión guardada y pulsa **Ejecutar cruce**. Se muestran los vínculos automáticos en el resumen y las excepciones con su fila de origen. [Persistencia y acceso](docs/VISTA-FIREBASE.md#cruce-por-ciclo-de-sistemas) · [Estado de publicación](docs/ESTADO-ACTUAL.md)

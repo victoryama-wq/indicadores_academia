@@ -60,6 +60,9 @@ export class App {
     { path: '/calidad', label: 'Calidad de información', icon: 'check' },
   ];
   readonly failedPage = signal<string | null>(null);
+  readonly realReport = computed(() => this.nav.vistaCoordinacion && this.nav.params()['fuente'] === 'moodle' &&
+    this.router.url.split(/[?#]/)[0] === '/reportes');
+  private readonly router = inject(Router);
   readonly operational = signal(false);
 
   constructor() {

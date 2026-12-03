@@ -6,11 +6,11 @@ const format = new Intl.DateTimeFormat('es-MX', {
   dateStyle: 'long', timeStyle: 'medium', timeZone: 'America/Cancun',
 });
 
-export async function readPilot(reader) {
+export async function readPilot(reader, observe) {
   const catalog = await reader.catalog(course);
   const matches = catalog.activities.filter((a) => a.cmid === cmid && a.supported);
   if (matches.length !== 1) throw Error('Tarea del piloto no disponible.');
-  const data = await reader.snapshot(matches[0].id, course);
+  const data = await reader.snapshot(matches[0].id, course, observe);
   if (data.courseId !== course.courseId || data.activity.cmid !== cmid)
     throw Error('La tarea cambió durante la consulta.');
 
@@ -19,7 +19,7 @@ export async function readPilot(reader) {
     if (!Object.hasOwn(counts, row.state)) throw Error('Estado sin clasificar.');
     counts[row.state]++;
   }
-  return { ...counts, readAt: data.readAt };
+  return { ...counts, instance: matches[0].id, readAt: data.readAt };
 }
 
 function assignmentContent(summary) {

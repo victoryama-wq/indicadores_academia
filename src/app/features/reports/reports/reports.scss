@@ -163,3 +163,8 @@ dl {
     grid-column: 1/-1;
   }
 }
+
+nav[aria-label='Fuente del reporte'] a[aria-current='page'] {
+  background: #e7effb;
+  font-weight: 700;
+}

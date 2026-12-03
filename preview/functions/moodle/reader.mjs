@@ -159,7 +159,7 @@ export function moodleReader(token, request = fetch, readAudience) {
     };
   }
 
-  async function snapshot(id, link) {
+  async function snapshot(id, link, observe) {
     const context = await catalog(link);
     const { courseId } = context;
     const activity = context.activities.find((a) => a.id === id);
@@ -214,8 +214,11 @@ export function moodleReader(token, request = fetch, readAudience) {
     }
     const result = classify(academicUsers, submissions, records(marks, 'grades'), audience);
     const missing = result.students.filter((row) => row.state === 'sin-entrega');
+    const ids = observe || missing.length
+      ? new Map(academicUsers.map((u) => [registrationOf(u), u.id]))
+      : null;
+    observe?.(result.students.map((row) => ids.get(row.registration)));
     if (missing.length) {
-      const ids = new Map(academicUsers.map((u) => [registrationOf(u), u.id]));
       const missingIds = new Set(missing.map((row) => ids.get(row.registration)));
       const dates = await effectiveDueDates(
         read,
@@ -295,7 +298,7 @@ export function moodleReader(token, request = fetch, readAudience) {
     };
   }
   return { searchCourses, catalog, snapshot, siteInfo, participants, probeDueDates,
-    unitActivity: kind => readUnitActivity(kind, read, registrationOf) };
+    unitActivity: (kind, observe) => readUnitActivity(kind, read, registrationOf, observe) };
 }
 
 function latestByUser(rows) {

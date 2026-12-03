@@ -123,7 +123,7 @@
       </div>
     </div>
     <div class="flex items-center gap-3">
-      <span class="demo-badge">{{ operational() ? 'SPAI · Moodle' : 'Datos simulados' }}</span>
+      <span class="demo-badge">{{ realReport() ? 'Moodle institucional' : operational() ? 'SPAI · Moodle' : 'Datos simulados' }}</span>
       @if (nav.vistaCoordinacion) {
         <form method="post" action="/salir"><button type="submit" mat-button>Salir</button></form>
       } @else {
@@ -140,7 +140,7 @@
       }}</span>
     </div>
   </header>
-  @if (!operational()) {
+  @if (!operational() && !realReport()) {
   <div class="context-bar" role="region" aria-label="Contexto del periodo, corte y grupo">
     <span><b>Periodo</b> {{ nav.periodLabel() }}</span
     ><span><b>Corte</b> {{ nav.cutLabel() }} · Cancún</span
@@ -164,12 +164,12 @@
         <p>Vuelve a cargar la página para continuar con los filtros seleccionados.</p>
         <a mat-flat-button [href]="target">Volver a intentar</a>
       </section>
-    } @else if (!operational() && store.result().status === 'loading') {
+    } @else if (!operational() && !realReport() && store.result().status === 'loading') {
       <section class="panel loading" aria-live="polite">
         <p>Cargando datos simulados del corte…</p>
         <mat-progress-bar mode="indeterminate" aria-label="Cargando datos"></mat-progress-bar>
       </section>
-    } @else if (!operational() && store.result().status === 'error') {
+    } @else if (!operational() && !realReport() && store.result().status === 'error') {
       <section class="panel empty" role="alert">
         <h1>No pudimos consultar este corte</h1>
         <p>Error simulado. No se muestran ceros ni se mezclan resultados de otros cortes.</p>
@@ -183,7 +183,7 @@
     }
     <footer class="page-footer">
       <span>TEC PLAYA / Academia</span>
-      <span>{{ operational() ? 'Sistemas · Cruce SPAI–Moodle' : 'Datos ficticios · ' + (nav.vistaCoordinacion ? 'Vista de Coordinación' : 'Demo local') }} · America/Cancun</span>
+      <span>{{ realReport() ? 'Moodle institucional · Unidad 1' : operational() ? 'Sistemas · Cruce SPAI–Moodle' : 'Datos ficticios · ' + (nav.vistaCoordinacion ? 'Vista de Coordinación' : 'Demo local') }} · America/Cancun</span>
     </footer>
   </main>
 </div>

@@ -38,7 +38,7 @@ async function batches(items, fn) {
   }
   return result;
 }
-async function forumCounts(call, forumId, metadata, users) {
+async function forumCounts(call, forumId, metadata, users, observe) {
   const response = await call('mod_forum_get_forum_discussions', {
     forumid: forumId,
     page: -1,
@@ -73,9 +73,10 @@ async function forumCounts(call, forumId, metadata, users) {
       interventions++;
     }
   });
+  observe?.(participants);
   return { participants: participants.size, interventions };
 }
-async function quizCounts(call, quizid, users) {
+async function quizCounts(call, quizid, users, observe) {
   const states = { inprogress: 0, finished: 0, overdue: 0, abandoned: 0 };
   const people = new Set(),
     attempts = new Set();
@@ -95,11 +96,13 @@ async function quizCounts(call, quizid, users) {
       states[a.state]++;
     }
   });
+  observe?.(people);
   return { started: people.size, attempts: attempts.size, ...states };
 }
-function gradeSummary(blocks, users, spec, instance, itemnumber) {
+function gradeSummary(blocks, users, spec, instance, itemnumber, observe) {
   const seen = new Set(),
     values = [];
+  const gradedUsers = [];
   let maximum,
     scaled = false;
   for (const block of blocks) {
@@ -128,10 +131,12 @@ function gradeSummary(blocks, users, spec, instance, itemnumber) {
     if (i.graderaw !== null) {
       if (!Number.isFinite(i.graderaw)) throw incomplete();
       values.push(i.graderaw);
+      gradedUsers.push(block.userid);
     }
     seen.add(block.userid);
   }
   if (!users.size || seen.size !== users.size) throw incomplete();
+  if (itemnumber === (spec.mod === 'forum' ? 1 : 0)) observe?.(gradedUsers);
   return {
     itemnumber,
     count: values.length,
@@ -140,7 +145,7 @@ function gradeSummary(blocks, users, spec, instance, itemnumber) {
   };
 }
 
-export async function readUnitActivity(kind, read, registrationOf) {
+export async function readUnitActivity(kind, read, registrationOf, observe) {
   const spec = activities[kind];
   if (!Object.hasOwn(activities, kind)) throw Error('Actividad no disponible');
   const issues = new Set();
@@ -222,14 +227,14 @@ export async function readUnitActivity(kind, read, registrationOf) {
         : 'Intentos de los estudiantes identificados',
       () =>
         kind === 'foro'
-          ? forumCounts(call, instance, metadata, users)
-          : quizCounts(call, instance, users),
+          ? forumCounts(call, instance, metadata, users, observe)
+          : quizCounts(call, instance, users, observe),
     );
     for (const number of new Set(
       items.map((i) => i.itemnumber).filter((n) => n === 0 || (kind === 'foro' && n === 1)),
     )) {
       const summary = await optional('Cobertura de las notas del libro', () =>
-        gradeSummary(book, users, spec, instance, number),
+        gradeSummary(book, users, spec, instance, number, observe),
       );
       if (summary) grades.push(summary);
     }
@@ -249,6 +254,7 @@ export async function readUnitActivity(kind, read, registrationOf) {
       const values = results.filter((r) => r.hasgrade).map((r) => r.grade);
       // La ausencia de una nota en esta operación también puede reflejar su visibilidad.
       if (!values.length) throw incomplete();
+      observe?.([...users].filter((_, index) => results[index].hasgrade));
       return {
         itemnumber: 0,
         source: 'quiz',

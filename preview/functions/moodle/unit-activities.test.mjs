@@ -141,3 +141,14 @@ test('si el libro omite el examen, compara la calificación final que el examen 
   ]);
   assert.equal(data.counts.finished, 1);
 });
+
+test('las identidades de participación y notas se reúnen solo dentro del servidor', async () => {
+  const people = new Set();
+  const unit = await fixture().unitActivity('foro', ids => {
+    for (const id of ids) people.add(id);
+  });
+  assert.ok(people.has(10));
+  assert.ok(!people.has(8));
+  assert.equal(unit.counts.interventions, 3);
+  assert.equal(Object.hasOwn(unit,'people'), false);
+});

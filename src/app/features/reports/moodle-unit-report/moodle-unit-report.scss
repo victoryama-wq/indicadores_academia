@@ -1,0 +1,68 @@
+.real {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+h2,
+h3,
+h4 {
+  font-weight: 650;
+  margin: 0.65rem 0;
+}
+h2 {
+  font-size: 1.4rem;
+}
+h3 {
+  font-size: 1.15rem;
+}
+p {
+  margin: 0.4rem 0;
+}
+.controls,
+.activities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  align-items: end;
+}
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+select,
+input {
+  border: 1px solid #8493a6;
+  border-radius: 0.4rem;
+  padding: 0.5rem;
+  max-width: 100%;
+}
+.activities {
+  align-items: stretch;
+}
+article {
+  flex: 1 1 14rem;
+  border: 1px solid #ccd6e4;
+  border-radius: 0.6rem;
+  padding: 1rem;
+}
+article button {
+  margin-top: 0.5rem;
+}
+.detail {
+  background: #f2f6fc;
+  border-left: 0.25rem solid #24548a;
+  border-radius: 0.35rem;
+  padding: 1rem;
+}
+dl div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  max-width: 26rem;
+}
+dd {
+  font-weight: 650;
+}
+.scope {
+  margin-top: 1rem;
+}

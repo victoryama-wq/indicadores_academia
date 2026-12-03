@@ -7,6 +7,7 @@ import {
   DestroyRef,
   ElementRef,
 } from '@angular/core';
+import { MoodleUnitReport } from '../moodle-unit-report/moodle-unit-report';
 import { TaskTracking } from '../task-tracking/task-tracking';
 import { PopulationView } from '../../../shared/population-view';
 import { NgTemplateOutlet, DatePipe } from '@angular/common';
@@ -44,6 +45,7 @@ import { CalendarScheduleView } from '../../../shared/calendar-schedule-view/cal
 @Component({
   selector: 'app-reports',
   imports: [
+    MoodleUnitReport,
     TaskTracking,
     UiIcon,
     NgTemplateOutlet,
@@ -63,6 +65,7 @@ import { CalendarScheduleView } from '../../../shared/calendar-schedule-view/cal
 export class Reports {
   readonly localDemo = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
   readonly nav = inject(NavigationContext);
+  readonly real = computed(() => this.nav.vistaCoordinacion && this.nav.params()['fuente'] === 'moodle');
   readonly inputs = inject(CycleInputStore);
   readonly population = computed(() => this.inputs.population(this.nav.context().periodo));
   readonly labels = TYPE_LABELS;
@@ -206,7 +209,7 @@ export class Reports {
     );
     afterRenderEffect(() => {
       const p = this.nav.params();
-      if (this.inputs.status() !== 'ready') return;
+      if (this.real() || this.inputs.status() !== 'ready') return;
       const selected = this.selection();
       if (
         selected?.item &&
