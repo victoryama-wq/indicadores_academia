@@ -4,11 +4,11 @@
 
 ### Reportes · lectura local del servicio real del 3 de diciembre de 2026
 
-El lector del PR consultó el curso 4377 a las **13:28:28 de Cancún**. Las tres actividades terminaron sin avisos. Los conteos coinciden con los informes cotejados el 1 de diciembre, que se conservan abajo. Esta lectura se ejecutó desde el equipo de Sistemas. La prueba del recorrido de la nueva pantalla utiliza identidades ficticias.
+El lector del PR consultó el curso 4377 a las **13:28:28 de Cancún**. Las tres actividades terminaron sin avisos. Los conteos coinciden con los informes cotejados el 1 de diciembre, que se conservan abajo. Esta lectura se ejecutó desde el equipo de Sistemas. A las **13:39:50 de Cancún**, Edge abrió la compilación privada local con sesión simulada de Sistemas y conexión real a Moodle. La pantalla reprodujo los conteos del lector en los tres detalles y devolvió el foco al botón de origen. El E2E de CI utiliza exclusivamente datos ficticios.
 
 | Filtro | Evidencia del curso 4377, Unidad 1 |
 | --- | --- |
-| Todos en mi ámbito | 1 curso, 3 actividades, 20 estudiantes distintos con evidencia y 40 de 60 pares estudiante–actividad calificados. |
+| Todos en mi ámbito | 1 curso, 3 actividades, 20 estudiantes distintos con evidencia, 40 calificadas, 20 pendientes y 67 % (40 de 60 pares estudiante–actividad acreditados). |
 | Tarea | 0 entregas calificadas y 20 pendientes. Avance de calificación de 0 %. |
 | Foro | 19 participantes distintos, 40 intervenciones y 20 notas globales. |
 | Examen | 20 estudiantes, 20 intentos finalizados, 0 en curso y 20 notas finales. |

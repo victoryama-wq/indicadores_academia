@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   Injectable,
+  linkedSignal,
   OnInit,
   signal,
 } from '@angular/core';
@@ -17,6 +18,7 @@ type Kind = 'tarea' | 'foro' | 'examen';
 interface Summary {
   students: number | null;
   graded: number | null;
+  pending: number | null;
   determined: number | null;
 }
 interface Activity {
@@ -92,6 +94,7 @@ export class MoodleUnitReport implements OnInit {
   readonly formatGrade = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
   readonly type = computed(() => this.params().get('tipoReal') ?? 'todos');
   readonly date = computed(() => this.params().get('fechaReal') ?? '');
+  readonly draftDate = linkedSignal(this.date);
   readonly reading = computed(() => {
     const data = this.store.latest();
     const cut = this.params().get('lectura');
@@ -118,9 +121,7 @@ export class MoodleUnitReport implements OnInit {
   percentage(summary: Summary) {
     return summary.determined && summary.graded !== null
       ? Math.round((100 * summary.graded) / summary.determined) + ' %'
-      : summary.determined === 0
-        ? 'Sin pares acreditados'
-        : 'Por confirmar';
+      : 'Por confirmar';
   }
   constructor() {
     let last: Kind | undefined;
@@ -149,6 +150,7 @@ export class MoodleUnitReport implements OnInit {
     void this.change({ detalleReal: kind, lectura: this.reading()!.readAt });
   }
   async refresh() {
+    this.draftDate.set('');
     await this.change({ fechaReal: null, lectura: null, detalleReal: null });
     await this.store.refresh();
   }

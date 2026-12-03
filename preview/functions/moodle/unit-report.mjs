@@ -34,7 +34,7 @@ async function activity(reader, kind) {
       gradeScale = { mean: grade.mean, maximum: grade.maximum };
     graded = grade?.count ?? (forum && data.grading?.whole === false ? 0 : null);
     // Un intento o una publicación sin nota no acredita una entrega pendiente de calificar.
-    pending = 0;
+    pending = null;
     complete = data.counts !== null && graded !== null;
     readAt = data.readAt;
     issues = data.issues;
@@ -76,10 +76,21 @@ export async function readUnitReport(reader) {
   );
   function summary(selected) {
     const people = new Set(selected.flatMap((r) => [...r.people]));
-    const known = selected.every((r) => r.graded !== null && r.pending !== null);
-    const graded = known ? selected.reduce((n, r) => n + r.graded, 0) : null;
-    const determined = known ? graded + selected.reduce((n, r) => n + r.pending, 0) : null;
-    return { students: selected.every((r) => r.complete) ? people.size : null, graded, determined };
+    const graded = selected.every((r) => r.graded !== null)
+      ? selected.reduce((n, r) => n + r.graded, 0)
+      : null;
+    // Solo la tarea acredita el estado pendiente. Las notas de foro y examen
+    // aportan al avance, aun cuando sus lectores no acrediten pendientes.
+    const task = selected.find((r) => r.kind === 'tarea');
+    const pending = task?.pending ?? null;
+    const determined =
+      graded !== null && (!task || pending !== null) ? graded + (pending ?? 0) : null;
+    return {
+      students: selected.every((r) => r.complete) ? people.size : null,
+      graded,
+      pending,
+      determined,
+    };
   }
   return {
     courseId: 4377,

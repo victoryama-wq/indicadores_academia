@@ -118,7 +118,9 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await page.getByRole('link', {name:'Moodle real · Unidad 1'}).click();
             const panel = page.getByRole('region', {name:'Reporte de Moodle'});
             await expect(panel).toContainText('1 curso y 3 actividades');
-            await expect(panel).toContainText('Estudiantes distintos con evidencia: 20');
+            const cards = panel.locator('dl[aria-label="Indicadores del corte"]');
+            await expect(cards.locator('dt')).toHaveText(['Estudiantes únicos', 'Entregas calificadas', 'Entregas pendientes', 'Avance de calificación']);
+            await expect(cards.locator('dd')).toHaveText(['20','40','20','67 %']);
             await expect(panel).toContainText('40 de 60 pares');
             await expect(page.getByText('Docente Demo E', {exact:true})).toHaveCount(0);
             const cut = await panel.locator('time').getAttribute('datetime');
@@ -129,7 +131,8 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             ]) {
               const filter = panel.getByLabel('Tipo de actividad');
               await filter.selectOption(type);
-              if (type === 'tarea') await expect(panel).toContainText('0 de 20 pares');
+              if (type === 'tarea') await expect(cards.locator('dd')).toHaveText(['20','0','20','0 %']);
+              else await expect(cards.locator('dd').nth(2)).toHaveText('Por confirmar');
               const opener = panel.getByRole('button',{name:'Ver detalle de ' + title});
               await opener.click();
               const detail = panel.getByRole('region',{name:'Detalle de la actividad · ' + title});
@@ -142,9 +145,27 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               await expect(filter).toHaveValue(type);
               await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             }
-            await panel.getByLabel('Consultar corte por fecha').fill('2020-01-01');
+            const date = panel.getByLabel('Consultar corte por fecha');
+            let liveReads = 0;
+            page.on('request', request => {
+              if (new URL(request.url()).pathname === '/api/sistemas/reporte-unidad-1') liveReads++;
+            });
+            await date.fill('2020-01-01');
+            await panel.getByRole('button',{name:'Consultar el corte seleccionado'}).click();
             await expect(panel).toContainText('Sin datos para este corte');
             await expect(panel.locator('article')).toHaveCount(0);
+            await expect(date).toHaveValue('2020-01-01');
+            await expect(page).toHaveURL(/fechaReal=2020-01-01/);
+            await page.reload();
+            await expect(date).toHaveValue('2020-01-01');
+            await expect(panel).toContainText('Sin datos para este corte');
+            assert.equal(liveReads, 0);
+            await panel.getByRole('button',{name:'Ver la lectura actual'}).click();
+            await expect(cards.locator('dd')).toHaveCount(4);
+            await expect(date).toHaveValue('');
+            await expect(panel.getByLabel('Tipo de actividad')).toHaveValue('examen');
+            await expect(page).not.toHaveURL(/fechaReal=/);
+            assert.equal(liveReads, 1);
             await page.getByRole('link',{name:'Datos simulados',exact:true}).click();
             await expect(panel).toHaveCount(0);
           });
