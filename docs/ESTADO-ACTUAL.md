@@ -1,6 +1,19 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Reportes con Moodle real en revisión.** El [PR de integración de Reportes](https://github.com/victoryama-wq/indicadores_academia/pull/25) parte de `26e6fe0`. Sistemas puede revisar el recorrido **Reportes → Moodle real · Unidad 1 → Ver detalle → Volver al resumen**. La siguiente acción es revisar el PR y su CI. La versión publicada sigue ofreciendo las tres actividades en el [piloto privado](https://indicadores-academia.web.app/piloto-moodle).
+**Punto de reanudación · Reportes con Moodle real de Unidad 1 publicado y validado en producción.** Se comprobó el recorrido con la sesión institucional de Sistemas en [Reportes](https://indicadores-academia.web.app/reportes?fuente=moodle). El hito técnico queda cerrado. Sistemas y Escolares mantienen pendiente la conciliación de destinatarios del grupo 27-1 LAF 11 01a para calcular «Sin entrega».
+
+### Comprobación en producción · 3 de diciembre de 2026
+
+El [PR #25](https://github.com/victoryama-wq/indicadores_academia/pull/25) se integró con el SHA `a0709bd675829fed8e4547b8e8eb4f2abaace7b6`. Validación Angular y E2E Edge aprobaron en el [PR](https://github.com/victoryama-wq/indicadores_academia/actions/runs/47179721653) y en el [merge en main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/47180938527). La actualización de la función quedó registrada a las **14:15:19 de Cancún**. La revisión `vistaacademia-00008-piz` recibió el 100 % del tráfico en sustitución de `vistaacademia-00007-moq`. Hosting conservó la versión `0032213de1070cee`.
+
+En Brave, el reporte del curso 4377 mostró el corte **14:21:07 de Cancún**. Se verificaron las cuatro tarjetas en la misma lectura.
+
+| Selección | Estudiantes únicos | Entregas calificadas | Entregas pendientes | Avance |
+| --- | ---: | ---: | ---: | ---: |
+| Todas las actividades (tarea, foro y examen) | 20 | 40 | 20 | 67 % (40 de 60 pares) |
+| Tarea | 20 | 0 | 20 | 0 % (0 de 20 pares) |
+
+Al abrir **Ver detalle de Actividad Integradora**, la pantalla mostró la tarea 21491 y el foco pasó al encabezado del detalle. **Volver al resumen** devolvió el foco al botón de origen. Se observaron de nuevo el filtro Tarea, las cuatro cifras y el corte de las 14:21:07. El foro mostró 19 participantes, 40 intervenciones y 20 notas globales. El examen mostró 20 estudiantes, 20 intentos finalizados, 0 en curso y 20 notas finales.
 
 ### Reportes · lectura local del servicio real del 3 de diciembre de 2026
 
