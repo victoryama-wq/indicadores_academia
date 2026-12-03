@@ -55,7 +55,12 @@ async function activity(reader, kind) {
   return { kind, readAt, instance, gradeScale, metrics, graded, pending, people, complete, issues };
 }
 
-export async function readUnitReport(reader) {
+export async function readUnitReport(reader, readOffering) {
+  const courseId = 4377;
+  // El cruce puede faltar mientras Moodle sigue proporcionando cifras del curso.
+  const offering = Promise.resolve()
+    .then(() => readOffering?.(courseId) ?? null)
+    .catch(() => null);
   const rows = await Promise.all(
     kinds.map(async (kind) => {
       try {
@@ -93,7 +98,8 @@ export async function readUnitReport(reader) {
     };
   }
   return {
-    courseId: 4377,
+    courseId,
+    offering: await offering,
     readAt: new Date().toISOString(),
     summary: summary(rows),
     activities: rows.map((r) => ({

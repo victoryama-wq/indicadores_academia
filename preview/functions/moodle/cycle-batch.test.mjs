@@ -84,6 +84,9 @@ test(
     const first = await store.state('p01');
     assert.equal(first.result.serial, 1);
     assert.equal(first.result.exceptions.length, 4);
+    assert.deepEqual(await store.offering('p01',50),{program:'Demo', groups:['27-1 DEMO A','27-1 DEMO B'], version:1});
+    assert.equal(await store.offering('p02',50),null);
+    assert.equal(await store.offering('p01',61),null);
     const version = first.version;
     await run({ revision: 1, rows, sourceHash });
     const again = await firestoreBatchStore(db).state('p01');
@@ -104,6 +107,7 @@ test(
       { status: 503 },
     );
     const failed = await store.state('p01');
+    assert.equal((await store.offering('p01',50)).version,1);
     assert.equal(failed.status, 'incomplete');
     assert.deepEqual(failed.result, again.result);
     assert.equal(failed.versions.length, 2);
@@ -114,6 +118,7 @@ test(
     );
     await assert.rejects(run({ revision: 4, version }), { status: 409 });
     const final = await store.state('p01');
+    assert.equal((await store.offering('p01',50)).version,2);
     assert.equal(final.version, failed.version);
     assert.equal(final.result.serial, 2);
     assert.equal(final.result.counts.linked, 1);

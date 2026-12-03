@@ -42,3 +42,11 @@ test('la falta de lectura no se convierte en cero ni borra los indicadores compr
   assert.deepEqual(report.activities[0].metrics, []);
   assert.equal(report.activities[1].summary.graded, 20);
 });
+
+test('un cruce ilegible conserva la lectura del curso sin atribuirla a una carrera o grupo', async () => {
+  const result = await readUnitReport(reportFixture(), async () => {
+    throw Error('no disponible');
+  });
+  assert.equal(result.offering, null);
+  assert.equal(result.summary.students, 20);
+});

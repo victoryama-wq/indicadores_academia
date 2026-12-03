@@ -1,6 +1,10 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Reportes con Moodle real de Unidad 1 publicado y validado en producción.** Se comprobó el recorrido con la sesión institucional de Sistemas en [Reportes](https://indicadores-academia.web.app/reportes?fuente=moodle). El hito técnico queda cerrado. Sistemas y Escolares mantienen pendiente la conciliación de destinatarios del grupo 27-1 LAF 11 01a para calcular «Sin entrega».
+**Punto de reanudación · Panel de alcance de Moodle real en revisión.** El [PR del panel de Reportes](https://github.com/victoryama-wq/indicadores_academia/pull/27) incorpora Alcance del reporte y Más filtros en la vista privada. Sistemas puede revisar los recorridos de ámbito completo, Tarea y grupo sin cobertura. La versión publicada sigue siendo la del PR #25.
+
+### Cotejo del panel en la copia local · 3 de diciembre de 2026
+
+Edge abrió la compilación privada local con sesión simulada de Sistemas y conexión real de solo lectura al curso 4377. Al corte **16:16:45 de Cancún**, Todos en mi ámbito mostró **20 / 40 / 20 / 67 %** y Tarea mostró **20 / 0 / 20 / 0 %** (estudiantes únicos, calificadas, pendientes y avance). La versión 1 del cruce en Firestore identificó LAF como carrera de la impartición. Tanto en el ámbito completo como en Tarea, Volver desde la actividad 21491 conservó el filtro, el corte y el foco. El grupo SPAI 27-1 LAF 11 01a mostró «Sin cobertura para esta selección», sin tarjetas ni detalle académico. La conciliación de «Sin entrega» sigue a cargo de Sistemas y Escolares. Las pruebas de CI usan datos ficticios. La siguiente acción es revisar el PR.
 
 ### Comprobación en producción · 3 de diciembre de 2026
 

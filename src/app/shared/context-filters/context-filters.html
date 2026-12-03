@@ -25,28 +25,36 @@
         Más filtros
       </button>
       <div id="advanced-fields" [hidden]="!nav.reportMoreOpen()">
-        @if (nav.params()['reporte'] === 'estudiantes') {
+        @if (!sourceFields() && nav.params()['reporte'] === 'estudiantes') {
           <p>«Estudiantes con tarea calificada» incluye únicamente actividades de tipo Tarea.</p>
         }
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 mt-3">
           @for (field of advanced(); track field.key) {
             <ng-container *ngTemplateOutlet="filter; context: { $implicit: field }" />
           }
-          <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic"
-            ><mat-label>Entregas extemporáneas</mat-label>
-            <mat-select
-              [value]="nav.params()['extemporaneas'] || 'todas'"
-              (selectionChange)="nav.update({ extemporaneas: $event.value })"
+          @if (!sourceFields()) {
+            <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic"
+              ><mat-label>Entregas extemporáneas</mat-label>
+              <mat-select
+                [value]="nav.params()['extemporaneas'] || 'todas'"
+                (selectionChange)="nav.update({ extemporaneas: $event.value })"
+              >
+                <mat-option value="todas">Todas las clasificaciones</mat-option>
+                @for (o of classifications; track o[0]) {
+                  <mat-option [value]="o[0]">{{ o[1] }}</mat-option>
+                }
+              </mat-select></mat-form-field
             >
-              <mat-option value="todas">Todas las clasificaciones</mat-option>
-              @for (o of classifications; track o[0]) {
-                <mat-option [value]="o[0]">{{ o[1] }}</mat-option>
-              }
-            </mat-select></mat-form-field
-          >
+          }
         </div>
       </div>
-      <button mat-button type="button" (click)="nav.resetFilters()">Restablecer filtros</button>
+      <button
+        mat-button
+        type="button"
+        (click)="sourceFields() ? sourceReset.emit() : nav.resetFilters()"
+      >
+        Restablecer filtros
+      </button>
     </mat-expansion-panel>
     <div class="flex flex-wrap gap-2" aria-label="Filtros activos">
       @for (label of active(); track label) {
@@ -55,14 +63,23 @@
     </div>
   </section>
   <ng-template #filter let-field>
-    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic"
-      ><mat-label>{{ field.label }}</mat-label>
-      <mat-select [value]="field.value" (selectionChange)="change(field.key, $event.value)">
-        @for (o of field.options; track o.value) {
-          <mat-option [value]="o.value">{{ o.label }}</mat-option>
-        }
-      </mat-select></mat-form-field
-    >
+    @if (field.key === 'corte' && cutControl()) {
+      <ng-container [ngTemplateOutlet]="cutControl()!" />
+    } @else if (sourceFields() && field.options.length === 1) {
+      <div class="grid content-start gap-1 p-2">
+        <span class="text-sm">{{ field.label }}</span>
+        <strong>{{ field.options[0].label }}</strong>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic"
+        ><mat-label>{{ field.label }}</mat-label>
+        <mat-select [value]="field.value" (selectionChange)="change(field.key, $event.value)">
+          @for (o of field.options; track o.value) {
+            <mat-option [value]="o.value">{{ o.label }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      >
+    }
   </ng-template>
 } @else {
   <mat-expansion-panel class="filter-panel" [expanded]="desktop">

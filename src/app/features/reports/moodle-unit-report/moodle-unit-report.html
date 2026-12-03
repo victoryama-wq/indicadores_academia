@@ -1,38 +1,39 @@
 <section class="panel real" aria-label="Reporte de Moodle">
   <span class="eyebrow">Moodle institucional · Unidad 1</span>
   <h2>Fundamentos de Administración y Gestión 27-1</h2>
-  <p>Todos en mi ámbito · Curso 4377 · Cobertura prevista: 1 curso y 3 actividades.</p>
-  <div class="controls">
-    <label
-      >Tipo de actividad
-      <select #kind [value]="type()" (change)="change({ tipoReal: kind.value, detalleReal: null })">
-        <option value="todos">Todas las actividades</option>
-        <option value="tarea">Tarea</option>
-        <option value="foro">Foro</option>
-        <option value="examen">Examen</option>
-      </select>
-    </label>
-    <label
-      >Consultar corte por fecha (Cancún)
-      <input
-        #dateField
-        type="date"
-        [value]="draftDate()"
-        (input)="draftDate.set(dateField.value)"
-      />
-    </label>
-    <button
-      mat-stroked-button
-      type="button"
-      [disabled]="!draftDate() || store.busy()"
-      (click)="change({ fechaReal: draftDate(), lectura: null, detalleReal: null })"
-    >
-      Consultar el corte seleccionado
-    </button>
-    <button mat-stroked-button type="button" (click)="refresh()" [disabled]="store.busy()">
-      Ver la lectura actual
-    </button>
-  </div>
+  <app-context-filters
+    [reportMode]="true"
+    [sourceFields]="scope().fields"
+    (sourceChange)="changeScope($event)"
+    (sourceReset)="resetScope()"
+  >
+    <ng-template #cutControl>
+      <div class="controls">
+        <label
+          >Consultar corte por fecha (Cancún)
+          <input
+            #dateField
+            type="date"
+            [value]="draftDate()"
+            (input)="draftDate.set(dateField.value)"
+          />
+        </label>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="!draftDate() || store.busy()"
+          (click)="
+            change({ fechaReal: draftDate(), corte: null, lectura: null, detalleReal: null })
+          "
+        >
+          Consultar el corte seleccionado
+        </button>
+        <button mat-stroked-button type="button" (click)="refresh()" [disabled]="store.busy()">
+          Ver la lectura actual
+        </button>
+      </div>
+    </ng-template>
+  </app-context-filters>
   @if (store.busy()) {
     <p role="status">Consultando las tres actividades en Moodle…</p>
   } @else if (store.failure() && !date()) {
@@ -41,109 +42,133 @@
     <p>
       Corte de lectura: <time [attr.datetime]="data.readAt">{{ time(data.readAt) }}</time> · Cancún
     </p>
-    <h3>Resumen del reporte</h3>
-    @if (summary(); as totals) {
+    @if (data.offering; as offering) {
       <p>
-        {{ rows().length }}
-        {{ rows().length === 1 ? 'actividad seleccionada' : 'actividades seleccionadas' }}
+        Impartición según SPAI · versión {{ offering.version }} · Carrera {{ offering.program }}.
       </p>
-      <dl class="summary-cards" aria-label="Indicadores del corte">
-        <div>
-          <dt>Estudiantes únicos</dt>
-          <dd>{{ totals.students ?? 'Por confirmar' }}</dd>
-        </div>
-        <div>
-          <dt>Entregas calificadas</dt>
-          <dd>{{ totals.graded ?? 'Por confirmar' }}</dd>
-        </div>
-        <div>
-          <dt>Entregas pendientes</dt>
-          <dd>{{ totals.pending ?? 'Por confirmar' }}</dd>
-        </div>
-        <div>
-          <dt>Avance de calificación</dt>
-          <dd>{{ percentage(totals) }}</dd>
-        </div>
-      </dl>
-      @if (totals.determined !== null) {
-        <p>
-          {{ totals.graded }} de {{ totals.determined }} pares estudiante–actividad acreditados.
-        </p>
-      }
-      <p>
-        Los estudiantes se cuentan una vez aunque participen o tengan nota en varias actividades.
-      </p>
-      <p>
-        La tarea aporta entregas calificadas o pendientes. El foro aporta notas globales y el
-        examen, notas finales.
-      </p>
+    } @else {
+      <p>Vínculo de la impartición con SPAI por confirmar.</p>
     }
-    <div class="activities">
+    @if (!rows().length || !evidenceCount()) {
+      <p role="status">Sin cobertura para esta selección</p>
       @for (row of rows(); track row.kind) {
-        <article>
-          <h4>{{ titles[row.kind] }}</h4>
-          @for (m of row.metrics; track m.label) {
-            <p>
-              {{ m.label }}: <strong>{{ m.value ?? 'Por confirmar' }}</strong>
-            </p>
-          }
-          @if (!row.metrics.length) {
-            <p>Lectura pendiente</p>
-          }
-          <button
-            mat-stroked-button
-            type="button"
-            [id]="'abrir-' + row.kind"
-            (click)="open(row.kind)"
-            [attr.aria-expanded]="detail()?.kind === row.kind"
-          >
-            Ver detalle de {{ titles[row.kind] }}
-          </button>
-        </article>
-      } @empty {
-        <p>Sin actividades para este filtro.</p>
-      }
-    </div>
-    @if (detail(); as item) {
-      <section class="detail" aria-labelledby="detalle-real">
-        <h3 id="detalle-real" tabindex="-1">Detalle de la actividad · {{ titles[item.kind] }}</h3>
-        <p>
-          Curso 4377 · Unidad 1
-          @if (item.readAt) {
-            · Lectura del {{ time(item.readAt) }} · Cancún
-          }
-        </p>
-        @if (item.instance) {
-          <p>ID de actividad en Moodle: {{ item.instance }}</p>
+        @for (issue of row.issues; track issue) {
+          <p>{{ titles[row.kind] }} · {{ issue }}</p>
         }
+      }
+    } @else {
+      <p>
+        Todos en mi ámbito · Curso {{ data.courseId }} · Cobertura: 1 curso y {{ rows().length }}
+        {{ rows().length === 1 ? 'actividad' : 'actividades' }}. Actividades con evidencia:
+        {{ evidenceCount() }} de {{ rows().length }}.
+      </p>
+      <h3>Resumen del reporte</h3>
+      @if (summary(); as totals) {
         <p>
-          Estudiantes distintos con evidencia en esta actividad:
-          {{ item.summary.students ?? 'Por confirmar' }}.
+          {{ rows().length }}
+          {{ rows().length === 1 ? 'actividad seleccionada' : 'actividades seleccionadas' }}
         </p>
-        @if (item.gradeScale; as scale) {
+        <dl class="summary-cards" aria-label="Indicadores del corte">
+          <div>
+            <dt>Estudiantes únicos</dt>
+            <dd>{{ totals.students ?? 'Por confirmar' }}</dd>
+          </div>
+          <div>
+            <dt>Entregas calificadas</dt>
+            <dd>{{ totals.graded ?? 'Por confirmar' }}</dd>
+          </div>
+          <div>
+            <dt>Entregas pendientes</dt>
+            <dd>{{ totals.pending ?? 'Por confirmar' }}</dd>
+          </div>
+          <div>
+            <dt>Avance de calificación</dt>
+            <dd>{{ percentage(totals) }}</dd>
+          </div>
+        </dl>
+        @if (totals.determined !== null) {
           <p>
-            Promedio de las notas registradas: {{ formatGrade.format(scale.mean) }} /
-            {{ scale.maximum }}.
+            {{ totals.graded }} de {{ totals.determined }} pares estudiante–actividad acreditados.
           </p>
         }
-        <dl>
-          @for (m of item.metrics; track m.label) {
-            <div>
-              <dt>{{ m.label }}</dt>
-              <dd>{{ m.value ?? 'Por confirmar' }}</dd>
-            </div>
-          }
-        </dl>
-        @for (issue of item.issues; track issue) {
-          <p>Por verificar: {{ issue }}</p>
+        <p>
+          Los estudiantes se cuentan una vez aunque participen o tengan nota en varias actividades.
+        </p>
+        <p>
+          La tarea aporta entregas calificadas o pendientes. El foro aporta notas globales y el
+          examen, notas finales.
+        </p>
+      }
+      <div class="activities">
+        @for (row of rows(); track row.kind) {
+          <article>
+            <h4>{{ titles[row.kind] }}</h4>
+            @for (m of row.metrics; track m.label) {
+              <p>
+                {{ m.label }}: <strong>{{ m.value ?? 'Por confirmar' }}</strong>
+              </p>
+            }
+            @if (!row.metrics.length) {
+              <p>Lectura pendiente</p>
+            }
+            <button
+              mat-stroked-button
+              type="button"
+              [id]="'abrir-' + row.kind"
+              (click)="open(row.kind)"
+              [attr.aria-expanded]="detail()?.kind === row.kind"
+            >
+              Ver detalle de {{ titles[row.kind] }}
+            </button>
+          </article>
         }
-        <button mat-stroked-button type="button" (click)="change({ detalleReal: null })">
-          Volver al resumen
-        </button>
-      </section>
+      </div>
+      @if (detail(); as item) {
+        <section class="detail" aria-labelledby="detalle-real">
+          <h3 id="detalle-real" tabindex="-1">Detalle de la actividad · {{ titles[item.kind] }}</h3>
+          <p>
+            Curso {{ data.courseId }} · Unidad 1 · Corte del reporte:
+            <time [attr.datetime]="data.readAt">{{ time(data.readAt) }}</time> · Cancún
+          </p>
+          <p>
+            @if (item.readAt) {
+              Lectura de la actividad: {{ time(item.readAt) }} · Cancún
+            }
+          </p>
+          @if (item.instance) {
+            <p>ID de actividad en Moodle: {{ item.instance }}</p>
+          }
+          <p>
+            Estudiantes distintos con evidencia en esta actividad:
+            {{ item.summary.students ?? 'Por confirmar' }}.
+          </p>
+          @if (item.gradeScale; as scale) {
+            <p>
+              Promedio de las notas registradas: {{ formatGrade.format(scale.mean) }} /
+              {{ scale.maximum }}.
+            </p>
+          }
+          <dl>
+            @for (m of item.metrics; track m.label) {
+              <div>
+                <dt>{{ m.label }}</dt>
+                <dd>{{ m.value ?? 'Por confirmar' }}</dd>
+              </div>
+            }
+          </dl>
+          @for (issue of item.issues; track issue) {
+            <p>Por verificar: {{ issue }}</p>
+          }
+          <button mat-stroked-button type="button" (click)="change({ detalleReal: null })">
+            Volver al resumen
+          </button>
+        </section>
+      }
     }
   } @else {
-    <p role="status">Sin datos para este corte</p>
+    <p role="status">
+      {{ scope().covered ? 'Sin datos para este corte' : 'Sin cobertura para esta selección' }}
+    </p>
   }
   <p class="scope">
     «Sin entrega» del grupo 27-1 LAF 11 01a sigue pendiente de conciliación con Escolares.

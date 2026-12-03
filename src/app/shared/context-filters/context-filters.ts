@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  TemplateRef,
+  contentChild,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,6 +17,13 @@ import { NavigationContext } from '../../core/navigation-context';
 import { QueryStore } from '../../core/query-store';
 import { AcademicCatalog, QueryContext } from '../../core/models';
 import { CYCLES, LATE_LABELS, MODALITIES, TYPE_LABELS } from '../../core/reporting/report-models';
+export interface ReportFilterField {
+  key: keyof QueryContext | 'extemporaneas';
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+}
+
 @Component({
   selector: 'app-context-filters',
   imports: [NgTemplateOutlet, MatExpansionModule, MatFormFieldModule, MatSelectModule, MatButton],
@@ -15,6 +31,10 @@ import { CYCLES, LATE_LABELS, MODALITIES, TYPE_LABELS } from '../../core/reporti
   templateUrl: './context-filters.html',
 })
 export class ContextFilters {
+  readonly sourceFields = input<ReportFilterField[] | null>(null);
+  readonly sourceChange = output<{ key: ReportFilterField['key']; value: string }>();
+  readonly sourceReset = output<void>();
+  readonly cutControl = contentChild<TemplateRef<unknown>>('cutControl');
   readonly reportMode = input(false);
   readonly catalog = input<AcademicCatalog | null>(null);
   private readonly optionsCatalog = computed(() => this.catalog() ?? this.store.data()?.catalog);
@@ -153,7 +173,9 @@ export class ContextFilters {
   readonly advanced = computed(() =>
     this.reportFields().filter((f) => !this.primaryKeys.has(f.key)),
   );
-  readonly reportFields = computed(() => {
+  readonly reportFields = computed<ReportFilterField[]>(() => {
+    const supplied = this.sourceFields();
+    if (supplied) return supplied;
     const ctx = this.nav.context();
     const catalog = this.optionsCatalog();
     const groups = (catalog?.groups ?? []).filter(
@@ -181,6 +203,13 @@ export class ContextFilters {
     });
   });
   readonly active = computed(() => {
+    const supplied = this.sourceFields();
+    if (supplied)
+      return supplied
+        .filter((f) => f.options.length > 1 || !['todos', 'todas'].includes(f.value))
+        .map(
+          (f) => f.label + ' · ' + (f.options.find((o) => o.value === f.value)?.label ?? f.value),
+        );
     const ctx = this.nav.context();
     const chosen = this.fields()
       .filter((f) => !['todos', 'todas'].includes(ctx[f.key]))
@@ -192,7 +221,12 @@ export class ContextFilters {
     const late = this.classifications.find(([key]) => key === this.nav.params()['extemporaneas']);
     return late ? [...chosen, late[1]] : chosen;
   });
-  change(key: keyof QueryContext, value: string) {
+  change(key: ReportFilterField['key'], value: string) {
+    if (this.sourceFields()) {
+      this.sourceChange.emit({ key, value });
+      return;
+    }
+    if (key === 'extemporaneas') return;
     const dependent: Partial<QueryContext> = {};
     if (this.reportMode() && ['carrera', 'modalidad', 'grupo', 'docente'].includes(key)) {
       const ctx = { ...this.nav.context(), [key]: value };

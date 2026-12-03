@@ -21,7 +21,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
     auth_time: Math.floor(Date.now() / 1000),
   });
   const gateway = previewGateway({
-    readReport: () => readUnitReport(reportFixture()),
+    readReport: () => readUnitReport(reportFixture(), async () => ({program:'Demo', groups:['27-1 DEMO A'], version:1})),
     readPilot: async () => ({readAt:new Date().toISOString(), calificadas:1, pendientes:3,borradores:0,revisar:0}),
     readUnitActivity: async kind => ({
       readAt:new Date().toISOString(), instance:kind === 'foro' ? 10 : 11, grades:[], issues:[],
@@ -124,27 +124,62 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(panel).toContainText('40 de 60 pares');
             await expect(page.getByText('Docente Demo E', {exact:true})).toHaveCount(0);
             const cut = await panel.locator('time').getAttribute('datetime');
+            const expand = async (name) => {
+              const button = panel.getByRole('button',{name,exact:true});
+              if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
+            };
+            const filters = async () => { await expand('Alcance del reporte'); await expand('Más filtros'); };
+            await filters();
+            const group = panel.getByRole('combobox', {name:'Grupo',exact:true});
+            const filter = panel.getByRole('combobox', {name:'Tipo de actividad',exact:true});
+            const choose = async (control, name) => {
+              await control.click();
+              await page.getByRole('option',{name,exact:true}).click();
+              await expect(page.getByRole('listbox')).toHaveCount(0);
+            };
+            await expect(group).toContainText('Todos en mi ámbito');
+            await expect(panel).toContainText('Impartición según SPAI · versión 1 · Carrera Demo.');
+            await expect(panel).toContainText('Actividades con evidencia: 3 de 3');
+            await expect(panel.getByRole('combobox',{name:'Unidad',exact:true})).toHaveCount(0);
+            const first = panel.getByRole('button',{name:'Ver detalle de Actividad Integradora'});
+            await first.click();
+            await expect(panel.getByRole('region',{name:'Detalle de la actividad · Actividad Integradora'})).toContainText('Entregas pendientes');
+            await panel.getByRole('button',{name:'Volver al resumen'}).click();
+            await expect(first).toBeFocused();
+            await expect(filter).toContainText('Todas las actividades');
+            await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             for (const [type, title, metrics] of [
               ['tarea','Actividad Integradora',['Entregas calificadas','Entregas pendientes']],
               ['foro','Foro de Participación',['Participantes distintos','Intervenciones','Notas globales']],
               ['examen','Examen',['Estudiantes con intentos','Intentos finalizados','Notas finales']],
             ]) {
-              const filter = panel.getByLabel('Tipo de actividad');
-              await filter.selectOption(type);
+              const typeLabel = {tarea:'Tarea',foro:'Foro',examen:'Examen'}[type];
+              await choose(filter, typeLabel);
+              await expect(panel).toContainText('Actividades con evidencia: 1 de 1');
               if (type === 'tarea') await expect(cards.locator('dd')).toHaveText(['20','0','20','0 %']);
               else await expect(cards.locator('dd').nth(2)).toHaveText('Por confirmar');
               const opener = panel.getByRole('button',{name:'Ver detalle de ' + title});
               await opener.click();
               const detail = panel.getByRole('region',{name:'Detalle de la actividad · ' + title});
               await expect(detail.getByRole('heading')).toBeFocused();
+              await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
               const values = type === 'tarea' ? [0,20] : type === 'foro' ? [19,40,20] : [20,20,20];
               for (const [i,label] of metrics.entries())
                 await expect(detail.locator('dl div').filter({has:page.getByText(label,{exact:true})}).locator('dd')).toHaveText(String(values[i]));
               await detail.getByRole('button',{name:'Volver al resumen'}).click();
               await expect(opener).toBeFocused();
-              await expect(filter).toHaveValue(type);
+              await expect(filter).toContainText(typeLabel);
               await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             }
+            await choose(group,'27-1 DEMO A · población por conciliar');
+            await expect(panel).toContainText('Sin cobertura para esta selección');
+            await expect(cards).toHaveCount(0);
+            await expect(panel.locator('article')).toHaveCount(0);
+            await expect(panel.getByRole('button',{name:'Volver al resumen'})).toHaveCount(0);
+            await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
+            await choose(group,'Todos en mi ámbito');
+            await expect(filter).toContainText('Examen');
+            await expect(cards.locator('dd')).toHaveText(['20','20','Por confirmar','100 %']);
             const date = panel.getByLabel('Consultar corte por fecha');
             let liveReads = 0;
             page.on('request', request => {
@@ -157,13 +192,14 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(date).toHaveValue('2020-01-01');
             await expect(page).toHaveURL(/fechaReal=2020-01-01/);
             await page.reload();
+            await filters();
             await expect(date).toHaveValue('2020-01-01');
             await expect(panel).toContainText('Sin datos para este corte');
             assert.equal(liveReads, 0);
             await panel.getByRole('button',{name:'Ver la lectura actual'}).click();
             await expect(cards.locator('dd')).toHaveCount(4);
             await expect(date).toHaveValue('');
-            await expect(panel.getByLabel('Tipo de actividad')).toHaveValue('examen');
+            await expect(filter).toContainText('Examen');
             await expect(page).not.toHaveURL(/fechaReal=/);
             assert.equal(liveReads, 1);
             await page.getByRole('link',{name:'Datos simulados',exact:true}).click();
