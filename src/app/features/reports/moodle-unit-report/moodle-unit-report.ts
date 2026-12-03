@@ -10,6 +10,8 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+import { ContextFilters, ReportFilterField } from '../../../shared/context-filters/context-filters';
+import { OfferingContext, unitScope } from './unit-scope';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -32,6 +34,7 @@ interface Activity {
 }
 interface Reading {
   courseId: number;
+  offering: OfferingContext | null;
   readAt: string;
   activities: Activity[];
   summary: Summary;
@@ -77,7 +80,7 @@ class UnitReading {
 
 @Component({
   selector: 'app-moodle-unit-report',
-  imports: [MatButtonModule],
+  imports: [MatButtonModule, ContextFilters],
   templateUrl: './moodle-unit-report.html',
   styleUrl: './moodle-unit-report.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,8 +95,10 @@ export class MoodleUnitReport implements OnInit {
   });
   readonly titles = titles;
   readonly formatGrade = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
-  readonly type = computed(() => this.params().get('tipoReal') ?? 'todos');
-  readonly date = computed(() => this.params().get('fechaReal') ?? '');
+
+  readonly date = computed(
+    () => this.params().get('fechaReal') ?? this.params().get('corte') ?? '',
+  );
   readonly draftDate = linkedSignal(this.date);
   readonly reading = computed(() => {
     const data = this.store.latest();
@@ -106,13 +111,29 @@ export class MoodleUnitReport implements OnInit {
       return null;
     return data;
   });
-  readonly rows = computed(
-    () =>
-      this.reading()?.activities.filter((a) => this.type() === 'todos' || a.kind === this.type()) ??
-      [],
+  readonly scope = computed(() =>
+    unitScope(
+      this.params(),
+      this.store.latest()?.courseId ?? 4377,
+      this.store.latest()?.activities.map((a) => a.kind) ?? Object.keys(titles),
+      this.date() ||
+        (this.reading() ? this.time(this.reading()!.readAt) + ' · Cancún' : 'Lectura actual'),
+      this.store.latest()?.offering ?? null,
+    ),
+  );
+  readonly rows = computed(() =>
+    this.scope().covered
+      ? (this.reading()?.activities.filter(
+          (a) => this.scope().type === 'todos' || a.kind === this.scope().type,
+        ) ?? [])
+      : [],
   );
   readonly summary = computed(() =>
-    this.type() === 'todos' ? this.reading()?.summary : this.rows()[0]?.summary,
+    this.rows().length
+      ? this.scope().type === 'todos'
+        ? this.reading()?.summary
+        : this.rows()[0].summary
+      : null,
   );
   readonly detail = computed(() =>
     this.rows().find((a) => a.kind === this.params().get('detalleReal')),
@@ -146,12 +167,30 @@ export class MoodleUnitReport implements OnInit {
       scroll: 'manual',
     });
   }
+  changeScope({ key, value }: { key: ReportFilterField['key']; value: string }) {
+    void this.change(
+      key === 'tipo'
+        ? { tipoReal: value, tipo: null, detalleReal: null }
+        : { [key]: value, detalleReal: null },
+    );
+  }
+  resetScope() {
+    const cleared = Object.fromEntries(
+      this.scope()
+        .fields.filter((f) => f.key !== 'corte')
+        .map((f) => [f.key, null]),
+    );
+    void this.change({ ...cleared, tipoReal: null, detalleReal: null });
+  }
+  readonly evidenceCount = computed(
+    () => this.rows().filter((row) => row.metrics.some((m) => m.value !== null)).length,
+  );
   open(kind: Kind) {
     void this.change({ detalleReal: kind, lectura: this.reading()!.readAt });
   }
   async refresh() {
     this.draftDate.set('');
-    await this.change({ fechaReal: null, lectura: null, detalleReal: null });
+    await this.change({ fechaReal: null, corte: null, lectura: null, detalleReal: null });
     await this.store.refresh();
   }
 }

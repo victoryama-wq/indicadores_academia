@@ -1,0 +1,88 @@
+import { ParamMap } from '@angular/router';
+import type { ReportFilterField } from '../../../shared/context-filters/context-filters';
+
+export interface OfferingContext {
+  program: string;
+  groups: string[];
+  version: number;
+}
+type Key = ReportFilterField['key'];
+interface Option {
+  value: string;
+  label: string;
+  uncovered?: boolean;
+}
+const option = (value: string, label: string): Option => ({ value, label });
+
+// Este catálogo describe el alcance del lector de Unidad 1; no contiene catálogos de la demo.
+export function unitScope(
+  params: ParamMap,
+  courseId: number,
+  kinds: string[],
+  cut: string,
+  offering: OfferingContext | null,
+) {
+  const fields: ReportFilterField[] = [];
+  let covered = true;
+  function field(key: Key, label: string, options: Option[], value = params.get(key)) {
+    const selected = value ?? options[0].value;
+    const match = options.find((o) => o.value === selected);
+    if (!match || match.uncovered) covered = false;
+    fields.push({
+      key,
+      label,
+      value: selected,
+      options: match ? options : [...options, option(selected, selected + ' · fuera de cobertura')],
+    });
+    return selected;
+  }
+  field('periodo', 'Ciclo', [option('p01', '27-1')]);
+  field('corte', 'Información al…', [option(cut, cut)], cut);
+  const program = offering?.program;
+  field(
+    'carrera',
+    'Carrera',
+    [
+      program
+        ? option(program, program + ' · carrera de la impartición')
+        : option('todas', 'Sin desglose por carrera'),
+    ],
+    params.get('carrera') === 'todas' ? null : params.get('carrera'),
+  );
+  field('modalidad', 'Modalidad', [option('todas', 'Sin desglose por modalidad')]);
+  field('grupo', 'Grupo', [
+    option('todos', 'Todos en mi ámbito'),
+    ...(offering?.groups ?? []).map((group) => ({
+      ...option(group, group + ' · población por conciliar'),
+      uncovered: true,
+    })),
+  ]);
+  field('docente', 'Docente', [option('todos', 'Sin desglose por docente')]);
+  const course = String(courseId);
+  field(
+    'asignatura',
+    'Asignatura e impartición',
+    [option(course, 'Fundamentos de Administración y Gestión · ' + course)],
+    params.get('asignatura') === 'todas' ? course : params.get('asignatura'),
+  );
+  const labels: Record<string, string> = { tarea: 'Tarea', foro: 'Foro', examen: 'Examen' };
+  const type = field(
+    'tipo',
+    'Tipo de actividad',
+    [
+      option('todos', 'Todas las actividades'),
+      ...kinds.map((kind) => option(kind, labels[kind] ?? kind)),
+    ],
+    params.get('tipoReal') ?? params.get('tipo'),
+  );
+  field(
+    'unidad',
+    'Unidad',
+    [option('u01', 'Unidad 1')],
+    params.get('unidad') === 'todas' ? 'u01' : params.get('unidad'),
+  );
+  field('extemporaneas', 'Entregas extemporáneas', [
+    option('todas', 'Sin clasificación acreditada'),
+  ]);
+  return { fields, covered, type };
+}

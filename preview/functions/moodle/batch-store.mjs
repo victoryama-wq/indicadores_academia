@@ -26,7 +26,47 @@ async function readPages(tx, ref, name, count) {
 
 export function firestoreBatchStore(db) {
   const root = (cycle) => db.collection('academiaCrucesSpai').doc(cycle);
+  let cachedOffering;
   return {
+    async offering(cycle, courseId) {
+      return db.runTransaction(
+        async (tx) => {
+          const head = root(cycle);
+          const version = (await tx.get(head)).get('lastValid');
+          if (!version) return null;
+          const ref = head.collection('versiones').doc(version);
+          const input = await tx.get(ref);
+          const result = input.get('result');
+          if (!result) return null;
+          // Una reejecución puede cambiar el vínculo incluso para el mismo XLSX.
+          const key = [ref.path, result.at, courseId].join('|');
+          if (cachedOffering?.key === key) return cachedOffering.value;
+          const links = (await readPages(tx, ref, 'resultado', result.pages)).filter(
+            (row) => row.courseId === courseId,
+          );
+          let value = null;
+          if (links.length === 1) {
+            const rows = (await readPages(tx, ref, 'insumo', input.get('pages'))).filter(
+              (row) => row.fila === links[0].fila,
+            );
+            if (rows.length === 1) {
+              const { carrera, grupo, comparte } = rows[0];
+              const groups = [grupo, ...comparte.split(/[,;\n]/)]
+                .map((s) => s.trim())
+                .filter(Boolean);
+              value = {
+                program: carrera,
+                groups: [...new Set(groups)],
+                version: input.get('serial'),
+              };
+            }
+          }
+          cachedOffering = { key, value };
+          return value;
+        },
+        { readOnly: true },
+      );
+    },
     begin(cycle, version, uploaded, expected) {
       return db.runTransaction(async (tx) => {
         const head = root(cycle),
