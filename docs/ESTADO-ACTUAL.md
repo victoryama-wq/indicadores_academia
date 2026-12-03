@@ -1,6 +1,21 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Panel de filtros de Reportes → Moodle real. Publicado y validado en producción.** El hito de «Alcance del reporte / Más filtros» queda cerrado. Sistemas y Escolares tienen pendiente conciliar los destinatarios de la tarea del grupo `27-1 LAF 11 01A` antes de calcular «Sin entrega» para ese grupo.
+**Punto de reanudación · Entregas calificadas y pendientes con Moodle real, en revisión.** El [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29), rama `feat/reportes-entregas-moodle`, parte del cierre documental `82854c9`. Coordinación puede revisar la consulta, el desglose por tipo y el regreso desde **Actividad Integradora**. La aplicación publicada continúa en `b471666`. Las consultas de estudiantes y docentes y su integración en Inicio y Seguimiento corresponden a hitos posteriores.
+
+### Validación local de la consulta · 3 de diciembre de 2026
+
+Con la compilación privada local en Edge y una lectura institucional de solo lectura del curso `4377`, el corte fue **17:08:05 de Cancún**. El navegador recibió los agregados del lector en memoria. El acceso se simuló para probar esta compilación. Las cifras coincidieron con la verificación en producción de las 16:44:16.
+
+| Selección | Estudiantes únicos | Calificadas | Pendientes de calificar | Avance |
+| --- | ---: | ---: | ---: | ---: |
+| Todas las actividades · Unidad 1 | 20 | 40 | 20 | 67 % |
+| Tarea · Actividad Integradora | 20 | 0 | 20 | 0 % |
+
+El detalle identificó la tarea Moodle `21491`. **Volver al resumen** recuperó el filtro Tarea, el corte y el foco tanto al abrir desde la actividad como al abrir desde su cifra de pendientes. El grupo `27-1 LAF 11 01A` mostró «Sin cobertura para esta selección». **Restablecer filtros** recuperó Todas las actividades y sus cuatro cifras usando la misma lectura.
+
+En la suite de Edge se usan identidades e indicadores ficticios para comprobar la consulta de escritorio y móvil, la fuente, el corte y el foco al regresar, el grupo sin cobertura, el restablecimiento y la navegación a Datos simulados. El acceso privado sigue reservado a Sistemas. «Sin entrega» de `27-1 LAF 11 01A` queda pendiente de la conciliación con Escolares.
+
+**Hito anterior · Panel de filtros de Reportes → Moodle real. Publicado y validado en producción.** El hito de «Alcance del reporte / Más filtros» queda cerrado. Sistemas y Escolares tienen pendiente conciliar los destinatarios de la tarea del grupo `27-1 LAF 11 01A` antes de calcular «Sin entrega» para ese grupo.
 
 ### Validación del panel en producción · 3 de diciembre de 2026
 

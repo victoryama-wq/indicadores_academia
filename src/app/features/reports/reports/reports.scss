@@ -3,15 +3,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.metric-card {
-  padding: 20px;
-  strong {
-    display: block;
-    font-size: 30px;
-    color: var(--brand);
-    margin-block: 8px;
-  }
-}
 .version-list {
   display: flex;
   gap: 8px;
@@ -69,15 +60,13 @@ dl {
   background: var(--brand);
   color: white;
 }
+.query-desktop button:focus-visible {
+  outline: 3px solid #2460a5;
+  outline-offset: 2px;
+}
 .query-mobile {
   display: none;
 }
-.metric-card {
-  text-align: left;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.metrics button:enabled:hover,
 .count-link:hover {
   background: #eff5ff;
 }
@@ -120,9 +109,6 @@ dl {
     width: 100%;
     margin-bottom: 14px;
   }
-  .metric-card {
-    padding: 12px;
-  }
   .detail-row,
   .detail-row > td {
     padding: 2px;
@@ -132,35 +118,6 @@ dl {
   }
   .sources {
     padding: 12px;
-  }
-}
-
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-.metrics[data-query='docentes'] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.metrics[data-query='estudiantes'] {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.metrics button:enabled {
-  cursor: pointer;
-}
-.metric-card:focus-visible,
-.query-desktop button:focus-visible {
-  outline: 3px solid #2460a5;
-  outline-offset: 2px;
-}
-@media (max-width: 700px) {
-  .metrics,
-  .metrics[data-query='docentes'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .metrics[data-query='docentes'] > :first-child {
-    grid-column: 1/-1;
   }
 }
 

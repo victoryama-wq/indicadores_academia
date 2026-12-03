@@ -116,11 +116,27 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
           await expect(page.getByRole('heading', { name: 'Reportes', exact: true })).toBeVisible();
           await viewportTest.test('Reportes reales conserva corte, filtro y foco por actividad', async () => {
             await page.getByRole('link', {name:'Moodle real · Unidad 1'}).click();
+            const queryName = 'Entregas calificadas y pendientes';
+            if (width > 700) {
+              const query = page.getByRole('button', {name:queryName, exact:true});
+              await query.click();
+              await expect(query).toHaveAttribute('aria-pressed', 'true');
+            } else {
+              await page.getByRole('combobox',{name:'Consulta',exact:true}).click();
+              await page.getByRole('option',{name:queryName,exact:true}).click();
+            }
             const panel = page.getByRole('region', {name:'Reporte de Moodle'});
+            const breakdown = panel.getByRole('table',{name:'Desglose por tipo de actividad'});
+            await expect(breakdown).toBeVisible();
+            if (width < 640) {
+              const cell = breakdown.getByRole('cell').first();
+              await expect(cell).toHaveCSS('display','block');
+              assert.ok(await cell.evaluate(el => getComputedStyle(el,'::before').content.includes('Calificadas')));
+            }
             await expect(panel).toContainText('1 curso y 3 actividades');
-            const cards = panel.locator('dl[aria-label="Indicadores del corte"]');
-            await expect(cards.locator('dt')).toHaveText(['Estudiantes únicos', 'Entregas calificadas', 'Entregas pendientes', 'Avance de calificación']);
-            await expect(cards.locator('dd')).toHaveText(['20','40','20','67 %']);
+            const cards = panel.getByRole('group',{name:'Indicadores del corte'});
+            await expect(cards.locator('button > span')).toHaveText(['Estudiantes únicos', 'Entregas calificadas', 'Entregas pendientes', 'Avance de calificación']);
+            await expect(cards.locator('strong')).toHaveText(['20','40','20','67 %']);
             await expect(panel).toContainText('40 de 60 pares');
             await expect(page.getByText('Docente Demo E', {exact:true})).toHaveCount(0);
             const cut = await panel.locator('time').getAttribute('datetime');
@@ -156,8 +172,8 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               const typeLabel = {tarea:'Tarea',foro:'Foro',examen:'Examen'}[type];
               await choose(filter, typeLabel);
               await expect(panel).toContainText('Actividades con evidencia: 1 de 1');
-              if (type === 'tarea') await expect(cards.locator('dd')).toHaveText(['20','0','20','0 %']);
-              else await expect(cards.locator('dd').nth(2)).toHaveText('Por confirmar');
+              if (type === 'tarea') await expect(cards.locator('strong')).toHaveText(['20','0','20','0 %']);
+              else await expect(cards.locator('strong').nth(2)).toHaveText('Por confirmar');
               const opener = panel.getByRole('button',{name:'Ver detalle de ' + title});
               await opener.click();
               const detail = panel.getByRole('region',{name:'Detalle de la actividad · ' + title});
@@ -166,20 +182,45 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               const values = type === 'tarea' ? [0,20] : type === 'foro' ? [19,40,20] : [20,20,20];
               for (const [i,label] of metrics.entries())
                 await expect(detail.locator('dl div').filter({has:page.getByText(label,{exact:true})}).locator('dd')).toHaveText(String(values[i]));
+              if (type === 'tarea') {
+                await expect(detail).toContainText('ID de actividad en Moodle: 9001');
+                await expect(panel).toContainText('Recibidas pendientes de calificar');
+                const audit = await new AxeBuilder({page}).include('app-moodle-unit-report').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+                assert.deepEqual(audit.violations.map(v=>v.id),[]);
+                await expect(panel).toContainText('pendiente de conciliación con Escolares');
+              }
               await detail.getByRole('button',{name:'Volver al resumen'}).click();
+              const params = new URL(page.url()).searchParams;
+              assert.equal(params.get('fuente'), 'moodle');
+              assert.equal(params.get('reporte'), 'entregas');
+              assert.equal(params.get('lectura'), cut);
               await expect(opener).toBeFocused();
+              if (type === 'tarea') {
+                const pending = breakdown.getByRole('button',{name:'Pendientes de Actividad Integradora: 20',exact:true});
+                await pending.click();
+                await expect(detail).toContainText('ID de actividad en Moodle: 9001');
+                await detail.getByRole('button',{name:'Volver al resumen'}).click();
+                await expect(pending).toBeFocused();
+              }
               await expect(filter).toContainText(typeLabel);
               await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             }
             await choose(group,'27-1 DEMO A · población por conciliar');
             await expect(panel).toContainText('Sin cobertura para esta selección');
             await expect(cards).toHaveCount(0);
-            await expect(panel.locator('article')).toHaveCount(0);
+            await expect(breakdown).toHaveCount(0);
             await expect(panel.getByRole('button',{name:'Volver al resumen'})).toHaveCount(0);
             await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             await choose(group,'Todos en mi ámbito');
             await expect(filter).toContainText('Examen');
-            await expect(cards.locator('dd')).toHaveText(['20','20','Por confirmar','100 %']);
+            await expect(cards.locator('strong')).toHaveText(['20','20','Por confirmar','100 %']);
+            await panel.getByRole('button',{name:'Restablecer filtros'}).click();
+            await expect(filter).toContainText('Todas las actividades');
+            await expect(group).toContainText('Todos en mi ámbito');
+            await expect(cards.locator('strong')).toHaveText(['20','40','20','67 %']);
+            await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
+            await expect(breakdown.getByRole('row')).toHaveCount(4);
+            await choose(filter,'Examen');
             const date = panel.getByLabel('Consultar corte por fecha');
             let liveReads = 0;
             page.on('request', request => {
@@ -188,7 +229,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await date.fill('2020-01-01');
             await panel.getByRole('button',{name:'Consultar el corte seleccionado'}).click();
             await expect(panel).toContainText('Sin datos para este corte');
-            await expect(panel.locator('article')).toHaveCount(0);
+            await expect(breakdown).toHaveCount(0);
             await expect(date).toHaveValue('2020-01-01');
             await expect(page).toHaveURL(/fechaReal=2020-01-01/);
             await page.reload();
@@ -197,7 +238,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(panel).toContainText('Sin datos para este corte');
             assert.equal(liveReads, 0);
             await panel.getByRole('button',{name:'Ver la lectura actual'}).click();
-            await expect(cards.locator('dd')).toHaveCount(4);
+            await expect(cards.locator('strong')).toHaveCount(4);
             await expect(date).toHaveValue('');
             await expect(filter).toContainText('Examen');
             await expect(page).not.toHaveURL(/fechaReal=/);

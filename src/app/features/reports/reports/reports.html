@@ -11,14 +11,13 @@
 </div>
 @if (nav.vistaCoordinacion) {
   <nav aria-label="Fuente del reporte" class="flex flex-wrap gap-3 mb-4">
-    <a mat-stroked-button routerLink="/reportes" [queryParams]="{ fuente: 'moodle' }"
+    <a mat-stroked-button routerLink="/reportes" [queryParams]="{ fuente: 'moodle', reporte: 'entregas' }"
       [attr.aria-current]="real() ? 'page' : null">Moodle real · Unidad 1</a>
     <a mat-stroked-button routerLink="/reportes" [attr.aria-current]="!real() ? 'page' : null">Datos simulados</a>
   </nav>
 }
-@if (real()) { <app-moodle-unit-report /> } @else {
 <div class="query-desktop" role="group" aria-label="Consulta académica">
-  @for (q of queries; track q.id) {
+  @for (q of availableQueries(); track q.id) {
     <button type="button" [attr.aria-pressed]="view() === q.id" (click)="setView(q.id)">
       <app-ui-icon [name]="q.icon" />{{ q.label }}
     </button>
@@ -31,11 +30,18 @@
   subscriptSizing="dynamic"
   ><mat-label>Consulta</mat-label>
   <mat-select [value]="view()" (selectionChange)="setView($event.value)">
-    @for (q of queries; track q.id) {
+    @for (q of availableQueries(); track q.id) {
       <mat-option [value]="q.id">{{ q.label }}</mat-option>
     }
   </mat-select></mat-form-field
 >
+@if (real()) {
+  @if (view() === 'entregas') {
+    <app-moodle-unit-report />
+  } @else {
+    <p role="status">Elige Entregas calificadas y pendientes para consultar Moodle real.</p>
+  }
+} @else {
 @if (nav.vistaCoordinacion) {
   <p class="mb-5">
     <a class="pilot-link" href="/piloto-moodle">Consultar la tarea piloto con datos reales de Moodle</a>
@@ -119,8 +125,8 @@
         </p>
       </div>
     }
-    <h2 class="mb-3">Resumen del reporte</h2>
     @if (report().missingSources.length) {
+      <h2 class="mb-3">Resumen del reporte</h2>
       <div class="notice warning mb-5" role="status">
         <strong>Información incompleta · Totales no calculables</strong>
         <p>
@@ -129,172 +135,82 @@
         </p>
       </div>
     } @else if (!report().needsLinking) {
-      <div class="metrics mb-4" [attr.data-query]="view()">
-        @if (view() === 'docentes') {
-          <button type="button" class="panel metric-card" (click)="focusBreakdown()">
-            <span>Docentes con pendientes</span><strong>{{ rows().length }}</strong
-            ><small>Docentes distintos en la selección</small>
-          </button>
-        }
-        @for (key of summaryKeys(); track key) {
-          <button
-            class="panel metric-card"
-            type="button"
-            [id]="'resultado-resumen-' + key"
-            [attr.aria-expanded]="selection()?.row?.id === 'resumen' && selection()?.key === key"
-            [disabled]="!count(global().records, key)"
-            (click)="explore(global(), key)"
-          >
-            <span>{{
-              key === 'personas'
-                ? 'Estudiantes únicos'
-                : key === 'calificada'
-                  ? 'Entregas calificadas'
-                  : 'Entregas pendientes'
-            }}</span>
-            <strong
-              [attr.data-testid]="
-                key === 'personas'
-                  ? 'report-people'
-                  : key === 'calificada'
-                    ? 'report-graded'
-                    : 'report-pending'
-              "
-              >{{ count(global().records, key) }}</strong
-            >
-            <small>{{
-              key === 'personas' ? 'Personas distintas' : 'Pares estudiante–actividad'
-            }}</small>
-          </button>
-        }
-        @if (view() === 'entregas') {
-          <button
-            class="panel metric-card"
-            type="button"
-            id="resultado-resumen-recibida"
-            [disabled]="!totals().graded && !totals().pending"
-            (click)="explore(global(), 'recibida')"
-          >
-            <span>Avance de calificación</span
-            ><strong>{{
-              totals().progress === null ? 'No aplica' : totals().progress + '%'
-            }}</strong
-            ><small
-              >{{ totals().graded }} de {{ totals().graded + totals().pending }} recibidas</small
-            >
-          </button>
-        }
-      </div>
-      @if (selection()?.row === null || selection()?.row?.id === 'resumen') {
-        <ng-container *ngTemplateOutlet="detail" />
-      }
-      @if (view() === 'entregas') {
-        <p class="mb-4" data-testid="report-summary">
-          {{ report().counts.pairs }} pares · {{ report().counts.missing }} sin entrega con
-          evidencia · {{ report().counts.unknown }} sin evidencia ·
-          {{ report().counts.late }} extemporáneas · {{ report().counts.noRule }} sin criterio
-          configurado
-        </p>
-      }
-      @if (!report().complete) {
-        <p class="notice warning mb-4">
-          Cobertura parcial. Las cifras corresponden a los registros con evidencia al corte.
-        </p>
-      }
-      <section class="panel breakdown">
-        <div class="panel-heading">
-          <div>
-            <h2 id="breakdown-heading" tabindex="-1">{{ tableName() }}</h2>
-            @if (view() === 'estudiantes') {
-              <p data-testid="graded-students">
-                {{ rows().length }} estudiantes únicos con una o más tareas calificadas. Solo se
-                incluyen actividades de tipo tarea.
-              </p>
-            } @else if (view() === 'docentes') {
-              <p>Solo docentes con entregas recibidas que siguen pendientes de calificar.</p>
-            } @else {
-              <p>Una entrega por estudiante y actividad.</p>
-            }
-          </div>
+      <app-report-results [query]="view()" [metrics]="metrics()" [title]="tableName()"
+        [description]="description()" [columns]="columnLabels()" [body]="resultBody"
+        [empty]="!rows().length || !global().records.length" (metricSelected)="openMetric($event)">
+        <div summaryNotes>
+          @if (selection()?.row === null || selection()?.row?.id === 'resumen') {
+            <ng-container *ngTemplateOutlet="detail" />
+          }
+          @if (view() === 'entregas') {
+            <p class="mb-4" data-testid="report-summary">
+              {{ report().counts.pairs }} pares · {{ report().counts.missing }} sin entrega con
+              evidencia · {{ report().counts.unknown }} sin evidencia ·
+              {{ report().counts.late }} extemporáneas · {{ report().counts.noRule }} sin criterio
+              configurado
+            </p>
+          }
+          @if (!report().complete) {
+            <p class="notice warning mb-4">
+              Cobertura parcial. Las cifras corresponden a los registros con evidencia al corte.
+            </p>
+          }
         </div>
-        @if (!rows().length || !global().records.length) {
-          <div class="empty">
-            <h3>Sin resultados para estos filtros</h3>
-            <p>No hay registros de esta consulta en el alcance seleccionado.</p>
-            <button type="button" mat-button (click)="nav.resetFilters()">
-              Restablecer filtros
-            </button>
-          </div>
-        } @else {
-          <table class="report-table" [attr.aria-label]="tableName()">
-            <thead>
-              <tr>
-                <th scope="col">
-                  {{
-                    view() === 'estudiantes'
-                      ? 'Estudiante'
-                      : view() === 'docentes'
-                        ? 'Docente e imparticiones'
-                        : 'Tipo de actividad'
-                  }}
-                </th>
-                @for (key of headers[view()]; track key) {
-                  <th scope="col">
-                    {{ view() === 'estudiantes' ? 'Tareas calificadas' : titles[key] }}
-                  </th>
-                }
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of rows(); track row.id) {
-                <tr [class.active-row]="selection()?.row?.id === row.id">
-                  <th scope="row">
-                    {{ row.label }}
-                    @if (row.description) {
-                      <small>{{ row.description }}</small>
-                    }
-                  </th>
-                  @for (key of headers[view()]; track key) {
-                    @let value = count(row.records, key);
-                    <td
-                      [attr.data-label]="
-                        view() === 'estudiantes' ? 'Tareas calificadas' : titles[key]
-                      "
-                    >
-                      @if (key === 'sin-entrega' && uncertain(row)) {
-                        <span title="Población de la actividad por confirmar">No calculable</span>
-                      } @else if (value) {
-                        <button
-                          mat-button
-                          type="button"
-                          class="count-link"
-                          [id]="'resultado-' + row.id + '-' + key"
-                          [attr.aria-expanded]="
-                            selection()?.row?.id === row.id && selection()?.key === key
-                          "
-                          [attr.aria-label]="action(row, key, value)"
-                          (click)="explore(row, key)"
-                        >
-                          {{ value }} <app-ui-icon name="arrowRight" />
-                        </button>
-                      } @else {
-                        0
-                      }
-                    </td>
-                  }
-                </tr>
-                @if (selection()?.row?.id === row.id) {
-                  <tr class="detail-row">
-                    <td [attr.colspan]="headers[view()].length + 1">
-                      <ng-container *ngTemplateOutlet="detail" />
-                    </td>
-                  </tr>
-                }
+        <div class="empty" emptyResults>
+          <h3>Sin resultados para estos filtros</h3>
+          <p>No hay registros de esta consulta en el alcance seleccionado.</p>
+          <button type="button" mat-button (click)="nav.resetFilters()">
+            Restablecer filtros
+          </button>
+        </div>
+      </app-report-results>
+      <ng-template #resultBody>
+        @for (row of rows(); track row.id) {
+          <tr [class.active-row]="selection()?.row?.id === row.id">
+            <th scope="row">
+              {{ row.label }}
+              @if (row.description) {
+                <small>{{ row.description }}</small>
               }
-            </tbody>
-          </table>
+            </th>
+            @for (key of headers[view()]; track key) {
+              @let value = count(row.records, key);
+              <td
+                [attr.data-label]="
+                  view() === 'estudiantes' ? 'Tareas calificadas' : titles[key]
+                "
+              >
+                @if (key === 'sin-entrega' && uncertain(row)) {
+                  <span title="Población de la actividad por confirmar">No calculable</span>
+                } @else if (value) {
+                  <button
+                    mat-button
+                    type="button"
+                    class="count-link"
+                    [id]="'resultado-' + row.id + '-' + key"
+                    [attr.aria-expanded]="
+                      selection()?.row?.id === row.id && selection()?.key === key
+                    "
+                    [attr.aria-label]="action(row, key, value)"
+                    (click)="explore(row, key)"
+                  >
+                    {{ value }} <app-ui-icon name="arrowRight" />
+                  </button>
+                } @else {
+                  0
+                }
+              </td>
+            }
+          </tr>
+          @if (selection()?.row?.id === row.id) {
+            <tr class="detail-row">
+              <td [attr.colspan]="headers[view()].length + 1">
+                <ng-container *ngTemplateOutlet="detail" />
+              </td>
+            </tr>
+          }
         }
-      </section>
+      </ng-template>
     }
     <details
       class="sources panel mt-5"

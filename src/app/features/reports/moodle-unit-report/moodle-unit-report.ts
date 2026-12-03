@@ -11,6 +11,12 @@ import {
   signal,
 } from '@angular/core';
 import { ContextFilters, ReportFilterField } from '../../../shared/context-filters/context-filters';
+import {
+  deliveryLabels,
+  ReportResults,
+  MetricKey,
+  ReportMetric,
+} from '../report-results/report-results';
 import { OfferingContext, unitScope } from './unit-scope';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -80,7 +86,7 @@ class UnitReading {
 
 @Component({
   selector: 'app-moodle-unit-report',
-  imports: [MatButtonModule, ContextFilters],
+  imports: [MatButtonModule, ContextFilters, ReportResults],
   templateUrl: './moodle-unit-report.html',
   styleUrl: './moodle-unit-report.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +100,47 @@ export class MoodleUnitReport implements OnInit {
     initialValue: this.route.snapshot.queryParamMap,
   });
   readonly titles = titles;
+  readonly statusColumns = [
+    { key: 'graded', label: 'Calificadas' },
+    { key: 'pending', label: 'Pendientes' },
+  ] as const;
+  readonly types = { tarea: 'Tarea', foro: 'Foro', examen: 'Examen' };
+  private origin = '';
+  readonly metrics = computed<ReportMetric[]>(() => {
+    const summary = this.summary();
+    if (!summary) return [];
+    const metric = (
+      key: keyof typeof deliveryLabels,
+      value: number | null,
+      hint: string,
+    ): ReportMetric => ({
+      key,
+      label: deliveryLabels[key],
+      value: value ?? 'Por confirmar',
+      hint,
+      enabled: value !== null && value > 0,
+    });
+    return [
+      metric('personas', summary.students, 'Personas distintas'),
+      metric('calificada', summary.graded, 'Pares estudiante–actividad'),
+      metric('pendiente', summary.pending, 'Recibidas pendientes de calificar'),
+      {
+        key: 'recibida',
+        label: deliveryLabels.recibida,
+        value: this.percentage(summary),
+        hint:
+          summary.determined !== null && summary.graded !== null
+            ? summary.graded + ' de ' + summary.determined + ' pares acreditados'
+            : 'Estado de calificación por confirmar',
+        enabled: !!summary.determined,
+      },
+    ];
+  });
+  exploreMetric(key: MetricKey) {
+    const rows = this.rows();
+    if (rows.length === 1) this.open(rows[0].kind, 'resultado-resumen-' + key);
+    else this.host.nativeElement.querySelector<HTMLElement>('#breakdown-heading')?.focus();
+  }
   readonly formatGrade = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
 
   readonly date = computed(
@@ -149,7 +196,7 @@ export class MoodleUnitReport implements OnInit {
     afterRenderEffect(() => {
       const current = this.detail()?.kind;
       if (current !== last) {
-        const id = current ? 'detalle-real' : 'abrir-' + last;
+        const id = current ? 'detalle-real' : this.origin || 'abrir-' + last;
         this.host.nativeElement.querySelector<HTMLElement>('#' + id)?.focus();
       }
       last = current;
@@ -185,7 +232,8 @@ export class MoodleUnitReport implements OnInit {
   readonly evidenceCount = computed(
     () => this.rows().filter((row) => row.metrics.some((m) => m.value !== null)).length,
   );
-  open(kind: Kind) {
+  open(kind: Kind, origin = 'abrir-' + kind) {
+    this.origin = origin;
     void this.change({ detalleReal: kind, lectura: this.reading()!.readAt });
   }
   async refresh() {
