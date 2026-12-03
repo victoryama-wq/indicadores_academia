@@ -1,10 +1,25 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Panel de alcance de Moodle real en revisión.** El [PR del panel de Reportes](https://github.com/victoryama-wq/indicadores_academia/pull/27) incorpora Alcance del reporte y Más filtros en la vista privada. Sistemas puede revisar los recorridos de ámbito completo, Tarea y grupo sin cobertura. La versión publicada sigue siendo la del PR #25.
+**Punto de reanudación · Panel de filtros de Reportes → Moodle real. Publicado y validado en producción.** El hito de «Alcance del reporte / Más filtros» queda cerrado. Sistemas y Escolares tienen pendiente conciliar los destinatarios de la tarea del grupo `27-1 LAF 11 01A` antes de calcular «Sin entrega» para ese grupo.
+
+### Validación del panel en producción · 3 de diciembre de 2026
+
+El [PR #27](https://github.com/victoryama-wq/indicadores_academia/pull/27) se publicó desde el merge `b471666ee9de200145bcb1f94b9df7767a7b483b`. **Validación Angular** y **E2E Edge** aprobaron sobre ese SHA en el [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/47207432396). Firebase actualizó la función a las **16:43:09 de Cancún**. La revisión `vistaacademia-00009-haq` recibió el 100 % del tráfico y Hosting conservó la versión `0032213de1070cee`.
+
+Con la cuenta institucional de Sistemas, en [Reportes → Moodle real](https://indicadores-academia.web.app/reportes?fuente=moodle), se verificaron las cuatro tarjetas del curso Moodle `4377`, Fundamentos de Administración y Gestión 27-1, Unidad 1. Ambas selecciones mostraron el corte **16:44:16 de Cancún** y coincidieron con el cotejo local de las 16:16:45.
+
+| Selección | Actividades con evidencia | Estudiantes únicos | Entregas calificadas | Entregas pendientes | Avance de calificación |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Todos en mi ámbito · Todas las actividades | 3 de 3 | 20 | 40 | 20 | 67 % (40 de 60) |
+| Todos en mi ámbito · Tarea | 1 de 1 | 20 | 0 | 20 | 0 % (0 de 20) |
+
+Desde ambas selecciones se abrió **Actividad Integradora**, tarea `21491`. El detalle mostró el mismo corte, 0 calificadas y 20 pendientes. En ambos regresos, **Volver al resumen** conservó el grupo, el tipo de actividad y el corte, y devolvió el foco al botón **Ver detalle de Actividad Integradora**.
+
+Con Tarea y el grupo **27-1 LAF 11 01A**, apareció **«Sin cobertura para esta selección»**. La vista ocultó las tarjetas y los detalles de actividad. **Restablecer filtros** recuperó «Todos en mi ámbito», «Todas las actividades» y las cuatro cifras del curso al mismo corte.
 
 ### Cotejo del panel en la copia local · 3 de diciembre de 2026
 
-Edge abrió la compilación privada local con sesión simulada de Sistemas y conexión real de solo lectura al curso 4377. Al corte **16:16:45 de Cancún**, Todos en mi ámbito mostró **20 / 40 / 20 / 67 %** y Tarea mostró **20 / 0 / 20 / 0 %** (estudiantes únicos, calificadas, pendientes y avance). La versión 1 del cruce en Firestore identificó LAF como carrera de la impartición. Tanto en el ámbito completo como en Tarea, Volver desde la actividad 21491 conservó el filtro, el corte y el foco. El grupo SPAI 27-1 LAF 11 01a mostró «Sin cobertura para esta selección», sin tarjetas ni detalle académico. La conciliación de «Sin entrega» sigue a cargo de Sistemas y Escolares. Las pruebas de CI usan datos ficticios. La siguiente acción es revisar el PR.
+Edge abrió la compilación privada local con sesión simulada de Sistemas y conexión real de solo lectura al curso 4377. Al corte **16:16:45 de Cancún**, Todos en mi ámbito mostró **20 / 40 / 20 / 67 %** y Tarea mostró **20 / 0 / 20 / 0 %** (estudiantes únicos, calificadas, pendientes y avance). La versión 1 del cruce en Firestore identificó LAF como carrera de la impartición. Tanto en el ámbito completo como en Tarea, Volver desde la actividad 21491 conservó el filtro, el corte y el foco. El grupo SPAI 27-1 LAF 11 01a mostró «Sin cobertura para esta selección», sin tarjetas ni detalle académico. La conciliación de «Sin entrega» sigue a cargo de Sistemas y Escolares. Las pruebas de CI usan datos ficticios.
 
 ### Comprobación en producción · 3 de diciembre de 2026
 
