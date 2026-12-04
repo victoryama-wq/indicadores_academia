@@ -14,8 +14,9 @@ describe('Alcance de la lectura institucional', () => {
   it('presenta ciclo, asignatura y unidad validados como valores fijos', () => {
     const result = scope();
     expect(result.covered).toBe(true);
+    expect(result.fields.find(f=>f.key === 'periodo')?.options.map(v=>v.value)).toEqual(['p02','p01']);
     for (const [key, value] of [
-      ['periodo', 'p01'],
+
       ['carrera', 'Demo'],
       ['asignatura', '4377'],
       ['unidad', 'u01'],

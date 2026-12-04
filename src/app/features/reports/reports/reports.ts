@@ -72,9 +72,7 @@ import { CalendarScheduleView } from '../../../shared/calendar-schedule-view/cal
 export class Reports {
   readonly localDemo = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
   readonly nav = inject(NavigationContext);
-  readonly real = computed(
-    () => this.nav.vistaCoordinacion && this.nav.params()['fuente'] === 'moodle',
-  );
+  readonly real = this.nav.institutionalReports;
   readonly inputs = inject(CycleInputStore);
   readonly population = computed(() => this.inputs.population(this.nav.context().periodo));
   readonly labels = TYPE_LABELS;
@@ -327,7 +325,7 @@ export class Reports {
   setView(view: Query) {
     if (this.real()) {
       void this.router.navigate([], {
-        queryParams: { reporte: view },
+        queryParams: { reporte: view, fuente: 'moodle', periodo: this.nav.params()['periodo'] ?? (this.nav.params()['fuente'] ? 'p01' : 'p02') },
         queryParamsHandling: 'merge',
         scroll: 'manual',
       });

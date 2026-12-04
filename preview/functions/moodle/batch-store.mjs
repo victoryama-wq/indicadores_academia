@@ -67,13 +67,36 @@ export function firestoreBatchStore(db) {
         { readOnly: true },
       );
     },
-    begin(cycle, version, uploaded, expected) {
+    reportCycle(cycle) {
+      return db.runTransaction(async tx => {
+        const head = root(cycle);
+        const state = (await tx.get(head)).data();
+        if (!state?.version) return { cycle, status: 'empty', courses: [] };
+        const ref = head.collection('versiones').doc(state.version);
+        const input = await tx.get(ref);
+        const summary = { cycle, status: state.status, serial: input.get('serial'), at: state.at, courses: [] };
+        if (state.status !== 'complete' || state.version !== state.lastValid) return summary;
+        const result = input.get('result');
+        const rows = await readPages(tx, ref, 'insumo', input.get('pages'));
+        const byRow = new Map(rows.map(row => [row.fila, row]));
+        const courses = (await readPages(tx, ref, 'resultado', result.pages))
+          .filter(link => link.courseId)
+          .map(link => {
+            const {numero, materia, grupo, carrera, comparte} = byRow.get(link.fila);
+            return {id: link.courseId, numero, materia, program: carrera,
+              groups: [...new Set([grupo, ...comparte.split(/[,;\n]/)].map(g => g.trim()).filter(Boolean))]};
+          });
+        return {...summary, courses};
+      }, {readOnly:true});
+    },
+    begin(cycle, version, uploaded, expected, status = 'running') {
       return db.runTransaction(async (tx) => {
         const head = root(cycle),
           ref = head.collection('versiones').doc(version);
         const [state, input] = await tx.getAll(head, ref);
         const current = state.data() ?? {};
         if ((current.revision ?? 0) !== expected) throw stale();
+        if (status === 'prepared' && current.version === version && current.status === 'complete') return;
         if (!input.exists && !uploaded)
           throw new BatchError(404, 'La versión no existe en este ciclo.');
         const rows = uploaded ?? (await readPages(tx, ref, 'insumo', input.get('pages')));
@@ -85,7 +108,7 @@ export function firestoreBatchStore(db) {
         const revision = expected + 1;
         tx.set(
           head,
-          { serial, revision, version, status: 'running', at: new Date().toISOString() },
+          { serial, revision, version, status, at: new Date().toISOString() },
           { merge: true },
         );
         return { revision, rows };

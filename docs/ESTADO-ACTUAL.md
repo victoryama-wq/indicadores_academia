@@ -1,6 +1,26 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Entregas calificadas y pendientes con Moodle real, en revisión.** El [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29), rama `feat/reportes-entregas-moodle`, parte del cierre documental `82854c9`. Coordinación puede revisar la consulta, el desglose por tipo y el regreso desde **Actividad Integradora**. La aplicación publicada continúa en `b471666`. Las consultas de estudiantes y docentes y su integración en Inicio y Seguimiento corresponden a hitos posteriores.
+**Punto de reanudación · Candidata operativa 27-2 en revisión funcional en el [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29).** La cobertura institucional del 27-2 está pendiente. La aplicación publicada sigue en `b471666`. Las 559 imparticiones vinculadas y la lectura del curso `4377` corresponden al ensayo del **27-1**.
+
+En la candidata, Sistemas entra en la vista privada de Coordinación y abre **Reportes → Entregas calificadas y pendientes**. La entrada predeterminada selecciona Moodle institucional y 27-2. El panel, las cuatro tarjetas y el desglose son los de la vista aprobada. **Datos simulados** permite consultar el ejemplo por separado. Los accesos al cruce y al piloto técnico están en el menú **Sistemas**.
+
+| Fecha en Cancún | Responsable y operación | Evidencia que registrar |
+| --- | --- | --- |
+| 30 de diciembre de 2026 | Sistemas carga y valida los archivos oficiales del 27-2 y guarda el XLSX de SPAI en **Sistemas → Cruce por ciclo → 27-2 → Guardar insumo validado**. | Versión de SPAI del ciclo. Reportes pasa de «Insumos pendientes de carga» a «Insumos cargados, cruce pendiente». |
+| 4 de enero de 2027 | Sistemas ejecuta el cruce de esa versión, revisa excepciones y coteja las actividades con Moodle desde Reportes de Coordinación. | Versión, fecha y hora de Cancún, imparticiones vinculadas y excepciones. Por actividad, registrar curso, tarea, corte, conteos de ambas fuentes y diferencias. |
+
+«Cruce ejecutado» acredita la vinculación de imparticiones y cursos. Para comprobar entregas se selecciona una asignatura vinculada y una tarea de su catálogo. Solo una lectura del ciclo, curso y actividad seleccionados permite mostrar cifras. Las cuatro tarjetas indican «Por confirmar» cuando falta esa lectura. Una tarea leída sin entregas muestra cero calificadas, cero pendientes y «Sin entregas» en avance. La atribución de «Sin entrega» al grupo del ensayo sigue pendiente de conciliación con Escolares.
+
+**Evidencia de la candidata con datos ficticios.** Edge recorrió la compilación privada a 1440, 375 y 320 px. Se probaron los tres estados del ciclo, la apertura por nombre y por cifra de pendientes, el regreso con foco y corte conservados, una lectura válida en cero, una tarea sin cobertura, un fallo de lectura y el cambio al ensayo 27-1. Las capturas de la columna «Lectura» usan una asignatura y una entrega ficticias para revisar la presentación.
+
+Comprobaciones locales en Windows el 4 de diciembre: ambas compilaciones completadas, 58 pruebas Angular, 4 de compatibilidad y 29 del lector aprobadas. Pasaron 17 pruebas de la función con Node 22 y Firestore emulado, 36 E2E de la demo, el recorrido del piloto Moodle y las 19 comprobaciones de la suite Edge de la vista privada. La compilación privada emitió un aviso de tamaño inicial (502,75 kB frente a 500 kB). Los resultados de Ubuntu se consultan en las comprobaciones del PR. El cotejo institucional más reciente de este recorrido sigue siendo el del **27-1** documentado a continuación.
+
+| Ancho | Vista aprobada con datos simulados | 27-2 antes de la carga | Lectura de prueba |
+| --- | --- | --- | --- |
+| 1440 px | [Aprobada](evidencia-reportes-27-2/aprobada-simulada-1440.png) | [Insumos pendientes](evidencia-reportes-27-2/operativo-pendiente-1440.png) | [Asignatura y tarea](evidencia-reportes-27-2/operativo-con-lectura-demo-1440.png) |
+| 375 px | [Aprobada](evidencia-reportes-27-2/aprobada-simulada-375.png) | [Insumos pendientes](evidencia-reportes-27-2/operativo-pendiente-375.png) | [Asignatura y tarea](evidencia-reportes-27-2/operativo-con-lectura-demo-375.png) |
+
+**Ensayo del recorrido de Entregas calificadas y pendientes con Moodle real.** El [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29), rama `feat/reportes-entregas-moodle`, parte del cierre documental `82854c9`. Coordinación puede revisar la consulta, el desglose por tipo y el regreso desde **Actividad Integradora**. La aplicación publicada continúa en `b471666`. Las consultas de estudiantes y docentes y su integración en Inicio y Seguimiento corresponden a hitos posteriores.
 
 ### Validación local de la consulta · 3 de diciembre de 2026
 

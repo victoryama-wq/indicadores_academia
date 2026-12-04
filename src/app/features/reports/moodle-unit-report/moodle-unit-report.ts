@@ -7,7 +7,9 @@ import {
   inject,
   Injectable,
   linkedSignal,
-  OnInit,
+  effect,
+  untracked,
+  resource,
   signal,
 } from '@angular/core';
 import { ContextFilters, ReportFilterField } from '../../../shared/context-filters/context-filters';
@@ -17,7 +19,7 @@ import {
   MetricKey,
   ReportMetric,
 } from '../report-results/report-results';
-import { OfferingContext, unitScope } from './unit-scope';
+import { OfferingContext, OperationalCourse, unitScope } from './unit-scope';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -30,6 +32,7 @@ interface Summary {
   determined: number | null;
 }
 interface Activity {
+  title?: string;
   kind: Kind;
   readAt: string | null;
   summary: Summary;
@@ -91,7 +94,7 @@ class UnitReading {
   styleUrl: './moodle-unit-report.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MoodleUnitReport implements OnInit {
+export class MoodleUnitReport {
   readonly store = inject(UnitReading);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -99,6 +102,54 @@ export class MoodleUnitReport implements OnInit {
   private readonly params = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
   });
+  readonly cycle = computed(
+    () => this.params().get('periodo') ?? (this.params().has('fuente') ? 'p01' : 'p02'),
+  );
+  readonly operating = computed(() => this.cycle() === 'p02');
+  readonly selectedCourse = computed(() =>
+    this.params().get('asignatura') === 'todas' ? '' : this.params().get('asignatura') || '',
+  );
+  readonly selectedTask = computed(() => this.params().get('tareaReal') || '');
+  readonly operation = resource({
+    params: () =>
+      this.operating()
+        ? new URLSearchParams({
+            curso: this.selectedCourse(),
+            actividad: this.selectedTask(),
+          }).toString()
+        : undefined,
+    loader: async ({
+      params,
+      abortSignal,
+    }): Promise<{
+      cycle: string;
+      status: 'empty' | 'prepared' | 'running' | 'incomplete' | 'complete';
+      serial?: number;
+      at?: string;
+      courses: OperationalCourse[];
+      activities: { id: number; name: string; supported: boolean }[];
+      reading: Reading | null;
+      notice?: string;
+      partial?: boolean;
+    }> => {
+      const res = await fetch('/api/sistemas/reportes/p02?' + params, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: abortSignal,
+      });
+      if (!res.ok) throw Error();
+      const result = await res.json();
+      if (result.cycle !== 'p02') throw Error();
+      return result;
+    },
+  });
+  readonly batch = computed(() => (this.operation.hasValue() ? this.operation.value() : undefined));
+  readonly course = computed(() =>
+    this.batch()?.courses.find((c) => String(c.id) === this.selectedCourse()),
+  );
+  readonly busy = computed(() =>
+    this.operating() ? this.operation.isLoading() : this.store.busy(),
+  );
   readonly titles = titles;
   readonly statusColumns = [
     { key: 'graded', label: 'Calificadas' },
@@ -108,7 +159,7 @@ export class MoodleUnitReport implements OnInit {
   private origin = '';
   readonly metrics = computed<ReportMetric[]>(() => {
     const summary = this.summary();
-    if (!summary) return [];
+    if (!summary && !this.operating()) return [];
     const metric = (
       key: keyof typeof deliveryLabels,
       value: number | null,
@@ -121,18 +172,18 @@ export class MoodleUnitReport implements OnInit {
       enabled: value !== null && value > 0,
     });
     return [
-      metric('personas', summary.students, 'Personas distintas'),
-      metric('calificada', summary.graded, 'Pares estudiante–actividad'),
-      metric('pendiente', summary.pending, 'Recibidas pendientes de calificar'),
+      metric('personas', summary?.students ?? null, 'Personas distintas'),
+      metric('calificada', summary?.graded ?? null, 'Pares estudiante–actividad'),
+      metric('pendiente', summary?.pending ?? null, 'Recibidas pendientes de calificar'),
       {
         key: 'recibida',
         label: deliveryLabels.recibida,
-        value: this.percentage(summary),
+        value: summary ? this.percentage(summary) : 'Por confirmar',
         hint:
-          summary.determined !== null && summary.graded !== null
+          summary && summary.determined !== null && summary.graded !== null
             ? summary.graded + ' de ' + summary.determined + ' pares acreditados'
             : 'Estado de calificación por confirmar',
-        enabled: !!summary.determined,
+        enabled: !!summary?.determined,
       },
     ];
   });
@@ -146,9 +197,10 @@ export class MoodleUnitReport implements OnInit {
   readonly date = computed(
     () => this.params().get('fechaReal') ?? this.params().get('corte') ?? '',
   );
+  readonly paramsCut = computed(() => this.params().get('lectura'));
   readonly draftDate = linkedSignal(this.date);
   readonly reading = computed(() => {
-    const data = this.store.latest();
+    const data = this.operating() ? this.batch()?.reading : this.store.latest();
     const cut = this.params().get('lectura');
     if (
       !data ||
@@ -161,11 +213,24 @@ export class MoodleUnitReport implements OnInit {
   readonly scope = computed(() =>
     unitScope(
       this.params(),
-      this.store.latest()?.courseId ?? 4377,
-      this.store.latest()?.activities.map((a) => a.kind) ?? Object.keys(titles),
+      this.operating() ? (this.course()?.id ?? 0) : 4377,
+      this.operating() ? ['tarea'] : Object.keys(titles),
       this.date() ||
-        (this.reading() ? this.time(this.reading()!.readAt) + ' · Cancún' : 'Lectura actual'),
-      this.store.latest()?.offering ?? null,
+        (this.reading()
+          ? this.time(this.reading()!.readAt) + ' · Cancún'
+          : this.operating()
+            ? 'Pendiente de lectura'
+            : 'Lectura actual'),
+      this.operating()
+        ? this.course()
+          ? {
+              program: this.course()!.program,
+              groups: this.course()!.groups,
+              version: this.batch()!.serial!,
+            }
+          : null
+        : (this.store.latest()?.offering ?? null),
+      this.operating() ? (this.batch()?.courses ?? []) : undefined,
     ),
   );
   readonly rows = computed(() =>
@@ -187,11 +252,30 @@ export class MoodleUnitReport implements OnInit {
   );
   readonly time = (at: string) => cancun.format(new Date(at));
   percentage(summary: Summary) {
+    if (
+      summary.determined === 0 &&
+      this.rows().length === 1 &&
+      this.rows()[0].kind === 'tarea' &&
+      this.rows()[0].metrics.find((m) => m.label === 'Por revisar')?.value === 0
+    )
+      return 'Sin entregas';
     return summary.determined && summary.graded !== null
       ? Math.round((100 * summary.graded) / summary.determined) + ' %'
       : 'Por confirmar';
   }
   constructor() {
+    effect(() => {
+      if (
+        !this.operating() &&
+        this.cycle() === 'p01' &&
+        !this.date() &&
+        !this.params().has('lectura')
+      ) {
+        untracked(() => {
+          if (!this.store.latest()) void this.store.refresh();
+        });
+      }
+    });
     let last: Kind | undefined;
     afterRenderEffect(() => {
       const current = this.detail()?.kind;
@@ -202,19 +286,34 @@ export class MoodleUnitReport implements OnInit {
       last = current;
     });
   }
-  ngOnInit() {
-    if (!this.date() && !this.params().has('lectura') && !this.store.latest())
-      void this.store.refresh();
-  }
   change(values: Record<string, string | null>) {
     return this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: values,
+      queryParams: { fuente: 'moodle', reporte: 'entregas', periodo: this.cycle(), ...values },
       queryParamsHandling: 'merge',
       scroll: 'manual',
     });
   }
   changeScope({ key, value }: { key: ReportFilterField['key']; value: string }) {
+    if (key === 'periodo') {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { fuente: 'moodle', reporte: 'entregas', periodo: value },
+        scroll: 'manual',
+      });
+      return;
+    }
+    if (this.operating() && key === 'asignatura') {
+      void this.change({
+        asignatura: value,
+        tareaReal: null,
+        lectura: null,
+        detalleReal: null,
+        carrera: null,
+        grupo: null,
+      });
+      return;
+    }
     void this.change(
       key === 'tipo'
         ? { tipoReal: value, tipo: null, detalleReal: null }
@@ -224,10 +323,15 @@ export class MoodleUnitReport implements OnInit {
   resetScope() {
     const cleared = Object.fromEntries(
       this.scope()
-        .fields.filter((f) => f.key !== 'corte')
+        .fields.filter((f) => f.key !== 'corte' && f.key !== 'periodo')
         .map((f) => [f.key, null]),
     );
-    void this.change({ ...cleared, tipoReal: null, detalleReal: null });
+    void this.change({
+      ...cleared,
+      tipoReal: null,
+      detalleReal: null,
+      ...(this.operating() ? { tareaReal: null, lectura: null } : {}),
+    });
   }
   readonly evidenceCount = computed(
     () => this.rows().filter((row) => row.metrics.some((m) => m.value !== null)).length,
@@ -239,6 +343,7 @@ export class MoodleUnitReport implements OnInit {
   async refresh() {
     this.draftDate.set('');
     await this.change({ fechaReal: null, corte: null, lectura: null, detalleReal: null });
-    await this.store.refresh();
+    if (this.operating()) this.operation.reload();
+    else await this.store.refresh();
   }
 }

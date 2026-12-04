@@ -1,6 +1,14 @@
 <section class="real" aria-label="Reporte de Moodle">
-  <span class="eyebrow">Moodle institucional · Unidad 1</span>
-  <h2>Fundamentos de Administración y Gestión 27-1</h2>
+  <span class="eyebrow"
+    >Moodle institucional · {{ operating() ? '27-2 · Operativo' : '27-1 · Ensayo' }}</span
+  >
+  <h2>
+    {{
+      operating()
+        ? (course()?.materia ?? 'Entregas calificadas y pendientes')
+        : 'Fundamentos de Administración y Gestión 27-1'
+    }}
+  </h2>
   <app-context-filters
     [reportMode]="true"
     [sourceFields]="scope().fields"
@@ -21,22 +29,62 @@
         <button
           mat-stroked-button
           type="button"
-          [disabled]="!draftDate() || store.busy()"
+          [disabled]="!draftDate() || busy()"
           (click)="
             change({ fechaReal: draftDate(), corte: null, lectura: null, detalleReal: null })
           "
         >
           Consultar el corte seleccionado
         </button>
-        <button mat-stroked-button type="button" (click)="refresh()" [disabled]="store.busy()">
+        <button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy()">
           Ver la lectura actual
         </button>
       </div>
     </ng-template>
   </app-context-filters>
-  @if (store.busy()) {
-    <p role="status">Consultando las tres actividades en Moodle…</p>
-  } @else if (store.failure() && !date()) {
+  @if (operating() && batch(); as state) {
+    <p role="status">
+      @switch (state.status) {
+        @case ('empty') {
+          Insumos pendientes de carga · SPAI del 27-2.
+        }
+        @case ('prepared') {
+          Insumos cargados, cruce pendiente · SPAI versión {{ state.serial }}.
+        }
+        @case ('running') {
+          Cruce en ejecución · SPAI versión {{ state.serial }}.
+        }
+        @case ('incomplete') {
+          Cruce incompleto · Pendiente de verificación.
+        }
+        @case ('complete') {
+          Cruce ejecutado · SPAI versión {{ state.serial }} · {{ time(state.at!) }} de Cancún.
+        }
+      }
+    </p>
+    @if (state.activities.length) {
+      <label class="controls"
+        >Actividad Moodle
+        <select
+          #task
+          (change)="change({ tareaReal: task.value || null, lectura: null, detalleReal: null })"
+        >
+          <option value="" [selected]="!selectedTask()">Seleccionar tarea</option>
+          @for (a of state.activities; track a.id) {
+            <option [value]="a.id" [selected]="selectedTask() === a.id.toString()">
+              {{ a.name }}{{ a.supported ? '' : ' · Sin cobertura' }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+    @if (state.partial) {
+      <p>Moodle restringe parte del catálogo de tareas de esta asignatura.</p>
+    }
+  }
+  @if (busy()) {
+    <p role="status">Consultando el ciclo y su lectura…</p>
+  } @else if (operating() ? operation.error() : store.failure() && !date()) {
     <p role="alert">No se pudo completar la lectura de Moodle. Reintenta la consulta.</p>
   } @else if (reading(); as data) {
     <p>
@@ -50,10 +98,16 @@
       <p>Vínculo de la impartición con SPAI por confirmar.</p>
     }
     @if (!rows().length || !evidenceCount()) {
-      <p role="status">Sin cobertura para esta selección</p>
+      <p role="status">
+        {{
+          rows().length
+            ? 'Lectura pendiente de verificar en Moodle.'
+            : 'Sin cobertura para esta selección'
+        }}
+      </p>
       @for (row of rows(); track row.kind) {
         @for (issue of row.issues; track issue) {
-          <p>{{ titles[row.kind] }} · {{ issue }}</p>
+          <p>{{ row.title ?? titles[row.kind] }} · {{ issue }}</p>
         }
       }
     } @else {
@@ -73,8 +127,10 @@
       >
         <div summaryNotes class="mb-4">
           <p>
-            La tarea aporta entregas recibidas. El foro aporta notas globales y el examen, notas
-            finales.
+            La tarea aporta entregas recibidas.
+            @if (!operating()) {
+              El foro aporta notas globales y el examen, notas finales.
+            }
           </p>
           <p>Los pendientes son entregas recibidas que aún requieren calificación.</p>
         </div>
@@ -90,9 +146,9 @@
                 [id]="'abrir-' + row.kind"
                 [attr.aria-expanded]="detail()?.kind === row.kind"
                 (click)="open(row.kind)"
-                [attr.aria-label]="'Ver detalle de ' + titles[row.kind]"
+                [attr.aria-label]="'Ver detalle de ' + (row.title ?? titles[row.kind])"
               >
-                {{ titles[row.kind] }}
+                {{ row.title ?? titles[row.kind] }}
               </button>
             </th>
             @for (col of statusColumns; track col.key) {
@@ -105,7 +161,9 @@
                     mat-button
                     [id]="id"
                     (click)="open(row.kind, id)"
-                    [attr.aria-label]="col.label + ' de ' + titles[row.kind] + ': ' + count"
+                    [attr.aria-label]="
+                      col.label + ' de ' + (row.title ?? titles[row.kind]) + ': ' + count
+                    "
                     [attr.aria-expanded]="detail()?.kind === row.kind"
                   >
                     {{ count }}
@@ -123,10 +181,11 @@
               <td colspan="4">
                 <section class="detail" aria-labelledby="detalle-real">
                   <h3 id="detalle-real" tabindex="-1">
-                    Detalle de la actividad · {{ titles[item.kind] }}
+                    Detalle de la actividad · {{ item.title ?? titles[item.kind] }}
                   </h3>
                   <p>
-                    Curso {{ data.courseId }} · Unidad 1 · Corte del reporte:
+                    Curso {{ data.courseId }} ·
+                    {{ operating() ? 'Ciclo 27-2' : 'Unidad 1 · Ciclo 27-1' }} · Corte del reporte:
                     <time [attr.datetime]="data.readAt">{{ time(data.readAt) }}</time> · Cancún
                   </p>
                   <p>
@@ -168,12 +227,47 @@
         }
       </ng-template>
     }
+  } @else if (operating()) {
+    <app-report-results
+      query="entregas"
+      [metrics]="metrics()"
+      title="Desglose por tipo de actividad"
+      description="Cobertura académica pendiente de verificar."
+      [columns]="[]"
+      [empty]="true"
+      [body]="noRows"
+    >
+      <p emptyResults class="p-5" role="status">
+        @if (date() || paramsCut()) {
+          Sin datos para este corte
+        } @else if (!scope().covered) {
+          Sin cobertura para esta selección
+        } @else if (batch()?.notice) {
+          {{ batch()?.notice }}
+        } @else if (
+          batch()?.status === 'complete' && !selectedCourse() && batch()?.courses?.length
+        ) {
+          Selecciona una asignatura vinculada para consultar sus tareas.
+        } @else if (course() && batch()?.activities?.length) {
+          Selecciona una tarea para obtener el corte de Moodle.
+        } @else if (batch()?.status === 'complete') {
+          Sin cobertura para esta selección
+        } @else {
+          Corte de Moodle pendiente.
+        }
+      </p>
+    </app-report-results>
+    <ng-template #noRows />
   } @else {
     <p role="status">
       {{ scope().covered ? 'Sin datos para este corte' : 'Sin cobertura para esta selección' }}
     </p>
   }
   <p class="scope">
-    «Sin entrega» del grupo 27-1 LAF 11 01a sigue pendiente de conciliación con Escolares.
+    @if (operating()) {
+      «Sin entrega» requiere conciliar los destinatarios de cada tarea con Escolares.
+    } @else {
+      «Sin entrega» del grupo 27-1 LAF 11 01a sigue pendiente de conciliación con Escolares.
+    }
   </p>
 </section>

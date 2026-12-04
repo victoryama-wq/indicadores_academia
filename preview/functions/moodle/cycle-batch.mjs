@@ -96,6 +96,13 @@ export function resolveBatch(cycle, rows, catalog) {
   return { counts, links, exceptions, controlLinked };
 }
 
+export async function saveBatchInput(store, cycle, body) {
+  if (!Number.isSafeInteger(body.revision) || body.revision < 0)
+    throw new BatchError(400, 'Revisa la versión vigente.');
+  const rows = validateRows(cycle, body.rows);
+  return store.begin(cycle, versionId(rows, body.sourceHash), rows, body.revision, 'prepared');
+}
+
 export async function runBatch(store, reader, cycle, body) {
   if (
     !body ||

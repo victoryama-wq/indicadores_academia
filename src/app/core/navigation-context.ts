@@ -91,6 +91,12 @@ export class NavigationContext {
       /* Optional storage. */
     }
   }
+  readonly institutionalReports = computed(() => {
+    const params = this.params();
+    return this.vistaCoordinacion && (params['fuente'] === 'moodle' ||
+      (!params['fuente'] && !Object.keys(params).length));
+  });
+
   query(extra: Params = {}): Params {
     return {
       ...this.context(),

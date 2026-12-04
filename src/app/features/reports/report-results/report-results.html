@@ -15,7 +15,7 @@
       (click)="metricSelected.emit(metric.key)"
     >
       <span>{{ metric.label }}</span>
-      <strong [attr.data-testid]="metric.testId">{{ metric.value }}</strong>
+      <strong [class.status-value]="metric.value === 'Por confirmar' || metric.value === 'Sin entregas'" [attr.data-testid]="metric.testId">{{ metric.value }}</strong>
       <small>{{ metric.hint }}</small>
     </button>
   }

@@ -45,7 +45,7 @@
     @for (item of upcoming; track item.path) {
       <a
         [routerLink]="item.path"
-        [queryParams]="nav.query()"
+        [queryParams]="nav.vistaCoordinacion && item.path === '/reportes' ? {} : nav.query()"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{
           paths: 'subset',
@@ -65,6 +65,7 @@
     }
     @if (nav.vistaCoordinacion) {
       <p class="nav-label">SISTEMAS</p>
+      <a href="/piloto-moodle"><app-ui-icon name="book" /><span>Piloto de lectura Moodle</span></a>
       <a routerLink="/sistemas/cruce" routerLinkActive="active" ariaCurrentWhenActive="page">
         <app-ui-icon name="settings" /><span>Cruce por ciclo</span>
       </a>
@@ -183,7 +184,7 @@
     }
     <footer class="page-footer">
       <span>TEC PLAYA / Academia</span>
-      <span>{{ realReport() ? 'Moodle institucional · Unidad 1' : operational() ? 'Sistemas · Cruce SPAI–Moodle' : 'Datos ficticios · ' + (nav.vistaCoordinacion ? 'Vista de Coordinación' : 'Demo local') }} · America/Cancun</span>
+      <span>{{ realReport() ? 'Moodle institucional' : operational() ? 'Sistemas · Cruce SPAI–Moodle' : 'Datos ficticios · ' + (nav.vistaCoordinacion ? 'Vista de Coordinación' : 'Demo local') }} · America/Cancun</span>
     </footer>
   </main>
 </div>
