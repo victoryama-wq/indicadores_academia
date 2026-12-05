@@ -12,7 +12,7 @@
 <section class="real" aria-label="Reporte de Moodle">
   <span class="eyebrow">Moodle institucional · 27-2 · Operativo</span>
   <app-context-filters
-    [reportMode]="true"
+    [reportMode]="report()"
     [sourceFields]="fields()"
     (sourceChange)="filter($event)"
     (sourceReset)="reset()"

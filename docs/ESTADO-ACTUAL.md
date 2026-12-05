@@ -1,5 +1,9 @@
 # Estado actual de Indicadores de Academia
 
+## Revisión visual de los filtros institucionales
+
+La rama `fix/filtros-institucionales` restaura los paneles aprobados de Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. La [comparación en Edge](evidencia-filtros-institucionales/README.md) enfrenta cada panel con su referencia simulada al mismo ancho. El ensayo del 27-2 usa insumos ficticios y mantiene el corte de Cancún al navegar. Coordinación revisará las capturas antes de la integración. La carga y el cotejo institucionales siguen el calendario del 27-2.
+
 ## Punto de reanudación · Corte común de Coordinación para 27-2
 
 **Visto bueno funcional.** Sistemas comunicó la aprobación de Coordinación Académica de las cuatro vistas y su observación de nomenclatura. En el filtro y en el desglose por tipo, «Actividad integradora (Tarea)» reúne los registros `tarea` e `integradora`. En ENF-301 se esperan 18 calificadas, 6 pendientes, 6 sin entrega y 0 sin evidencia. La cifra de pendientes abre las seis entregas de Plan de cuidados. Las actividades conservan su nombre propio. En el ensayo mixto de Ejecutiva, una persona con dos actividades calificadas figura una vez en la consulta de estudiantes. En la prueba completa del ciclo simulado se identifican 42 estudiantes con tarea o integradora calificada. Se mantiene el calendario institucional acordado para 27-2.

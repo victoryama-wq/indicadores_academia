@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkFilterPanels } from './vista-filtros.mjs';
 import { once } from 'node:events';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -156,6 +157,14 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await panel.getByRole('combobox',{name:label,exact:true}).click();
             await page.getByRole('option',{name:option,exact:true}).click();
           };
+          await viewportTest.test('Filtros aprobados en las cuatro vistas, con y sin insumos', async () => {
+            try {
+              await checkFilterPanels(page, origin, width, stage => { batchStage = stage; });
+            } finally {
+              batchStage = 'empty';
+              await page.goto(origin + '/reportes');
+            }
+          });
           await viewportTest.test('27-2 distingue preparación, vínculo y lectura de la actividad', async () => {
             const panel=page.getByRole('region',{name:'Reporte de Moodle'});
             const cards=panel.getByRole('group',{name:'Indicadores del corte'}).locator('strong');
@@ -168,6 +177,10 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             batchStage='prepared';
             await page.reload();
             await expect(panel).toContainText('Insumos cargados, cruce pendiente');
+            await expandFilter(panel,'Alcance del reporte');
+            const preparedProgram = panel.getByRole('combobox',{name:'Carrera',exact:true});
+            await expect(preparedProgram).toBeDisabled();
+            await expect(preparedProgram).toContainText('Cruce pendiente');
             await expect(cards).toHaveText(Array(4).fill('Por confirmar'));
             batchStage='complete';
             await page.reload();
@@ -313,7 +326,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(group).toContainText('Todos en mi ámbito');
             await expect(panel).toContainText('Impartición según SPAI · versión 1 · Carrera Demo.');
             await expect(panel).toContainText('Actividades con evidencia: 3 de 3');
-            await expect(panel.getByRole('combobox',{name:'Unidad',exact:true})).toHaveCount(0);
+            await expect(panel.getByRole('combobox',{name:'Unidad',exact:true})).toBeDisabled();
             const first = panel.getByRole('button',{name:'Ver detalle de Actividad Integradora'});
             await first.click();
             await expect(panel.getByRole('region',{name:'Detalle de la actividad · Actividad Integradora'})).toContainText('Entregas pendientes');
@@ -378,6 +391,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             await expect(breakdown.getByRole('row')).toHaveCount(4);
             await choose(filter,'Examen');
+            await panel.getByRole('button',{name:'Cambiar corte'}).click();
             const date = panel.getByLabel('Consultar corte por fecha');
             let liveReads = 0;
             page.on('request', request => {
@@ -391,6 +405,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(page).toHaveURL(/fechaReal=2020-01-01/);
             await page.reload();
             await filters();
+            await panel.getByRole('button',{name:'Cambiar corte'}).click();
             await expect(date).toHaveValue('2020-01-01');
             await expect(panel).toContainText('Sin datos para este corte');
             assert.equal(liveReads, 0);
@@ -435,7 +450,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               return route.fulfill({status:204});
             });
             await systemsLink('Cruce por ciclo');
-            await page.getByLabel('Ciclo',{exact:true}).selectOption('p01');
+            await page.locator('select').and(page.getByLabel('Ciclo',{exact:true})).selectOption('p01');
             await page.getByLabel('Cargar insumo SPAI').setInputFiles(fileURLToPath(new URL('../docs/ejemplos-insumos/asignaciones-27-1-ficticio.xlsx',import.meta.url)));
             await page.getByRole('button',{name:'Guardar insumo validado'}).click();
             await expect(page.getByText('Insumos cargados, cruce pendiente', {exact:false})).toBeVisible();
@@ -447,9 +462,9 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             assert.deepEqual(audit.violations.map(v=>v.id),[]);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             await page.reload();
-            await page.getByLabel('Ciclo',{exact:true}).selectOption('p01');
+            await page.locator('select').and(page.getByLabel('Ciclo',{exact:true})).selectOption('p01');
             await expect(page.getByLabel('Versión guardada de SPAI')).toHaveValue('demo');
-            await page.getByLabel('Ciclo',{exact:true}).selectOption('p02');
+            await page.locator('select').and(page.getByLabel('Ciclo',{exact:true})).selectOption('p02');
             await expect(page.getByText('Todavía no hay un cruce válido',{exact:false})).toBeVisible();
             await page.getByRole('link',{name:'Reportes',exact:true}).last().click();
             await page.getByRole('link',{name:'Datos simulados',exact:true}).click();
