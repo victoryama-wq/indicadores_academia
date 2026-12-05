@@ -1,7 +1,8 @@
 import { AcademicCatalog, QueryContext } from '../models';
 import { scheduleModalities } from './calendar-schedule';
 import {
-  ACTIVITY_TYPES,
+  REPORT_TYPES,
+  reportType,
   CalendarRow,
   InputBatch,
   LateState,
@@ -76,17 +77,19 @@ export function selectReport(
     (a) =>
       (context.modalidad === 'todas' || scheduleModalities(a.bloque).includes(context.modalidad)) &&
       (context.unidad === 'todas' || context.unidad === a.unidad) &&
-      (context.tipo === 'todos' || context.tipo === a.tipo) &&
+      (context.tipo === 'todos' || reportType(context.tipo) === reportType(a.tipo)) &&
       context.carrera === 'todas' &&
       context.grupo === 'todos' &&
       context.docente === 'todos' &&
       context.asignatura === 'todas',
   );
-  const roster = sources.find((b) => b.tipo === 'spai')?.filas ?? [];
+  const enrollments = sources.find((b) => b.tipo === 'spai')?.filas ?? [];
+  const roster = [...new Map(enrollments.map((s) => [JSON.stringify([s.cursoId, s.estudianteId]), s])).values()];
   const grades = sources.find((b) => b.tipo === 'calificaciones')?.filas ?? [];
   const withdrawals = sources.find((b) => b.tipo === 'bajas')?.filas ?? [];
   const asOf = Date.parse(reportCut(context.periodo));
-  const calendar = allCalendar.filter(
+  const activitiesById = new Map(allCalendar.map((a) => [JSON.stringify([a.cursoId, a.actividadId]), a]));
+  const calendar = [...activitiesById.values()].filter(
     (a) =>
       a.ciclo === context.periodo &&
       (context.carrera === 'todas' || context.carrera === a.carreraId) &&
@@ -94,7 +97,7 @@ export function selectReport(
       (context.grupo === 'todos' || context.grupo === a.grupoId) &&
       (context.docente === 'todos' || context.docente === a.docenteId) &&
       (context.asignatura === 'todas' || context.asignatura === a.cursoId) &&
-      (context.tipo === 'todos' || context.tipo === a.tipo) &&
+      (context.tipo === 'todos' || reportType(context.tipo) === reportType(a.tipo)) &&
       (context.unidad === 'todas' || context.unidad === a.unidad),
   );
   const required = ['calendario', 'spai', 'calificaciones'] as const;
@@ -172,7 +175,7 @@ export function selectReport(
   const students = [
     ...new Map(
       filtered
-        .filter((r) => r.calendar.tipo === 'tarea' && r.state === 'calificada')
+        .filter((r) => reportType(r.calendar.tipo) === 'tarea' && r.state === 'calificada')
         .map((r) => [r.student.estudianteId, r.student]),
     ).values(),
   ].map((s) => ({
@@ -180,7 +183,7 @@ export function selectReport(
     tasks: filtered.filter(
       (r) =>
         r.student.estudianteId === s.estudianteId &&
-        r.calendar.tipo === 'tarea' &&
+        reportType(r.calendar.tipo) === 'tarea' &&
         r.state === 'calificada',
     ).length,
   }));
@@ -215,9 +218,9 @@ export function selectReport(
       !missingSources.length &&
       !issues.length &&
       !records.some((r) => r.state === 'sin-datos'),
-    types: ACTIVITY_TYPES.map((type) => ({
+    types: REPORT_TYPES.map((type) => ({
       type,
-      ...count(filtered.filter((r) => r.calendar.tipo === type)),
+      ...count(filtered.filter((r) => reportType(r.calendar.tipo) === type)),
     })),
     activities: calendar.map((a) => {
       const population = records.filter((r) => r.calendar === a);

@@ -1,3 +1,4 @@
+import { TASK_LABEL, reportType } from '../../../core/reporting/report-models';
 import { ParamMap } from '@angular/router';
 import type { ReportFilterField } from '../../../shared/context-filters/context-filters';
 
@@ -87,7 +88,7 @@ export function unitScope(
         ? course
         : params.get('asignatura'),
   );
-  const labels: Record<string, string> = { tarea: 'Tarea', foro: 'Foro', examen: 'Examen' };
+  const labels: Record<string, string> = { tarea: TASK_LABEL, foro: 'Foro', examen: 'Examen' };
   const type = field(
     'tipo',
     'Tipo de actividad',
@@ -95,7 +96,7 @@ export function unitScope(
       option('todos', 'Todas las actividades'),
       ...kinds.map((kind) => option(kind, labels[kind] ?? kind)),
     ],
-    params.get('tipoReal') ?? params.get('tipo'),
+    reportType(params.get('tipoReal') ?? params.get('tipo')),
   );
   field(
     'unidad',

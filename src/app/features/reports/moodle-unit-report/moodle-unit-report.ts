@@ -1,3 +1,4 @@
+import { TYPE_LABELS, reportType } from '../../../core/reporting/report-models';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -155,7 +156,7 @@ export class MoodleUnitReport {
     { key: 'graded', label: 'Calificadas' },
     { key: 'pending', label: 'Pendientes' },
   ] as const;
-  readonly types = { tarea: 'Tarea', foro: 'Foro', examen: 'Examen' };
+  readonly types = TYPE_LABELS;
   private origin = '';
   readonly metrics = computed<ReportMetric[]>(() => {
     const summary = this.summary();
@@ -248,7 +249,7 @@ export class MoodleUnitReport {
       : null,
   );
   readonly detail = computed(() =>
-    this.rows().find((a) => a.kind === this.params().get('detalleReal')),
+    this.rows().find((a) => a.kind === reportType(this.params().get('detalleReal'))),
   );
   readonly time = (at: string) => cancun.format(new Date(at));
   percentage(summary: Summary) {

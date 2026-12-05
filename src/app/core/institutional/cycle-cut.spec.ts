@@ -25,6 +25,7 @@ const tasks: Task[] = [
     id: 12,
     course: b,
     name: 'Costos',
+    type: 'integradora',
     unit: '1',
     evidence: {
       expected: 3,
@@ -61,6 +62,11 @@ describe('Corte académico común', () => {
       expected: 3,
       missing: 1,
     });
+  });
+  it.each(['integradora', 'tarea'])('reúne tareas e integradoras con ambos alias (%s)', tipo => {
+    const selected = selectTasks(cut, { tipo });
+    expect(selected.map(t => t.name)).toEqual(['Balance', 'Costos']);
+    expect(indicators([...selected, selected[1]])).toMatchObject({ gradedStudents: 2, received: 3, graded: 2, pending: 1 });
   });
   it('aísla adscripciones, tipos y lecturas fallidas sin fabricar ceros', () => {
     expect(selectCourses(cut.courses, { grupo: 'A' })).toEqual([a]);

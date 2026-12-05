@@ -274,7 +274,7 @@
       <app-report-results
         [query]="query()"
         [metrics]="section() === 'inicio' ? [] : metrics()"
-        title="Desglose por actividad"
+        [title]="showTaskCategory() ? 'Desglose por tipo de actividad' : 'Desglose por actividad'"
         description="Tareas con lectura al corte de la selección."
         [columns]="['Actividad', 'Asignatura e impartición', 'Calificadas', 'Pendientes']"
         [body]="activityRows"
@@ -290,6 +290,22 @@
         </p>
       </app-report-results>
       <ng-template #activityRows>
+        @if (showTaskCategory()) {
+          <tr>
+            <th scope="row">{{ taskCategoryLabel }}</th>
+            <td data-label="Asignatura">Total de las actividades del desglose</td>
+            <td data-label="Calificadas">{{ categoryCounts().graded ?? 'Por confirmar' }}</td>
+            <td data-label="Pendientes">
+              @if (categoryCounts().pending) {
+                <button mat-button id="pendientes-tipo-tarea" (click)="openCategory()"
+                  [attr.aria-expanded]="categoryOpen()"
+                  [attr.aria-label]="'Ver las entregas pendientes de ' + taskCategoryLabel">
+                  {{ categoryCounts().pending }}
+                </button>
+              } @else { {{ categoryCounts().pending ?? 'Por confirmar' }} }
+            </td>
+          </tr>
+        }
         @for (row of breakdown(); track row.task.course.id + ':' + row.task.id) {
           <tr>
             <th scope="row">
@@ -334,6 +350,23 @@
           </tr>
         }
       </ng-template>
+      @if (categoryOpen()) {
+        <section id="detalle-ciclo" class="panel p-4" tabindex="-1" aria-label="Entregas pendientes por actividad">
+          <h2>Entregas pendientes · {{ taskCategoryLabel }}</h2>
+          @if (stamp(); as at) { <p>Corte del reporte: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún</p> }
+          @for (row of breakdown(); track row.task.course.id + ':' + row.task.id) {
+            @if (row.counts.pending) {
+              <h3>{{ row.task.name }} · {{ row.task.course.materia }}</h3>
+              <ul>
+                @for (pair of row.task.evidence?.rows; track pair.student) {
+                  @if (pair.state === 'pendientes') { <li>{{ aliases().get(pair.student) }} · Pendiente de calificar</li> }
+                }
+              </ul>
+            }
+          }
+          <button mat-stroked-button (click)="close()">Volver al resumen</button>
+        </section>
+      }
       @if (detail(); as t) {
         <section
           id="detalle-ciclo"

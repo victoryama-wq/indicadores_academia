@@ -17,7 +17,7 @@ La activación reemplaza **una versión vigente por tipo y ciclo**. Reemplaza el
 | Indicador                        | Unidad y regla de demostración                                                                                                                      |
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Estudiantes únicos               | `estudianteId` distintos dentro del contexto; no suma los subtotales por curso/docente.                                                             |
-| Estudiantes con tarea calificada | Personas distintas con al menos una **tarea** calificada; el número de tareas se muestra aparte. Integradora, foro y examen no se asimilan a tarea. |
+| Estudiantes con tarea calificada | Personas distintas con al menos una **Actividad integradora (Tarea)** calificada. Cuenta cada par estudiante–actividad una vez y cada persona una vez en la selección. |
 | Pares esperados                  | Inscripción por curso × actividades del curso; identidad `(ciclo, cursoId, actividadId, estudianteId)`.                                             |
 | Entregas calificadas             | Pares con entrega y calificación al corte. **0 es calificación**, no ausencia.                                                                      |
 | Entregas pendientes              | Pares con entrega recibida al corte y sin calificación al corte. No equivale a estudiantes únicos ni a falta de entrega.                            |
@@ -33,7 +33,7 @@ El calendario solo permite revisar fechas, actividades y pesos. Hasta contar con
 
 ### Conjuntos reproducibles
 
-- `p01` (27-1, ciclo en operación de la demo): fecha de consulta fija **2026-11-06 23:59 -05:00**. Reportes: **62 estudiantes únicos, 78 pares, 49 calificadas, 19 pendientes y 10 sin entrega**. Consulta de tarea calificada: **24 personas**. Dos estudiantes se comparten entre tres cursos de Ejecutiva, Virtual y Posgrados; el docente D tiene 6 calificadas y 6 pendientes.
+- `p01` (27-1, ciclo en operación de la demo): fecha de consulta fija **2026-11-06 23:59 -05:00**. Reportes: **62 estudiantes únicos, 78 pares, 49 calificadas, 19 pendientes y 10 sin entrega**. Consulta de tarea calificada: **42 personas**. Dos estudiantes se comparten entre tres cursos de Ejecutiva, Virtual y Posgrados; el docente D tiene 6 calificadas y 6 pendientes.
 - Los cursos originales no cambian: Docentes mantiene 36 personas/42 pares; ENF-301 conserva 30 personas, 18 calificadas y **6 pendientes: 4 vencidos y 2 en plazo**. Las entregas extemporáneas de Reportes son un concepto distinto de los pendientes de calificación vencidos del recorrido original.
 - `p02` (27-2, preparación): sin insumos iniciales; fecha de consulta fija **2027-03-06 23:59 -05:00**. Las cuatro plantillas contienen un curso y una persona. Calendario + SPAI + libro producen una entrega calificada con **cero**. Activar además la baja de ejemplo excluye ese par y deja cero resultados.
 - El reloj actual solo etiqueta el momento de activación, nunca determina los conteos.
@@ -57,7 +57,7 @@ Se contrastó el documento externo `Requerimientos_Indicadores_Academia_v0_5.doc
 
 - D02 / ámbito y población: inscripción por impartición, grupos compartidos, responsabilidad docente, equivalencias y vigencia de movimientos de baja; esta demo no asigna ámbitos reales a los perfiles.
 - D05 / calendarios: intervalos de ciclos, fecha de corte de consulta frente al cierre de cada actividad, horarios, prórrogas, reentregas e intentos, Mixta y calendario del propedéutico.
-- D07 / reportes: definición de tarea, tratamiento de otros tipos, denominadores, ponderaciones por curso y redondeo. La demo usa ponderaciones ficticias de 40/30/10/20, 100/0/0/0 y 0/100/0/0 según el curso.
+- D07 / reportes: tratamiento de foro y examen, denominadores, ponderaciones por curso y redondeo. La demo usa ponderaciones ficticias de 40/30/10/20, 100/0/0/0 y 0/100/0/0 según el curso.
 - La correspondencia del libro con evidencia de entregas de Moodle. Un libro real puede no contener fechas/estados de entrega: **no se debe inferir recepción o falta de entrega de una celda de nota vacía**. El JSON ficticio sí contiene ambos datos de forma explícita.
 - Formatos y claves reales, cancelaciones de bajas, equivalencias entre plataformas y política de conservación de versiones. No hay reglas institucionales definitivas en esta implementación.
 
@@ -93,7 +93,7 @@ Todos los campos enumerados a continuación son obligatorios; **nullable** signi
 | `bajas`          | `ciclo`, `cursoId`, `estudianteId`, `fechaBaja`                                                                                                                                                                                                                                                  | curso + estudiante             |
 | `calificaciones` | `ciclo`, `cursoId`, `actividadId`, `estudianteId`, `entregaEn`, `calificacion`, `calificadaEn`                                                                                                                                                                                                   | curso + actividad + estudiante |
 
-- Modalidades: `escolarizada`, `mixta`, `ejecutiva`, `virtual`, `posgrados`. Tipos: `tarea`, `integradora`, `foro`, `examen`. Unidades de esta entrega: `u01`, `u02`.
+- Modalidades: `escolarizada`, `mixta`, `ejecutiva`, `virtual`, `posgrados`. Los valores de origen `tarea` e `integradora` comparten la categoría de consulta «Actividad integradora (Tarea)». `foro` y `examen` conservan su categoría. Unidades de esta entrega: `u01`, `u02`.
 - `propedeutico`: booleano. Fechas del calendario y sus cuatro pesos: nullable. Pesos entre 0 y 100, suma 100; alternativamente los cuatro `null`. Metadatos y pesos deben ser coherentes en todas las filas de un curso. Grupos, docentes y carreras con igual ID no pueden contradecir sus datos. SPAI exige identidad/matrícula consistente, incluso entre cursos.
 - Fechas: ISO con segundos y zona, por ejemplo `2027-03-04T12:00:00-05:00`. Se valida fecha real, hora y orden apertura ≤ entrega ≤ corte cuando estén presentes; también apertura ≤ corte. El recordatorio no impone otro orden.
 - Intervalos ficticios de validación: `p01` desde 2026-09-01 incluido hasta 2027-01-01 excluido; `p02` desde 2027-01-01 incluido hasta 2027-05-01 excluido, en -05:00. No son calendarios oficiales.
@@ -111,7 +111,7 @@ Confirmar con muestras anonimizadas: CSV/XLSX/hojas, encabezados, separadores, c
 ## Revisión y pruebas
 
 1. Abrir `/reportes` sin parámetros y revisar las tres consultas. La persona Reporte Demo 1 aparece una vez en tarea calificada con dos tareas; docente D muestra sus tres cursos.
-2. Filtrar Ejecutiva → EJE-101 → Gestión ejecutiva → Actividad integradora → Unidad 2 → Extemporánea: una entrega pendiente y una persona. Recargar: misma selección. Cambiar ciclo: limpia los filtros dependientes y no recupera insumos de 27-1.
+2. Filtrar Ejecutiva → EJE-101 → Gestión ejecutiva → Actividad integradora (Tarea) → Unidad 2 → Extemporánea: una entrega pendiente y una persona. Recargar: misma selección. Cambiar ciclo: limpia los filtros dependientes y no recupera insumos de 27-1.
 3. Cambiar a Sistemas → `/admin/insumos` → 27-2. Descargar/cargar primero solo calendario, validar y activar. Consultar reportes: calendario visible, totales no calculables.
 4. Cargar SPAI y libro de ejemplo: una persona/una entrega calificada con cero. Duplicar una fila o cargar el libro de otro ciclo: rechazo con fila y motivo; la versión anterior sigue disponible. Activar otra versión válida: solo cambia ese tipo y ciclo.
 5. Cargar bajas: se excluye el par. Volver a 27-1: conserva sus 49 calificadas y 19 pendientes. Recargar conserva la simulación de la pestaña.

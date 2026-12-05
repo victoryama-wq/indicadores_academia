@@ -1,3 +1,4 @@
+import { reportType } from '../reporting/report-models';
 export interface Offering {
   id: number;
   numero: string;
@@ -56,7 +57,7 @@ export function selectTasks(cut: CycleCut, filters: Selection) {
   return cut.tasks.filter(
     (t) =>
       courses.has(t.course.id) &&
-      matches(filters['tipoReal'] ?? filters['tipo'], t.type ?? 'tarea') &&
+      matches(reportType(filters['tipoReal'] ?? filters['tipo']), reportType(t.type ?? 'tarea')) &&
       matches(filters['unidad'], t.unit) &&
       matches(filters['tareaReal'], String(t.id)),
   );

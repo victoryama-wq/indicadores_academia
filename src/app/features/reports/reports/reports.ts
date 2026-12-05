@@ -137,7 +137,7 @@ export class Reports {
   readonly description = computed(() =>
     this.view() === 'estudiantes'
       ? this.rows().length +
-        ' estudiantes únicos con una o más tareas calificadas. Solo se incluyen actividades de tipo tarea.'
+        ' estudiantes únicos con una o más tareas calificadas. Se incluyen tareas y actividades integradoras.'
       : this.view() === 'docentes'
         ? 'Solo docentes con entregas recibidas que siguen pendientes de calificar.'
         : 'Una entrega por estudiante y actividad.',
@@ -237,7 +237,7 @@ export class Reports {
   }
   readonly selection = computed(() => {
     const params = this.nav.params();
-    const requested = params['filaReporte'];
+    const requested = params['filaReporte'] === 'tipo-integradora' ? 'tipo-tarea' : params['filaReporte'];
     const course =
       params['cursoDetalle'] ??
       (this.nav.context().asignatura === 'todas' ? null : this.nav.context().asignatura);
@@ -311,7 +311,7 @@ export class Reports {
       }
       const fragment = this.router.parseUrl(this.router.url).fragment;
       if (!selected && (fragment?.startsWith('resultado-') || fragment?.startsWith('fuente-'))) {
-        const target = document.getElementById(fragment);
+        const target = document.getElementById(fragment.replace(/^resultado-tipo-integradora-/, 'resultado-tipo-tarea-'));
         if (target && this.el.nativeElement.contains(target)) {
           const sources = target.closest('details');
           if (sources) sources.open = true;

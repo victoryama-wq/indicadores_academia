@@ -1,3 +1,4 @@
+import { reportType } from './reporting/report-models';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { NavigationEnd, NavigationExtras, Params, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -34,7 +35,7 @@ export class NavigationContext {
         /^\/(docentes|reportes|admin\/insumos)/.test(this.router.url)
           ? TEACHER_CONTEXT
           : DEFAULT_CONTEXT,
-      ).map(([key, value]) => [key, String(p[key] ?? value)]),
+      ).map(([key, value]) => [key, key === 'tipo' ? reportType(String(p[key] ?? value)) : String(p[key] ?? value)]),
     ) as unknown as QueryContext;
   });
   readonly operatingReadAt = signal<string|null>(null);

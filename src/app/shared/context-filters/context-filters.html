@@ -26,7 +26,7 @@
       </button>
       <div id="advanced-fields" [hidden]="!nav.reportMoreOpen()">
         @if (!sourceFields() && nav.params()['reporte'] === 'estudiantes') {
-          <p>«Estudiantes con tarea calificada» incluye únicamente actividades de tipo Tarea.</p>
+          <p>«Estudiantes con tarea calificada» incluye tareas y actividades integradoras.</p>
         }
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 mt-3">
           @for (field of advanced(); track field.key) {

@@ -28,7 +28,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
       courses:batchStage==='complete' ? [offering,other] : []})},
     identifyStudent:(_lote,id)=>id,
     catalogReader:()=>({
-      catalog:async({courseId})=>courseId===7802 ? {courseId,course:'22. Costos Demo 27-2',activities:[{id:8005,name:'Costos Unidad 1',supported:true}]} : ({courseId:7801,course:'21. Contabilidad Demo 27-2',activities:[
+      catalog:async({courseId})=>courseId===7802 ? {courseId,course:'22. Costos Demo 27-2',activities:[{id:8005,name:'Actividad integradora de Costos',supported:true}]} : ({courseId:7801,course:'21. Contabilidad Demo 27-2',activities:[
         {id:8001,name:'Balance Demo',supported:true},{id:8002,name:'Inventario Demo',supported:true},
         {id:8003,name:'Tarea restringida Demo',supported:false},{id:8004,name:'Tarea por verificar Demo',supported:true}]}),
       snapshot:async id=>{
@@ -174,6 +174,15 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(panel).toContainText('Cruce ejecutado');
             await expect(cards).toHaveText(['2','2','1','67 %']);
             await expect(panel).toContainText('Cobertura parcial');
+            const category = panel.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Actividad integradora (Tarea)',exact:true})});
+            await expect(category.getByRole('cell')).toHaveText(['Total de las actividades del desglose','2','1']);
+            const unifiedPending = category.getByRole('button');
+            await unifiedPending.click();
+            const unifiedDetail = panel.getByRole('region',{name:'Entregas pendientes por actividad'});
+            await expect(unifiedDetail.getByRole('listitem')).toHaveText(['Estudiante 1 · Pendiente de calificar']);
+            await expect(unifiedDetail).toContainText('Balance Demo');
+            await unifiedDetail.getByRole('button',{name:'Volver al resumen'}).click();
+            await expect(unifiedPending).toBeFocused();
             await expandFilter(panel,'Alcance del reporte');
             await expandFilter(panel,'Más filtros');
             await chooseOption(panel,'Carrera','Demo');
@@ -231,6 +240,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             };
             await switchQuery('Estudiantes con tarea calificada');
             await expect(cards).toHaveText(['2','2']);
+            await expect(panel.getByRole('button',{name:'Actividad integradora de Costos',exact:true})).toHaveCount(2);
             await switchQuery('Docentes con pendientes');
             await expect(cards).toHaveText(['1','1','0','1']);
             await expect(panel.getByRole('table',{name:'Seguimiento docente'})).toContainText('Docente Alfa');
@@ -316,7 +326,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               ['foro','Foro de Participación',['Participantes distintos','Intervenciones','Notas globales']],
               ['examen','Examen',['Estudiantes con intentos','Intentos finalizados','Notas finales']],
             ]) {
-              const typeLabel = {tarea:'Tarea',foro:'Foro',examen:'Examen'}[type];
+              const typeLabel = {tarea:'Actividad integradora (Tarea)',foro:'Foro',examen:'Examen'}[type];
               await choose(filter, typeLabel);
               await expect(panel).toContainText('Actividades con evidencia: 1 de 1');
               if (type === 'tarea') await expect(cards.locator('strong')).toHaveText(['20','0','20','0 %']);
@@ -545,11 +555,11 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               await query('Estudiantes con tarea calificada');
               await page
                 .getByRole('button', {
-                  name: 'Ver las 2 entregas calificadas de Estudiante Reporte Demo 1',
+                  name: 'Ver las 3 entregas calificadas de Estudiante Reporte Demo 1',
                   exact: true,
                 })
                 .click();
-              await expect(activities).toHaveCount(2);
+              await expect(activities).toHaveCount(3);
               await activities.last().click();
               await expect(rows).toHaveCount(1);
               await expect(rows.first()).toContainText('REP-DEMO-01');

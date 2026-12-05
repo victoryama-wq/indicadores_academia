@@ -1,3 +1,4 @@
+import { TASK_LABEL, reportType } from '../../core/reporting/report-models';
 import { Metrics, ScopeMetric } from '../../shared/metrics/metrics';
 import {
   afterRenderEffect,
@@ -52,6 +53,8 @@ export class CycleAcademics {
   readonly cut = computed(() => (this.store.cut.hasValue() ? this.store.cut.value() : undefined));
   readonly filters = computed(() => {
     const f = { ...this.nav.params() };
+    if (f['tipoReal'] || f['tipo']) f['tipo'] = reportType(f['tipoReal'] ?? f['tipo']);
+    delete f['tipoReal'];
     const [page, id] = this.path().slice(1).split('/');
     if (id) {
       const key = (
@@ -92,12 +95,7 @@ export class CycleAcademics {
     this.report() ? (this.filters()['reporte'] ?? 'entregas') : 'entregas',
   );
   readonly courses = computed(() => selectCourses(this.cut()?.courses ?? [], this.filters()));
-  readonly tasks = computed(() => {
-    const selected = this.cut() ? selectTasks(this.cut()!, this.filters()) : [];
-    return this.query() === 'estudiantes'
-      ? selected.filter((t) => t.type !== 'integradora')
-      : selected;
-  });
+  readonly tasks = computed(() => this.cut() ? selectTasks(this.cut()!, this.filters()) : []);
   readonly unlinked = computed(() => {
     const byProgram = this.cut()?.unresolved ?? {};
     const program = this.filters()['carrera'];
@@ -147,6 +145,13 @@ export class CycleAcademics {
           : true;
     }),
   );
+  readonly showTaskCategory = computed(() => this.report() && this.query() === 'entregas');
+  readonly taskCategoryLabel = TASK_LABEL;
+  readonly categoryCounts = computed(() =>
+    indicators(this.breakdown().map(row => row.task), this.filters()['grupo']),
+  );
+  readonly categoryOpen = computed(() => this.showTaskCategory() &&
+    this.filters()['detalleId'] === 'tipo-tarea' && !!this.categoryCounts().pending);
   readonly choices = computed(() =>
     this.cut()
       ? selectTasks(this.cut()!, { ...this.filters(), tareaReal: undefined }).filter(
@@ -278,8 +283,7 @@ export class CycleAcademics {
       ]),
       field('tipo', 'Tipo de actividad', [
         ['todos', 'Todas las actividades'],
-        ['tarea', 'Tarea'],
-        ['integradora', 'Actividad integradora'],
+        ['tarea', TASK_LABEL],
         ['foro', 'Foro'],
         ['examen', 'Examen'],
       ]),
@@ -412,6 +416,7 @@ export class CycleAcademics {
     void this.change(
       {
         [key]: value,
+        tipoReal: null,
         tareaReal: null,
         estado: null,
         ...(key === 'carrera'
@@ -443,7 +448,12 @@ export class CycleAcademics {
     this.origin = origin;
     void this.change({ detalleId: String(task.id), estadoDetalle: state });
   }
+  openCategory() {
+    this.origin = 'pendientes-tipo-tarea';
+    void this.change({ detalleId: 'tipo-tarea', estadoDetalle: 'pendientes' });
+  }
   close() {
+    if (this.categoryOpen()) this.origin = 'pendientes-tipo-tarea';
     if (this.section() === 'actividades') {
       void this.change({ tareaReal: null }, '/reportes');
       return;
@@ -454,7 +464,7 @@ export class CycleAcademics {
   constructor() {
     effect(() => this.nav.operatingReadAt.set(this.stamp()));
     afterRenderEffect(() => {
-      if (this.detail())
+      if (this.detail() || this.categoryOpen())
         this.host.nativeElement.querySelector<HTMLElement>('#detalle-ciclo')?.focus();
       else if (this.restore) {
         this.restore = false;
