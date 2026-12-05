@@ -1,3 +1,4 @@
+import { assignmentGrades } from './assignment-book.mjs';
 import { effectiveDueDates } from './due-dates.mjs';
 import { readUnitActivity } from './unit-activities.mjs';
 
@@ -159,7 +160,7 @@ export function moodleReader(token, request = fetch, readAudience) {
     };
   }
 
-  async function snapshot(id, link, observe) {
+  async function snapshot(id, link, observe, { reportGrades = false } = {}) {
     const context = await catalog(link);
     const { courseId } = context;
     const activity = context.activities.find((a) => a.id === id);
@@ -212,7 +213,19 @@ export function moodleReader(token, request = fetch, readAudience) {
         reason: 'No se pudo verificar la tabla de participantes de la tarea o su cotejo local.',
       };
     }
-    const result = classify(academicUsers, submissions, records(marks, 'grades'), audience);
+    let report;
+    if (reportGrades) {
+      const book = await read('gradereport_user_get_grade_items', { courseid: courseId, userid: 0 })
+        .catch(() => null);
+      const grades = assignmentGrades(Array.isArray(book?.usergrades) ? book.usergrades : [], courseId, activity);
+      const participantsById = new Map();
+      for (const p of Array.isArray(rows) ? rows : []) {
+        if (!Number.isSafeInteger(p?.id)) continue;
+        participantsById.set(p.id, participantsById.has(p.id) ? null : p);
+      }
+      report = { grades, participantsById };
+    }
+    const result = classify(academicUsers, submissions, records(marks, 'grades'), audience, report);
     const missing = result.students.filter((row) => row.state === 'sin-entrega');
     const ids = observe || missing.length
       ? new Map(academicUsers.map((u) => [registrationOf(u), u.id]))
@@ -388,7 +401,7 @@ function registrationOf(user) {
   return email ?? username;
 }
 
-export function classify(users, submissions, grades, audience) {
+export function classify(users, submissions, grades, audience, report) {
   const sent = latestByUser(submissions);
   const marks = latestByUser(grades);
   // Solo una fuente que acredite el alcance completo puede suministrar esta población.
@@ -422,7 +435,15 @@ export function classify(users, submissions, grades, audience) {
       else if (grade.attemptnumber < submission.attemptnumber) state = 'pendientes';
     } else if (!graded && (!submission || submission.status === 'new')) state = null;
     else if (!graded && submission?.status === 'draft') state = 'borradores';
+    if (report && submission?.status === 'submitted') {
+      const p = report.participantsById.get(user.id);
+      state = 'revisar';
+      if (p?.submitted === true && p.submissionstatus === 'submitted' && typeof p.requiregrading === 'boolean') {
+        state = p.requiregrading ? 'pendientes' : 'calificadas';
+      }
+    }
     identified.push({
+      ...(report && submission?.status === 'submitted' ? { received: true, bookGrade: report.grades.get(user.id) } : {}),
       userId: user.id,
       registration,
       name: user.fullname || registration,

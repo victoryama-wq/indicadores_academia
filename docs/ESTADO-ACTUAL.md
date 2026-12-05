@@ -1,5 +1,23 @@
 # Estado actual de Indicadores de Academia
 
+## Punto de reanudación · Estado de la entrega y nota en el libro
+
+La rama `feat/reportes-nota-libro-tarea` parte de `ace6e79` y se revisa por separado de los filtros del PR #30. En **Reportes → Entregas calificadas y pendientes**, la tarjeta describe «Recibidas y pendientes de calificar en la actividad» e indica cuántas ya tienen nota en el libro. El detalle muestra ambos datos por entrega del mismo corte.
+
+**Cotejo del 5 de diciembre de 2026 a las 12:32:17 de Cancún.** En **27-1 → Todos en mi ámbito**, curso `4377`, tarea `21491`, módulo `51941`, se contrastó el lector local con las respuestas de solo lectura de Moodle en el mismo intervalo. Se compararon los envíos vigentes y la tabla de participantes activos identificados por matrícula con el ítem principal de la tarea en el libro. Se excluyó la cuenta técnica. La evidencia conservada es agregada.
+
+| Indicador de la tarea | Moodle | Reporte |
+|---|---:|---:|
+| Entregas recibidas | 20 | 20 |
+| Calificadas en la actividad | 1 | 1 |
+| Pendientes de calificar en la actividad | 19 | 19 |
+| De las pendientes, con nota registrada en el libro | 19 | 19 |
+| Avance de calificación en la actividad | 5 % | 5 % |
+
+Para una entrega vigente enviada, la tabla de Moodle aporta `submitted`, `submissionstatus` y `requiregrading` mediante `mod_assign_list_participants`. Se cruza por identidad con `gradereport_user_get_grade_items` para el mismo curso, módulo, instancia e ítem principal de tipo `assign`. Una nota de cero está registrada. Un valor nulo en un ítem visible y verificable confirma ausencia de nota. Un ítem ausente, duplicado, oculto, desactualizado o con lectura restringida queda por confirmar. El libro aporta contexto y cada entrega cuenta una sola vez.
+
+**Revisión pendiente.** Sistemas puede reproducir la consulta con el filtro **Actividad integradora (Tarea)**. Las pruebas ficticias cubren un reintento, nota cero, ausencia confirmada, lectura incompleta y regreso al mismo corte. El cotejo institucional se hizo por servicio web. La revisión de esta versión en Firebase queda pendiente. «Sin entrega» del grupo `27-1 LAF 11 01a` continúa pendiente de conciliación con Escolares.
+
 ## Punto de reanudación · Corte común de Coordinación para 27-2
 
 **Visto bueno funcional.** Sistemas comunicó la aprobación de Coordinación Académica de las cuatro vistas y su observación de nomenclatura. En el filtro y en el desglose por tipo, «Actividad integradora (Tarea)» reúne los registros `tarea` e `integradora`. En ENF-301 se esperan 18 calificadas, 6 pendientes, 6 sin entrega y 0 sin evidencia. La cifra de pendientes abre las seis entregas de Plan de cuidados. Las actividades conservan su nombre propio. En el ensayo mixto de Ejecutiva, una persona con dos actividades calificadas figura una vez en la consulta de estudiantes. En la prueba completa del ciclo simulado se identifican 42 estudiantes con tarea o integradora calificada. Se mantiene el calendario institucional acordado para 27-2.

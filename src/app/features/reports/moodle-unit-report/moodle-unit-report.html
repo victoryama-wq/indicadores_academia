@@ -132,7 +132,7 @@
               El foro aporta notas globales y el examen, notas finales.
             }
           </p>
-          <p>Los pendientes son entregas recibidas que aún requieren calificación.</p>
+
         </div>
       </app-report-results>
       <ng-template #activityRows>
@@ -205,6 +205,20 @@
                       Promedio de las notas registradas: {{ formatGrade.format(scale.mean) }} /
                       {{ scale.maximum }}.
                     </p>
+                  }
+                  @if (item.deliveries; as deliveries) {
+                    <table class="report-table" aria-label="Cruce de entregas con el libro">
+                      <caption>Entregas recibidas · {{ deliveries.length }}</caption>
+                      <thead><tr><th scope="col">Entrega</th><th scope="col">Estado en la actividad</th><th scope="col">Calificación en el libro</th></tr></thead>
+                      <tbody>
+                        @for (row of deliveries; track $index) {
+                          <tr><th scope="row">Entrega {{ $index + 1 }}</th>
+                            <td data-label="Estado en la actividad">{{ row.state === 'calificadas' ? 'Calificada' : row.state === 'pendientes' ? 'Pendiente de calificar' : 'Por confirmar' }}</td>
+                            <td data-label="Calificación en el libro">{{ bookGradeLabel(row.bookGrade) }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
                   }
                   <dl>
                     @for (m of item.metrics; track m.label) {

@@ -16,7 +16,12 @@
     >
       <span>{{ metric.label }}</span>
       <strong [class.status-value]="metric.value === 'Por confirmar' || metric.value === 'Sin entregas'" [attr.data-testid]="metric.testId">{{ metric.value }}</strong>
-      <small>{{ metric.hint }}</small>
+      @if (query() === 'entregas' && metric.key === 'pendiente') {
+        <small>Recibidas y pendientes de calificar en la actividad</small>
+        @if (metric.bookHint) { <small>{{ metric.bookHint }}</small> }
+      } @else {
+        <small>{{ metric.hint }}</small>
+      }
     </button>
   }
 </div>

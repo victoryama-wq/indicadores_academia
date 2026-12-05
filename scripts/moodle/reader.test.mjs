@@ -703,3 +703,43 @@ test('selecciona el cotejo por curso y tarea al alternar actividades y admite el
   assert.deepEqual(await read(102, 12), b);
   assert.deepEqual(await read(101, 13), otraTarea);
 });
+
+test('Reportes cruza por estudiante, curso e ítem y usa el estado de la actividad en el intento vigente', async () => {
+  const item = { itemtype: 'mod', itemmodule: 'assign', iteminstance: id, cmid: activity.cmid,
+    itemnumber: 0, outcomeid: null, gradeishidden: false, gradehiddenbydate: false, gradeneedsupdate: false };
+  const block = (userid, ...items) => ({userid, courseid: selected.courseId, gradeitems: items});
+  const participantRows = rows.map(r => ({...r, requiregrading: r.id !== 1}));
+  const actual = api({
+    mod_assign_list_participants: participantRows,
+    mod_assign_get_submissions: wrap('submissions', [...submissions, {...submissions[1], attemptnumber: 1}]),
+    gradereport_user_get_grade_items: {usergrades: [
+      block(2, {...item, graderaw: 0}, {...item, iteminstance: id + 1, graderaw: 10}),
+      block(1, {...item, graderaw: 9}), block(3, {...item, graderaw: null}),
+      block(4, {...item, gradeishidden: true, graderaw: null}), block(5, {...item, cmid: 1, graderaw: 10}),
+      block(6, {...item, graderaw: 9}, {...item, graderaw: 8}), block(7, {...item, itemnumber: 1, graderaw: 7}),
+      {...block(8, {...item, graderaw: 9}), courseid: 42},
+      block(9, {...item, graderaw: 9}), block(9, {...item, graderaw: 9}),
+    ]},
+  });
+  const result = await actual.reader.snapshot(id, selected, undefined, {reportGrades:true});
+  const byName = new Map(result.students.map(row => [row.name,row]));
+  assert.equal(result.students.filter(r => r.received).length,20);
+  assert.equal(result.students.filter(r => r.state === 'pendientes').length,19);
+  assert.equal(byName.get('Demo 1').state,'calificadas');
+  assert.equal(byName.get('Demo 2').state,'pendientes');
+  assert.equal(byName.get('Demo 2').bookGrade,0);
+  assert.equal(byName.get('Demo 3').bookGrade,null);
+  for (const i of [4,5,6,7,8,9,10]) assert.equal(byName.get('Demo '+i).bookGrade,undefined);
+});
+
+test('un libro restringido conserva entregas y el estado ausente de la actividad queda por confirmar', async () => {
+  const {reader} = api({
+    mod_assign_list_participants: rows.filter(r=>r.id!==2).map(r=>({...r,requiregrading:true})),
+    gradereport_user_get_grade_items: {warnings:[{warningcode:'restricted'}]},
+  });
+  const {students} = await reader.snapshot(id,selected,undefined,{reportGrades:true});
+  assert.equal(students.filter(r=>r.received).length,20);
+  assert.equal(students.filter(r=>r.state==='pendientes').length,19);
+  assert.equal(students.find(r=>r.name==='Demo 2').state,'revisar');
+  assert.ok(students.every(r=>r.bookGrade===undefined));
+});

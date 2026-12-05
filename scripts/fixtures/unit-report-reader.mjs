@@ -12,7 +12,9 @@ export function reportFixture() {
         courseId: 4377,
         activity: { cmid: 51941 },
         readAt,
-        students: ids.map(() => ({ state: 'pendientes' })),
+        students: ids.map((_, i) => ({
+          state: 'pendientes', bookGrade: i === 0 ? 0 : i === 1 ? null : i === 2 ? undefined : 8,
+        })),
       };
     },
     async unitActivity(kind, observe) {
