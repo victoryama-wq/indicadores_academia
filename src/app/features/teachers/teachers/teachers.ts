@@ -1,3 +1,4 @@
+import { CycleAcademics } from '../../institutional/cycle-academics';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButton } from '@angular/material/button';
@@ -11,7 +12,7 @@ import { NavigationContext } from '../../../core/navigation-context';
 import { teacherRows } from '../../../core/academic-selectors';
 @Component({
   selector: 'app-teachers',
-  imports: [
+  imports: [CycleAcademics,
     RouterLink,
     MatButton,
     MatFormFieldModule,

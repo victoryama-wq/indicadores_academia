@@ -36,7 +36,9 @@
   </mat-select></mat-form-field
 >
 @if (real()) {
-  @if (view() === 'entregas') {
+  @if (nav.operatingCycle()) {
+    <app-cycle-academics />
+  } @else if (view() === 'entregas') {
     <app-moodle-unit-report />
   } @else {
     <p role="status">Elige Entregas calificadas y pendientes para consultar Moodle real.</p>

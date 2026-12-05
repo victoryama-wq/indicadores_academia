@@ -163,3 +163,9 @@ El panel usa los datos agregados del curso 4377. El ciclo 27-1, la asignatura y 
 ### Candidata operativa 27-2
 
 En Reportes, el ciclo 27-2 usa las imparticiones vinculadas en la versión vigente de su propio cruce. Guardar el XLSX validado prepara el insumo. Ejecutar el cruce habilita la selección de los cursos vinculados. Al elegir una tarea, el lector comprueba el curso y devuelve los agregados de esa actividad al corte de Cancún. Una lectura parcial o sin cobertura queda identificada en pantalla. El ensayo de Unidad 1 y su corte permanecen en el ciclo 27-1. [Secuencia de carga, cotejo y capturas](ESTADO-ACTUAL.md)
+
+### Corte común de tareas del 27-2 en revisión local
+
+La compilación privada comparte en memoria un lote de tareas entre Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. La sesión autorizada consulta el catálogo del cruce y las tareas mediante `/api/sistemas/reportes/p02`. Al solicitar evidencia para el lote, la función devuelve estado y seudónimo por par estudiante–actividad. El seudónimo se deriva en el servidor y permite reconocer a la misma persona en dos cursos del lote. El navegador presenta etiquetas como «Estudiante 1». La proyección omite nombres, correos y matrículas de estudiantes.
+
+El corte corresponde al final del intervalo de lecturas válidas. Todos los filtros y detalles usan esa misma colección. Una recarga que ya no puede recuperar la hora fijada indica «Sin datos para este corte». Guardar otra versión de SPAI o reejecutar el cruce invalida el lote anterior. El corte histórico permanente y la conciliación de destinatarios por grupo siguen pendientes. [Estado y cotejo previsto](ESTADO-ACTUAL.md)

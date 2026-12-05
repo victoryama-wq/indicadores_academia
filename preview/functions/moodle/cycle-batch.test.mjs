@@ -47,7 +47,8 @@ test('clasifica una vez cada fila, incluidos grupos compartidos, y conserva los 
   assert.match(result.exceptions[1].reason, /Más de un curso/);
   assert.match(result.exceptions[2].reason, /Varias imparticiones/);
   assert.throws(() => validateRows('p02', rows));
-  assert.throws(() => validateRows('p01', [{ ...rows[0], docente: 'Demo' }]));
+  assert.throws(() => validateRows('p01', [{ ...rows[0], email: 'demo@example.invalid' }]));
+  assert.equal(validateRows('p01',[{...rows[0],docente:'Docente Demo',modalidad:'Virtual'}])[0].docente,'Docente Demo');
 });
 
 test('una búsqueda parcial falla incluso cuando devuelve candidatos', async () => {
@@ -182,4 +183,24 @@ test('el informe operativo valida ciclo, vínculo, tarea y diferencia cero de le
   const pending=await read();
   assert.equal(pending.reading,null);
   assert.match(pending.notice,/Lectura pendiente/);
+});
+
+test('el corte comparte identidades seudónimas y solo proyecta una lectura validada', async () => {
+  const store={reportCycle:async()=>({status:'complete',courses:[{id:81,numero:'018',materia:'Materia Demo',groups:[]}]})};
+  const activity={id:99,name:'Tarea demo sin fecha',supported:true};
+  let state='calificadas';
+  const reader={
+    catalog:async()=>({courseId:81,course:'018. Materia Demo 27-2',activities:[activity]}),
+    snapshot:async()=>({courseId:81,activity,readAt:'2027-01-04T15:30:00Z',expectedCount:null,
+      students:[{state,grade:0,registration:'TUP00027',name:'Identidad ficticia'}]})
+  };
+  const read=()=>operatingReport(store,reader,'p02','81','99',registration=>registration==='TUP00027'?'alias-1':null);
+  const complete=await read();
+  assert.equal(complete.reading.summary.graded,1);
+  assert.deepEqual(complete.evidence.rows,[{student:'alias-1',state:'calificadas'}]);
+  assert.doesNotMatch(JSON.stringify(complete),/TUP00027|Identidad ficticia/);
+  state='desconocido';
+  const invalid=await read();
+  assert.equal(invalid.reading,null);
+  assert.equal(invalid.evidence,undefined);
 });

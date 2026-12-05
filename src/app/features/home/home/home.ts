@@ -1,3 +1,4 @@
+import { CycleAcademics } from '../../institutional/cycle-academics';
 import { UiIcon } from '../../../shared/ui-icon/ui-icon';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -8,7 +9,7 @@ import { QueryStore } from '../../../core/query-store';
 import { NavigationContext } from '../../../core/navigation-context';
 @Component({
   selector: 'app-home',
-  imports: [UiIcon, RouterLink, MatButton, Metrics, ContextFilters],
+  imports: [CycleAcademics,UiIcon, RouterLink, MatButton, Metrics, ContextFilters],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

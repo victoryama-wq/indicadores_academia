@@ -1,7 +1,7 @@
 import { matchCourses } from './course-match.mjs';
 
 // Only the current completed batch can supply course IDs for the operating cycle.
-export async function operatingReport(store, reader, cycle, course, assignment) {
+export async function operatingReport(store, reader, cycle, course, assignment, identify) {
   const state = await store.reportCycle(cycle);
   const response = { ...state, activities: [], reading: null };
   if (state.status !== 'complete' || !course) return response;
@@ -62,6 +62,13 @@ export async function operatingReport(store, reader, cycle, course, assignment) 
         { label: 'Por revisar', value: counts.revisar },
       ],
     };
+    if (identify) {
+      response.evidence = {
+        rows: snapshot.students.map(row => ({ student: identify(row.registration), state: row.state })),
+        expected: snapshot.expectedCount ?? null,
+        readAt: snapshot.readAt,
+      };
+    }
     response.reading = {
       courseId: linked.id,
       readAt: snapshot.readAt,

@@ -26,6 +26,7 @@ export class NavigationContext {
     ),
     { initialValue: {} as Params },
   );
+  readonly path = toSignal(this.router.events.pipe(filter(e=>e instanceof NavigationEnd),map(e=>e.urlAfterRedirects.split(/[?#]/)[0])),{initialValue:this.router.url.split(/[?#]/)[0]});
   readonly context = computed<QueryContext>(() => {
     const p = this.params();
     return Object.fromEntries(
@@ -36,6 +37,7 @@ export class NavigationContext {
       ).map(([key, value]) => [key, String(p[key] ?? value)]),
     ) as unknown as QueryContext;
   });
+  readonly operatingReadAt = signal<string|null>(null);
   readonly vistaCoordinacion =
     typeof ACADEMIA_VISTA_COORDINACION !== 'undefined' && ACADEMIA_VISTA_COORDINACION;
   readonly profile = signal<Profile>(this.readProfile());
@@ -97,7 +99,14 @@ export class NavigationContext {
       (!params['fuente'] && !Object.keys(params).length));
   });
 
+  readonly operatingCycle = computed(() => this.institutionalReports() &&
+    (this.params()['periodo'] ?? (this.params()['fuente'] ? 'p01' : 'p02')) === 'p02');
+
   query(extra: Params = {}): Params {
+    if (this.institutionalReports()) {
+      const {detalleId, estadoDetalle, origen, ...filters}=this.params();
+      return {...filters, fuente:'moodle', periodo:this.operatingCycle()?'p02':'p01', ...(this.operatingCycle()?{lectura:filters['lectura'] ?? this.operatingReadAt()}:{}), ...extra};
+    }
     return {
       ...this.context(),
       ...(this.params()['reporte'] ? { reporte: this.params()['reporte'] } : {}),

@@ -1,3 +1,4 @@
+import { cycleRevision } from '../../../core/institutional/cycle-revision';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,7 +7,15 @@ import type { TeachingRow } from '../../../core/reporting/population';
 type Cycle = 'p01' | 'p02';
 type Row = Pick<
   TeachingRow,
-  'fila' | 'numero' | 'materia' | 'carrera' | 'grupo' | 'comparte' | 'cicloOrigen'
+  | 'fila'
+  | 'numero'
+  | 'materia'
+  | 'carrera'
+  | 'grupo'
+  | 'comparte'
+  | 'cicloOrigen'
+  | 'docente'
+  | 'modalidad'
 >;
 interface BatchState {
   cycle: Cycle;
@@ -121,7 +130,7 @@ export class CycleMatch {
       this.sourceHash = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
       this.rows.set(
         batch.imparticiones.map(
-          ({ fila, numero, materia, carrera, grupo, comparte, cicloOrigen }) => ({
+          ({
             fila,
             numero,
             materia,
@@ -129,6 +138,18 @@ export class CycleMatch {
             grupo,
             comparte,
             cicloOrigen,
+            docente,
+            modalidad,
+          }) => ({
+            fila,
+            numero,
+            materia,
+            carrera,
+            grupo,
+            comparte,
+            cicloOrigen,
+            docente,
+            modalidad,
           }),
         ),
       );
@@ -166,6 +187,7 @@ export class CycleMatch {
       });
       if (id !== this.request) return;
       this.checkSession(response);
+      if (cycle === 'p02') cycleRevision.update((n) => n + 1);
       const message = response.ok
         ? saveOnly
           ? 'Versión de SPAI guardada.'

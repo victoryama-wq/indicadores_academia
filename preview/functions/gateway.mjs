@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const duration = 60 * 60 * 1000;
 
 const batchPath = /^\/api\/sistemas\/cruces\/(p01|p02)$/;
-export function previewGateway({ auth, origin, systemsUid, directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader }) {
+export function previewGateway({ auth, origin, systemsUid, directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader, identifyStudent }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -97,7 +97,14 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     }
   });
   app.get('/api/sistemas/reportes/p02', async (req, res) => {
-    try { res.json(await operatingReport(batchStore, catalogReader(), 'p02', req.query.curso, req.query.actividad)); }
+    try {
+      const {curso, actividad, lote} = req.query;
+      if (lote !== undefined && (typeof lote !== 'string' || !/^[a-f0-9-]{36}$/.test(lote))) return res.sendStatus(400);
+      const result = await operatingReport(batchStore, catalogReader(), 'p02', curso, actividad,
+        lote && identifyStudent ? registration => identifyStudent(lote, registration) : undefined);
+      if (lote && curso) delete result.courses;
+      res.json(result);
+    }
     catch { res.status(503).json({error:'No se pudo comprobar el ciclo 27-2.'}); }
   });
   app.get('/api/sistemas/reporte-unidad-1', async (_req, res) => {

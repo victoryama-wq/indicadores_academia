@@ -45,7 +45,7 @@
     @for (item of upcoming; track item.path) {
       <a
         [routerLink]="item.path"
-        [queryParams]="nav.vistaCoordinacion && item.path === '/reportes' ? {} : nav.query()"
+        [queryParams]="nav.vistaCoordinacion && item.path === '/reportes' && !realReport() ? {} : nav.query()"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{
           paths: 'subset',

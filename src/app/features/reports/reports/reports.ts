@@ -1,3 +1,4 @@
+import { CycleAcademics } from '../../institutional/cycle-academics';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -50,7 +51,7 @@ import { CalendarScheduleView } from '../../../shared/calendar-schedule-view/cal
 
 @Component({
   selector: 'app-reports',
-  imports: [
+  imports: [CycleAcademics,
     MoodleUnitReport,
     ReportResults,
     TaskTracking,
@@ -121,7 +122,7 @@ export class Reports {
     ...new Map(this.report().calendar.map((a) => [a.cursoId, a])).values(),
   ]);
   readonly availableQueries = computed(() =>
-    this.real() ? queries.filter((q) => q.id === 'entregas') : queries,
+    this.real() && !this.nav.operatingCycle() ? queries.filter((q) => q.id === 'entregas') : queries,
   );
   readonly columnLabels = computed(() => [
     this.view() === 'estudiantes'

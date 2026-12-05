@@ -1,3 +1,5 @@
+import { canonical } from './offering-rules.mjs';
+import { createHash } from 'node:crypto';
 import { BatchError } from './cycle-batch.mjs';
 
 const stale = () =>
@@ -27,6 +29,7 @@ async function readPages(tx, ref, name, count) {
 export function firestoreBatchStore(db) {
   const root = (cycle) => db.collection('academiaCrucesSpai').doc(cycle);
   let cachedOffering;
+  const courseCatalogs = new Map();
   return {
     async offering(cycle, courseId) {
       return db.runTransaction(
@@ -72,21 +75,35 @@ export function firestoreBatchStore(db) {
         const head = root(cycle);
         const state = (await tx.get(head)).data();
         if (!state?.version) return { cycle, status: 'empty', courses: [] };
+        const cacheKey = [state.version, state.revision, state.status].join('/');
+        const cached = courseCatalogs.get(cycle);
+        if (cached?.key === cacheKey) return cached.value;
         const ref = head.collection('versiones').doc(state.version);
         const input = await tx.get(ref);
-        const summary = { cycle, status: state.status, serial: input.get('serial'), at: state.at, courses: [] };
+        const summary = { cycle, revision: state.revision, status: state.status, serial: input.get('serial'), at: state.at, courses: [] };
         if (state.status !== 'complete' || state.version !== state.lastValid) return summary;
         const result = input.get('result');
         const rows = await readPages(tx, ref, 'insumo', input.get('pages'));
         const byRow = new Map(rows.map(row => [row.fila, row]));
-        const courses = (await readPages(tx, ref, 'resultado', result.pages))
+        const classified = await readPages(tx, ref, 'resultado', result.pages);
+        const unresolved = new Map();
+        for (const link of classified) {
+          if (!link.courseId) {
+            const program = canonical(byRow.get(link.fila).carrera);
+            unresolved.set(program,(unresolved.get(program) ?? 0)+1);
+          }
+        }
+        const courses = classified
           .filter(link => link.courseId)
           .map(link => {
-            const {numero, materia, grupo, carrera, comparte} = byRow.get(link.fila);
-            return {id: link.courseId, numero, materia, program: carrera,
+            const {numero, materia, grupo, carrera, comparte, docente, modalidad} = byRow.get(link.fila);
+            return {id: link.courseId, numero, materia, program: canonical(carrera), teacher: docente || null,
+              teacherId: docente ? createHash('sha256').update(docente).digest('hex') : null, modality: modalidad || null,
               groups: [...new Set([grupo, ...comparte.split(/[,;\n]/)].map(g => g.trim()).filter(Boolean))]};
           });
-        return {...summary, courses};
+        const value = {...summary, courses, unresolved: Object.fromEntries(unresolved)};
+        courseCatalogs.set(cycle, {key:cacheKey, value});
+        return value;
       }, {readOnly:true});
     },
     begin(cycle, version, uploaded, expected, status = 'running') {

@@ -19,7 +19,7 @@ export function validateRows(cycle, input) {
     if (!value || typeof value !== 'object') invalid();
     const { fila, numero, materia, grupo, carrera, comparte, cicloOrigen } = value;
     if (
-      Object.keys(value).length !== 7 ||
+      Object.keys(value).some(k => !['fila', 'numero', 'materia', 'grupo', 'carrera', 'comparte', 'cicloOrigen', 'docente', 'modalidad'].includes(k)) ||
       !Number.isSafeInteger(fila) ||
       fila < 1 ||
       seen.has(fila)
@@ -46,7 +46,13 @@ export function validateRows(cycle, input) {
       )
     )
       invalid();
-    return { fila, numero, materia, grupo, carrera, comparte, cicloOrigen };
+    const metadata = {};
+    for (const key of ['docente', 'modalidad']) {
+      if (value[key] === undefined) continue;
+      if (typeof value[key] !== 'string' || value[key].length > 512) invalid();
+      metadata[key] = value[key].trim();
+    }
+    return { fila, numero, materia, grupo, carrera, comparte, cicloOrigen, ...metadata };
   });
 }
 

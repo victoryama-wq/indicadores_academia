@@ -60,8 +60,8 @@ export class App {
     { path: '/calidad', label: 'Calidad de información', icon: 'check' },
   ];
   readonly failedPage = signal<string | null>(null);
-  private readonly currentPath = signal('');
-  readonly realReport = computed(() => this.currentPath() === '/reportes' && this.nav.institutionalReports());
+  readonly currentPath = signal('');
+  readonly realReport = computed(() => this.nav.institutionalReports() && /^\/(inicio|grupos|asignaturas|actividades|docentes|reportes)(\/|$)/.test(this.currentPath()));
   readonly operational = computed(() => this.currentPath() === '/sistemas/cruce');
 
   constructor() {

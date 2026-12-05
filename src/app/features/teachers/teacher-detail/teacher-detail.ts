@@ -1,3 +1,4 @@
+import { CycleAcademics } from '../../institutional/cycle-academics';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -10,7 +11,7 @@ import { NavigationContext } from '../../../core/navigation-context';
 import { teacherRows } from '../../../core/academic-selectors';
 @Component({
   selector: 'app-teacher-detail',
-  imports: [RouterLink, MatButton, MatTableModule, Metrics, UiIcon],
+  imports: [CycleAcademics,RouterLink, MatButton, MatTableModule, Metrics, UiIcon],
   templateUrl: './teacher-detail.html',
   styleUrl: './teacher-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

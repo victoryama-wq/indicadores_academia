@@ -1,3 +1,4 @@
+import { CycleAcademics } from '../../institutional/cycle-academics';
 import { UiIcon } from '../../../shared/ui-icon/ui-icon';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -10,9 +11,13 @@ import { QueryStore } from '../../../core/query-store';
 import { NavigationContext } from '../../../core/navigation-context';
 @Component({
   selector: 'app-group-detail',
-  imports: [UiIcon, RouterLink, MatButton, MatTableModule, Metrics],
+  imports: [CycleAcademics,UiIcon, RouterLink, MatButton, MatTableModule, Metrics],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (nav.institutionalReports()) {
+    @if(nav.operatingCycle()) {<app-cycle-academics [path]="nav.path()" />}
+    @else {<h1>Ensayo 27-1</h1><a routerLink="/reportes" [queryParams]="nav.query()">Consultar Unidad 1 en Reportes</a>}
+  } @else {
     <nav class="breadcrumbs" aria-label="Ruta de navegación">
       <a routerLink="/inicio" [queryParams]="nav.query()">Inicio</a><span>/</span
       ><a routerLink="/grupos" [queryParams]="nav.query()">Grupos y asignaturas</a
@@ -121,6 +126,7 @@ import { NavigationContext } from '../../../core/navigation-context';
         <p>El grupo no existe en esta selección de periodo, corte y filtros.</p>
         <button type="button" mat-button (click)="nav.reset()">Volver a Inicio</button>
       </section>
+    }
     }
   `,
 })

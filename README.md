@@ -2,6 +2,8 @@
 
 Aplicación de Tec Playa para consultar entregas y calificaciones por grupo, asignatura y docente. La vista privada de Coordinación está publicada en Firebase y permite elegir en Reportes entre datos simulados y la lectura institucional de Unidad 1. Sistemas accede con su cuenta institucional de Google. La demo local incluye además el selector de perfiles y la administración de insumos. [Abrir la vista privada](https://indicadores-academia.web.app/reportes)
 
+La ampliación del [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29) permite usar un mismo corte de Moodle en **Inicio**, **Grupos y asignaturas**, **Seguimiento docente** y **Reportes**. En la vista privada selecciona el ciclo **27-2** y una carrera o **Todos en mi ámbito**. Desde **Inicio → Pendientes de calificar**, abre una actividad para rastrear las entregas hasta el corte. [Recorridos, evidencia y límites de población](docs/ESTADO-ACTUAL.md)
+
 En la candidata del ciclo 27-2, **Reportes → Entregas calificadas y pendientes** abre la fuente institucional. Selecciona una asignatura vinculada y una tarea para ver las cuatro tarjetas al corte de Cancún. El ciclo 27-1 permite retomar el ensayo del curso 4377. **Datos simulados** conserva los ejemplos de Coordinación. La carga y el cruce de SPAI están en **Sistemas → Cruce por ciclo**. [Estados y recorrido operativo](docs/ESTADO-ACTUAL.md)
 
 La integración del piloto añade en **Reportes** una consulta de solo lectura de la Actividad Integradora de la Unidad 1 del curso 4377. La [guía de Firebase](docs/VISTA-FIREBASE.md) indica cómo habilitarla y el [estado actual](docs/ESTADO-ACTUAL.md) registra si ya se validó en producción.
