@@ -1,3 +1,4 @@
+import { bookGradeLabel } from '../../core/institutional/assignment-book';
 import { TASK_LABEL, reportType } from '../../core/reporting/report-models';
 import { Metrics, ScopeMetric } from '../../shared/metrics/metrics';
 import {
@@ -173,6 +174,7 @@ export class CycleAcademics {
     const state = this.filters()['estadoDetalle'];
     return this.detail()?.evidence?.rows.filter((p) => !state || p.state === state) ?? [];
   });
+  readonly bookGradeLabel = bookGradeLabel;
   readonly labels: Record<string, string> = {
     calificadas: 'Calificada',
     pendientes: 'Pendiente de calificar',
@@ -377,7 +379,7 @@ export class CycleAcademics {
     return [
       metric('personas', deliveryLabels.personas, s.students, 'Personas distintas'),
       metric('calificada', deliveryLabels.calificada, s.graded, 'Pares estudiante–actividad'),
-      metric('pendiente', deliveryLabels.pendiente, s.pending, 'Recibidas pendientes de calificar'),
+      { ...metric('pendiente', deliveryLabels.pendiente, s.pending, ''), bookHint: s.pendingBook },
       metric(
         'recibida',
         deliveryLabels.recibida,

@@ -1,3 +1,4 @@
+import { deliveryDetails } from './assignment-book.mjs';
 import { activities } from './unit-activities.mjs';
 
 const course = { courseId: 4377, fullname: '5. FUNDAMENTOS DE ADMINISTRACIÓN Y GESTIÓN 27-1' };
@@ -6,11 +7,11 @@ const format = new Intl.DateTimeFormat('es-MX', {
   dateStyle: 'long', timeStyle: 'medium', timeZone: 'America/Cancun',
 });
 
-export async function readPilot(reader, observe) {
+export async function readPilot(reader, observe, options) {
   const catalog = await reader.catalog(course);
   const matches = catalog.activities.filter((a) => a.cmid === cmid && a.supported);
   if (matches.length !== 1) throw Error('Tarea del piloto no disponible.');
-  const data = await reader.snapshot(matches[0].id, course, observe);
+  const data = await reader.snapshot(matches[0].id, course, observe, options);
   if (data.courseId !== course.courseId || data.activity.cmid !== cmid)
     throw Error('La tarea cambió durante la consulta.');
 
@@ -19,7 +20,7 @@ export async function readPilot(reader, observe) {
     if (!Object.hasOwn(counts, row.state)) throw Error('Estado sin clasificar.');
     counts[row.state]++;
   }
-  return { ...counts, instance: matches[0].id, readAt: data.readAt };
+  return { ...counts, ...(options?.reportGrades ? { deliveries: deliveryDetails(data.students) } : {}), instance: matches[0].id, readAt: data.readAt };
 }
 
 function assignmentContent(summary) {

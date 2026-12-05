@@ -50,3 +50,22 @@ test('un cruce ilegible conserva la lectura del curso sin atribuirla a una carre
   assert.equal(result.offering, null);
   assert.equal(result.summary.students, 20);
 });
+
+test('la tarea conserva el cruce del mismo corte y expone solo el estado y la nota de cada entrega', async () => {
+  const reader = reportFixture();
+  const original = reader.snapshot;
+  reader.snapshot = async (...args) => {
+    const data = await original(...args);
+    data.students = data.students.map((_, i) => ({
+      name: 'Nombre reservado', registration: 'DEMO-' + i,
+      state: i ? 'pendientes' : 'calificadas', bookGrade: i === 1 ? 0 : 8,
+    }));
+    return data;
+  };
+  const task = (await readUnitReport(reader)).activities.find(row => row.kind === 'tarea');
+  assert.deepEqual(task.summary, {students:20, graded:1, pending:19, determined:20});
+  assert.equal(task.deliveries.length,20);
+  assert.equal(task.deliveries.filter(r=>r.state==='pendientes' && Number.isFinite(r.bookGrade)).length,19);
+  assert.equal(task.deliveries[1].bookGrade,0);
+  assert.deepEqual(Object.keys(task.deliveries[0]).sort(), ['bookGrade','state']);
+});

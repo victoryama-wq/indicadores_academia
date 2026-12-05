@@ -34,7 +34,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
       snapshot:async id=>{
         if(id===8004) throw Error('Lectura ficticia incompleta');
         return {courseId:id===8005?7802:7801,expectedCount:null,activity:{id},readAt:'2027-01-04T15:00:00Z',
-          students:id===8005 ? [{registration:'DEMO-01',state:'calificadas'},{registration:'DEMO-02',state:'calificadas'}] : id===8001 ? [{registration:'DEMO-01',state:'pendientes'}] : []};
+          students:id===8005 ? [{registration:'DEMO-01',state:'calificadas'},{registration:'DEMO-02',state:'calificadas'}] : id===8001 ? [{registration:'DEMO-01',state:'pendientes',bookGrade:0}] : []};
       }
     }),
     readReport: () => readUnitReport(reportFixture(), async () => ({program:'Demo', groups:['27-1 DEMO A'], version:1})),
@@ -179,7 +179,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             const unifiedPending = category.getByRole('button');
             await unifiedPending.click();
             const unifiedDetail = panel.getByRole('region',{name:'Entregas pendientes por actividad'});
-            await expect(unifiedDetail.getByRole('listitem')).toHaveText(['Estudiante 1 · Pendiente de calificar']);
+            await expect(unifiedDetail.getByRole('listitem')).toHaveText(['Estudiante 1 · Estado en la actividad: Pendiente de calificar · Calificación en el libro: Nota registrada: 0']);
             await expect(unifiedDetail).toContainText('Balance Demo');
             await unifiedDetail.getByRole('button',{name:'Volver al resumen'}).click();
             await expect(unifiedPending).toBeFocused();
@@ -203,7 +203,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             const firstPending=panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'});
             await firstPending.click();
             const detail = panel.getByRole('region',{name:'Detalle de la actividad · Balance Demo'});
-            const delivery = 'Estudiante 1 · Pendiente de calificar';
+            const delivery = 'Estudiante 1 · Estado en la actividad: Pendiente de calificar';
             const cut = '2027-01-04T15:00:00Z';
             await expect(detail.getByText(delivery, {exact:true})).toBeVisible();
             await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
@@ -215,7 +215,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await teacher.getByRole('link',{name:'Ver detalle'}).click();
             await panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'}).click();
             await expect(detail).toContainText('Estudiantes y entregas · 1');
-            await expect(detail.getByText(delivery,{exact:true})).toBeVisible();
+            await expect(detail.getByText('Estudiante 1 · Pendiente de calificar',{exact:true})).toBeVisible();
             await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
             await expect(page).toHaveURL(/carrera=Demo/);
             await navigateModule('Grupos y asignaturas');
@@ -336,12 +336,20 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               const detail = panel.getByRole('region',{name:'Detalle de la actividad · ' + title});
               await expect(detail.getByRole('heading')).toBeFocused();
               await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
+              if (type === 'tarea') {
+                const deliveries = detail.getByRole('table',{name:'Cruce de entregas con el libro'});
+                await expect(deliveries.locator('tbody tr')).toHaveCount(20);
+                await expect(deliveries.getByText('Nota registrada: 0',{exact:true})).toBeVisible();
+                await expect(deliveries.getByText('Sin nota registrada',{exact:true})).toBeVisible();
+                await expect(deliveries.getByText('Por confirmar',{exact:true})).toBeVisible();
+                await expect(cards).toContainText('Recibidas y pendientes de calificar en la actividad');
+                await expect(cards).toContainText('Con nota en el libro: 18 · 1 por confirmar');
+              }
               const values = type === 'tarea' ? [0,20] : type === 'foro' ? [19,40,20] : [20,20,20];
               for (const [i,label] of metrics.entries())
                 await expect(detail.locator('dl div').filter({has:page.getByText(label,{exact:true})}).locator('dd')).toHaveText(String(values[i]));
               if (type === 'tarea') {
                 await expect(detail).toContainText('ID de actividad en Moodle: 9001');
-                await expect(panel).toContainText('Recibidas pendientes de calificar');
                 const audit = await new AxeBuilder({page}).include('app-moodle-unit-report').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
                 assert.deepEqual(audit.violations.map(v=>v.id),[]);
                 await expect(panel).toContainText('pendiente de conciliación con Escolares');
@@ -435,7 +443,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               return route.fulfill({status:204});
             });
             await systemsLink('Cruce por ciclo');
-            await page.getByLabel('Ciclo',{exact:true}).selectOption('p01');
+            await page.locator('select').and(page.getByLabel('Ciclo',{exact:true})).selectOption('p01');
             await page.getByLabel('Cargar insumo SPAI').setInputFiles(fileURLToPath(new URL('../docs/ejemplos-insumos/asignaciones-27-1-ficticio.xlsx',import.meta.url)));
             await page.getByRole('button',{name:'Guardar insumo validado'}).click();
             await expect(page.getByText('Insumos cargados, cruce pendiente', {exact:false})).toBeVisible();
@@ -447,9 +455,9 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             assert.deepEqual(audit.violations.map(v=>v.id),[]);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             await page.reload();
-            await page.getByLabel('Ciclo',{exact:true}).selectOption('p01');
+            await page.locator('select').and(page.getByLabel('Ciclo',{exact:true})).selectOption('p01');
             await expect(page.getByLabel('Versión guardada de SPAI')).toHaveValue('demo');
-            await page.getByLabel('Ciclo',{exact:true}).selectOption('p02');
+            await page.locator('select').and(page.getByLabel('Ciclo',{exact:true})).selectOption('p02');
             await expect(page.getByText('Todavía no hay un cruce válido',{exact:false})).toBeVisible();
             await page.getByRole('link',{name:'Reportes',exact:true}).last().click();
             await page.getByRole('link',{name:'Datos simulados',exact:true}).click();

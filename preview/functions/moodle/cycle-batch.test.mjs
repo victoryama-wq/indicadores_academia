@@ -192,12 +192,12 @@ test('el corte comparte identidades seudónimas y solo proyecta una lectura vali
   const reader={
     catalog:async()=>({courseId:81,course:'018. Materia Demo 27-2',activities:[activity]}),
     snapshot:async()=>({courseId:81,activity,readAt:'2027-01-04T15:30:00Z',expectedCount:null,
-      students:[{state,grade:0,registration:'TUP00027',name:'Identidad ficticia'}]})
+      students:[{state,bookGrade:0,registration:'TUP00027',name:'Identidad ficticia'}]})
   };
   const read=()=>operatingReport(store,reader,'p02','81','99',registration=>registration==='TUP00027'?'alias-1':null);
   const complete=await read();
   assert.equal(complete.reading.summary.graded,1);
-  assert.deepEqual(complete.evidence.rows,[{student:'alias-1',state:'calificadas'}]);
+  assert.deepEqual(complete.evidence.rows,[{student:'alias-1',state:'calificadas',bookGrade:0}]);
   assert.doesNotMatch(JSON.stringify(complete),/TUP00027|Identidad ficticia/);
   state='desconocido';
   const invalid=await read();

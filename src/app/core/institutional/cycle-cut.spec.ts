@@ -40,6 +40,15 @@ const tasks: Task[] = [
 ];
 const cut: CycleCut = { status: 'complete', courses: [a, b], tasks, readAt: at };
 describe('Corte académico común', () => {
+  it('cuenta una vez cada pendiente con nota y conserva la incertidumbre del libro y del grupo', () => {
+    const task = { ...tasks[0], evidence: { expected: null, readAt: at, rows: [
+      { student: 'uno', state: 'pendientes' as const, bookGrade: 0 },
+      { student: 'dos', state: 'pendientes' as const, bookGrade: null },
+      { student: 'tres', state: 'pendientes' as const },
+    ] } };
+    expect(indicators([task, task])).toMatchObject({pending: 3, pendingBook: 'Con nota en el libro: 1 · 1 por confirmar'});
+    expect(indicators([task], 'Grupo en conciliación').pendingBook).toBe('Con nota en el libro: Por confirmar');
+  });
   it('cuenta una persona en dos cursos y una entrega por persona y actividad, incluso con filas repetidas', () => {
     const sel = selectTasks(cut, { carrera: 'ADM' });
     expect(indicators([...sel, sel[0]])).toMatchObject({

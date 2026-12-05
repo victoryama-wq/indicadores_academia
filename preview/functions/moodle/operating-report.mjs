@@ -1,3 +1,4 @@
+import { deliveryDetails } from './assignment-book.mjs';
 import { matchCourses } from './course-match.mjs';
 
 // Only the current completed batch can supply course IDs for the operating cycle.
@@ -28,7 +29,7 @@ export async function operatingReport(store, reader, cycle, course, assignment, 
     const snapshot = await reader.snapshot(task.id, {
       courseId: linked.id,
       fullname: catalog.course,
-    });
+    }, undefined, { reportGrades: true });
     if (
       snapshot.courseId !== linked.id ||
       snapshot.activity.id !== task.id ||
@@ -49,6 +50,7 @@ export async function operatingReport(store, reader, cycle, course, assignment, 
     };
     const activity = {
       kind: 'tarea',
+      deliveries: deliveryDetails(snapshot.students),
       title: task.name,
       instance: task.id,
       readAt: snapshot.readAt,
@@ -64,7 +66,7 @@ export async function operatingReport(store, reader, cycle, course, assignment, 
     };
     if (identify) {
       response.evidence = {
-        rows: snapshot.students.map(row => ({ student: identify(row.registration), state: row.state })),
+        rows: snapshot.students.map(row => ({ student: identify(row.registration), state: row.state, bookGrade: row.bookGrade })),
         expected: snapshot.expectedCount ?? null,
         readAt: snapshot.readAt,
       };
