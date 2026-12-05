@@ -1,3 +1,4 @@
+import { CycleAcademics } from '../../institutional/cycle-academics';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +9,12 @@ import {
   ElementRef,
 } from '@angular/core';
 import { MoodleUnitReport } from '../moodle-unit-report/moodle-unit-report';
+import {
+  deliveryLabels,
+  MetricKey,
+  ReportMetric,
+  ReportResults,
+} from '../report-results/report-results';
 import { TaskTracking } from '../task-tracking/task-tracking';
 import { PopulationView } from '../../../shared/population-view';
 import { NgTemplateOutlet, DatePipe } from '@angular/common';
@@ -44,8 +51,9 @@ import { CalendarScheduleView } from '../../../shared/calendar-schedule-view/cal
 
 @Component({
   selector: 'app-reports',
-  imports: [
+  imports: [CycleAcademics,
     MoodleUnitReport,
+    ReportResults,
     TaskTracking,
     UiIcon,
     NgTemplateOutlet,
@@ -65,7 +73,7 @@ import { CalendarScheduleView } from '../../../shared/calendar-schedule-view/cal
 export class Reports {
   readonly localDemo = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
   readonly nav = inject(NavigationContext);
-  readonly real = computed(() => this.nav.vistaCoordinacion && this.nav.params()['fuente'] === 'moodle');
+  readonly real = this.nav.institutionalReports;
   readonly inputs = inject(CycleInputStore);
   readonly population = computed(() => this.inputs.population(this.nav.context().periodo));
   readonly labels = TYPE_LABELS;
@@ -113,9 +121,29 @@ export class Reports {
   readonly courses = computed(() => [
     ...new Map(this.report().calendar.map((a) => [a.cursoId, a])).values(),
   ]);
-  readonly queries = queries;
+  readonly availableQueries = computed(() =>
+    this.real() && !this.nav.operatingCycle() ? queries.filter((q) => q.id === 'entregas') : queries,
+  );
+  readonly columnLabels = computed(() => [
+    this.view() === 'estudiantes'
+      ? 'Estudiante'
+      : this.view() === 'docentes'
+        ? 'Docente e imparticiones'
+        : 'Tipo de actividad',
+    ...columns[this.view()].map((key) =>
+      this.view() === 'estudiantes' ? 'Tareas calificadas' : indicators[key],
+    ),
+  ]);
+  readonly description = computed(() =>
+    this.view() === 'estudiantes'
+      ? this.rows().length +
+        ' estudiantes únicos con una o más tareas calificadas. Se incluyen tareas y actividades integradoras.'
+      : this.view() === 'docentes'
+        ? 'Solo docentes con entregas recibidas que siguen pendientes de calificar.'
+        : 'Una entrega por estudiante y actividad.',
+  );
   readonly headers = columns;
-  readonly summaryKeys = computed<Indicator[]>(() =>
+  readonly summaryKeys = computed<(keyof typeof deliveryLabels)[]>(() =>
     this.view() === 'docentes'
       ? ['calificada', 'pendiente']
       : this.view() === 'estudiantes'
@@ -164,9 +192,52 @@ export class Reports {
       progress: graded + pending ? Math.round((100 * graded) / (graded + pending)) : null,
     };
   });
+  readonly metrics = computed(() => {
+    const cards: ReportMetric[] = [];
+    if (this.view() === 'docentes')
+      cards.push({
+        key: 'docentes',
+        label: 'Docentes con pendientes',
+        value: this.rows().length,
+        hint: 'Docentes distintos en la selección',
+        enabled: true,
+      });
+    for (const key of this.summaryKeys()) {
+      const value = this.count(this.global().records, key);
+      cards.push({
+        key,
+        value,
+        enabled: value > 0,
+        label: deliveryLabels[key],
+        testId:
+          key === 'personas'
+            ? 'report-people'
+            : key === 'calificada'
+              ? 'report-graded'
+              : 'report-pending',
+        hint: key === 'personas' ? 'Personas distintas' : 'Pares estudiante–actividad',
+        expanded: this.selection()?.row?.id === 'resumen' && this.selection()?.key === key,
+      });
+    }
+    if (this.view() === 'entregas') {
+      const { graded, pending, progress } = this.totals();
+      cards.push({
+        key: 'recibida',
+        label: deliveryLabels.recibida,
+        value: progress === null ? 'No aplica' : progress + '%',
+        hint: graded + ' de ' + (graded + pending) + ' recibidas',
+        enabled: graded + pending > 0,
+      });
+    }
+    return cards;
+  });
+  openMetric(key: MetricKey) {
+    if (key === 'docentes') this.focusBreakdown();
+    else this.explore(this.global(), key);
+  }
   readonly selection = computed(() => {
     const params = this.nav.params();
-    const requested = params['filaReporte'];
+    const requested = params['filaReporte'] === 'tipo-integradora' ? 'tipo-tarea' : params['filaReporte'];
     const course =
       params['cursoDetalle'] ??
       (this.nav.context().asignatura === 'todas' ? null : this.nav.context().asignatura);
@@ -240,7 +311,7 @@ export class Reports {
       }
       const fragment = this.router.parseUrl(this.router.url).fragment;
       if (!selected && (fragment?.startsWith('resultado-') || fragment?.startsWith('fuente-'))) {
-        const target = document.getElementById(fragment);
+        const target = document.getElementById(fragment.replace(/^resultado-tipo-integradora-/, 'resultado-tipo-tarea-'));
         if (target && this.el.nativeElement.contains(target)) {
           const sources = target.closest('details');
           if (sources) sources.open = true;
@@ -253,6 +324,14 @@ export class Reports {
     });
   }
   setView(view: Query) {
+    if (this.real()) {
+      void this.router.navigate([], {
+        queryParams: { reporte: view, fuente: 'moodle', periodo: this.nav.params()['periodo'] ?? (this.nav.params()['fuente'] ? 'p01' : 'p02') },
+        queryParamsHandling: 'merge',
+        scroll: 'manual',
+      });
+      return;
+    }
     void this.nav.update({ ...this.clearSelection, reporte: view }, { scroll: 'manual' });
   }
   explore(row: ResultRow, key: Indicator) {

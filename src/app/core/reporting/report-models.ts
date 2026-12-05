@@ -16,9 +16,14 @@ export const INPUT_LABELS: Record<InputType, string> = {
 };
 export const ACTIVITY_TYPES = ['tarea', 'integradora', 'foro', 'examen'] as const;
 export type ReportActivityType = (typeof ACTIVITY_TYPES)[number];
+export const REPORT_TYPES = ['tarea', 'foro', 'examen'] as const;
+export const TASK_LABEL = 'Actividad integradora (Tarea)';
+export function reportType<T extends string | null | undefined>(type: T) {
+  return type === 'integradora' ? 'tarea' : type;
+}
 export const TYPE_LABELS: Record<ReportActivityType, string> = {
-  tarea: 'Tarea',
-  integradora: 'Actividad integradora',
+  tarea: TASK_LABEL,
+  integradora: TASK_LABEL,
   foro: 'Foro',
   examen: 'Examen',
 };

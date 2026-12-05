@@ -1,12 +1,13 @@
 import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
-import { BatchError, runBatch } from './moodle/cycle-batch.mjs';
+import { BatchError, runBatch, saveBatchInput } from './moodle/cycle-batch.mjs';
+import { operatingReport } from './moodle/operating-report.mjs';
 import { join } from 'node:path';
 
 const duration = 60 * 60 * 1000;
 
 const batchPath = /^\/api\/sistemas\/cruces\/(p01|p02)$/;
-export function previewGateway({ auth, origin, systemsUid, directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader }) {
+export function previewGateway({ auth, origin, systemsUid, directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader, identifyStudent }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -87,12 +88,24 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     if (!req.is('application/json')) return res.sendStatus(415);
     if (req.rawBody?.length > 3 * 1024 * 1024) return res.sendStatus(413);
     try {
-      await runBatch(batchStore, catalogReader(), req.params[0], req.body);
+      if (req.body?.action === 'save') await saveBatchInput(batchStore, req.params[0], req.body);
+      else await runBatch(batchStore, catalogReader(), req.params[0], req.body);
       res.sendStatus(204);
     } catch (error) {
       if (error instanceof BatchError) return res.status(error.status).json({error:error.message});
       res.status(503).json({error:'No se pudo guardar el cruce. Consulta el estado y reintenta.'});
     }
+  });
+  app.get('/api/sistemas/reportes/p02', async (req, res) => {
+    try {
+      const {curso, actividad, lote} = req.query;
+      if (lote !== undefined && (typeof lote !== 'string' || !/^[a-f0-9-]{36}$/.test(lote))) return res.sendStatus(400);
+      const result = await operatingReport(batchStore, catalogReader(), 'p02', curso, actividad,
+        lote && identifyStudent ? registration => identifyStudent(lote, registration) : undefined);
+      if (lote && curso) delete result.courses;
+      res.json(result);
+    }
+    catch { res.status(503).json({error:'No se pudo comprobar el ciclo 27-2.'}); }
   });
   app.get('/api/sistemas/reporte-unidad-1', async (_req, res) => {
     try { res.json(await readReport()); }

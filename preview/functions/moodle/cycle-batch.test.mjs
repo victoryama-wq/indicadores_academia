@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { moodleReader } from './reader.mjs';
-import { validateRows, resolveBatch, runBatch } from './cycle-batch.mjs';
+import { validateRows, resolveBatch, runBatch, saveBatchInput } from './cycle-batch.mjs';
+import { operatingReport } from './operating-report.mjs';
 import { firestoreBatchStore } from './batch-store.mjs';
 
 const row = (fila, numero, grupo = '27-1 DEMO A') => ({
@@ -46,7 +47,8 @@ test('clasifica una vez cada fila, incluidos grupos compartidos, y conserva los 
   assert.match(result.exceptions[1].reason, /Más de un curso/);
   assert.match(result.exceptions[2].reason, /Varias imparticiones/);
   assert.throws(() => validateRows('p02', rows));
-  assert.throws(() => validateRows('p01', [{ ...rows[0], docente: 'Demo' }]));
+  assert.throws(() => validateRows('p01', [{ ...rows[0], email: 'demo@example.invalid' }]));
+  assert.equal(validateRows('p01',[{...rows[0],docente:'Docente Demo',modalidad:'Virtual'}])[0].docente,'Docente Demo');
 });
 
 test('una búsqueda parcial falla incluso cuando devuelve candidatos', async () => {
@@ -131,9 +133,19 @@ test(
       searchCourses: async () =>
         large.map((r) => ({ id: r.fila, fullname: r.numero + '. Materia demo 27-2' })),
     };
-    await runBatch(store, batchReader, 'p02', { revision: 0, sourceHash, rows: large });
+    assert.equal((await store.reportCycle('p02')).status,'empty');
+    await saveBatchInput(store, 'p02', {revision:0, sourceHash, rows:large});
+    const prepared = await store.reportCycle('p02');
+    assert.equal(prepared.status,'prepared');
+    assert.deepEqual(prepared.courses,[]);
+    const savedVersion = (await store.state('p02')).version;
+    await runBatch(store, batchReader, 'p02', { revision: 1, version:savedVersion });
+    const operating = await store.reportCycle('p02');
+    assert.equal(operating.status, 'complete');
+    assert.equal(operating.serial, 1);
+    assert.equal(operating.courses.length,large.length);
     const largeState = await store.state('p02');
-    await runBatch(store, batchReader, 'p02', { revision: 1, version: largeState.version });
+    await runBatch(store, batchReader, 'p02', { revision: 2, version: largeState.version });
     assert.equal((await store.state('p02')).result.counts.linked, 730);
     assert.deepEqual((await store.state('p01')).result, final.result);
     const page = await db
@@ -142,3 +154,53 @@ test(
     assert.deepEqual(JSON.parse(page.get('payload').toString()), [{ fila: 4, courseId: 50 }]);
   },
 );
+
+test('el informe operativo valida ciclo, vínculo, tarea y diferencia cero de lectura pendiente', async () => {
+  const linked = {id:781,numero:'005',materia:'Materia demo',program:'Demo',groups:['27-2 DEMO A']};
+  let status = 'empty', title = '005. Materia demo 27-2', calls = 0, fail = false;
+  const store = {reportCycle:async cycle=>({cycle,status,courses:status==='complete'?[linked]:[],serial:1})};
+  const reader = {
+    catalog:async () => { calls++; return {courseId:781, course:title, activities:[
+      {id:101, name:'Actividad ficticia', supported:true}, {id:102, name:'Restringida',supported:false}]}; },
+    snapshot:async () => {
+      if(fail) throw Error('ficticio');
+      return {courseId:781,activity:{id:101},readAt:'2027-01-04T15:15:00Z',students:[]};
+    }
+  };
+  const read = (course='781', task='101')=>operatingReport(store, reader, 'p02', course, task);
+  for(status of ['empty','prepared','running','incomplete']) assert.equal((await read()).reading,null);
+  status='complete';
+  assert.equal((await read('4377')).reading,null);
+  assert.equal(calls,0);
+  title='005. Materia demo 27-1';
+  assert.equal((await read()).reading,null);
+  title='005. Materia demo 27-2';
+  assert.equal((await read('781','102')).notice,'Sin cobertura para esta selección');
+  const result=await read();
+  assert.deepEqual(result.reading.summary,{students:0,graded:0,pending:0,determined:0});
+  assert.equal(result.reading.activities[0].instance,101);
+  fail=true;
+  const pending=await read();
+  assert.equal(pending.reading,null);
+  assert.match(pending.notice,/Lectura pendiente/);
+});
+
+test('el corte comparte identidades seudónimas y solo proyecta una lectura validada', async () => {
+  const store={reportCycle:async()=>({status:'complete',courses:[{id:81,numero:'018',materia:'Materia Demo',groups:[]}]})};
+  const activity={id:99,name:'Tarea demo sin fecha',supported:true};
+  let state='calificadas';
+  const reader={
+    catalog:async()=>({courseId:81,course:'018. Materia Demo 27-2',activities:[activity]}),
+    snapshot:async()=>({courseId:81,activity,readAt:'2027-01-04T15:30:00Z',expectedCount:null,
+      students:[{state,grade:0,registration:'TUP00027',name:'Identidad ficticia'}]})
+  };
+  const read=()=>operatingReport(store,reader,'p02','81','99',registration=>registration==='TUP00027'?'alias-1':null);
+  const complete=await read();
+  assert.equal(complete.reading.summary.graded,1);
+  assert.deepEqual(complete.evidence.rows,[{student:'alias-1',state:'calificadas'}]);
+  assert.doesNotMatch(JSON.stringify(complete),/TUP00027|Identidad ficticia/);
+  state='desconocido';
+  const invalid=await read();
+  assert.equal(invalid.reading,null);
+  assert.equal(invalid.evidence,undefined);
+});

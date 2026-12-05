@@ -1,6 +1,80 @@
 # Estado actual de Indicadores de Academia
 
-**Punto de reanudación · Panel de filtros de Reportes → Moodle real. Publicado y validado en producción.** El hito de «Alcance del reporte / Más filtros» queda cerrado. Sistemas y Escolares tienen pendiente conciliar los destinatarios de la tarea del grupo `27-1 LAF 11 01A` antes de calcular «Sin entrega» para ese grupo.
+## Punto de reanudación · Corte común de Coordinación para 27-2
+
+**Visto bueno funcional.** Sistemas comunicó la aprobación de Coordinación Académica de las cuatro vistas y su observación de nomenclatura. En el filtro y en el desglose por tipo, «Actividad integradora (Tarea)» reúne los registros `tarea` e `integradora`. En ENF-301 se esperan 18 calificadas, 6 pendientes, 6 sin entrega y 0 sin evidencia. La cifra de pendientes abre las seis entregas de Plan de cuidados. Las actividades conservan su nombre propio. En el ensayo mixto de Ejecutiva, una persona con dos actividades calificadas figura una vez en la consulta de estudiantes. En la prueba completa del ciclo simulado se identifican 42 estudiantes con tarea o integradora calificada. Se mantiene el calendario institucional acordado para 27-2.
+
+Ampliación para revisión funcional del 5 de diciembre de 2026 en la rama `feat/reportes-entregas-moodle`, a partir de `06f06bba6e7d4ddb7cb4480e0cabd95b602f75c4` del [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29). La candidata anterior y su CI corresponden a ese commit. El cruce oficial y la cobertura del **27-2** siguen pendientes.
+
+**Qué comparten las cuatro vistas.** La sesión privada recoge las tareas visibles de las imparticiones vinculadas en la misma revisión de SPAI. El lector verifica curso y actividad y excluye la cuenta técnica. Las solicitudes se distribuyen entre un máximo de tres cursos a la vez. Una modificación de la revisión durante la lectura invalida el lote. Los identificadores de estudiante son seudónimos específicos de esa lectura. Los filtros operan en memoria sobre el mismo conjunto para **Todos en mi ámbito** y para la **carrera de la impartición**. Las etiquetas de corte usan Cancún. En un lote con varias horas de lectura se muestran el inicio y el final del intervalo. La consulta por fecha requiere un corte disponible en la pestaña.
+
+| Recorrido de Coordinación | Qué permite comprobar |
+| --- | --- |
+| Inicio → Pendientes de calificar → Reportes → actividad | Identificar las entregas recibidas pendientes que sustentan la tarjeta. Volver conserva los filtros y el corte. |
+| Grupos y asignaturas → grupo → impartición → actividad | Revisar el vínculo SPAI. Mientras falte el padrón conciliado del grupo, las cifras quedan por confirmar. El enlace a la impartición completa permite consultar las entregas con su ámbito de curso explícito. |
+| Seguimiento docente → buscar → Ver detalle | Consultar las tareas de la impartición con responsable declarado en SPAI. Un pendiente sin criterio institucional de calificación cuenta en el total y muestra «Sin criterio de plazo» en vencidos y en plazo. |
+| Reportes → estudiantes con tarea calificada / entregas / docentes con pendientes | Contar personas por identidad y entregas por par estudiante–actividad. El avance usa la suma de calificadas dividida entre la suma de calificadas y pendientes. La consulta de personas con tarea calificada incluye tareas y actividades integradoras con al menos una calificación registrada. |
+
+Las nuevas cargas conservan docente y modalidad del XLSX. Las versiones anteriores que omitían esos campos dejan la atribución pendiente. **Registros esperados** y **Sin entrega** requieren que el lector acredite la población destinataria de la actividad. La adscripción del curso en SPAI por sí sola no acredita la población del grupo. El desglose identifica las actividades que aportan al subtotal y las que quedaron sin cobertura. Las cifras del foro y examen de Unidad 1 siguen disponibles en el ensayo 27-1. Para el operativo 27-2, el lector de esta entrega cubre tareas individuales de Moodle. Los datos simulados se eligen como fuente separada.
+
+**Aceptación con datos ficticios.** Dos cursos de una carrera comparten un estudiante. Balance tiene una entrega pendiente sin fechas. Costos tiene dos entregas calificadas. El total de carrera es dos estudiantes distintos, tres entregas, dos calificadas, una pendiente y **67 %**. Inventario, con lectura válida vacía, muestra cero. La tarea con lectura fallida y el grupo sin población acreditada muestran «Por confirmar». La suite de la función comprueba la proyección seudónima y la nota registrada de cero. No hubo lectura ni escritura institucional del 27-2 durante esta validación.
+
+<a id="aceptacion-cuatro-vistas"></a>
+
+### Recorrido de aceptación para Coordinación
+
+Este recorrido usa dos cursos ficticios del ciclo 27-2. El corte simulado es el **4 de enero de 2027 a las 10:00 de Cancún**. Para reproducirlo en la raíz del proyecto, prepara la vista con Node 24.14.1 (`npm ci` y `npm run build:vista`). Con Node 22 ejecuta `npm ci --engine-strict --prefix preview/functions` y después `node scripts/vista.browser.mjs --revision-coordinacion`. Se abre Microsoft Edge en Reportes con el cruce y el ingreso de prueba preparados. Cierra la pestaña al terminar.
+
+1. En **Reportes → Entregas calificadas y pendientes → Alcance del reporte**, selecciona la carrera **Demo**. Las tarjetas muestran **2 estudiantes únicos, 2 calificadas, 1 pendiente y 67 % de avance**. Un estudiante participa en ambos cursos. Las tres entregas corresponden a tres pares estudiante–actividad distintos.
+2. En **Grupos y asignaturas → 27-2 DEMO A**, identifica **21 · Contabilidad Demo** y **22 · Costos Demo**. La población del grupo está pendiente de conciliación. Pulsa **Volver a grupos** para recuperar el alcance de carrera.
+3. En **Inicio**, comprueba **3 entregas recibidas** y abre **Pendientes de calificar**. En el desglose de **Reportes**, pulsa el **1** de **Balance Demo**. La fila dice **Estudiante 1 · Pendiente de calificar**. Comprueba el corte y pulsa **Volver al resumen**. El foco vuelve a la cifra que abrió la actividad.
+4. En **Seguimiento docente → Docente Alfa → Ver detalle**, abre el pendiente de **Balance Demo**. Comprueba la misma fila, la carrera y el mismo corte. **Sin criterio de plazo** indica que el pendiente está acreditado y falta el criterio para clasificarlo como vencido o en plazo.
+5. En el desglose de **Reportes**, **Inventario Demo** muestra **0** porque la lectura completa acredita que no se recibió ninguna entrega. Una lectura fallida muestra **Por confirmar**. En Grupos, aparece también **Por confirmar** mientras falte acreditar la población. Los subtotales de carrera identifican su cobertura parcial.
+
+La prueba automatizada del mismo recorrido es `npm run test:vista:ui`. Usa identidades de prueba a 1440, 375 y 320 px. El cotejo institucional del 27-2 corresponde a la operación de Sistemas del 4 de enero.
+
+**Validación local del 5 de diciembre (Windows).** Pasaron `npm run build`, `npm run build:vista`, 60 pruebas Angular, 4 de compatibilidad y 29 del lector. Con Node 22 y Firestore emulado pasaron las 18 pruebas de la función, del reporte y del cruce. En Edge pasaron los 36 E2E de la demo, el recorrido del piloto Moodle y las 19 comprobaciones de la vista privada a 1440, 375 y 320 px. La prueba privada siguió el mismo pendiente desde Inicio hasta la actividad y el detalle docente, verificó las tres consultas de Reportes y el grupo sin población conciliada. Una primera ejecución móvil detectó que la prueba reabría el selector Material durante su cierre. La regresión espera a que termine de cerrarse. La compilación privada completó con aviso de tamaño inicial de 503,83 kB frente al umbral de 500 kB. La verificación corresponde a la copia local, con datos e identidades ficticias.
+
+**Siguiente paso.** Coordinación y Sistemas pueden revisar las cuatro rutas en la copia local. El **30 de diciembre de 2026**, Sistemas cargará y validará los archivos oficiales del 27-2, incluidos el responsable y la modalidad. El **4 de enero de 2027**, ejecutará el cruce, revisará las excepciones y comparará las cifras de las cuatro vistas con Moodle para la misma carrera, actividades y corte. Se registrarán entonces los conteos institucionales, las actividades omitidas y las diferencias de población. El curso 4377 y las 559 imparticiones vinculadas pertenecen únicamente al ensayo 27-1.
+
+### Candidata anterior del PR #29
+
+**Candidata operativa 27-2 en revisión funcional en el [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29).** La cobertura institucional del 27-2 está pendiente. La aplicación publicada sigue en `b471666`. Las 559 imparticiones vinculadas y la lectura del curso `4377` corresponden al ensayo del **27-1**.
+
+En la candidata, Sistemas entra en la vista privada de Coordinación y abre **Reportes → Entregas calificadas y pendientes**. La entrada predeterminada selecciona Moodle institucional y 27-2. El panel, las cuatro tarjetas y el desglose son los de la vista aprobada. **Datos simulados** permite consultar el ejemplo por separado. Los accesos al cruce y al piloto técnico están en el menú **Sistemas**.
+
+| Fecha en Cancún | Responsable y operación | Evidencia que registrar |
+| --- | --- | --- |
+| 30 de diciembre de 2026 | Sistemas carga y valida los archivos oficiales del 27-2 y guarda el XLSX de SPAI en **Sistemas → Cruce por ciclo → 27-2 → Guardar insumo validado**. | Versión de SPAI del ciclo. Reportes pasa de «Insumos pendientes de carga» a «Insumos cargados, cruce pendiente». |
+| 4 de enero de 2027 | Sistemas ejecuta el cruce de esa versión, revisa excepciones y coteja las actividades con Moodle desde Reportes de Coordinación. | Versión, fecha y hora de Cancún, imparticiones vinculadas y excepciones. Por actividad, registrar curso, tarea, corte, conteos de ambas fuentes y diferencias. |
+
+«Cruce ejecutado» acredita la vinculación de imparticiones y cursos. Para comprobar entregas se selecciona una asignatura vinculada y una tarea de su catálogo. Solo una lectura del ciclo, curso y actividad seleccionados permite mostrar cifras. Las cuatro tarjetas indican «Por confirmar» cuando falta esa lectura. Una tarea leída sin entregas muestra cero calificadas, cero pendientes y «Sin entregas» en avance. La atribución de «Sin entrega» al grupo del ensayo sigue pendiente de conciliación con Escolares.
+
+**Evidencia de la candidata con datos ficticios.** Edge recorrió la compilación privada a 1440, 375 y 320 px. Se probaron los tres estados del ciclo, la apertura por nombre y por cifra de pendientes, el regreso con foco y corte conservados, una lectura válida en cero, una tarea sin cobertura, un fallo de lectura y el cambio al ensayo 27-1. Las capturas de la columna «Lectura» usan una asignatura y una entrega ficticias para revisar la presentación.
+
+Comprobaciones locales en Windows el 4 de diciembre: ambas compilaciones completadas, 58 pruebas Angular, 4 de compatibilidad y 29 del lector aprobadas. Pasaron 17 pruebas de la función con Node 22 y Firestore emulado, 36 E2E de la demo, el recorrido del piloto Moodle y las 19 comprobaciones de la suite Edge de la vista privada. La compilación privada emitió un aviso de tamaño inicial (502,75 kB frente a 500 kB). Los resultados de Ubuntu se consultan en las comprobaciones del PR. El cotejo institucional más reciente de este recorrido sigue siendo el del **27-1** documentado a continuación.
+
+| Ancho | Vista aprobada con datos simulados | 27-2 antes de la carga | Lectura de prueba |
+| --- | --- | --- | --- |
+| 1440 px | [Aprobada](evidencia-reportes-27-2/aprobada-simulada-1440.png) | [Insumos pendientes](evidencia-reportes-27-2/operativo-pendiente-1440.png) | [Asignatura y tarea](evidencia-reportes-27-2/operativo-con-lectura-demo-1440.png) |
+| 375 px | [Aprobada](evidencia-reportes-27-2/aprobada-simulada-375.png) | [Insumos pendientes](evidencia-reportes-27-2/operativo-pendiente-375.png) | [Asignatura y tarea](evidencia-reportes-27-2/operativo-con-lectura-demo-375.png) |
+
+**Ensayo del recorrido de Entregas calificadas y pendientes con Moodle real.** El [PR #29](https://github.com/victoryama-wq/indicadores_academia/pull/29), rama `feat/reportes-entregas-moodle`, parte del cierre documental `82854c9`. Coordinación puede revisar la consulta, el desglose por tipo y el regreso desde **Actividad Integradora**. La aplicación publicada continúa en `b471666`. Las consultas de estudiantes y docentes y su integración en Inicio y Seguimiento corresponden a hitos posteriores.
+
+### Validación local de la consulta · 3 de diciembre de 2026
+
+Con la compilación privada local en Edge y una lectura institucional de solo lectura del curso `4377`, el corte fue **17:08:05 de Cancún**. El navegador recibió los agregados del lector en memoria. El acceso se simuló para probar esta compilación. Las cifras coincidieron con la verificación en producción de las 16:44:16.
+
+| Selección | Estudiantes únicos | Calificadas | Pendientes de calificar | Avance |
+| --- | ---: | ---: | ---: | ---: |
+| Todas las actividades · Unidad 1 | 20 | 40 | 20 | 67 % |
+| Tarea · Actividad Integradora | 20 | 0 | 20 | 0 % |
+
+El detalle identificó la tarea Moodle `21491`. **Volver al resumen** recuperó el filtro Tarea, el corte y el foco tanto al abrir desde la actividad como al abrir desde su cifra de pendientes. El grupo `27-1 LAF 11 01A` mostró «Sin cobertura para esta selección». **Restablecer filtros** recuperó Todas las actividades y sus cuatro cifras usando la misma lectura.
+
+En la suite de Edge se usan identidades e indicadores ficticios para comprobar la consulta de escritorio y móvil, la fuente, el corte y el foco al regresar, el grupo sin cobertura, el restablecimiento y la navegación a Datos simulados. El acceso privado sigue reservado a Sistemas. «Sin entrega» de `27-1 LAF 11 01A` queda pendiente de la conciliación con Escolares.
+
+**Hito anterior · Panel de filtros de Reportes → Moodle real. Publicado y validado en producción.** El hito de «Alcance del reporte / Más filtros» queda cerrado. Sistemas y Escolares tienen pendiente conciliar los destinatarios de la tarea del grupo `27-1 LAF 11 01A` antes de calcular «Sin entrega» para ese grupo.
 
 ### Validación del panel en producción · 3 de diciembre de 2026
 

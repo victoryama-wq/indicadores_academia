@@ -108,10 +108,30 @@ describe('Consultas por ciclo y unidades de conteo', () => {
     );
     expect(new Set(pairs).size).toBe(6);
     const students = resultRows(report, 'estudiantes');
-    expect(students).toHaveLength(24);
+    expect(students).toHaveLength(42);
     const repeated = students.find((s) => s.id === 'estudiante-rep-e01')!;
     expect(indicatorCount(repeated.records, 'personas')).toBe(1);
-    expect(contributions(report.activities, repeated, 'calificada')).toHaveLength(2);
+    expect(contributions(report.activities, repeated, 'calificada')).toHaveLength(3);
+  });
+  it.each(['tarea', 'integradora'])('une ambos tipos con el enlace %s y reconcilia personas y pares', tipo => {
+    const report = selectReport(batches, { ...TEACHER_CONTEXT, grupo: 'rep-grupo-0', tipo });
+    const [row] = resultRows(report, 'entregas');
+    expect(row.label).toBe('Actividad integradora (Tarea)');
+    expect(new Set(row.records.map(r => r.calendar.tipo))).toEqual(new Set(['tarea', 'integradora']));
+    expect(report.counts).toMatchObject({ pairs: 4, graded: 2, pending: 2 });
+    expect(row.records).toEqual(report.records);
+    const [person] = resultRows(report, 'estudiantes');
+    expect(report.students).toHaveLength(1);
+    expect(person.records).toHaveLength(2);
+    expect(contributions(report.activities, row, 'pendiente').map(a => a.count)).toEqual([1, 1]);
+  });
+  it('cuenta una vez los pares de una actividad repetida con su alias anterior', () => {
+    const withAlias = batches.map(b => b.tipo === 'calendario'
+      ? { ...b, filas: [...b.filas, { ...b.filas[0], tipo: 'integradora' as const }] }
+      : b);
+    const result = selectReport(withAlias, DEFAULT_CONTEXT);
+    expect(result.activities).toHaveLength(1);
+    expect(result.counts).toMatchObject({pairs: 30, graded: 18, pending: 6, missing: 6, unknown: 0});
   });
   it('calcula días, horas y minutos de Balance inicial al corte sin modificar el formato del lector', () => {
     const cut = reportCut('p01');
@@ -193,8 +213,8 @@ describe('Consultas por ciclo y unidades de conteo', () => {
       pending: 19,
       missing: 10,
     });
-    expect(all.students).toHaveLength(24);
-    expect(all.students.find((s) => s.estudianteId === 'rep-e01')?.tasks).toBe(2);
+    expect(all.students).toHaveLength(42);
+    expect(all.students.find((s) => s.estudianteId === 'rep-e01')?.tasks).toBe(3);
     expect(all.teachers.find((t) => t.id === 'd04')).toMatchObject({
       students: 2,
       graded: 6,

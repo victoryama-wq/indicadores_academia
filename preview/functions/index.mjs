@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -20,6 +21,8 @@ export const vistaAcademia = onRequest(
   previewGateway({
     auth: getAuth(),
     batchStore,
+    identifyStudent: (batch, registration) => createHmac('sha256', token.value())
+      .update(JSON.stringify(['academia-reportes-p02', batch, registration])).digest('hex'),
     catalogReader: () => moodleReader(token.value()),
     readReport: () =>
       readUnitReport(moodleReader(token.value()), (id) => batchStore.offering('p01', id)),

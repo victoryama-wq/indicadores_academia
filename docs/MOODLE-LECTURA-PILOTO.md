@@ -154,6 +154,18 @@ La unión de estudiantes usa la identidad de Moodle que acreditan los lectores. 
 
 ### Alcance del reporte y Más filtros
 
+En **Reportes → Moodle real · Unidad 1 → Entregas calificadas y pendientes**, las dos fuentes usan el mismo componente de tarjetas y tabla. El lector devuelve agregados por curso y actividad. La fila de Tarea permite abrir **Actividad Integradora** y consultar el ID que devuelve el catálogo de Moodle. El resumen y el detalle usan la misma respuesta. «Pendientes» cuenta entregas recibidas que esperan calificación. «Sin entrega» requiere acreditar la población destinataria.
+
 El panel usa los datos agregados del curso 4377. El ciclo 27-1, la asignatura y la Unidad 1 son fijos. La función consulta el último cruce válido de SPAI para el ciclo y busca una única fila vinculada al ID de curso. El panel muestra la versión del insumo, la carrera de la impartición como valor fijo y sus grupos base y compartidos. Si falta el vínculo, conserva las cifras del curso y deja la atribución SPAI por confirmar. En **Más filtros → Tipo de actividad**, elegir Tarea, Foro o Examen limita las tarjetas y los detalles a la actividad correspondiente. El resumen indica las actividades seleccionadas y cuántas devolvieron evidencia. El detalle conserva el corte del reporte y muestra la hora de lectura de la actividad. **Volver al resumen** devuelve el foco al botón de origen.
 
 **Grupo → Todos en mi ámbito** reúne a la población identificada del curso. Al elegir el grupo SPAI **27-1 LAF 11 01a**, el reporte muestra **Sin cobertura para esta selección**: falta conciliar sus destinatarios con Escolares. La carrera identifica la impartición. La lectura no acredita la carrera de origen de cada estudiante, ni desglosa los resultados por modalidad, docente o extemporaneidad. El panel identifica estas limitaciones. La consulta por fecha conserva el comportamiento del corte en memoria.
+
+### Candidata operativa 27-2
+
+En Reportes, el ciclo 27-2 usa las imparticiones vinculadas en la versión vigente de su propio cruce. Guardar el XLSX validado prepara el insumo. Ejecutar el cruce habilita la selección de los cursos vinculados. Al elegir una tarea, el lector comprueba el curso y devuelve los agregados de esa actividad al corte de Cancún. Una lectura parcial o sin cobertura queda identificada en pantalla. El ensayo de Unidad 1 y su corte permanecen en el ciclo 27-1. [Secuencia de carga, cotejo y capturas](ESTADO-ACTUAL.md)
+
+### Corte común de tareas del 27-2 en revisión local
+
+La compilación privada comparte en memoria un lote de tareas entre Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. La sesión autorizada consulta el catálogo del cruce y las tareas mediante `/api/sistemas/reportes/p02`. Al solicitar evidencia para el lote, la función devuelve estado y seudónimo por par estudiante–actividad. El seudónimo se deriva en el servidor y permite reconocer a la misma persona en dos cursos del lote. El navegador presenta etiquetas como «Estudiante 1». La proyección omite nombres, correos y matrículas de estudiantes.
+
+El corte corresponde al final del intervalo de lecturas válidas. Todos los filtros y detalles usan esa misma colección. Una recarga que ya no puede recuperar la hora fijada indica «Sin datos para este corte». Guardar otra versión de SPAI o reejecutar el cruce invalida el lote anterior. El corte histórico permanente y la conciliación de destinatarios por grupo siguen pendientes. [Estado y cotejo previsto](ESTADO-ACTUAL.md)

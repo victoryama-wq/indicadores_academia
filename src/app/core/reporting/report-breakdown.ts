@@ -1,4 +1,4 @@
-import { ReportRecord, TYPE_LABELS } from './report-models';
+import { ReportRecord, reportType, TYPE_LABELS } from './report-models';
 import { ReportActivity, selectReport } from './report-selectors';
 
 export const queries = [
@@ -45,14 +45,14 @@ export function resultRows(report: ReturnType<typeof selectReport>, query: Query
         (r) =>
           r.student.estudianteId === s.estudianteId &&
           r.state === 'calificada' &&
-          r.calendar.tipo === 'tarea',
+          reportType(r.calendar.tipo) === 'tarea',
       ),
     }));
   return report.types.map((t) => ({
     id: 'tipo-' + t.type,
     label: TYPE_LABELS[t.type],
     description: '',
-    records: report.records.filter((r) => r.calendar.tipo === t.type),
+    records: report.records.filter((r) => reportType(r.calendar.tipo) === t.type),
   }));
 }
 export function indicatorCount(records: readonly ReportRecord[], key: Indicator) {

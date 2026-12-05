@@ -1,0 +1,405 @@
+@if (!report()) {
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Seguimiento a plataforma Moodle</span>
+      <h1>{{ heading() }}</h1>
+    </div>
+  </div>
+  <a mat-button [routerLink]="simulatedPath()" [queryParams]="{ fuente: 'simulada' }"
+    >Datos simulados</a
+  >
+}
+<section class="real" aria-label="Reporte de Moodle">
+  <span class="eyebrow">Moodle institucional · 27-2 · Operativo</span>
+  <app-context-filters
+    [reportMode]="true"
+    [sourceFields]="fields()"
+    (sourceChange)="filter($event)"
+    (sourceReset)="reset()"
+  >
+    <ng-template #cutControl>
+      <div class="controls">
+        <label
+          >Consultar corte por fecha (Cancún)
+          <input
+            #date
+            type="date"
+            [value]="dateInput() || filters()['fechaReal'] || ''"
+            (input)="dateInput.set(date.value)"
+        /></label>
+        <button
+          mat-stroked-button
+          [disabled]="!date.value"
+          (click)="change({ fechaReal: date.value, lectura: null })"
+        >
+          Consultar el corte seleccionado
+        </button>
+        <button mat-stroked-button (click)="refresh()" [disabled]="store.cut.isLoading()">
+          Ver la lectura actual
+        </button>
+      </div>
+    </ng-template>
+  </app-context-filters>
+  @if (store.cut.isLoading()) {
+    <p role="status">
+      Consultando las imparticiones y sus tareas en Moodle…
+      @if (store.progress().total) {
+        {{ store.progress().read }} de {{ store.progress().total }} imparticiones procesadas.
+      }
+    </p>
+  } @else if (store.cut.error()) {
+    <p role="alert">Lectura pendiente de verificar en Moodle. Vuelve a consultar el corte.</p>
+  } @else if (cut(); as data) {
+    <p role="status">
+      @switch (data.status) {
+        @case ('empty') {
+          Insumos pendientes de carga · SPAI del 27-2.
+        }
+        @case ('prepared') {
+          Insumos cargados, cruce pendiente · SPAI versión {{ data.serial }}.
+        }
+        @case ('complete') {
+          Cruce ejecutado · SPAI versión {{ data.serial }}.
+        }
+        @default {
+          Cruce pendiente de verificar.
+        }
+      }
+    </p>
+    @if (historical()) {
+      <p role="status">Sin datos para este corte</p>
+    } @else {
+      @if (stamp(); as at) {
+        <p>
+          Corte de lectura: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún
+        </p>
+      }
+      @if (firstRead() && firstRead() !== stamp()) {
+        <p>
+          Lecturas de Moodle reunidas desde {{ time(firstRead()!) }} hasta {{ time(stamp()!) }} ·
+          Cancún.
+        </p>
+      }
+      @if (data.status === 'complete') {
+        <p>
+          Ámbito del corte: {{ courses().length }} imparticiones vinculadas ·
+          {{ summary().verified }} actividades con evidencia de {{ tasks().length }} en la
+          selección.
+        </p>
+        @if (unlinked()) {
+          <p>
+            Imparticiones sin vínculo confirmado en el ciclo o carrera seleccionados:
+            {{ unlinked() }}. No aportan registros a este corte.
+          </p>
+        }
+        @if (summary().partial) {
+          <p role="status">
+            Cobertura parcial. Las cifras corresponden a las actividades con lectura acreditada. El
+            total completo está por confirmar.
+          </p>
+        }
+        @if (!tasks().length && courses().length) {
+          <p>Sin cobertura para esta selección.</p>
+        }
+        @if (groupPending()) {
+          <p role="status">
+            Sin cobertura para esta selección · Población del grupo por confirmar con Escolares.
+          </p>
+        }
+        @if (choices().length && report()) {
+          <label
+            >Actividad Moodle
+            <select #task (change)="change({ tareaReal: task.value || null })">
+              <option value="" [selected]="!filters()['tareaReal']">Todas las tareas</option>
+              @for (t of choices(); track t.id) {
+                <option [value]="t.id" [selected]="filters()['tareaReal'] === '' + t.id">
+                  {{ t.name }} · {{ t.course.materia }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+      }
+      @if (section() === 'inicio') {
+        <app-metrics
+          [scopeItems]="homeMetrics()"
+          [pendingParams]="context({ reporte: 'entregas', estado: 'pendiente', origen: 'inicio' })"
+        />
+      }
+      @if (section() === 'grupos' || section() === 'asignaturas') {
+        <section class="panel p-4">
+          <h2>
+            {{
+              section() === 'grupos' && !groupPending()
+                ? 'Grupos del ciclo'
+                : 'Asignaturas e imparticiones'
+            }}
+          </h2>
+          @if (!groupPending() && section() === 'grupos') {
+            @for (g of groups(); track g) {
+              <p>
+                <a mat-button [routerLink]="['/grupos', g]" [queryParams]="context({ grupo: g })">{{
+                  g
+                }}</a>
+                · Población por confirmar
+              </p>
+            }
+          } @else {
+            @for (c of courses(); track c.id) {
+              <p>
+                <a
+                  mat-button
+                  [routerLink]="['/asignaturas', c.id]"
+                  [queryParams]="context({ asignatura: '' + c.id })"
+                  >{{ c.numero }} · {{ c.materia }}</a
+                >
+                · {{ c.teacher ?? 'Responsable por confirmar' }}
+              </p>
+            }
+          }
+          @if (section() === 'asignaturas' && groupPending()) {
+            <a
+              mat-button
+              [routerLink]="['/grupos', filters()['grupo']]"
+              [queryParams]="context({ asignatura: null, tareaReal: null })"
+              >Volver al grupo</a
+            >
+            <a
+              mat-button
+              routerLink="/reportes"
+              [queryParams]="context({ grupo: 'todos', reporte: 'entregas' })"
+              >Consultar entregas de la impartición completa</a
+            >
+          } @else if (groupPending()) {
+            <a mat-button routerLink="/grupos" [queryParams]="context({ grupo: null })"
+              >Volver a grupos</a
+            >
+          }
+        </section>
+      }
+      @if (section() === 'docentes' || query() === 'docentes') {
+        <section class="panel p-4">
+          <h2>Docentes en la selección</h2>
+          @for (c of courses(); track c.id) {
+            @if (!c.teacherId) {
+              <p>{{ c.materia }} · Responsable por confirmar en SPAI.</p>
+            }
+          }
+          <label
+            >Buscar docente
+            <input
+              #search
+              type="search"
+              [value]="store.teacherSearch()"
+              (input)="store.teacherSearch.set(search.value)"
+          /></label>
+          <table class="report-table" aria-label="Seguimiento docente">
+            <thead>
+              <tr>
+                <th>Docente</th>
+                <th>Calificadas</th>
+                <th>Pendientes</th>
+                <th>Vencidos</th>
+                <th>En plazo</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of teacherRows(); track t.id) {
+                <tr>
+                  <th scope="row">{{ t.name }}</th>
+                  <td data-label="Calificadas">{{ t.counts.graded ?? 'Por confirmar' }}</td>
+                  <td data-label="Pendientes">{{ t.counts.pending ?? 'Por confirmar' }}</td>
+                  <td data-label="Vencidos">
+                    {{
+                      t.counts.pending === null
+                        ? 'Por confirmar'
+                        : t.counts.pending
+                          ? 'Sin criterio de plazo'
+                          : 0
+                    }}
+                  </td>
+                  <td data-label="En plazo">
+                    {{
+                      t.counts.pending === null
+                        ? 'Por confirmar'
+                        : t.counts.pending
+                          ? 'Sin criterio de plazo'
+                          : 0
+                    }}
+                  </td>
+                  <td>
+                    @if (!isDetailPage()) {
+                      <a
+                        mat-button
+                        [routerLink]="['/docentes', t.id]"
+                        [queryParams]="context({ docente: t.id })"
+                        >Ver detalle</a
+                      >
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (!teacherRows().length) {
+            <p>Sin docentes con evidencia para esta selección.</p>
+          }
+          @if (filters()['docente']) {
+            <a routerLink="/docentes" [queryParams]="context({ docente: null })"
+              >Volver al listado</a
+            >
+          }
+        </section>
+      }
+      @if (query() === 'estudiantes') {
+        <section class="panel p-4">
+          <h2>Estudiantes con tarea calificada</h2>
+          @for (entry of studentEntries(); track entry[0]) {
+            <p>
+              {{ aliases().get(entry[0]) }}
+              @for (t of entry[1]; track t.id) {
+                <button
+                  mat-button
+                  [id]="'est-' + entry[0] + '-' + t.id"
+                  (click)="open(t, 'est-' + entry[0] + '-' + t.id, 'calificadas')"
+                >
+                  {{ t.name }}
+                </button>
+              }
+            </p>
+          }
+        </section>
+      }
+      <app-report-results
+        [query]="query()"
+        [metrics]="section() === 'inicio' ? [] : metrics()"
+        [title]="showTaskCategory() ? 'Desglose por tipo de actividad' : 'Desglose por actividad'"
+        description="Tareas con lectura al corte de la selección."
+        [columns]="['Actividad', 'Asignatura e impartición', 'Calificadas', 'Pendientes']"
+        [body]="activityRows"
+        [empty]="!breakdown().length"
+        (metricSelected)="change({ estado: 'pendiente' })"
+      >
+        <p emptyResults class="p-4">
+          {{
+            data.status === 'complete'
+              ? 'Sin actividades para esta selección.'
+              : 'Corte de Moodle pendiente.'
+          }}
+        </p>
+      </app-report-results>
+      <ng-template #activityRows>
+        @if (showTaskCategory()) {
+          <tr>
+            <th scope="row">{{ taskCategoryLabel }}</th>
+            <td data-label="Asignatura">Total de las actividades del desglose</td>
+            <td data-label="Calificadas">{{ categoryCounts().graded ?? 'Por confirmar' }}</td>
+            <td data-label="Pendientes">
+              @if (categoryCounts().pending) {
+                <button mat-button id="pendientes-tipo-tarea" (click)="openCategory()"
+                  [attr.aria-expanded]="categoryOpen()"
+                  [attr.aria-label]="'Ver las entregas pendientes de ' + taskCategoryLabel">
+                  {{ categoryCounts().pending }}
+                </button>
+              } @else { {{ categoryCounts().pending ?? 'Por confirmar' }} }
+            </td>
+          </tr>
+        }
+        @for (row of breakdown(); track row.task.course.id + ':' + row.task.id) {
+          <tr>
+            <th scope="row">
+              @if (row.task.evidence || (section() === 'asignaturas' && row.task.id)) {
+                <button
+                  mat-button
+                  [id]="'act-' + row.task.id"
+                  [attr.aria-label]="'Ver detalle de ' + row.task.name"
+                  (click)="open(row.task, 'act-' + row.task.id)"
+                >
+                  {{ row.task.name }}
+                </button>
+              } @else {
+                {{ row.task.name }}
+              }
+              @if (row.task.notice) {
+                <small>{{ row.task.notice }}</small>
+              }
+            </th>
+            <td data-label="Asignatura">
+              {{ row.task.course.numero }} · {{ row.task.course.materia }}
+              <small
+                >{{ row.task.course.groups.join(' / ') }} ·
+                {{ row.task.course.teacher ?? 'Docente por confirmar' }}</small
+              >
+            </td>
+            <td data-label="Calificadas">{{ row.counts.graded ?? 'Por confirmar' }}</td>
+            <td data-label="Pendientes">
+              @if (row.counts.pending) {
+                <button
+                  mat-button
+                  [id]="'pend-' + row.task.id"
+                  [attr.aria-label]="'Pendientes de ' + row.task.name + ': ' + row.counts.pending"
+                  (click)="open(row.task, 'pend-' + row.task.id, 'pendientes')"
+                >
+                  {{ row.counts.pending }}
+                </button>
+              } @else {
+                {{ row.counts.pending ?? 'Por confirmar' }}
+              }
+            </td>
+          </tr>
+        }
+      </ng-template>
+      @if (categoryOpen()) {
+        <section id="detalle-ciclo" class="panel p-4" tabindex="-1" aria-label="Entregas pendientes por actividad">
+          <h2>Entregas pendientes · {{ taskCategoryLabel }}</h2>
+          @if (stamp(); as at) { <p>Corte del reporte: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún</p> }
+          @for (row of breakdown(); track row.task.course.id + ':' + row.task.id) {
+            @if (row.counts.pending) {
+              <h3>{{ row.task.name }} · {{ row.task.course.materia }}</h3>
+              <ul>
+                @for (pair of row.task.evidence?.rows; track pair.student) {
+                  @if (pair.state === 'pendientes') { <li>{{ aliases().get(pair.student) }} · Pendiente de calificar</li> }
+                }
+              </ul>
+            }
+          }
+          <button mat-stroked-button (click)="close()">Volver al resumen</button>
+        </section>
+      }
+      @if (detail(); as t) {
+        <section
+          id="detalle-ciclo"
+          class="panel p-4"
+          tabindex="-1"
+          [attr.aria-label]="'Detalle de la actividad · ' + t.name"
+        >
+          <h2>{{ t.name }}</h2>
+          <p>{{ t.course.materia }} · ID de actividad en Moodle: {{ t.id }}</p>
+          @if (stamp(); as at) {
+            <p>
+              Corte del reporte: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún
+            </p>
+          }
+          @if (groupPending() || !t.evidence) {
+            <p>Entregas del grupo o actividad: Por confirmar.</p>
+          } @else {
+            <p>Estudiantes y entregas · {{ detailRows().length }}</p>
+            @for (p of detailRows(); track p.student) {
+              <p>{{ aliases().get(p.student) }} · {{ labels[p.state] }}</p>
+            }
+            @if (t.evidence.expected === null) {
+              <p>Registros esperados y sin entrega al corte: Por confirmar.</p>
+            }
+          }
+          <button mat-stroked-button (click)="close()">Volver al resumen</button>
+        </section>
+      }
+      @if (filters()['origen'] === 'inicio') {
+        <a routerLink="/inicio" [queryParams]="context({ estado: null, origen: null })"
+          >Volver a Inicio</a
+        >
+      }
+    }
+  }
+</section>

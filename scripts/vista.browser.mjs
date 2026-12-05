@@ -20,7 +20,23 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
     firebase: { sign_in_provider: 'google.com' },
     auth_time: Math.floor(Date.now() / 1000),
   });
+  let batchStage = 'empty';
+  const offering = {id:7801,numero:'21',materia:'Contabilidad Demo',program:'Demo',groups:['27-2 DEMO A'],teacher:'Docente Alfa',teacherId:'alfa',modality:'Virtual'};
+  const other = {...offering,id:7802,numero:'22',materia:'Costos Demo',teacher:'Docente Beta',teacherId:'beta'};
   const gateway = previewGateway({
+    batchStore:{reportCycle:async cycle=>({cycle,status:batchStage,serial:1,at:'2027-01-04T15:00:00Z',
+      courses:batchStage==='complete' ? [offering,other] : []})},
+    identifyStudent:(_lote,id)=>id,
+    catalogReader:()=>({
+      catalog:async({courseId})=>courseId===7802 ? {courseId,course:'22. Costos Demo 27-2',activities:[{id:8005,name:'Actividad integradora de Costos',supported:true}]} : ({courseId:7801,course:'21. Contabilidad Demo 27-2',activities:[
+        {id:8001,name:'Balance Demo',supported:true},{id:8002,name:'Inventario Demo',supported:true},
+        {id:8003,name:'Tarea restringida Demo',supported:false},{id:8004,name:'Tarea por verificar Demo',supported:true}]}),
+      snapshot:async id=>{
+        if(id===8004) throw Error('Lectura ficticia incompleta');
+        return {courseId:id===8005?7802:7801,expectedCount:null,activity:{id},readAt:'2027-01-04T15:00:00Z',
+          students:id===8005 ? [{registration:'DEMO-01',state:'calificadas'},{registration:'DEMO-02',state:'calificadas'}] : id===8001 ? [{registration:'DEMO-01',state:'pendientes'}] : []};
+      }
+    }),
     readReport: () => readUnitReport(reportFixture(), async () => ({program:'Demo', groups:['27-1 DEMO A'], version:1})),
     readPilot: async () => ({readAt:new Date().toISOString(), calificadas:1, pendientes:3,borradores:0,revisar:0}),
     readUnitActivity: async kind => ({
@@ -62,9 +78,10 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const origin = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch({ channel: 'msedge' });
+  const manual = process.argv.includes('--revision-coordinacion') && !process.env.CI;
+  const browser = await chromium.launch({ channel: 'msedge', headless: !manual });
   try {
-    for (const width of [1440, 375, 320]) {
+    for (const width of manual ? [1440] : [1440, 375, 320]) {
       await t.test(width + ' px', async (viewportTest) => {
         const context = await browser.newContext({ viewport: { width, height: 900 } });
         context.setDefaultTimeout(10000);
@@ -104,6 +121,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
           const page = await context.newPage();
           await page.addInitScript(() => sessionStorage.setItem('academia-profile', 'sistemas'));
           await page.exposeFunction('testUid', () => selectedUid);
+          batchStage = manual ? 'complete' : 'empty';
           await page.goto(origin + '/reportes');
           await expect(page).toHaveURL(origin + '/ingreso.html?continuar=%2Freportes');
           const ingresar = page.getByRole('button', { name: 'Ingresar con Google' });
@@ -114,13 +132,168 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
           await expect(page).toHaveURL(origin + '/reportes');
           await page.reload();
           await expect(page.getByRole('heading', { name: 'Reportes', exact: true })).toBeVisible();
+          if (manual) {
+            await expect(page.getByRole('group', {name:'Indicadores del corte'}).locator('strong')).toHaveText(['2','2','1','67 %']);
+            console.log('Revisión local lista. Cierra la pestaña de Edge al terminar.');
+            await page.waitForEvent('close', {timeout:0});
+            return;
+          }
+          const screenshot = async (name) => {
+            if (!process.env.VISTA_CAPTURAS_CICLO || width === 320) return;
+            await mkdir(process.env.VISTA_CAPTURAS_CICLO,{recursive:true});
+            await page.evaluate(() => window.scrollTo({ top:0, behavior:'instant' }));
+            await page.screenshot({fullPage:true,path:process.env.VISTA_CAPTURAS_CICLO+'/'+name+'-'+width+'.png'});
+          };
+          const systemsLink = async name => {
+            if (width < 1024) await page.getByRole('button',{name:'Abrir menú'}).click();
+            await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('link',{name,exact:true}).click();
+          };
+          const expandFilter = async (panel,name) => {
+            const button = panel.getByRole('button',{name,exact:true});
+            if(await button.getAttribute('aria-expanded') !== 'true') await button.click();
+          };
+          const chooseOption = async (panel,label,option) => {
+            await panel.getByRole('combobox',{name:label,exact:true}).click();
+            await page.getByRole('option',{name:option,exact:true}).click();
+          };
+          await viewportTest.test('27-2 distingue preparación, vínculo y lectura de la actividad', async () => {
+            const panel=page.getByRole('region',{name:'Reporte de Moodle'});
+            const cards=panel.getByRole('group',{name:'Indicadores del corte'}).locator('strong');
+            await expect(panel).toContainText('Insumos pendientes de carga');
+            await expect(page.locator('.demo-badge')).toHaveText('Moodle institucional');
+            await expect(page.getByRole('region',{name:'Contexto del periodo, corte y grupo'})).toHaveCount(0);
+            await expect(cards).toHaveText(Array(4).fill('Por confirmar'));
+            await expect(panel).not.toContainText('4377');
+            await screenshot('operativo-pendiente');
+            batchStage='prepared';
+            await page.reload();
+            await expect(panel).toContainText('Insumos cargados, cruce pendiente');
+            await expect(cards).toHaveText(Array(4).fill('Por confirmar'));
+            batchStage='complete';
+            await page.reload();
+            await expect(panel).toContainText('Cruce ejecutado');
+            await expect(cards).toHaveText(['2','2','1','67 %']);
+            await expect(panel).toContainText('Cobertura parcial');
+            const category = panel.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Actividad integradora (Tarea)',exact:true})});
+            await expect(category.getByRole('cell')).toHaveText(['Total de las actividades del desglose','2','1']);
+            const unifiedPending = category.getByRole('button');
+            await unifiedPending.click();
+            const unifiedDetail = panel.getByRole('region',{name:'Entregas pendientes por actividad'});
+            await expect(unifiedDetail.getByRole('listitem')).toHaveText(['Estudiante 1 · Pendiente de calificar']);
+            await expect(unifiedDetail).toContainText('Balance Demo');
+            await unifiedDetail.getByRole('button',{name:'Volver al resumen'}).click();
+            await expect(unifiedPending).toBeFocused();
+            await expandFilter(panel,'Alcance del reporte');
+            await expandFilter(panel,'Más filtros');
+            await chooseOption(panel,'Carrera','Demo');
+            const navigateModule=async (name)=>{
+              if(width<1024) await page.getByRole('button',{name:'Abrir menú'}).click();
+              await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('link',{name,exact:true}).click();
+            };
+            await navigateModule('Grupos y asignaturas');
+            await panel.getByRole('link',{name:'27-2 DEMO A'}).click();
+            await expect(panel.getByRole('link',{name:'21 · Contabilidad Demo'})).toBeVisible();
+            await expect(panel.getByRole('link',{name:'22 · Costos Demo'})).toBeVisible();
+            await panel.getByRole('link',{name:'Volver a grupos'}).click();
+            await navigateModule('Inicio');
+            const homeMetrics = panel.locator('.metrics-grid');
+            await expect(homeMetrics.locator('.metric').filter({has:page.getByText('Entregas recibidas',{exact:true})}).locator('strong')).toHaveText('3');
+            await page.getByRole('link',{name:/Pendientes de calificar.*1/}).click();
+            await expect(page).toHaveURL(/carrera=Demo/);
+            const firstPending=panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'});
+            await firstPending.click();
+            const detail = panel.getByRole('region',{name:'Detalle de la actividad · Balance Demo'});
+            const delivery = 'Estudiante 1 · Pendiente de calificar';
+            const cut = '2027-01-04T15:00:00Z';
+            await expect(detail.getByText(delivery, {exact:true})).toBeVisible();
+            await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
+            await panel.getByRole('button',{name:'Volver al resumen'}).click();
+            await expect(firstPending).toBeFocused();
+            await navigateModule('Seguimiento docente');
+            const teacher=panel.getByRole('table',{name:'Seguimiento docente'}).getByRole('row').filter({hasText:'Docente Alfa'});
+            await expect(teacher).toContainText('Sin criterio de plazo');
+            await teacher.getByRole('link',{name:'Ver detalle'}).click();
+            await panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'}).click();
+            await expect(detail).toContainText('Estudiantes y entregas · 1');
+            await expect(detail.getByText(delivery,{exact:true})).toBeVisible();
+            await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
+            await expect(page).toHaveURL(/carrera=Demo/);
+            await navigateModule('Grupos y asignaturas');
+            await panel.getByRole('link',{name:'27-2 DEMO A'}).click();
+            await expect(panel).toContainText('Población del grupo por confirmar');
+            await panel.getByRole('link',{name:'21 · Contabilidad Demo'}).click();
+            await expect(panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'})).toHaveCount(0);
+            await navigateModule('Reportes');
+            await expandFilter(panel,'Alcance del reporte');
+            await panel.getByRole('button',{name:'Restablecer filtros'}).click();
+            await expect(cards).toHaveText(['2','2','1','67 %']);
+            const switchQuery=async name=>{
+              if(width>700) await page.getByRole('button',{name,exact:true}).click();
+              else {
+                const combo=page.getByRole('combobox',{name:'Consulta',exact:true});
+                await expect(page.getByRole('listbox',{includeHidden:true})).toHaveCount(0);
+                await combo.click();
+                await page.getByRole('option',{name,exact:true}).click();
+                await expect(combo).toContainText(name);
+                await expect(page.getByRole('listbox',{includeHidden:true})).toHaveCount(0);
+              }
+            };
+            await switchQuery('Estudiantes con tarea calificada');
+            await expect(cards).toHaveText(['2','2']);
+            await expect(panel.getByRole('button',{name:'Actividad integradora de Costos',exact:true})).toHaveCount(2);
+            await switchQuery('Docentes con pendientes');
+            await expect(cards).toHaveText(['1','1','0','1']);
+            await expect(panel.getByRole('table',{name:'Seguimiento docente'})).toContainText('Docente Alfa');
+            await switchQuery('Entregas calificadas y pendientes');
+            await expandFilter(panel,'Más filtros');
+            await chooseOption(panel,'Asignatura e impartición','21. Contabilidad Demo');
+            const task=panel.getByLabel('Actividad Moodle');
+            await task.selectOption('8001');
+            await expect(cards).toHaveText(['1','0','1','0 %']);
+            for(const name of ['Ver detalle de Balance Demo','Pendientes de Balance Demo: 1']){
+              const originBtn=panel.getByRole('button',{name,exact:true});
+              await originBtn.click();
+              const detail=panel.getByRole('region',{name:'Detalle de la actividad · Balance Demo'});
+              await expect(detail).toContainText('ID de actividad en Moodle: 8001');
+              await expect(detail.locator('time')).toHaveAttribute('datetime','2027-01-04T15:00:00Z');
+              await detail.getByRole('button',{name:'Volver al resumen'}).click();
+              await expect(originBtn).toBeFocused();
+              await expect(task).toHaveValue('8001');
+            }
+            await screenshot('operativo-con-lectura-demo');
+            await task.selectOption('8002');
+            await expect(cards).toHaveText(['0','0','0','Sin entregas']);
+            await task.selectOption('8003');
+            await expect(panel).toContainText('Sin cobertura para esta selección');
+            await expect(cards).toHaveText(Array(4).fill('Por confirmar'));
+            await task.selectOption('8004');
+            await expect(panel).toContainText('Lectura pendiente de verificar');
+            await expect(cards).toHaveText(Array(4).fill('Por confirmar'));
+            await chooseOption(panel,'Ciclo','27-1 · Ensayo');
+          });
           await viewportTest.test('Reportes reales conserva corte, filtro y foco por actividad', async () => {
-            await page.getByRole('link', {name:'Moodle real · Unidad 1'}).click();
+            await expect(page.getByRole('link',{name:'Moodle real',exact:true})).toHaveAttribute('aria-current','page');
+            const queryName = 'Entregas calificadas y pendientes';
+            if (width > 700) {
+              const query = page.getByRole('button', {name:queryName, exact:true});
+              await query.click();
+              await expect(query).toHaveAttribute('aria-pressed', 'true');
+            } else {
+              await page.getByRole('combobox',{name:'Consulta',exact:true}).click();
+              await page.getByRole('option',{name:queryName,exact:true}).click();
+            }
             const panel = page.getByRole('region', {name:'Reporte de Moodle'});
+            const breakdown = panel.getByRole('table',{name:'Desglose por tipo de actividad'});
+            await expect(breakdown).toBeVisible();
+            if (width < 640) {
+              const cell = breakdown.getByRole('cell').first();
+              await expect(cell).toHaveCSS('display','block');
+              assert.ok(await cell.evaluate(el => getComputedStyle(el,'::before').content.includes('Calificadas')));
+            }
             await expect(panel).toContainText('1 curso y 3 actividades');
-            const cards = panel.locator('dl[aria-label="Indicadores del corte"]');
-            await expect(cards.locator('dt')).toHaveText(['Estudiantes únicos', 'Entregas calificadas', 'Entregas pendientes', 'Avance de calificación']);
-            await expect(cards.locator('dd')).toHaveText(['20','40','20','67 %']);
+            const cards = panel.getByRole('group',{name:'Indicadores del corte'});
+            await expect(cards.locator('button > span')).toHaveText(['Estudiantes únicos', 'Entregas calificadas', 'Entregas pendientes', 'Avance de calificación']);
+            await expect(cards.locator('strong')).toHaveText(['20','40','20','67 %']);
             await expect(panel).toContainText('40 de 60 pares');
             await expect(page.getByText('Docente Demo E', {exact:true})).toHaveCount(0);
             const cut = await panel.locator('time').getAttribute('datetime');
@@ -153,11 +326,11 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               ['foro','Foro de Participación',['Participantes distintos','Intervenciones','Notas globales']],
               ['examen','Examen',['Estudiantes con intentos','Intentos finalizados','Notas finales']],
             ]) {
-              const typeLabel = {tarea:'Tarea',foro:'Foro',examen:'Examen'}[type];
+              const typeLabel = {tarea:'Actividad integradora (Tarea)',foro:'Foro',examen:'Examen'}[type];
               await choose(filter, typeLabel);
               await expect(panel).toContainText('Actividades con evidencia: 1 de 1');
-              if (type === 'tarea') await expect(cards.locator('dd')).toHaveText(['20','0','20','0 %']);
-              else await expect(cards.locator('dd').nth(2)).toHaveText('Por confirmar');
+              if (type === 'tarea') await expect(cards.locator('strong')).toHaveText(['20','0','20','0 %']);
+              else await expect(cards.locator('strong').nth(2)).toHaveText('Por confirmar');
               const opener = panel.getByRole('button',{name:'Ver detalle de ' + title});
               await opener.click();
               const detail = panel.getByRole('region',{name:'Detalle de la actividad · ' + title});
@@ -166,20 +339,45 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               const values = type === 'tarea' ? [0,20] : type === 'foro' ? [19,40,20] : [20,20,20];
               for (const [i,label] of metrics.entries())
                 await expect(detail.locator('dl div').filter({has:page.getByText(label,{exact:true})}).locator('dd')).toHaveText(String(values[i]));
+              if (type === 'tarea') {
+                await expect(detail).toContainText('ID de actividad en Moodle: 9001');
+                await expect(panel).toContainText('Recibidas pendientes de calificar');
+                const audit = await new AxeBuilder({page}).include('app-moodle-unit-report').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+                assert.deepEqual(audit.violations.map(v=>v.id),[]);
+                await expect(panel).toContainText('pendiente de conciliación con Escolares');
+              }
               await detail.getByRole('button',{name:'Volver al resumen'}).click();
+              const params = new URL(page.url()).searchParams;
+              assert.equal(params.get('fuente'), 'moodle');
+              assert.equal(params.get('reporte'), 'entregas');
+              assert.equal(params.get('lectura'), cut);
               await expect(opener).toBeFocused();
+              if (type === 'tarea') {
+                const pending = breakdown.getByRole('button',{name:'Pendientes de Actividad Integradora: 20',exact:true});
+                await pending.click();
+                await expect(detail).toContainText('ID de actividad en Moodle: 9001');
+                await detail.getByRole('button',{name:'Volver al resumen'}).click();
+                await expect(pending).toBeFocused();
+              }
               await expect(filter).toContainText(typeLabel);
               await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             }
             await choose(group,'27-1 DEMO A · población por conciliar');
             await expect(panel).toContainText('Sin cobertura para esta selección');
             await expect(cards).toHaveCount(0);
-            await expect(panel.locator('article')).toHaveCount(0);
+            await expect(breakdown).toHaveCount(0);
             await expect(panel.getByRole('button',{name:'Volver al resumen'})).toHaveCount(0);
             await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
             await choose(group,'Todos en mi ámbito');
             await expect(filter).toContainText('Examen');
-            await expect(cards.locator('dd')).toHaveText(['20','20','Por confirmar','100 %']);
+            await expect(cards.locator('strong')).toHaveText(['20','20','Por confirmar','100 %']);
+            await panel.getByRole('button',{name:'Restablecer filtros'}).click();
+            await expect(filter).toContainText('Todas las actividades');
+            await expect(group).toContainText('Todos en mi ámbito');
+            await expect(cards.locator('strong')).toHaveText(['20','40','20','67 %']);
+            await expect(panel.locator('time')).toHaveAttribute('datetime',cut);
+            await expect(breakdown.getByRole('row')).toHaveCount(4);
+            await choose(filter,'Examen');
             const date = panel.getByLabel('Consultar corte por fecha');
             let liveReads = 0;
             page.on('request', request => {
@@ -188,7 +386,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await date.fill('2020-01-01');
             await panel.getByRole('button',{name:'Consultar el corte seleccionado'}).click();
             await expect(panel).toContainText('Sin datos para este corte');
-            await expect(panel.locator('article')).toHaveCount(0);
+            await expect(breakdown).toHaveCount(0);
             await expect(date).toHaveValue('2020-01-01');
             await expect(page).toHaveURL(/fechaReal=2020-01-01/);
             await page.reload();
@@ -197,7 +395,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(panel).toContainText('Sin datos para este corte');
             assert.equal(liveReads, 0);
             await panel.getByRole('button',{name:'Ver la lectura actual'}).click();
-            await expect(cards.locator('dd')).toHaveCount(4);
+            await expect(cards.locator('strong')).toHaveCount(4);
             await expect(date).toHaveValue('');
             await expect(filter).toContainText('Examen');
             await expect(page).not.toHaveURL(/fechaReal=/);
@@ -206,7 +404,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(panel).toHaveCount(0);
           });
           await viewportTest.test('Sistemas consulta foro y examen de Unidad 1', async () => {
-            await page.getByRole('link',{name:'Consultar la tarea piloto con datos reales de Moodle'}).click();
+            await systemsLink('Piloto de lectura Moodle');
             await page.getByRole('link',{name:'Foro de Participación',exact:true}).click();
             await expect(page.getByRole('row',{name:'Intervenciones (temas y respuestas) 3'})).toBeVisible();
             await page.getByRole('link',{name:'Examen',exact:true}).click();
@@ -214,23 +412,34 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await page.getByRole('link',{name:'Volver a Reportes'}).click();
           });
           await viewportTest.test('Sistemas carga SPAI, revisa excepciones y retoma el ciclo', async () => {
-            let saved = null;
+            let saved = null, projected;
             await page.route('**/api/sistemas/cruces/*', async route => {
               const cycle = new URL(route.request().url()).pathname.split('/').at(-1);
               const empty = { cycle, revision:0, version:null, status:'empty', at:null, versions:[], result:null };
               if (route.request().method() === 'GET')
                 return route.fulfill({json:cycle === 'p01' && saved ? saved : empty});
-              const {rows, sourceHash} = route.request().postDataJSON();
-              assert.match(sourceHash,/^[a-f0-9]{64}$/);
-              const projected = validateRows('p01', rows);
+              const input = route.request().postDataJSON();
+              if (input.action === 'save') {
+                assert.match(input.sourceHash, /^[a-f0-9]{64}$/);
+                projected = validateRows(cycle, input.rows);
+                saved = {...empty, revision:1, version:'demo', status:'prepared',
+                  at:'2026-12-01T17:00:00Z', versions:[{id:'demo',serial:1}]};
+                return route.fulfill({status:204});
+              }
+              assert.equal(input.version, saved.version);
+              assert.equal(input.revision, saved.revision);
               const result = resolveBatch('p01', projected, [{id:10, fullname:'101. Seminario ficticio 27-1'}]);
               const at='2026-12-01T18:00:00Z';
               saved={cycle, revision:1, version:'demo', status:'complete', at, versions:[{id:'demo',serial:1}],
                 result:{...result,at,serial:1}};
               return route.fulfill({status:204});
             });
-            await page.getByRole('link',{name:'Sistemas · Cruce SPAI–Moodle por ciclo'}).click();
+            await systemsLink('Cruce por ciclo');
+            await page.getByLabel('Ciclo',{exact:true}).selectOption('p01');
             await page.getByLabel('Cargar insumo SPAI').setInputFiles(fileURLToPath(new URL('../docs/ejemplos-insumos/asignaciones-27-1-ficticio.xlsx',import.meta.url)));
+            await page.getByRole('button',{name:'Guardar insumo validado'}).click();
+            await expect(page.getByText('Insumos cargados, cruce pendiente', {exact:false})).toBeVisible();
+            await expect(page.getByRole('heading',{name:'Último cruce válido'})).toHaveCount(0);
             await page.getByRole('button',{name:'Ejecutar cruce'}).click();
             await expect(page.getByRole('heading',{name:'Último cruce válido'})).toBeVisible();
             await expect(page.getByText('Sin coincidencia en el catálogo visible',{exact:false})).toBeVisible();
@@ -238,10 +447,14 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             assert.deepEqual(audit.violations.map(v=>v.id),[]);
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
             await page.reload();
+            await page.getByLabel('Ciclo',{exact:true}).selectOption('p01');
             await expect(page.getByLabel('Versión guardada de SPAI')).toHaveValue('demo');
             await page.getByLabel('Ciclo',{exact:true}).selectOption('p02');
             await expect(page.getByText('Todavía no hay un cruce válido',{exact:false})).toBeVisible();
             await page.getByRole('link',{name:'Reportes',exact:true}).last().click();
+            await page.getByRole('link',{name:'Datos simulados',exact:true}).click();
+            await expect(page.getByTestId('report-pending')).toBeVisible();
+            await screenshot('aprobada-simulada');
           });
           await viewportTest.test(
             'actividad, listas, corte y cambio de contexto a ' + width + ' px',
@@ -342,11 +555,11 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               await query('Estudiantes con tarea calificada');
               await page
                 .getByRole('button', {
-                  name: 'Ver las 2 entregas calificadas de Estudiante Reporte Demo 1',
+                  name: 'Ver las 3 entregas calificadas de Estudiante Reporte Demo 1',
                   exact: true,
                 })
                 .click();
-              await expect(activities).toHaveCount(2);
+              await expect(activities).toHaveCount(3);
               await activities.last().click();
               await expect(rows).toHaveCount(1);
               await expect(rows.first()).toContainText('REP-DEMO-01');

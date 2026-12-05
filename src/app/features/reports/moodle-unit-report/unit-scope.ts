@@ -1,3 +1,4 @@
+import { TASK_LABEL, reportType } from '../../../core/reporting/report-models';
 import { ParamMap } from '@angular/router';
 import type { ReportFilterField } from '../../../shared/context-filters/context-filters';
 
@@ -6,6 +7,17 @@ export interface OfferingContext {
   groups: string[];
   version: number;
 }
+export interface OperationalCourse {
+  id: number;
+  numero: string;
+  materia: string;
+  program: string;
+  groups: string[];
+}
+export const cycles = [
+  { value: 'p02', label: '27-2 · Operativo' },
+  { value: 'p01', label: '27-1 · Ensayo' },
+];
 type Key = ReportFilterField['key'];
 interface Option {
   value: string;
@@ -21,6 +33,7 @@ export function unitScope(
   kinds: string[],
   cut: string,
   offering: OfferingContext | null,
+  operationalCourses?: OperationalCourse[],
 ) {
   const fields: ReportFilterField[] = [];
   let covered = true;
@@ -36,7 +49,8 @@ export function unitScope(
     });
     return selected;
   }
-  field('periodo', 'Ciclo', [option('p01', '27-1')]);
+  field('periodo', 'Ciclo', cycles, params.get('periodo') ?? (operationalCourses ? 'p02' : 'p01'));
+  if (!operationalCourses && params.get('periodo') === 'p02') covered = false;
   field('corte', 'Información al…', [option(cut, cut)], cut);
   const program = offering?.program;
   field(
@@ -62,10 +76,19 @@ export function unitScope(
   field(
     'asignatura',
     'Asignatura e impartición',
-    [option(course, 'Fundamentos de Administración y Gestión · ' + course)],
-    params.get('asignatura') === 'todas' ? course : params.get('asignatura'),
+    operationalCourses
+      ? [
+          option('todas', 'Seleccionar asignatura'),
+          ...operationalCourses.map((c) => option(String(c.id), c.numero + '. ' + c.materia)),
+        ]
+      : [option(course, 'Fundamentos de Administración y Gestión · ' + course)],
+    operationalCourses
+      ? params.get('asignatura')
+      : params.get('asignatura') === 'todas'
+        ? course
+        : params.get('asignatura'),
   );
-  const labels: Record<string, string> = { tarea: 'Tarea', foro: 'Foro', examen: 'Examen' };
+  const labels: Record<string, string> = { tarea: TASK_LABEL, foro: 'Foro', examen: 'Examen' };
   const type = field(
     'tipo',
     'Tipo de actividad',
@@ -73,13 +96,13 @@ export function unitScope(
       option('todos', 'Todas las actividades'),
       ...kinds.map((kind) => option(kind, labels[kind] ?? kind)),
     ],
-    params.get('tipoReal') ?? params.get('tipo'),
+    reportType(params.get('tipoReal') ?? params.get('tipo')),
   );
   field(
     'unidad',
     'Unidad',
-    [option('u01', 'Unidad 1')],
-    params.get('unidad') === 'todas' ? 'u01' : params.get('unidad'),
+    operationalCourses ? [option('todas', 'Sin desglose por unidad')] : [option('u01', 'Unidad 1')],
+    !operationalCourses && params.get('unidad') === 'todas' ? 'u01' : params.get('unidad'),
   );
   field('extemporaneas', 'Entregas extemporáneas', [
     option('todas', 'Sin clasificación acreditada'),

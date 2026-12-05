@@ -16,7 +16,7 @@ import { MatButton } from '@angular/material/button';
 import { NavigationContext } from '../../core/navigation-context';
 import { QueryStore } from '../../core/query-store';
 import { AcademicCatalog, QueryContext } from '../../core/models';
-import { CYCLES, LATE_LABELS, MODALITIES, TYPE_LABELS } from '../../core/reporting/report-models';
+import { CYCLES, LATE_LABELS, MODALITIES, REPORT_TYPES, TYPE_LABELS } from '../../core/reporting/report-models';
 export interface ReportFilterField {
   key: keyof QueryContext | 'extemporaneas';
   label: string;
@@ -146,7 +146,7 @@ export class ContextFilters {
       options: this.reportMode()
         ? [
             { value: 'todos', label: 'Todos los tipos' },
-            ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label })),
+            ...REPORT_TYPES.map((value) => ({ value, label: TYPE_LABELS[value] })),
           ]
         : [
             { value: 'todos', label: 'Todos los tipos' },

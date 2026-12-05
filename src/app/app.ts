@@ -60,10 +60,9 @@ export class App {
     { path: '/calidad', label: 'Calidad de información', icon: 'check' },
   ];
   readonly failedPage = signal<string | null>(null);
-  readonly realReport = computed(() => this.nav.vistaCoordinacion && this.nav.params()['fuente'] === 'moodle' &&
-    this.router.url.split(/[?#]/)[0] === '/reportes');
-  private readonly router = inject(Router);
-  readonly operational = signal(false);
+  readonly currentPath = signal('');
+  readonly realReport = computed(() => this.nav.institutionalReports() && /^\/(inicio|grupos|asignaturas|actividades|docentes|reportes)(\/|$)/.test(this.currentPath()));
+  readonly operational = computed(() => this.currentPath() === '/sistemas/cruce');
 
   constructor() {
     const router = inject(Router);
@@ -72,7 +71,7 @@ export class App {
     router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         hasOpenedPage = true;
-        this.operational.set(event.urlAfterRedirects.split(/[?#]/)[0] === '/sistemas/cruce');
+        this.currentPath.set(event.urlAfterRedirects.split(/[?#]/)[0]);
         this.failedPage.set(null);
       }
       if (!(event instanceof NavigationError)) return;

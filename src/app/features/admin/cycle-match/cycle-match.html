@@ -41,6 +41,13 @@
   </label>
   <div>
     <button
+      mat-stroked-button
+      [disabled]="busy() || !rows()"
+      (click)="execute(true); file.value = ''"
+    >
+      Guardar insumo validado
+    </button>
+    <button
       mat-flat-button
       [disabled]="busy() || (!rows() && !selected())"
       (click)="execute(); file.value = ''"
@@ -57,8 +64,14 @@
   @if (state.at && state.status !== 'complete') {
     <p class="panel">
       Versión {{ activeSerial(state) }} ·
-      {{ state.status === 'running' ? 'Ejecución iniciada' : 'Ejecución incompleta' }} ·
-      {{ stamp(state.at) }} de Cancún. Puedes volver a consultar o ejecutar el cruce.
+      {{
+        state.status === 'prepared'
+          ? 'Insumos cargados, cruce pendiente'
+          : state.status === 'running'
+            ? 'Ejecución iniciada'
+            : 'Ejecución incompleta'
+      }}
+      · {{ stamp(state.at) }} de Cancún. Puedes volver a consultar o ejecutar el cruce.
     </p>
   }
   @if (state.result; as result) {

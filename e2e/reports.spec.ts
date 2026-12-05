@@ -104,7 +104,7 @@ for (const width of [1440, 375, 320]) {
       ).toHaveCount(3);
       await expect(
         page.getByRole('table', { name: 'Desglose por tipo de actividad' }).getByRole('row'),
-      ).toHaveCount(5);
+      ).toHaveCount(4);
       await expect(page.getByText('Calendario pendiente', { exact: true })).toHaveCount(2);
       await audit(page);
       await capture(page, 'reportes-' + width);
@@ -119,13 +119,13 @@ for (const width of [1440, 375, 320]) {
       } else {
         await choose(page, 'Consulta', 'Estudiantes con tarea calificada');
       }
-      await expect(page.getByTestId('graded-students')).toContainText('24 estudiantes únicos');
+      await expect(page.getByTestId('graded-students')).toContainText('42 estudiantes únicos');
       const student = page
         .getByRole('table', { name: 'Estudiantes con tarea calificada' })
         .getByRole('row')
         .filter({ hasText: 'Estudiante Reporte Demo 1' });
       await expect(student).toHaveCount(1);
-      await expect(student.getByRole('cell').last()).toHaveText('2');
+      await expect(student.getByRole('cell').last()).toHaveText('3');
       await choose(page, 'Consulta', 'Docentes con pendientes');
       await expect(
         page.getByRole('table', { name: 'Docentes con pendientes' }).getByRole('row'),
@@ -168,7 +168,7 @@ test('filtros de reporte se conservan por URL y el ciclo nuevo limpia el context
   await choose(page, 'Carrera', 'Licenciatura en Administración');
   await choose(page, 'Grupo', 'EJE-101');
   await choose(page, 'Asignatura e impartición', 'Gestión ejecutiva · EJE-101');
-  await choose(page, 'Tipo de actividad', 'Actividad integradora');
+  await choose(page, 'Tipo de actividad', 'Actividad integradora (Tarea)');
   await choose(page, 'Unidad', 'Unidad 2');
   await choose(page, 'Entregas extemporáneas', 'Extemporánea');
   await expect(page.getByTestId('report-graded')).toHaveText('0');
@@ -520,4 +520,22 @@ test('desde el desglose, el detalle conserva filtros y corte hasta cambiar de ci
   await expect(detail).toContainText('75%');
   await expect(detail.getByRole('listitem')).toHaveCount(6);
   await expect(detail).not.toContainText('DEMO-C');
+});
+
+test('ENF-301 abre las seis entregas de la fila unificada y recupera filtro, corte y foco', async ({ page }) => {
+  await page.goto('/reportes?' + context.replace('grupo=todos', 'grupo=g01').replace('tipo=todos', 'tipo=integradora'));
+  const row = page.getByRole('row').filter({has: page.getByRole('rowheader', {name: 'Actividad integradora (Tarea)', exact: true})});
+  await expect(row.getByRole('cell')).toHaveText(['18','6','6','0']);
+  const pending = row.getByRole('button', {name: /6 entregas pendientes/});
+  await pending.click();
+  const detail = page.getByRole('region', {name:'Seguimiento de tareas'});
+  await expect(detail).toContainText('Plan de cuidados');
+  await expect(detail.getByRole('listitem')).toHaveCount(6);
+  await expect(detail.getByRole('listitem')).toContainText(['DEMO-019', 'DEMO-020', 'DEMO-021', 'DEMO-022', 'DEMO-023', 'DEMO-024']);
+  await detail.getByRole('button', {name:'Volver al desglose'}).click();
+  await expect(pending).toBeFocused();
+  const params = new URL(page.url()).searchParams;
+  expect(params.get('corte')).toBe('c01');
+  expect(['tarea','integradora']).toContain(params.get('tipo'));
+  expect(params.get('grupo')).toBe('g01');
 });

@@ -1,3 +1,7 @@
+@if (nav.institutionalReports()) {
+    @if(nav.operatingCycle()) {<app-cycle-academics [path]="nav.path()" />}
+    @else {<h1>Ensayo 27-1</h1><a routerLink="/reportes" [queryParams]="nav.query()">Consultar Unidad 1 en Reportes</a>}
+  } @else {
 <nav class="breadcrumbs" aria-label="Ruta de navegación">
   <a routerLink="/inicio" [queryParams]="nav.query()">Inicio</a
   ><span aria-hidden="true">/</span>Seguimiento docente
@@ -134,3 +138,4 @@
     pendientes de validación de Academia.
   </p>
 </div>
+}

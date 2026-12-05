@@ -1,0 +1,49 @@
+<h2 class="mb-3">Resumen del reporte</h2>
+<div
+  class="metrics mb-4"
+  role="group"
+  aria-label="Indicadores del corte"
+  [attr.data-query]="query()"
+>
+  @for (metric of metrics(); track metric.key) {
+    <button
+      type="button"
+      class="panel metric-card"
+      [id]="'resultado-resumen-' + metric.key"
+      [attr.aria-expanded]="metric.expanded ?? null"
+      [disabled]="!metric.enabled"
+      (click)="metricSelected.emit(metric.key)"
+    >
+      <span>{{ metric.label }}</span>
+      <strong [class.status-value]="metric.value === 'Por confirmar' || metric.value === 'Sin entregas'" [attr.data-testid]="metric.testId">{{ metric.value }}</strong>
+      <small>{{ metric.hint }}</small>
+    </button>
+  }
+</div>
+<ng-content select="[summaryNotes]" />
+<section class="panel breakdown">
+  <div class="panel-heading">
+    <div>
+      <h2 id="breakdown-heading" tabindex="-1">{{ title() }}</h2>
+      <p [attr.data-testid]="query() === 'estudiantes' ? 'graded-students' : null">
+        {{ description() }}
+      </p>
+    </div>
+  </div>
+  @if (empty()) {
+    <ng-content select="[emptyResults]" />
+  } @else {
+    <table class="report-table" [attr.aria-label]="title()">
+      <thead>
+        <tr>
+          @for (label of columns(); track label) {
+            <th scope="col">{{ label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngTemplateOutlet="body()" />
+      </tbody>
+    </table>
+  }
+</section>

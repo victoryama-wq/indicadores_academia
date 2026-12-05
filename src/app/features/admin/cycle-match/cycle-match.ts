@@ -1,3 +1,4 @@
+import { cycleRevision } from '../../../core/institutional/cycle-revision';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,12 +7,20 @@ import type { TeachingRow } from '../../../core/reporting/population';
 type Cycle = 'p01' | 'p02';
 type Row = Pick<
   TeachingRow,
-  'fila' | 'numero' | 'materia' | 'carrera' | 'grupo' | 'comparte' | 'cicloOrigen'
+  | 'fila'
+  | 'numero'
+  | 'materia'
+  | 'carrera'
+  | 'grupo'
+  | 'comparte'
+  | 'cicloOrigen'
+  | 'docente'
+  | 'modalidad'
 >;
 interface BatchState {
   cycle: Cycle;
   revision: number;
-  status: 'empty' | 'running' | 'complete' | 'incomplete';
+  status: 'prepared' | 'empty' | 'running' | 'complete' | 'incomplete';
   at: string | null;
   version: string | null;
   versions: { id: string; serial: number }[];
@@ -39,7 +48,7 @@ interface BatchState {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleMatch {
-  readonly cycle = signal<Cycle>('p01');
+  readonly cycle = signal<Cycle>('p02');
   readonly data = signal<BatchState | null>(null);
   readonly selected = signal('');
   readonly rows = signal<Row[] | null>(null);
@@ -54,7 +63,7 @@ export class CycleMatch {
   private sourceHash = '';
 
   constructor() {
-    void this.open('p01');
+    void this.open('p02');
   }
 
   async open(cycle: Cycle) {
@@ -121,7 +130,7 @@ export class CycleMatch {
       this.sourceHash = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
       this.rows.set(
         batch.imparticiones.map(
-          ({ fila, numero, materia, carrera, grupo, comparte, cicloOrigen }) => ({
+          ({
             fila,
             numero,
             materia,
@@ -129,6 +138,18 @@ export class CycleMatch {
             grupo,
             comparte,
             cicloOrigen,
+            docente,
+            modalidad,
+          }) => ({
+            fila,
+            numero,
+            materia,
+            carrera,
+            grupo,
+            comparte,
+            cicloOrigen,
+            docente,
+            modalidad,
           }),
         ),
       );
@@ -143,19 +164,22 @@ export class CycleMatch {
     }
   }
 
-  async execute() {
+  async execute(saveOnly = false) {
     const data = this.data();
     if (this.busy() || !data || (!this.rows() && !this.selected())) return;
     const cycle = this.cycle(),
       id = ++this.request;
     this.busy.set(true);
-    this.message.set('Consultando el catálogo visible de Moodle…');
+    this.message.set(
+      saveOnly ? 'Guardando la versión de SPAI…' : 'Consultando el catálogo visible de Moodle…',
+    );
     try {
       const response = await fetch('/api/sistemas/cruces/' + cycle, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           revision: data.revision,
+          ...(saveOnly ? { action: 'save' } : {}),
           ...(this.rows()
             ? { rows: this.rows(), sourceHash: this.sourceHash }
             : { version: this.selected() }),
@@ -163,7 +187,12 @@ export class CycleMatch {
       });
       if (id !== this.request) return;
       this.checkSession(response);
-      const message = response.ok ? 'Cruce completado.' : (await response.json()).error;
+      if (cycle === 'p02') cycleRevision.update((n) => n + 1);
+      const message = response.ok
+        ? saveOnly
+          ? 'Versión de SPAI guardada.'
+          : 'Cruce completado.'
+        : (await response.json()).error;
       if (id !== this.request) return;
       this.message.set(message);
       this.rows.set(null);
