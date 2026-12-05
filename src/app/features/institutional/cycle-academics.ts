@@ -239,7 +239,13 @@ export class CycleAcademics {
       options: string[][],
       initial = options[0][0],
     ): ReportFilterField => {
-      const value = String(f[key] ?? initial);
+      if (key !== 'periodo' && key !== 'corte' && this.cut()?.status !== 'complete') {
+        let placeholder = 'Pendiente de carga';
+        if (this.store.cut.error()) placeholder = 'Lectura por confirmar';
+        else if (this.cut() && this.cut()?.status !== 'empty') placeholder = 'Cruce pendiente';
+        return { key, label, value: '', disabled: true, options: [{ value: '', label: placeholder }] };
+      }
+      const value = key === 'corte' ? initial : String(f[key] ?? initial);
       const opts = options.some((o) => o[0] === value)
         ? options
         : [...options, [value, value + ' · sin cobertura']];
@@ -247,14 +253,14 @@ export class CycleAcademics {
     };
     const csFor = (key: string) => selectCourses(cs, { ...f, [key]: undefined });
     return [
-      field('periodo', 'Ciclo', [
+      field('periodo', this.report() ? 'Ciclo' : 'Periodo', [
         ['p02', '27-2 · Operativo'],
         ['p01', '27-1 · Ensayo'],
       ]),
-      field('corte', 'Información al…', [
+      field('corte', this.report() ? 'Información al…' : 'Corte', [
         [
           this.stamp() ?? 'actual',
-          this.stamp() ? this.time(this.stamp()!) : 'Pendiente de lectura',
+          f['fechaReal'] || (this.stamp() ? this.time(this.stamp()!) + ' · Cancún' : 'Pendiente de lectura'),
         ],
       ]),
       field('carrera', 'Carrera', [
@@ -283,9 +289,7 @@ export class CycleAcademics {
       ]),
       field('tipo', 'Tipo de actividad', [
         ['todos', 'Todas las actividades'],
-        ['tarea', TASK_LABEL],
-        ['foro', 'Foro'],
-        ['examen', 'Examen'],
+        ...((this.cut()?.tasks ?? []).some(t => t.id !== null) ? [['tarea', TASK_LABEL]] : []),
       ]),
       field('unidad', 'Unidad', [
         ['todas', 'Todas las unidades'],
@@ -427,7 +431,9 @@ export class CycleAcademics {
     );
   }
   reset() {
-    void this.router.navigate(['/reportes'], {
+    const section = this.section();
+    const list = ['actividades', 'asignaturas'].includes(section) ? 'grupos' : section;
+    void this.router.navigate(['/' + list], {
       queryParams: {
         fuente: 'moodle',
         periodo: 'p02',

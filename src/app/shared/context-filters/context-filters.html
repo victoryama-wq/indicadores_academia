@@ -9,11 +9,12 @@
       <mat-expansion-panel-header
         ><mat-panel-title>Alcance del reporte</mat-panel-title></mat-expansion-panel-header
       >
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 items-start gap-3">
         @for (field of primary(); track field.key) {
           <ng-container *ngTemplateOutlet="filter; context: { $implicit: field }" />
         }
       </div>
+      <ng-container *ngTemplateOutlet="cutActions" />
       <button
         mat-button
         type="button"
@@ -28,7 +29,7 @@
         @if (!sourceFields() && nav.params()['reporte'] === 'estudiantes') {
           <p>«Estudiantes con tarea calificada» incluye tareas y actividades integradoras.</p>
         }
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 mt-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 items-start gap-3 mt-3">
           @for (field of advanced(); track field.key) {
             <ng-container *ngTemplateOutlet="filter; context: { $implicit: field }" />
           }
@@ -62,51 +63,52 @@
       }
     </div>
   </section>
-  <ng-template #filter let-field>
-    @if (field.key === 'corte' && cutControl()) {
-      <ng-container [ngTemplateOutlet]="cutControl()!" />
-    } @else if (sourceFields() && field.options.length === 1) {
-      <div class="grid content-start gap-1 p-2">
-        <span class="text-sm">{{ field.label }}</span>
-        <strong>{{ field.options[0].label }}</strong>
-      </div>
-    } @else {
-      <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic"
-        ><mat-label>{{ field.label }}</mat-label>
-        <mat-select [value]="field.value" (selectionChange)="change(field.key, $event.value)">
-          @for (o of field.options; track o.value) {
-            <mat-option [value]="o.value">{{ o.label }}</mat-option>
-          }
-        </mat-select></mat-form-field
-      >
-    }
-  </ng-template>
 } @else {
   <mat-expansion-panel class="filter-panel" [expanded]="desktop">
     <mat-expansion-panel-header
       ><mat-panel-title>Filtros de consulta</mat-panel-title
       ><mat-panel-description
-        >Ámbito de la demostración</mat-panel-description
+        >{{ sourceFields() ? 'Ámbito institucional' : 'Ámbito de la demostración' }}</mat-panel-description
       ></mat-expansion-panel-header
     >
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      @for (field of fields(); track field.key) {
-        <mat-form-field appearance="outline" subscriptSizing="dynamic"
-          ><mat-label>{{ field.label }}</mat-label
-          ><mat-select
-            [value]="nav.context()[field.key]"
-            (selectionChange)="change(field.key, $event.value)"
-          >
-            @for (option of field.options; track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select></mat-form-field
-        >
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 items-start gap-3">
+      @for (field of queryFields(); track field.key) {
+        <ng-container *ngTemplateOutlet="filter; context: { $implicit: field }" />
       }
     </div>
+    <ng-container *ngTemplateOutlet="cutActions" />
     <div class="filter-foot">
       <span>Los filtros se aplican al instante y se conservan al navegar.</span
-      ><button type="button" mat-button (click)="nav.resetFilters()">Restablecer filtros</button>
+      ><button type="button" mat-button (click)="sourceFields() ? sourceReset.emit() : nav.resetFilters()">Restablecer filtros</button>
     </div>
   </mat-expansion-panel>
 }
+
+<ng-template #filter let-field>
+  <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+    <mat-label>{{ field.label }}</mat-label>
+    @if (field.key === 'corte' && cutControl()) {
+      <mat-select #cut value="vigente" [title]="field.options[0].label"
+        (selectionChange)="editingCut.set(true); cut.value = 'vigente'">
+        <mat-option value="vigente">{{ field.options[0].label }}</mat-option>
+        <mat-option value="editar-corte">Cambiar corte</mat-option>
+      </mat-select>
+    } @else {
+      <mat-select [value]="field.value" [disabled]="field.disabled || (sourceFields() !== null && field.options.length === 1)"
+        (selectionChange)="change(field.key, $event.value)">
+        @for (o of field.options; track o.value) {
+          <mat-option [value]="o.value">{{ o.label }}</mat-option>
+        }
+      </mat-select>
+    }
+  </mat-form-field>
+</ng-template>
+<ng-template #cutActions>
+  @if (cutControl(); as actions) {
+    <button type="button" mat-button [attr.aria-expanded]="editingCut()" aria-controls="acciones-corte"
+      (click)="editingCut.set(!editingCut())">Cambiar corte</button>
+    <div id="acciones-corte" [hidden]="!editingCut()">
+      <ng-container *ngTemplateOutlet="actions" />
+    </div>
+  }
+</ng-template>

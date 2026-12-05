@@ -219,9 +219,7 @@ export class MoodleUnitReport {
       this.date() ||
         (this.reading()
           ? this.time(this.reading()!.readAt) + ' · Cancún'
-          : this.operating()
-            ? 'Pendiente de lectura'
-            : 'Lectura actual'),
+          : 'Pendiente de lectura'),
       this.operating()
         ? this.course()
           ? {

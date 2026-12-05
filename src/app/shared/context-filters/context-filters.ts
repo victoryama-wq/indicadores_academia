@@ -5,6 +5,7 @@ import {
   inject,
   input,
   output,
+  signal,
   TemplateRef,
   contentChild,
 } from '@angular/core';
@@ -21,6 +22,7 @@ export interface ReportFilterField {
   key: keyof QueryContext | 'extemporaneas';
   label: string;
   value: string;
+  disabled?: boolean;
   options: { value: string; label: string }[];
 }
 
@@ -35,6 +37,10 @@ export class ContextFilters {
   readonly sourceChange = output<{ key: ReportFilterField['key']; value: string }>();
   readonly sourceReset = output<void>();
   readonly cutControl = contentChild<TemplateRef<unknown>>('cutControl');
+  readonly editingCut = signal(false);
+  readonly queryFields = computed(() =>
+    this.sourceFields() ?? this.fields().map(field => ({ ...field, value: this.nav.context()[field.key] })),
+  );
   readonly reportMode = input(false);
   readonly catalog = input<AcademicCatalog | null>(null);
   private readonly optionsCatalog = computed(() => this.catalog() ?? this.store.data()?.catalog);
@@ -206,6 +212,7 @@ export class ContextFilters {
     const supplied = this.sourceFields();
     if (supplied)
       return supplied
+        .filter((f) => !f.disabled)
         .filter((f) => f.options.length > 1 || !['todos', 'todas'].includes(f.value))
         .map(
           (f) => f.label + ' · ' + (f.options.find((o) => o.value === f.value)?.label ?? f.value),
