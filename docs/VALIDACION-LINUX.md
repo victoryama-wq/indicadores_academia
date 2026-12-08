@@ -2,7 +2,7 @@
 
 ## Elegir la copia
 
-Para continuar la revisión conjunta del 7 de diciembre de 2026, usa la copia de integración. La carpeta original sigue en `main`. Antes de repetir una integración comprueba `git worktree list` y el estado de la copia. La aplicación publicada corresponde a `01f9617`. Consulta el [estado de publicación](ESTADO-ACTUAL.md) antes de trabajar sobre la rama.
+Para continuar la revisión conjunta del 7 de diciembre de 2026, usa la copia de integración. La carpeta original sigue en `main`. Antes de repetir una integración comprueba `git worktree list` y el estado de la copia. La corrección publicada corresponde a `84a785f`. Consulta el [estado de publicación](ESTADO-ACTUAL.md) antes de trabajar sobre la rama.
 
 ```bash
 cd ~/.codex/worktrees/academia-30-31/indicadores_academia
