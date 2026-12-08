@@ -2,7 +2,7 @@
 
 ## Elegir la copia
 
-Para continuar la revisión conjunta del 7 de diciembre de 2026, usa la copia de integración. La carpeta original sigue en `main`. Antes de repetir una integración comprueba `git worktree list` y el estado de la copia. Los cambios locales de la candidata todavía no tienen commit.
+Para continuar la revisión conjunta del 7 de diciembre de 2026, usa la copia de integración. La carpeta original sigue en `main`. Antes de repetir una integración comprueba `git worktree list` y el estado de la copia. La aplicación publicada corresponde a `01f9617`. Consulta el [estado de publicación](ESTADO-ACTUAL.md) antes de trabajar sobre la rama.
 
 ```bash
 cd ~/.codex/worktrees/academia-30-31/indicadores_academia
@@ -73,3 +73,9 @@ nvm use 24.14.1
 - **Operativo 27-2.** Cambiar el ciclo elimina el detalle anterior y presenta la lectura de prueba de dos estudiantes, dos calificadas y una pendiente, con 67 % de avance. El corte de enero corresponde a la simulación. La cobertura de grupo sin padrón conciliado sigue por confirmar.
 
 El navegador utiliza identidades y respuestas ficticias incluso cuando la interfaz muestra «Moodle real». No se necesitan sesiones operativas, insumos oficiales ni secretos para estas pruebas. La [guía de Firebase](VISTA-FIREBASE.md) separa la configuración de una futura publicación de las comprobaciones locales.
+
+## Tarjetas compartidas
+
+Compila con `npm run build:vista` y Node 24. Selecciona Node 22 y ejecuta `npm run test:vista:ui` con Edge disponible. Para guardar capturas ficticias, define `VISTA_CAPTURAS_TARJETAS` con un directorio de salida fuera del repositorio y permiso de escritura para el navegador. El lanzador aislado de Ubuntu necesita montar ese directorio y pasar la variable al entorno aislado.
+
+La prueba recorre Inicio con y sin insumos, Inicio simulado y los detalles de grupo, asignatura, actividad y docente a 320, 360, 375, 390, 768, 1024 y 1440 px. Comprueba también «Sin criterio de plazo» en las celdas de Seguimiento docente. [Comparación con datos de prueba](evidencia-tarjetas/README.md).

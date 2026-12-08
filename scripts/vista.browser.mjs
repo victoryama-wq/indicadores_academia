@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkCards } from './vista-tarjetas.mjs';
 import { checkFilterPanels } from './vista-filtros.mjs';
 import { once } from 'node:events';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -157,6 +158,16 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await panel.getByRole('combobox',{name:label,exact:true}).click();
             await page.getByRole('option',{name:option,exact:true}).click();
           };
+          if (width === 1440) {
+            await viewportTest.test('Contenido de las tarjetas en siete anchos', async () => {
+              try {
+                await checkCards(page, origin, stage => { batchStage = stage; });
+              } finally {
+                await page.setViewportSize({ width, height: 900 });
+                batchStage = 'empty';
+              }
+            });
+          }
           await viewportTest.test('Filtros aprobados en las cuatro vistas, con y sin insumos', async () => {
             try {
               await checkFilterPanels(page, origin, width, stage => { batchStage = stage; });
