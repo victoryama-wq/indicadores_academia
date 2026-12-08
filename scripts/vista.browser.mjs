@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readUnitReport } from '../preview/functions/moodle/unit-report.mjs';
-import { reportFixture } from './fixtures/unit-report-reader.mjs';
+import { gradebookFixture, reportFixture } from './fixtures/unit-report-reader.mjs';
 import { previewGateway } from '../preview/functions/gateway.mjs';
 import { validateRows, resolveBatch } from '../preview/functions/moodle/cycle-batch.mjs';
 
@@ -35,7 +35,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
       snapshot:async id=>{
         if(id===8004) throw Error('Lectura ficticia incompleta');
         return {courseId:id===8005?7802:7801,expectedCount:null,activity:{id},readAt:'2027-01-04T15:00:00Z',
-          students:id===8005 ? [{registration:'DEMO-01',state:'calificadas'},{registration:'DEMO-02',state:'calificadas'}] : id===8001 ? [{registration:'DEMO-01',state:'pendientes'}] : []};
+          students:id===8005 ? [{registration:'DEMO-01',state:'calificadas'},{registration:'DEMO-02',state:'calificadas'}] : id===8001 ? [{registration:'DEMO-01',state:'pendientes',bookGrade:0}] : []};
       }
     }),
     readReport: () => readUnitReport(reportFixture(), async () => ({program:'Demo', groups:['27-1 DEMO A'], version:1})),
@@ -192,7 +192,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             const unifiedPending = category.getByRole('button');
             await unifiedPending.click();
             const unifiedDetail = panel.getByRole('region',{name:'Entregas pendientes por actividad'});
-            await expect(unifiedDetail.getByRole('listitem')).toHaveText(['Estudiante 1 · Pendiente de calificar']);
+            await expect(unifiedDetail.getByRole('listitem')).toHaveText(['Estudiante 1 · Estado en la actividad: Pendiente de calificar · Calificación en el libro: Nota registrada: 0']);
             await expect(unifiedDetail).toContainText('Balance Demo');
             await unifiedDetail.getByRole('button',{name:'Volver al resumen'}).click();
             await expect(unifiedPending).toBeFocused();
@@ -216,7 +216,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             const firstPending=panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'});
             await firstPending.click();
             const detail = panel.getByRole('region',{name:'Detalle de la actividad · Balance Demo'});
-            const delivery = 'Estudiante 1 · Pendiente de calificar';
+            const delivery = 'Estudiante 1 · Estado en la actividad: Pendiente de calificar';
             const cut = '2027-01-04T15:00:00Z';
             await expect(detail.getByText(delivery, {exact:true})).toBeVisible();
             await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
@@ -228,7 +228,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await teacher.getByRole('link',{name:'Ver detalle'}).click();
             await panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'}).click();
             await expect(detail).toContainText('Estudiantes y entregas · 1');
-            await expect(detail.getByText(delivery,{exact:true})).toBeVisible();
+            await expect(detail.getByText('Estudiante 1 · Pendiente de calificar',{exact:true})).toBeVisible();
             await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
             await expect(page).toHaveURL(/carrera=Demo/);
             await navigateModule('Grupos y asignaturas');
@@ -349,12 +349,20 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
               const detail = panel.getByRole('region',{name:'Detalle de la actividad · ' + title});
               await expect(detail.getByRole('heading')).toBeFocused();
               await expect(detail.locator('time')).toHaveAttribute('datetime',cut);
+              if (type === 'tarea') {
+                const deliveries = detail.getByRole('table',{name:'Cruce de entregas con el libro'});
+                await expect(deliveries.locator('tbody tr')).toHaveCount(20);
+                await expect(deliveries.getByText('Nota registrada: 0',{exact:true})).toBeVisible();
+                await expect(deliveries.getByText('Sin nota registrada',{exact:true})).toBeVisible();
+                await expect(deliveries.getByText('Por confirmar',{exact:true})).toBeVisible();
+                await expect(cards).toContainText('Recibidas y pendientes de calificar en la actividad');
+                await expect(cards).toContainText('Con nota en el libro: 18 · 1 por confirmar');
+              }
               const values = type === 'tarea' ? [0,20] : type === 'foro' ? [19,40,20] : [20,20,20];
               for (const [i,label] of metrics.entries())
                 await expect(detail.locator('dl div').filter({has:page.getByText(label,{exact:true})}).locator('dd')).toHaveText(String(values[i]));
               if (type === 'tarea') {
                 await expect(detail).toContainText('ID de actividad en Moodle: 9001');
-                await expect(panel).toContainText('Recibidas pendientes de calificar');
                 const audit = await new AxeBuilder({page}).include('app-moodle-unit-report').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
                 assert.deepEqual(audit.violations.map(v=>v.id),[]);
                 await expect(panel).toContainText('pendiente de conciliación con Escolares');
@@ -417,6 +425,53 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             assert.equal(liveReads, 1);
             await page.getByRole('link',{name:'Datos simulados',exact:true}).click();
             await expect(panel).toHaveCount(0);
+          });
+          await viewportTest.test('La nota del libro no modifica el avance de la tarea ni pasa al 27-2', async () => {
+            const endpoint = '**/api/sistemas/reporte-unidad-1';
+            const report = await readUnitReport(gradebookFixture(), async () => ({
+              program: 'Demo', groups: ['27-1 DEMO A'], version: 1,
+            }));
+            const respond = route => route.fulfill({ json: report });
+            await page.route(endpoint, respond);
+            try {
+              await page.goto(origin + '/reportes?fuente=moodle&periodo=p01&reporte=entregas&tipoReal=tarea');
+              const panel = page.getByRole('region', { name: 'Reporte de Moodle' });
+              const cards = panel.getByRole('group', { name: 'Indicadores del corte' });
+              await expect(cards.locator('strong')).toHaveText(['20', '1', '19', '5 %']);
+              await expect(cards).toContainText('Con nota en el libro: 19');
+              await expect(panel).toContainText('1 de 20 pares');
+              const cut = await panel.locator('time').getAttribute('datetime');
+              const opener = panel.getByRole('button', { name: 'Pendientes de Actividad Integradora: 19' });
+              await screenshot('ensayo-libro-resumen');
+              await opener.click();
+              const detail = panel.getByRole('region', { name: 'Detalle de la actividad · Actividad Integradora' });
+              await expect(detail.getByRole('heading')).toBeFocused();
+              await expect(detail.locator('time')).toHaveAttribute('datetime', cut);
+              const rows = detail.getByRole('table', { name: 'Cruce de entregas con el libro' }).locator('tbody tr');
+              await expect(rows).toHaveCount(20);
+              await expect(rows.filter({ hasText: 'Calificada' })).toHaveCount(1);
+              const pending = rows.filter({ hasText: 'Pendiente de calificar' });
+              await expect(pending.filter({ hasText: 'Nota registrada:' })).toHaveCount(19);
+              await expect(pending.getByText('Nota registrada: 0', { exact: true })).toBeVisible();
+              await screenshot('ensayo-libro-detalle');
+              await detail.getByRole('button', { name: 'Volver al resumen' }).click();
+              await expect(opener).toBeFocused();
+              await expect(panel.locator('time')).toHaveAttribute('datetime', cut);
+              await expandFilter(panel, 'Alcance del reporte');
+              await expandFilter(panel, 'Más filtros');
+              await expect(panel.getByRole('combobox', { name: 'Tipo de actividad', exact: true }))
+                .toContainText('Actividad integradora (Tarea)');
+              await chooseOption(panel, 'Ciclo', '27-2 · Operativo');
+              await expect(cards.locator('strong')).toHaveText(['2', '2', '1', '67 %']);
+              await expect(panel).not.toContainText('Con nota en el libro: 19');
+              await expect(panel).not.toContainText('4377');
+              const params = new URL(page.url()).searchParams;
+              assert.equal(params.get('periodo'), 'p02');
+              assert.notEqual(params.get('lectura'), cut);
+              assert.equal(params.has('detalleReal'), false);
+            } finally {
+              await page.unroute(endpoint, respond);
+            }
           });
           await viewportTest.test('Sistemas consulta foro y examen de Unidad 1', async () => {
             await systemsLink('Piloto de lectura Moodle');

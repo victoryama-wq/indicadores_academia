@@ -12,7 +12,9 @@ export function reportFixture() {
         courseId: 4377,
         activity: { cmid: 51941 },
         readAt,
-        students: ids.map(() => ({ state: 'pendientes' })),
+        students: ids.map((_, i) => ({
+          state: 'pendientes', bookGrade: i === 0 ? 0 : i === 1 ? null : i === 2 ? undefined : 8,
+        })),
       };
     },
     async unitActivity(kind, observe) {
@@ -30,4 +32,18 @@ export function reportFixture() {
       };
     },
   };
+}
+
+export function gradebookFixture() {
+  const reader = reportFixture();
+  const original = reader.snapshot;
+  reader.snapshot = async (...args) => {
+    const data = await original(...args);
+    data.students = data.students.map((_, i) => ({
+      name: 'Nombre reservado', registration: 'DEMO-' + i,
+      state: i ? 'pendientes' : 'calificadas', bookGrade: i === 1 ? 0 : 8,
+    }));
+    return data;
+  };
+  return reader;
 }

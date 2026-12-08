@@ -1,3 +1,4 @@
+import { DeliveryGrade, pendingBookHint } from './assignment-book';
 import { reportType } from '../reporting/report-models';
 export interface Offering {
   id: number;
@@ -10,7 +11,7 @@ export interface Offering {
   modality?: string | null;
 }
 export type DeliveryState = 'calificadas' | 'pendientes' | 'sin-entrega' | 'borradores' | 'revisar';
-export interface Pair {
+export interface Pair extends DeliveryGrade {
   student: string;
   state: DeliveryState;
 }
@@ -86,6 +87,7 @@ export function indicators(tasks: Task[], group?: string) {
   const determined = !count('revisar') && covered;
   const population = covered && audienceComplete && verified.length === tasks.length;
   return {
+    pendingBook: pendingBookHint(rows, determined ? pending : null),
     students: covered ? new Set(rows.map((p) => p.student)).size : null,
     gradedStudents: determined
       ? new Set(rows.filter((p) => p.state === 'calificadas').map((p) => p.student)).size

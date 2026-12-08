@@ -1,10 +1,38 @@
 # Estado actual de Indicadores de Academia
 
+## Candidata conjunta local · 7 de diciembre de 2026
+
+**Lista para revisión de Coordinación.** La rama local `codex/integracion-30-31` está en `~/.codex/worktrees/academia-30-31/indicadores_academia`. HEAD conserva el [PR #30](https://github.com/victoryama-wq/indicadores_academia/pull/30) en `afe5816`. El [PR #31](https://github.com/victoryama-wq/indicadores_academia/pull/31) en `a8282c9`, la prueba común y la documentación están incorporados en el índice sin commit. Para retomar esta copia, consultar `git status -sb` y `git diff --cached main`. La base de ambos PR es `ace6e79`, integración del PR #29. La [CI de filtros](https://github.com/victoryama-wq/indicadores_academia/actions/runs/47540374452) y la [CI del libro](https://github.com/victoryama-wq/indicadores_academia/actions/runs/47548939462) corresponden a sus ramas individuales.
+
+**Validación técnica en Ubuntu.** Pasaron ambas compilaciones, 66 pruebas Angular, 4 de compatibilidad, 31 del lector, 14 de acceso y reportes, 5 del cruce con Firestore emulado, 37 E2E en Edge y 25 comprobaciones de la vista privada. Pasaron también el piloto ficticio y la navegación de la demo sin errores de consola. La primera ejecución privada recibió SIGTERM durante 320 px. La repetición completa terminó sin fallos ni omisiones. Los paquetes iniciales de demo y vista midieron 504,63 y 504,57 kB frente al aviso de 500 kB.
+
+En el ensayo ficticio 27-1, la actividad registra 20 entregas, 1 calificada y 19 pendientes. Las 19 tienen nota en el libro. El avance sigue en 5 %. Al volver al resumen se conserva el foco, el filtro unificado y el corte. Al cambiar a 27-2 se recuperan las cifras del ciclo operativo simulado sin arrastrar el detalle del ensayo. Las 39 capturas de filtros mantienen las dimensiones del PR #30 a 1440, 375 y 320 px. [Procedimiento Linux y criterios de revisión](VALIDACION-LINUX.md).
+
+**Siguiente paso.** Coordinación revisará `GALERIA.html` y Desarrollo revisará el diff y `INFORME.md` en `~/Desarrollo/candidata-indicadores-30-31-20261207/` del equipo Ubuntu. No hubo publicación ni lectura institucional. La última publicación documentada sigue en `b471666`. Antes de una fase de publicación autorizada, Sistemas deberá comprobar la autenticación operativa y la configuración privada. La CLI de Firebase tiene una cuenta local registrada. Google Cloud CLI no está disponible en esta sesión.
+
 ## Revisión visual de los filtros institucionales
 
 La rama `fix/filtros-institucionales` restaura los paneles aprobados de Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. La [comparación en Edge](evidencia-filtros-institucionales/README.md) enfrenta cada panel con su referencia simulada al mismo ancho. El ensayo del 27-2 usa insumos ficticios y mantiene el corte de Cancún al navegar. Coordinación revisará las capturas antes de la integración. La carga y el cotejo institucionales siguen el calendario del 27-2.
 
-## Punto de reanudación · Corte común de Coordinación para 27-2
+## Antecedente del PR #31 · Estado de la entrega y nota en el libro
+
+La rama `feat/reportes-nota-libro-tarea` parte de `ace6e79` y se preparó por separado de los filtros del PR #30. En **Reportes → Entregas calificadas y pendientes**, la tarjeta describe «Recibidas y pendientes de calificar en la actividad» e indica cuántas ya tienen nota en el libro. El detalle muestra ambos datos por entrega del mismo corte.
+
+**Cotejo del 5 de diciembre de 2026 a las 12:32:17 de Cancún.** En **27-1 → Todos en mi ámbito**, curso `4377`, tarea `21491`, módulo `51941`, se contrastó el lector local con las respuestas de solo lectura de Moodle en el mismo intervalo. Se compararon los envíos vigentes y la tabla de participantes activos identificados por matrícula con el ítem principal de la tarea en el libro. Se excluyó la cuenta técnica. La evidencia conservada es agregada.
+
+| Indicador de la tarea | Moodle | Reporte |
+|---|---:|---:|
+| Entregas recibidas | 20 | 20 |
+| Calificadas en la actividad | 1 | 1 |
+| Pendientes de calificar en la actividad | 19 | 19 |
+| De las pendientes, con nota registrada en el libro | 19 | 19 |
+| Avance de calificación en la actividad | 5 % | 5 % |
+
+Para una entrega vigente enviada, la tabla de Moodle aporta `submitted`, `submissionstatus` y `requiregrading` mediante `mod_assign_list_participants`. Se cruza por identidad con `gradereport_user_get_grade_items` para el mismo curso, módulo, instancia e ítem principal de tipo `assign`. Una nota de cero está registrada. Un valor nulo en un ítem visible y verificable confirma ausencia de nota. Un ítem ausente, duplicado, oculto, desactualizado o con lectura restringida queda por confirmar. El libro aporta contexto y cada entrega cuenta una sola vez.
+
+**Revisión pendiente.** Sistemas puede reproducir la consulta con el filtro **Actividad integradora (Tarea)**. Las pruebas ficticias cubren un reintento, nota cero, ausencia confirmada, lectura incompleta y regreso al mismo corte. El cotejo institucional se hizo por servicio web. La revisión de esta versión en Firebase queda pendiente. «Sin entrega» del grupo `27-1 LAF 11 01a` continúa pendiente de conciliación con Escolares.
+
+## Antecedente del PR #29 · Corte común de Coordinación para 27-2
 
 **Visto bueno funcional.** Sistemas comunicó la aprobación de Coordinación Académica de las cuatro vistas y su observación de nomenclatura. En el filtro y en el desglose por tipo, «Actividad integradora (Tarea)» reúne los registros `tarea` e `integradora`. En ENF-301 se esperan 18 calificadas, 6 pendientes, 6 sin entrega y 0 sin evidencia. La cifra de pendientes abre las seis entregas de Plan de cuidados. Las actividades conservan su nombre propio. En el ensayo mixto de Ejecutiva, una persona con dos actividades calificadas figura una vez en la consulta de estudiantes. En la prueba completa del ciclo simulado se identifican 42 estudiantes con tarea o integradora calificada. Se mantiene el calendario institucional acordado para 27-2.
 
@@ -31,8 +59,8 @@ Este recorrido usa dos cursos ficticios del ciclo 27-2. El corte simulado es el 
 
 1. En **Reportes → Entregas calificadas y pendientes → Alcance del reporte**, selecciona la carrera **Demo**. Las tarjetas muestran **2 estudiantes únicos, 2 calificadas, 1 pendiente y 67 % de avance**. Un estudiante participa en ambos cursos. Las tres entregas corresponden a tres pares estudiante–actividad distintos.
 2. En **Grupos y asignaturas → 27-2 DEMO A**, identifica **21 · Contabilidad Demo** y **22 · Costos Demo**. La población del grupo está pendiente de conciliación. Pulsa **Volver a grupos** para recuperar el alcance de carrera.
-3. En **Inicio**, comprueba **3 entregas recibidas** y abre **Pendientes de calificar**. En el desglose de **Reportes**, pulsa el **1** de **Balance Demo**. La fila dice **Estudiante 1 · Pendiente de calificar**. Comprueba el corte y pulsa **Volver al resumen**. El foco vuelve a la cifra que abrió la actividad.
-4. En **Seguimiento docente → Docente Alfa → Ver detalle**, abre el pendiente de **Balance Demo**. Comprueba la misma fila, la carrera y el mismo corte. **Sin criterio de plazo** indica que el pendiente está acreditado y falta el criterio para clasificarlo como vencido o en plazo.
+3. En **Inicio**, comprueba **3 entregas recibidas** y abre **Pendientes de calificar**. En el desglose de **Reportes**, pulsa el **1** de **Balance Demo**. En Reportes, la fila identifica al Estudiante 1 como pendiente en la actividad y muestra el cero registrado en el libro. Comprueba el corte y pulsa **Volver al resumen**. El foco vuelve a la cifra que abrió la actividad.
+4. En **Seguimiento docente → Docente Alfa → Ver detalle**, abre el pendiente de **Balance Demo**. Comprueba el mismo estudiante pendiente, la carrera y el mismo corte. El desglose de la nota se consulta en Reportes. **Sin criterio de plazo** indica que el pendiente está acreditado y falta el criterio para clasificarlo como vencido o en plazo.
 5. En el desglose de **Reportes**, **Inventario Demo** muestra **0** porque la lectura completa acredita que no se recibió ninguna entrega. Una lectura fallida muestra **Por confirmar**. En Grupos, aparece también **Por confirmar** mientras falte acreditar la población. Los subtotales de carrera identifican su cobertura parcial.
 
 La prueba automatizada del mismo recorrido es `npm run test:vista:ui`. Usa identidades de prueba a 1440, 375 y 320 px. El cotejo institucional del 27-2 corresponde a la operación de Sistemas del 4 de enero.

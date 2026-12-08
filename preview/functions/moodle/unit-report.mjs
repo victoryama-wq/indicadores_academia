@@ -10,15 +10,17 @@ async function activity(reader, kind) {
     for (const id of ids) people.add(id);
   };
   let readAt, instance, metrics, graded, pending, complete, issues;
-  let gradeScale = null;
+  let gradeScale = null, deliveries;
   if (kind === 'tarea') {
-    const data = await readPilot(reader, observe);
+    const data = await readPilot(reader, observe, { reportGrades: true });
+    deliveries = data.deliveries;
     readAt = data.readAt;
     instance = data.instance;
-    graded = data.calificadas;
-    pending = data.pendientes;
-    complete = true;
-    issues = [];
+    const unresolved = deliveries.some(row => row.state === 'revisar');
+    graded = unresolved ? null : data.calificadas;
+    pending = unresolved ? null : data.pendientes;
+    complete = !unresolved;
+    issues = unresolved ? ['Estado de la entrega en la actividad por confirmar.'] : [];
     metrics = [
       metric('Entregas calificadas', graded),
       metric('Entregas pendientes', pending),
@@ -52,7 +54,7 @@ async function activity(reader, kind) {
           metric('Notas finales', graded),
         ];
   }
-  return { kind, readAt, instance, gradeScale, metrics, graded, pending, people, complete, issues };
+  return { kind, readAt, instance, gradeScale, deliveries, metrics, graded, pending, people, complete, issues };
 }
 
 export async function readUnitReport(reader, readOffering) {
@@ -107,6 +109,7 @@ export async function readUnitReport(reader, readOffering) {
       readAt: r.readAt,
       instance: r.instance ?? null,
       gradeScale: r.gradeScale ?? null,
+      ...(r.deliveries ? { deliveries: r.deliveries } : {}),
       metrics: r.metrics,
       issues: r.issues,
       summary: summary([r]),
