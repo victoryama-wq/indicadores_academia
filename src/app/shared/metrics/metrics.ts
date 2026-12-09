@@ -19,7 +19,7 @@ export interface ScopeMetric {label:string; value:number|string; note:string; st
         </p>
       </div>
     } @else {
-      <div class="metrics-grid grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div class="metrics-grid grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         @for (item of scopeItems() ?? items(); track item.label) {
           @if (pendingParams() && item.state === 'pendiente' && item.value !== 0 && typeof item.value === 'number') {
             <a class="metric metric-alert" routerLink="/reportes" [queryParams]="pendingParams()">
@@ -34,13 +34,13 @@ export interface ScopeMetric {label:string; value:number|string; note:string; st
               (click)="nav.setStudentSearch('', id)"
               [queryParams]="nav.query({ estado: item.state, pagina: 0 })"
               ><div class="metric-label">{{ item.label }}<app-ui-icon name="arrowRight" /></div>
-              <strong>{{ item.value }}</strong
+              <strong [class.metric-status]="typeof item.value === 'string'">{{ item.value }}</strong
               ><span class="metric-caption">{{ item.note }}</span></a
             >
           } @else {
             <div class="metric" [class.metric-alert]="item.state === 'pendiente'">
               <div class="metric-label">{{ item.label }}</div>
-              <strong>{{ item.value }}</strong>
+              <strong [class.metric-status]="typeof item.value === 'string'">{{ item.value }}</strong>
               <span class="metric-caption">{{ item.note }}</span>
             </div>
           }

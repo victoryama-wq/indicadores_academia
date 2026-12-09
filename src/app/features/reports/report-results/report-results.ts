@@ -14,6 +14,7 @@ export interface ReportMetric {
   label: string;
   value: number | string;
   hint: string;
+  bookHint?: string;
   enabled: boolean;
   expanded?: boolean;
   testId?: string;

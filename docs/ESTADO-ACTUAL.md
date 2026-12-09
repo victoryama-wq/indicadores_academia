@@ -1,6 +1,100 @@
 # Estado actual de Indicadores de Academia
 
-## Punto de reanudación · Corte común de Coordinación para 27-2
+## Visto bueno de Coordinación Académica · 8 de diciembre de 2026
+
+Coordinación Académica aprobó los filtros institucionales y la navegabilidad de la aplicación publicada en Firebase. Sistemas comunicó el visto bueno el 9 de diciembre y autorizó consolidar la rama conjunta en `main`. La revisión aprobada es `vistaacademia-00013-nev`, aplicación `84a785f`. La auditoría operativa de 27-2 tiene sus propios hitos el 30 de diciembre y el 4 de enero.
+
+Desarrollo reconstruyó la combinación de los PR #30 y #31 desde sus puntas `afe5816` y `a8282c9`. El código combinado de aplicación y Functions coincide con `01f9617`. El único conflicto de la reconstrucción correspondió a este registro documental. La modificación funcional posterior fue la corrección de las tarjetas en `84a785f`. Desde esa publicación hasta `0a02e8d` solo cambiaron documentos.
+
+## Publicación de la corrección responsiva · 8 de diciembre de 2026
+
+**CANDIDATA PUBLICADA EN FIREBASE, PENDIENTE DE APROBACIÓN FUNCIONAL Y VISUAL DE COORDINACIÓN ACADÉMICA.**
+
+Codex verificó el [SHA 84a785f842a0132cee73a3fcac87ff27f4273803](https://github.com/victoryama-wq/indicadores_academia/commit/84a785f842a0132cee73a3fcac87ff27f4273803) de [la rama conjunta](https://github.com/victoryama-wq/indicadores_academia/tree/codex/integracion-30-31). La [CI manual](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48148756792) aprobó [Validación Angular](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48148756792/job/147769849334) y [E2E Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48148756792/job/147769848651) para ese SHA. Localmente y en CI pasaron ambas compilaciones, 66 pruebas Angular, 4 de compatibilidad, 31 del lector, 14 de Functions y reportes, 5 del emulador, 37 E2E, el piloto ficticio y 26 comprobaciones de la vista privada. El paquete inicial mantiene un aviso de tamaño (504,77 kB demo y 504,70 kB vista frente a 500 kB).
+
+En Edge local se midieron las etiquetas, cifras, estados y notas en 49 combinaciones de vista y ancho. Los seis fallos originales de Inicio a 320 px desaparecieron. Se verificaron el cero y «Sin criterio de plazo» donde corresponden. En las cuatro vistas se contrastaron los filtros con sus referencias a 320, 360, 375, 390, 768, 1024 y 1440 px. Se conservaron los nueve campos generales, cinco compactos y la distribución de cada ancho. La [galería de prueba](evidencia-tarjetas/README.md) usa datos ficticios. El equipo de Sistemas conserva las capturas en `~/Desarrollo/responsive-academia-20261208/index.html`.
+
+**Cotejo adicional del catálogo SPAI.** A las 15:08:21 de Cancún se contrastó la exportación ODS 27-1 facilitada el día 8 con la versión activa de Firestore. La fila 447 de la hoja, entre 730 asignaciones, coincide por número 5, título normalizado y grupo base con el curso 4377. «Comparte con» y «Matrícula(s)» están vacíos. El ciclo se identifica por el grupo y el nombre del archivo. La fecha del archivo no acredita el corte de Saeko. Sistemas deja para una fase posterior la descarga del padrón activo desde Saeko y la conciliación de identidades. Hasta entonces se mantiene el alcance de la impartición y el estado por confirmar para el grupo.
+
+**Publicación técnica de Codex.** El 8 de diciembre de 2026, de 15:08:47 a 15:10:15 de Cancún, se desplegó únicamente `functions:vista-academia`. El servicio pasó de `vistaacademia-00012-waw` a `vistaacademia-00013-nev` con el 100 % del tráfico. Se conservaron Hosting `0032213de1070cee`, release `1796162003188000`, configuración privada y acceso al secreto existente. A las 15:10:23 las cuatro rutas anónimas devolvieron 302 con retorno íntegro y las dos API privadas respondieron 401. [Recuperación de la función](VISTA-FIREBASE.md#recuperar-solo-la-función-en-ubuntu).
+
+**Verificación del dominio.** Entre las 15:10 y las 15:12 de Cancún, Codex comprobó el ingreso con la sesión institucional de Sistemas y el retorno a [Inicio 27-2](https://indicadores-academia.web.app/inicio?fuente=moodle&periodo=p02). Con SPAI pendiente y seis estados «Por confirmar» de 20 px, se midieron 1, 2, 2, 2, 3, 3 y 6 columnas a 320, 360, 375, 390, 768, 1024 y 1440 px respectivamente en el navegador integrado. Ningún contenido se desbordó. A 1440 px, Inicio, Grupos y Seguimiento docente conservaron nueve filtros en cuatro columnas y Reportes cinco compactos en una fila. Los campos miden 50 px de alto. Al salir se volvió a exigir el ingreso. Las capturas y medidas del dominio se conservan fuera del repositorio en la galería de Sistemas.
+
+**Siguiente paso.** Coordinación revisará la candidata publicada. Se mantienen abiertos [PR #30](https://github.com/victoryama-wq/indicadores_academia/pull/30) y [PR #31](https://github.com/victoryama-wq/indicadores_academia/pull/31), con integración en `main` pendiente de autorización.
+
+## Corrección de tarjetas y conciliación parcial · 8 de diciembre de 2026
+
+En `codex/integracion-30-31` las tarjetas compartidas pasan a una columna por debajo de 360 px. El texto de estado usa 1,25 rem y las cifras conservan 29 px en móvil y 30 px en escritorio. Se mantienen los filtros, consultas y reglas de población. [Prueba de regresión y capturas ficticias](evidencia-tarjetas/README.md). La referencia publicada antes del cambio es `vistaacademia-00012-waw`.
+
+### Auditoría del grupo 27-1 LAF 11 01a · hora de Cancún
+
+- **Saeko.** El [cotejo del 1 de diciembre](#cotejo-por-identidad-del-grupo-27-1-laf-11-01a) registró 19 esperados entre 2,611 matrículas activas, sin fecha de corte confirmada. Las 19 estaban en la tarea junto con una adicional. El informe agregado no contiene el padrón para repetir el cruce individual.
+- **SPAI.** Exportación de referencia del 12 de noviembre. Lectura de Firestore el 8 de diciembre a las 14:59:22, versión 1, cruce del 1 de diciembre a las 17:02:08. Entre 730 filas se comprobó un único vínculo del curso 4377 con la asignatura 5 y el grupo base indicado, sin grupo compartido. La versión persistida no almacena el listado de matrículas individuales.
+- **Moodle.** Consulta de solo lectura de 14:58:45 a 14:58:46 del 8 de diciembre. Se compararon las inscripciones del curso (todas, activas y suspendidas), los participantes de la tarea 21491 y el último intento por usuario. De 21 cuentas activas, 19 tienen matrícula académica única, una corresponde al servicio y otra tiene rol docente editor sin matrícula identificable. Estas dos últimas no participan. Las 19 identidades académicas coinciden exactamente con los 19 participantes y los 19 envíos vigentes. Hay cero participantes sin envío, cero envíos ajenos a la tarea y cero inscripciones suspendidas visibles. La foto actual no ofrece un historial de retiros.
+
+**Decisión pendiente de Sistemas y Escolares.** La diferencia de totales desapareció. Falta comprobar las altas, ausencias y posibles sustituciones frente a Saeko por matrícula exacta del mismo ciclo y corte. El cero observado en la tarea no habilita «Sin entrega» del grupo. Mantener los indicadores por confirmar y el alcance de curso hasta conciliar destinatarios, excepciones y vigencia, con revisión del responsable antes de cambiar reglas.
+
+## Publicación inicial del 8 de diciembre de 2026 · Cancún
+
+**CANDIDATA PUBLICADA EN FIREBASE, PENDIENTE DE APROBACIÓN FUNCIONAL Y VISUAL DE COORDINACIÓN ACADÉMICA.**
+
+La [rama conjunta](https://github.com/victoryama-wq/indicadores_academia/tree/codex/integracion-30-31) contiene la [aplicación 01f96175c52b2ae11abdc74c18840ee1435b317e](https://github.com/victoryama-wq/indicadores_academia/commit/01f96175c52b2ae11abdc74c18840ee1435b317e). El [workflow manual](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48139047554) evaluó ese SHA. [Validación Angular](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48139047554/job/147735312907) aprobó ambas compilaciones, 66 unitarias, 4 de compatibilidad, 31 del lector, 14 de Functions y reportes y 5 del cruce emulado. [E2E Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48139047554/job/147735312567) aprobó 37 E2E, el piloto y 25 comprobaciones privadas con datos ficticios. La compilación privada avisó de 504,57 kB frente a 500 kB.
+
+**Verificación técnica de Codex desde Ubuntu.** Entre las 14:18:23 y las 14:19:36 se actualizó exclusivamente `vistaAcademia` de `vista-academia`, Node 22, us-central1. Cloud Run pasó del 100 % en `vistaacademia-00011-kiv` al 100 % en `vistaacademia-00012-waw`. La revisión anterior correspondía al 5 de diciembre y se comprobó directamente antes de publicar. Hosting conservó la versión `0032213de1070cee` y release `1796162003188000`. La función conserva el origen, el UID autorizado y el acceso a la versión 2 habilitada del secreto. [Procedimiento de recuperación](VISTA-FIREBASE.md#recuperar-solo-la-función-en-ubuntu).
+
+**Cotejo técnico de Moodle.** Curso 4377, tarea 21491, módulo 51941, ensayo 27-1, todos en el ámbito de la impartición. A las 14:19:51 y 14:20:12 se contrastaron las respuestas de Moodle y el lector del SHA publicado en el equipo de Sistemas, usando las mismas respuestas en memoria en cada corte. No se conservaron filas personales. Estos controles son independientes de la sesión de navegador.
+
+| Indicador | 5 dic | Moodle 8 dic | Lector 8 dic |
+|---|---:|---:|---:|
+| Entregas recibidas | 20 | 19 | 19 |
+| Calificadas en la actividad | 1 | 1 | 1 |
+| Pendientes en la actividad | 19 | 18 | 18 |
+| Pendientes con nota en el libro | 19 | 18 | 18 |
+| Avance redondeado | 5 % | 5 % | 5 % |
+
+En el segundo corte se identificaron 19 matrículas académicas activas, 19 participantes y 19 identidades con envío vigente, sin duplicados. Las 18 notas de pendientes se reconocen sin promover esas entregas a calificadas. No hubo notas cero en la muestra real. La prueba ficticia de CI comprueba el cero. La evidencia agregada no establece por qué cambió la población desde el día 5.
+
+**Dominio y revisión.** Las cuatro rutas devolvieron 302 al ingreso anónimo conservando el destino y los parámetros. Las dos API privadas devolvieron 401 al solicitar JSON. La consulta de metadatos de solo lectura confirmó la versión completa en 27-1 y ausencia del documento de cruce en 27-2. Sistemas completó el ingreso con Google y Codex confirmó el regreso al enlace con todos sus parámetros. En Reportes, «Todos en mi ámbito» y «Actividad integradora (Tarea)», el corte de las 14:23:41 de Cancún mostró los mismos agregados de las dos lecturas anteriores. Se comprobaron 19 filas distintas, 1 calificada y 18 pendientes con nota. La apertura de la cifra 18 llevó el foco al encabezado de la tarea 21491. Al volver se recuperaron el foco, el filtro y la hora. La ruta Inicio del ensayo permitió volver a la misma consulta. Al salir y reabrir el enlace a las 14:27 se exigió nuevamente el ingreso.
+
+**Diseño en el dominio.** Se recorrieron las cuatro vistas de 27-2 en el navegador integrado de Ubuntu a 1440, 375 y 320 px. Se mantuvieron «Insumos pendientes de carga», «Pendiente de lectura» y las tarjetas «Por confirmar», sin cifras del ensayo. Inicio, Grupos y Seguimiento docente presentan nueve filtros en cuatro columnas de escritorio. Reportes muestra cinco en una fila y otros cuatro al abrir Más filtros. En móvil los campos se apilan. En los doce casos se midieron 50 px de alto por campo y no se detectó desplazamiento horizontal del documento.
+
+**Incidencia detectada en la revisión 00012.** A 320 px en Inicio, «confirmar» ocupa 131 px en un espacio de 103 px y rebasa las seis tarjetas. A 375 px permanece dentro de la tarjeta con poco margen. A 390, 768 y 1440 px cabe en el espacio del valor. Desarrollo debe ajustar y probar el texto de los estados largos en la siguiente revisión autorizada, sin alterar la cuadrícula de filtros. No se cambió ni se volvió a publicar la aplicación durante el recorrido. Las evidencias del dominio están fuera del repositorio en `~/Desarrollo/publicacion-academia-20261208/dominio/index.html`. Sistemas y Escolares podrán contrastar la variación de población con el padrón del mismo corte.
+
+**Enlaces para Coordinación.** Revisar [Inicio](https://indicadores-academia.web.app/inicio?fuente=moodle&periodo=p02), [Grupos](https://indicadores-academia.web.app/grupos?fuente=moodle&periodo=p02), [Seguimiento docente](https://indicadores-academia.web.app/docentes?fuente=moodle&periodo=p02), [Reportes 27-2](https://indicadores-academia.web.app/reportes?fuente=moodle&periodo=p02&reporte=entregas) y [Tarea 27-1](https://indicadores-academia.web.app/reportes?fuente=moodle&periodo=p01&reporte=entregas&tipoReal=tarea). Coordinación mantiene pendiente el visto bueno. La integración en main y el cierre de los PR #30 y #31 requieren confirmación del responsable.
+
+## Antecedente de la candidata conjunta local · 7 de diciembre de 2026
+
+**Lista para revisión de Coordinación.** La rama local `codex/integracion-30-31` está en `~/.codex/worktrees/academia-30-31/indicadores_academia`. Al preparar la candidata, HEAD conservaba el [PR #30](https://github.com/victoryama-wq/indicadores_academia/pull/30) en `afe5816`. El [PR #31](https://github.com/victoryama-wq/indicadores_academia/pull/31) en `a8282c9`, la prueba común y la documentación se incorporaron inicialmente en el índice antes del commit del día 8. La base de ambos PR es `ace6e79`, integración del PR #29. La [CI de filtros](https://github.com/victoryama-wq/indicadores_academia/actions/runs/47540374452) y la [CI del libro](https://github.com/victoryama-wq/indicadores_academia/actions/runs/47548939462) corresponden a sus ramas individuales.
+
+**Validación técnica en Ubuntu.** Pasaron ambas compilaciones, 66 pruebas Angular, 4 de compatibilidad, 31 del lector, 14 de acceso y reportes, 5 del cruce con Firestore emulado, 37 E2E en Edge y 25 comprobaciones de la vista privada. Pasaron también el piloto ficticio y la navegación de la demo sin errores de consola. La primera ejecución privada recibió SIGTERM durante 320 px. La repetición completa terminó sin fallos ni omisiones. Los paquetes iniciales de demo y vista midieron 504,63 y 504,57 kB frente al aviso de 500 kB.
+
+En el ensayo ficticio 27-1, la actividad registra 20 entregas, 1 calificada y 19 pendientes. Las 19 tienen nota en el libro. El avance sigue en 5 %. Al volver al resumen se conserva el foco, el filtro unificado y el corte. Al cambiar a 27-2 se recuperan las cifras del ciclo operativo simulado sin arrastrar el detalle del ensayo. Las 39 capturas de filtros mantienen las dimensiones del PR #30 a 1440, 375 y 320 px. [Procedimiento Linux y criterios de revisión](VALIDACION-LINUX.md).
+
+**Siguiente paso.** Coordinación revisará `GALERIA.html` y Desarrollo revisará el diff y `INFORME.md` en `~/Desarrollo/candidata-indicadores-30-31-20261207/` del equipo Ubuntu. No hubo publicación ni lectura institucional. La última publicación documentada sigue en `b471666`. Antes de una fase de publicación autorizada, Sistemas deberá comprobar la autenticación operativa y la configuración privada. La CLI de Firebase tiene una cuenta local registrada. Google Cloud CLI no está disponible en esta sesión.
+
+## Revisión visual de los filtros institucionales
+
+La rama `fix/filtros-institucionales` restaura los paneles aprobados de Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. La [comparación en Edge](evidencia-filtros-institucionales/README.md) enfrenta cada panel con su referencia simulada al mismo ancho. El ensayo del 27-2 usa insumos ficticios y mantiene el corte de Cancún al navegar. Coordinación revisará las capturas antes de la integración. La carga y el cotejo institucionales siguen el calendario del 27-2.
+
+## Antecedente del PR #31 · Estado de la entrega y nota en el libro
+
+La rama `feat/reportes-nota-libro-tarea` parte de `ace6e79` y se preparó por separado de los filtros del PR #30. En **Reportes → Entregas calificadas y pendientes**, la tarjeta describe «Recibidas y pendientes de calificar en la actividad» e indica cuántas ya tienen nota en el libro. El detalle muestra ambos datos por entrega del mismo corte.
+
+**Cotejo del 5 de diciembre de 2026 a las 12:32:17 de Cancún.** En **27-1 → Todos en mi ámbito**, curso `4377`, tarea `21491`, módulo `51941`, se contrastó el lector local con las respuestas de solo lectura de Moodle en el mismo intervalo. Se compararon los envíos vigentes y la tabla de participantes activos identificados por matrícula con el ítem principal de la tarea en el libro. Se excluyó la cuenta técnica. La evidencia conservada es agregada.
+
+| Indicador de la tarea | Moodle | Reporte |
+|---|---:|---:|
+| Entregas recibidas | 20 | 20 |
+| Calificadas en la actividad | 1 | 1 |
+| Pendientes de calificar en la actividad | 19 | 19 |
+| De las pendientes, con nota registrada en el libro | 19 | 19 |
+| Avance de calificación en la actividad | 5 % | 5 % |
+
+Para una entrega vigente enviada, la tabla de Moodle aporta `submitted`, `submissionstatus` y `requiregrading` mediante `mod_assign_list_participants`. Se cruza por identidad con `gradereport_user_get_grade_items` para el mismo curso, módulo, instancia e ítem principal de tipo `assign`. Una nota de cero está registrada. Un valor nulo en un ítem visible y verificable confirma ausencia de nota. Un ítem ausente, duplicado, oculto, desactualizado o con lectura restringida queda por confirmar. El libro aporta contexto y cada entrega cuenta una sola vez.
+
+**Revisión pendiente.** Sistemas puede reproducir la consulta con el filtro **Actividad integradora (Tarea)**. Las pruebas ficticias cubren un reintento, nota cero, ausencia confirmada, lectura incompleta y regreso al mismo corte. El cotejo institucional se hizo por servicio web. La revisión de esta versión en Firebase queda pendiente. «Sin entrega» del grupo `27-1 LAF 11 01a` continúa pendiente de conciliación con Escolares.
+
+## Antecedente del PR #29 · Corte común de Coordinación para 27-2
 
 **Visto bueno funcional.** Sistemas comunicó la aprobación de Coordinación Académica de las cuatro vistas y su observación de nomenclatura. En el filtro y en el desglose por tipo, «Actividad integradora (Tarea)» reúne los registros `tarea` e `integradora`. En ENF-301 se esperan 18 calificadas, 6 pendientes, 6 sin entrega y 0 sin evidencia. La cifra de pendientes abre las seis entregas de Plan de cuidados. Las actividades conservan su nombre propio. En el ensayo mixto de Ejecutiva, una persona con dos actividades calificadas figura una vez en la consulta de estudiantes. En la prueba completa del ciclo simulado se identifican 42 estudiantes con tarea o integradora calificada. Se mantiene el calendario institucional acordado para 27-2.
 
@@ -27,8 +121,8 @@ Este recorrido usa dos cursos ficticios del ciclo 27-2. El corte simulado es el 
 
 1. En **Reportes → Entregas calificadas y pendientes → Alcance del reporte**, selecciona la carrera **Demo**. Las tarjetas muestran **2 estudiantes únicos, 2 calificadas, 1 pendiente y 67 % de avance**. Un estudiante participa en ambos cursos. Las tres entregas corresponden a tres pares estudiante–actividad distintos.
 2. En **Grupos y asignaturas → 27-2 DEMO A**, identifica **21 · Contabilidad Demo** y **22 · Costos Demo**. La población del grupo está pendiente de conciliación. Pulsa **Volver a grupos** para recuperar el alcance de carrera.
-3. En **Inicio**, comprueba **3 entregas recibidas** y abre **Pendientes de calificar**. En el desglose de **Reportes**, pulsa el **1** de **Balance Demo**. La fila dice **Estudiante 1 · Pendiente de calificar**. Comprueba el corte y pulsa **Volver al resumen**. El foco vuelve a la cifra que abrió la actividad.
-4. En **Seguimiento docente → Docente Alfa → Ver detalle**, abre el pendiente de **Balance Demo**. Comprueba la misma fila, la carrera y el mismo corte. **Sin criterio de plazo** indica que el pendiente está acreditado y falta el criterio para clasificarlo como vencido o en plazo.
+3. En **Inicio**, comprueba **3 entregas recibidas** y abre **Pendientes de calificar**. En el desglose de **Reportes**, pulsa el **1** de **Balance Demo**. En Reportes, la fila identifica al Estudiante 1 como pendiente en la actividad y muestra el cero registrado en el libro. Comprueba el corte y pulsa **Volver al resumen**. El foco vuelve a la cifra que abrió la actividad.
+4. En **Seguimiento docente → Docente Alfa → Ver detalle**, abre el pendiente de **Balance Demo**. Comprueba el mismo estudiante pendiente, la carrera y el mismo corte. El desglose de la nota se consulta en Reportes. **Sin criterio de plazo** indica que el pendiente está acreditado y falta el criterio para clasificarlo como vencido o en plazo.
 5. En el desglose de **Reportes**, **Inventario Demo** muestra **0** porque la lectura completa acredita que no se recibió ninguna entrega. Una lectura fallida muestra **Por confirmar**. En Grupos, aparece también **Por confirmar** mientras falte acreditar la población. Los subtotales de carrera identifican su cobertura parcial.
 
 La prueba automatizada del mismo recorrido es `npm run test:vista:ui`. Usa identidades de prueba a 1440, 375 y 320 px. El cotejo institucional del 27-2 corresponde a la operación de Sistemas del 4 de enero.

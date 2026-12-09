@@ -1,3 +1,4 @@
+import { bookGradeLabel, DeliveryGrade, pendingBookHint } from '../../../core/institutional/assignment-book';
 import { TYPE_LABELS, reportType } from '../../../core/reporting/report-models';
 import {
   afterRenderEffect,
@@ -33,6 +34,7 @@ interface Summary {
   determined: number | null;
 }
 interface Activity {
+  deliveries?: DeliveryGrade[];
   title?: string;
   kind: Kind;
   readAt: string | null;
@@ -175,7 +177,10 @@ export class MoodleUnitReport {
     return [
       metric('personas', summary?.students ?? null, 'Personas distintas'),
       metric('calificada', summary?.graded ?? null, 'Pares estudiante–actividad'),
-      metric('pendiente', summary?.pending ?? null, 'Recibidas pendientes de calificar'),
+      {
+        ...metric('pendiente', summary?.pending ?? null, ''),
+        bookHint: pendingBookHint(this.rows().find(row => row.kind === 'tarea')?.deliveries ?? [], summary?.pending ?? null),
+      },
       {
         key: 'recibida',
         label: deliveryLabels.recibida,
@@ -193,6 +198,7 @@ export class MoodleUnitReport {
     if (rows.length === 1) this.open(rows[0].kind, 'resultado-resumen-' + key);
     else this.host.nativeElement.querySelector<HTMLElement>('#breakdown-heading')?.focus();
   }
+  readonly bookGradeLabel = bookGradeLabel;
   readonly formatGrade = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 2 });
 
   readonly date = computed(
@@ -219,9 +225,7 @@ export class MoodleUnitReport {
       this.date() ||
         (this.reading()
           ? this.time(this.reading()!.readAt) + ' · Cancún'
-          : this.operating()
-            ? 'Pendiente de lectura'
-            : 'Lectura actual'),
+          : 'Pendiente de lectura'),
       this.operating()
         ? this.course()
           ? {

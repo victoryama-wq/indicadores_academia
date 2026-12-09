@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readUnitReport } from '../preview/functions/moodle/unit-report.mjs';
-import { reportFixture } from './fixtures/unit-report-reader.mjs';
+import { gradebookFixture, reportFixture } from './fixtures/unit-report-reader.mjs';
 
 test('la tarea, la nota global y la nota final acreditan un par por actividad', async () => {
   const report = await readUnitReport(reportFixture());
@@ -49,4 +49,14 @@ test('un cruce ilegible conserva la lectura del curso sin atribuirla a una carre
   });
   assert.equal(result.offering, null);
   assert.equal(result.summary.students, 20);
+});
+
+test('la tarea conserva el cruce del mismo corte y expone solo el estado y la nota de cada entrega', async () => {
+  const reader = gradebookFixture();
+  const task = (await readUnitReport(reader)).activities.find(row => row.kind === 'tarea');
+  assert.deepEqual(task.summary, {students:20, graded:1, pending:19, determined:20});
+  assert.equal(task.deliveries.length,20);
+  assert.equal(task.deliveries.filter(r=>r.state==='pendientes' && Number.isFinite(r.bookGrade)).length,19);
+  assert.equal(task.deliveries[1].bookGrade,0);
+  assert.deepEqual(Object.keys(task.deliveries[0]).sort(), ['bookGrade','state']);
 });

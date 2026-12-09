@@ -12,7 +12,7 @@
 <section class="real" aria-label="Reporte de Moodle">
   <span class="eyebrow">Moodle institucional · 27-2 · Operativo</span>
   <app-context-filters
-    [reportMode]="true"
+    [reportMode]="report()"
     [sourceFields]="fields()"
     (sourceChange)="filter($event)"
     (sourceReset)="reset()"
@@ -359,7 +359,7 @@
               <h3>{{ row.task.name }} · {{ row.task.course.materia }}</h3>
               <ul>
                 @for (pair of row.task.evidence?.rows; track pair.student) {
-                  @if (pair.state === 'pendientes') { <li>{{ aliases().get(pair.student) }} · Pendiente de calificar</li> }
+                  @if (pair.state === 'pendientes') { <li>{{ aliases().get(pair.student) }} · Estado en la actividad: Pendiente de calificar · Calificación en el libro: {{ bookGradeLabel(pair.bookGrade) }}</li> }
                 }
               </ul>
             }
@@ -386,7 +386,14 @@
           } @else {
             <p>Estudiantes y entregas · {{ detailRows().length }}</p>
             @for (p of detailRows(); track p.student) {
-              <p>{{ aliases().get(p.student) }} · {{ labels[p.state] }}</p>
+              <div>
+                @if (report()) {
+                  <p>{{ aliases().get(p.student) }} · Estado en la actividad: {{ labels[p.state] }}</p>
+                  <p>Calificación en el libro: {{ bookGradeLabel(p.bookGrade) }}</p>
+                } @else {
+                  <p>{{ aliases().get(p.student) }} · {{ labels[p.state] }}</p>
+                }
+              </div>
             }
             @if (t.evidence.expected === null) {
               <p>Registros esperados y sin entrega al corte: Por confirmar.</p>

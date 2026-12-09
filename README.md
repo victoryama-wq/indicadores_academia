@@ -16,6 +16,18 @@ La vista privada incorpora **Sistemas → Cruce por ciclo**. Selecciona el ciclo
 2. Sigue el [protocolo de Codex](AGENTS.md) para comprobar la rama, los cambios locales y los PR antes de editar.
 3. Para investigar un cambio, abre el PR y la ejecución de CI enlazados en el estado. Para publicar o recuperar la vista, consulta la [guía de Firebase](docs/VISTA-FIREBASE.md).
 
+## Ejecutar en Linux con NVM
+
+Desde la raíz de la copia que vayas a probar, carga NVM y selecciona la versión del proyecto. En una copia nueva ejecuta `npm ci` una vez antes de arrancar.
+
+```bash
+. "$HOME/.nvm/nvm.sh"
+nvm use 24.14.1
+npm start
+```
+
+Abre [Inicio](http://127.0.0.1:4300/inicio). Detén el servidor con Ctrl+C antes de ejecutar Playwright. La [guía de validación en Ubuntu](docs/VALIDACION-LINUX.md) incluye la preparación de Functions con Node 22, Edge, Firestore emulado, capturas y revisión de la candidata conjunta.
+
 ## Ejecutar en Windows / PowerShell
 
 Validado con Node.js 24.14.1 y npm 11.11.0. Se recomienda Node 24 LTS. No es necesario instalar Angular CLI globalmente para ejecutar el proyecto.
