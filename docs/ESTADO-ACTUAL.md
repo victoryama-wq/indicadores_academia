@@ -1,5 +1,11 @@
 # Estado actual de Indicadores de Academia
 
+## Visto bueno de Coordinación Académica · 8 de diciembre de 2026
+
+Coordinación Académica aprobó los filtros institucionales y la navegabilidad de la aplicación publicada en Firebase. Sistemas comunicó el visto bueno el 9 de diciembre y autorizó consolidar la rama conjunta en `main`. La revisión aprobada es `vistaacademia-00013-nev`, aplicación `84a785f`. La auditoría operativa de 27-2 tiene sus propios hitos el 30 de diciembre y el 4 de enero.
+
+Desarrollo reconstruyó la combinación de los PR #30 y #31 desde sus puntas `afe5816` y `a8282c9`. El código combinado de aplicación y Functions coincide con `01f9617`. El único conflicto de la reconstrucción correspondió a este registro documental. La modificación funcional posterior fue la corrección de las tarjetas en `84a785f`. Desde esa publicación hasta `0a02e8d` solo cambiaron documentos.
+
 ## Publicación de la corrección responsiva · 8 de diciembre de 2026
 
 **CANDIDATA PUBLICADA EN FIREBASE, PENDIENTE DE APROBACIÓN FUNCIONAL Y VISUAL DE COORDINACIÓN ACADÉMICA.**
