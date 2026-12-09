@@ -30,6 +30,10 @@ export interface Task {
   notice?: string;
 }
 export interface CycleCut {
+  id?: string;
+  savedAt?: string;
+  day?: string;
+  sourceVersion?: string;
   unresolved?: Record<string, number>;
   status: string;
   serial?: number;

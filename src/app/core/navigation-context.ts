@@ -39,6 +39,7 @@ export class NavigationContext {
       ).map(([key, value]) => [key, key === 'tipo' ? reportType(String(p[key] ?? value)) : String(p[key] ?? value)]),
     ) as unknown as QueryContext;
   });
+  readonly operatingCutId = signal<string|null>(null);
   readonly operatingReadAt = signal<string|null>(null);
   readonly vistaCoordinacion =
     typeof ACADEMIA_VISTA_COORDINACION !== 'undefined' && ACADEMIA_VISTA_COORDINACION;
@@ -108,7 +109,7 @@ export class NavigationContext {
   query(extra: Params = {}): Params {
     if (this.institutionalReports()) {
       const {detalleId, estadoDetalle, origen, ...filters}=this.params();
-      return {...filters, fuente:'moodle', periodo:this.operatingCycle()?'p02':'p01', ...(this.operatingCycle()?{lectura:filters['lectura'] ?? this.operatingReadAt()}:{}), ...extra};
+      return {...filters, fuente:'moodle', periodo:this.operatingCycle()?'p02':'p01', ...(this.operatingCycle()?{corteId:filters['corteId'] ?? this.operatingCutId(), lectura:filters['lectura'] ?? this.operatingReadAt()}:{}), ...extra};
     }
     return {
       ...this.context(),

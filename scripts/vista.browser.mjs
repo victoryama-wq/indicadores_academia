@@ -26,6 +26,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
   const offering = {id:7801,numero:'21',materia:'Contabilidad Demo',program:'Demo',groups:['27-2 DEMO A'],teacher:'Docente Alfa',teacherId:'alfa',modality:'Virtual'};
   const other = {...offering,id:7802,numero:'22',materia:'Costos Demo',teacher:'Docente Beta',teacherId:'beta'};
   const gateway = previewGateway({
+    cutStore: { find: async () => null },
     assignments: () => ({
       'coord-demo': { active: true, role: 'coordinacion', grants: [
         { cycle: 'p02', program: 'Demo', modality: 'Virtual', group: '27-2 DEMO A' }] },

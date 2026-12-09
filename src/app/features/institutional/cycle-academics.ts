@@ -115,9 +115,11 @@ export class CycleAcademics {
   readonly historical = computed(() => {
     const f = this.filters(),
       at = this.stamp();
+    if (this.cut()?.status === 'unavailable') return true;
+    if (this.cut()?.id) return false;
     return !!(
       (f['lectura'] && f['lectura'] !== at) ||
-      (f['fechaReal'] && (!at || f['fechaReal'] !== day.format(new Date(at))))
+      (f['fechaReal'] && f['fechaReal'] !== (this.cut()?.day ?? (at && day.format(new Date(at)))))
     );
   });
   readonly summary = computed(() =>
@@ -402,6 +404,7 @@ export class CycleAcademics {
       ...this.filters(),
       fuente: 'moodle',
       periodo: 'p02',
+      corteId: this.cut()?.id ?? this.filters()['corteId'],
       lectura: this.filters()['lectura'] || this.stamp(),
       detalleId: null,
       estadoDetalle: null,
@@ -440,13 +443,19 @@ export class CycleAcademics {
         fuente: 'moodle',
         periodo: 'p02',
         reporte: this.query(),
+        corteId: this.cut()?.id,
         lectura: this.stamp(),
       },
     });
   }
+  async save() {
+    const id = await this.store.save();
+    await this.change({ corteId: id, lectura: null, fechaReal: null, corte: null });
+    this.store.refresh();
+  }
   refresh() {
     this.dateInput.set('');
-    void this.change({ lectura: null, fechaReal: null, corte: null }).then(() =>
+    void this.change({ corteId: null, lectura: null, fechaReal: null, corte: null }).then(() =>
       this.store.refresh(),
     );
   }
@@ -470,7 +479,15 @@ export class CycleAcademics {
     void this.change({ detalleId: null, estadoDetalle: null });
   }
   constructor() {
-    effect(() => this.nav.operatingReadAt.set(this.stamp()));
+    effect(() => {
+      this.nav.operatingReadAt.set(this.stamp());
+      const saved = this.cut()?.id;
+      this.nav.operatingCutId.set(saved ?? null);
+      if (saved && !this.filters()['corteId'] && this.nav.operatingCycle()) {
+        void this.router.navigate([], { queryParams: { fuente: 'moodle', periodo: 'p02', corteId: saved },
+          queryParamsHandling: 'merge', replaceUrl: true, scroll: 'manual' });
+      }
+    });
     afterRenderEffect(() => {
       if (this.detail() || this.categoryOpen())
         this.host.nativeElement.querySelector<HTMLElement>('#detalle-ciclo')?.focus();
