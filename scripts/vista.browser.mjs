@@ -58,11 +58,11 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
     directory: fileURLToPath(new URL('../preview/functions/app/browser/', import.meta.url)),
     auth: {
       async verifyIdToken(token) {
-        assert.ok(['sistemas-demo', 'otra-cuenta-demo'].includes(token));
+        assert.ok(['sistemas-demo', 'otra-cuenta-demo', 'coord-demo', 'dir-demo'].includes(token));
         return claims(token);
       },
-      async createSessionCookie() {
-        return 'sesion-de-prueba';
+      async createSessionCookie(token) {
+        return token === 'sistemas-demo' ? 'sesion-de-prueba' : token;
       },
       async verifySessionCookie(value) {
         if (['coord-demo', 'dir-demo'].includes(value)) return claims(value);
@@ -96,7 +96,10 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
       for (const uid of ['coord-demo', 'dir-demo']) {
         const context = await browser.newContext();
         try {
-          await context.addCookies([{ name: '__session', value: uid, url: origin }]);
+          const session = await context.request.post(origin + '/sesion', {
+            headers: { Origin: origin }, data: { idToken: uid },
+          });
+          assert.equal(session.status(), 204);
           const page = await context.newPage();
           for (const path of ['/inicio', '/grupos', '/docentes', '/reportes']) {
             await page.goto(origin + path);
@@ -105,6 +108,8 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(panel).toContainText(uid === 'coord-demo' ? '2 imparticiones vinculadas' : '0 imparticiones vinculadas');
             await expect(page.getByRole('link', { name: 'Cruce por ciclo' })).toHaveCount(0);
           }
+          await mkdir('test-results/perfiles', { recursive: true });
+          await page.screenshot({ path: 'test-results/perfiles/' + uid + '.png', fullPage: true });
           await page.goto(origin + '/asignaturas/7801?fuente=moodle&periodo=p02&carrera=Demo');
           const panel = page.getByRole('region', { name: 'Reporte de Moodle' });
           await expect(panel).toContainText(uid === 'coord-demo' ? '1 imparticiones vinculadas' : '0 imparticiones vinculadas');
