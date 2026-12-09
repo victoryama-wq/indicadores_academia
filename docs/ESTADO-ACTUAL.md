@@ -1,14 +1,27 @@
 # Estado actual de Indicadores de Academia
 
-## Cortes de 27-2 en revisión · 9 de diciembre de 2026
+## Perfiles y cortes integrados en main · 9 de diciembre de 2026
 
-La rama `codex/corte-academico` se revisa sobre `codex/perfiles-ambitos` para reutilizar la autorización en servidor. Revisar primero el [PR #34 de perfiles](https://github.com/victoryama-wq/indicadores_academia/pull/34) y después el [PR #35 de cortes](https://github.com/victoryama-wq/indicadores_academia/pull/35). En Edge con Firestore emulado se verificó la recuperación de las cuatro vistas, por fecha, recarga y segunda pestaña con cero llamadas al lector. El corte previo se recuperó tras fallo, actualización tardía y cambio de insumo. [Resultados, capturas y procedimiento](CORTES-ACADEMICOS.md).
+| Cambio | SHA revisado | SHA integrado en `main` | Validaciones |
+|---|---|---|---|
+| [PR #34 · Permisos por perfil y ámbito](https://github.com/victoryama-wq/indicadores_academia/pull/34) | `34dc884` | `78186d299d207d83425aec8e5b05fe0346067c8b` | [CI del PR](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48364859806) · [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48376404222) |
+| [PR #35 · Cortes académicos recuperables](https://github.com/victoryama-wq/indicadores_academia/pull/35) | `e0323e1` | `ab4ed02aba7c1a900f03accdce56f0f0991df93c` | [CI del PR contra main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48376466983) · [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48378009036) |
 
-**Reanudación.** Sistemas revisa los ámbitos ficticios y aporta las asignaciones privadas autorizadas. Academia revisa los totales, la cobertura y la recuperación del corte. Después de aceptar el primer PR, Desarrollo debe orientar el segundo a `main` y verificar la CI de esa combinación. La publicación en Firebase queda pendiente de revisión.
+Desarrollo revisó ambos PR en ese orden. El diferencial del #35 contra `78186d2` contiene los cortes, su integración con las vistas, las pruebas y la documentación. El árbol integrado coincide con el probado en el PR. Validación Angular y E2E Edge comprobaron ambas compilaciones, las pruebas unitarias, los recorridos de navegación y el acceso a cortes con Firestore emulado.
 
-## Permisos por perfil en revisión · 9 de diciembre de 2026
+### Cambio de permiso al reabrir el mismo corte histórico
 
-Rama `codex/perfiles-ambitos`, basada en el cierre documental de la consolidación (`1a43594`). El [PR #34 de perfiles](https://github.com/victoryama-wq/indicadores_academia/pull/34) conserva el recorrido de Edge y las comprobaciones del SHA propuesto. Las seis pruebas del cruce pasaron con Firestore emulado, incluyendo tres ámbitos ficticios, detalle y revocación. Sistemas y Academia deben revisar las combinaciones autorizadas antes de configurar identidades reales. [Contrato, evidencia y reanudación](PERFILES-AMBITOS.md).
+Se guardaron dos cortes ficticios de 27-2. El enlace de Reportes fijaba el identificador del primero y su actividad 70, con 33 % de avance. El corte más reciente tenía 25 %. Coordinación mantuvo la misma cookie de sesión cuando su asignación cambió de DEMO a OTRA. Dirección conservó su autorización DEMO durante todo el recorrido.
+
+| Identidad y momento | Listado de imparticiones | Indicadores de Reportes | Detalle de la actividad | Llamadas nuevas a Moodle |
+|---|---|---|---|---:|
+| Coordinación antes del cambio | Curso 701 | 3 personas, 1 calificada, 2 pendientes, 33 % | 3 filas, HTTP 200 | 0 |
+| Coordinación después del cambio | Vacío | Cuatro tarjetas «Por confirmar» | Detalle ausente de la vista, HTTP 403 | 0 |
+| Dirección antes y después del cambio | Curso 701 en ambas aperturas | 3 personas, 1 calificada, 2 pendientes, 33 % | 3 filas y HTTP 200 en ambas aperturas | 0 |
+
+Comprobado en Ubuntu con Edge y Firestore emulado mediante `node --test preview/functions/academic-cuts.browser.test.mjs`. La prueba cuenta las búsquedas de cursos y las lecturas de catálogos y actividades. [Prueba reproducible](../preview/functions/academic-cuts.browser.test.mjs) · [Recuperación y cobertura](CORTES-ACADEMICOS.md).
+
+**Punto de reanudación.** El siguiente paso corresponde a Sistemas. Preparar las [asignaciones institucionales](PERFILES-AMBITOS.md), comprobar el acceso de la función y las reglas de acceso directo a Firestore, registrar la revisión activa y la vía de recuperación, y publicar exclusivamente `functions:vista-academia` conforme a la [guía de Firebase](VISTA-FIREBASE.md). La última publicación registrada corresponde a `84a785f`, revisión `vistaacademia-00013-nev`. El despliegue de los PR #34 y #35 está pendiente.
 
 ## Consolidación en main y preparación de 27-2 · 9 de diciembre de 2026
 
