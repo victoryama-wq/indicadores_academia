@@ -7,6 +7,7 @@ import {
   DEFAULT_CONTEXT,
   TEACHER_CONTEXT,
   Profile,
+  PRIVATE_PROFILE,
   QueryContext,
   STATE_LABELS,
   StateFilter,
@@ -41,6 +42,7 @@ export class NavigationContext {
   readonly operatingReadAt = signal<string|null>(null);
   readonly vistaCoordinacion =
     typeof ACADEMIA_VISTA_COORDINACION !== 'undefined' && ACADEMIA_VISTA_COORDINACION;
+  readonly privateProfile = inject(PRIVATE_PROFILE, { optional: true });
   readonly profile = signal<Profile>(this.readProfile());
   readonly profileLabel = computed(
     () =>
@@ -199,7 +201,7 @@ export class NavigationContext {
     return this.router.navigate(['/docentes'], { queryParams: TEACHER_CONTEXT });
   }
   private readProfile(): Profile {
-    if (this.vistaCoordinacion) return 'coordinacion';
+    if (this.vistaCoordinacion) return this.privateProfile ?? 'coordinacion';
     try {
       const v = sessionStorage.getItem('academia-profile');
       return v === 'direccion' || v === 'sistemas' ? v : 'coordinacion';

@@ -204,3 +204,66 @@ test('el corte comparte identidades seudónimas y solo proyecta una lectura vali
   assert.equal(invalid.reading,null);
   assert.equal(invalid.evidence,undefined);
 });
+
+test('tres perfiles ven solo sus imparticiones y sus entregas en el cruce emulado', {
+  skip: !process.env.FIRESTORE_EMULATOR_HOST,
+}, async t => {
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST, /^127\.0\.0\.1:\d+$/);
+  const projectId = 'demo-perfiles-' + randomUUID().slice(0, 8);
+  const app = initializeApp({ projectId }, projectId);
+  t.after(() => deleteApp(app));
+  const batchStore = firestoreBatchStore(getFirestore(app));
+  const offers = ['A', 'B', 'C'].map((group, i) => ({
+    ...row(i + 2, String(i + 1), '27-2 DEMO ' + group),
+    cicloOrigen: '27-2', modalidad: i === 2 ? 'Presencial' : 'Virtual',
+    comparte: i === 1 ? '27-2 DEMO A' : '',
+  }));
+  const reader = {
+    searchCourses: async () => offers.map(r => ({ id: r.fila, fullname: r.numero + '. Materia demo 27-2' })),
+    catalog: async ({ courseId }) => ({
+      courseId, course: (courseId - 1) + '. Materia demo 27-2',
+      activities: [{ id: courseId * 10, name: 'Unidad 1', supported: true }],
+    }),
+    snapshot: async (id, { courseId }) => ({
+      courseId, activity: { id }, readAt: '2027-01-04T15:00:00Z',
+      students: [{ registration: 'demo', state: 'pendientes' }],
+    }),
+  };
+  await runBatch(batchStore, reader, 'p02', { revision: 0, rows: offers, sourceHash });
+  const grant = (modality, group) => ({ cycle: 'p02', program: 'DEMO', modality, group });
+  const assignments = {
+    coord: { role: 'coordinacion', active: true, grants: [grant('Virtual', '27-2 DEMO A')] },
+    dir: { role: 'direccion', active: true, grants: [grant('Presencial', '*')] },
+  };
+  const { previewGateway } = await import('../gateway.mjs');
+  const origin = 'https://demo.invalid';
+  const gateway = previewGateway({ batchStore, catalogReader: () => reader,
+    systemsUid: () => 'sis', origin: () => origin, assignments: () => assignments,
+    directory: process.cwd(), identifyStudent: () => 'alias',
+    auth: { verifySessionCookie: async uid => ({ uid, email: uid + '@tecplayacar.edu.mx',
+      email_verified: true, firebase: { sign_in_provider: 'google.com' } }) },
+  });
+  const server = gateway.listen(0, '127.0.0.1');
+  await new Promise(ok => server.once('listening', ok));
+  t.after(() => new Promise(ok => server.close(ok)));
+  const call = (uid, path) => fetch('http://127.0.0.1:' + server.address().port + path,
+    { headers: { Cookie: '__session=' + uid, Accept: 'application/json' } });
+  const api = '/api/sistemas/reportes/p02?lote=' + randomUUID();
+  for (const [uid, ids] of [['sis', [2, 3, 4]], ['coord', [2]], ['dir', [4]]]) {
+    const result = await (await call(uid, api + '&carrera=todas')).json();
+    assert.deepEqual(result.courses.map(c => c.id), ids);
+    let pending = 0;
+    for (const id of [2, 3, 4]) {
+      const detail = await call(uid, api + '&curso=' + id + '&actividad=' + id * 10);
+      if (ids.includes(id)) pending += (await detail.json()).reading.summary.pending;
+      else assert.equal(detail.status, 403);
+    }
+    assert.equal(pending, ids.length);
+    if (uid !== 'sis') {
+      for (const path of ['/api/sistemas/cruces/p02', '/sistemas/cruce', '/piloto-moodle',
+        '/api/sistemas/reporte-unidad-1']) assert.equal((await call(uid, path)).status, 403);
+    }
+  }
+  assignments.coord.active = false;
+  assert.equal((await call('coord', api)).status, 403);
+});

@@ -1,3 +1,4 @@
+import { resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
 import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
 import { BatchError, runBatch, saveBatchInput } from './moodle/cycle-batch.mjs';
@@ -7,7 +8,7 @@ import { join } from 'node:path';
 const duration = 60 * 60 * 1000;
 
 const batchPath = /^\/api\/sistemas\/cruces\/(p01|p02)$/;
-export function previewGateway({ auth, origin, systemsUid, directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader, identifyStudent }) {
+export function previewGateway({ auth, origin, systemsUid, assignments = () => ({}), directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader, identifyStudent }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -17,15 +18,8 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     next();
   });
 
-  function allowed(claims) {
-    return (
-      Boolean(systemsUid()) &&
-      claims.uid === systemsUid() &&
-      claims.firebase?.sign_in_provider === 'google.com' &&
-      claims.email_verified === true &&
-      typeof claims.email === 'string' &&
-      /^[^@\s]+@tecplayacar\.edu\.mx$/i.test(claims.email)
-    );
+  function accessFor(claims) {
+    return resolveAccess(claims, systemsUid(), assignments());
   }
   app.post(['/sesion', '/salir'], (req, res, next) => {
     if (!origin() || req.get('Origin') !== origin()) return res.sendStatus(403);
@@ -40,7 +34,7 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     if (typeof token !== 'string') return res.sendStatus(400);
     try {
       const claims = await auth.verifyIdToken(token, true);
-      if (!allowed(claims)) return res.sendStatus(403);
+      if (!accessFor(claims)) return res.sendStatus(403);
       const age = Date.now() / 1000 - claims.auth_time;
       if (!Number.isFinite(age) || age < -60 || age > 300) return res.sendStatus(401);
       const cookie = await auth.createSessionCookie(token, { expiresIn: duration });
@@ -64,7 +58,8 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     if (cookie) {
       try {
         const claims = await auth.verifySessionCookie(cookie.slice('__session='.length), true);
-        if (!allowed(claims)) return res.sendStatus(403);
+        res.locals.access = accessFor(claims);
+        if (!res.locals.access) return res.sendStatus(403);
         return next();
       } catch {
         /* Solicitar una sesión nueva. */
@@ -77,6 +72,9 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     }
     return res.sendStatus(401);
   });
+  app.get('/api/perfil', (_req, res) => res.json({ role: res.locals.access.role }));
+  app.use(['/api/sistemas/cruces', '/sistemas', '/piloto-moodle'], (_req, res, next) =>
+    res.locals.access.role === 'sistemas' ? next() : res.sendStatus(403));
   app.get(batchPath, async (req,res) => {
     try {
       res.json(await batchStore.state(req.params[0]));
@@ -100,7 +98,11 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     try {
       const {curso, actividad, lote} = req.query;
       if (lote !== undefined && (typeof lote !== 'string' || !/^[a-f0-9-]{36}$/.test(lote))) return res.sendStatus(400);
-      const result = await operatingReport(batchStore, catalogReader(), 'p02', curso, actividad,
+      const access = res.locals.access;
+      if (access.role !== 'sistemas' && !access.grants.some(g => g.cycle === 'p02')) return res.sendStatus(403);
+      const state = scopeCycle(access, await batchStore.reportCycle('p02'));
+      if (curso && access.role !== 'sistemas' && !state.courses.some(c => String(c.id) === curso)) return res.sendStatus(403);
+      const result = await operatingReport({ reportCycle: () => state }, catalogReader(), 'p02', curso, actividad,
         lote && identifyStudent ? registration => identifyStudent(lote, registration) : undefined);
       if (lote && curso) delete result.courses;
       res.json(result);
@@ -108,7 +110,17 @@ export function previewGateway({ auth, origin, systemsUid, directory, readPilot,
     catch { res.status(503).json({error:'No se pudo comprobar el ciclo 27-2.'}); }
   });
   app.get('/api/sistemas/reporte-unidad-1', async (_req, res) => {
-    try { res.json(await readReport()); }
+    try {
+      const access = res.locals.access;
+      if (access.role === 'sistemas') return res.json(await readReport());
+      const state = await batchStore.reportCycle('p01');
+      const pilot = state.courses.find(c => c.id === 4377);
+      if (!pilot || !permitsCourse(access, 'p01', pilot)) return res.sendStatus(403);
+      const report = await readReport();
+      const after = await batchStore.reportCycle('p01');
+      if (state.revision !== after.revision || report.courseId !== pilot.id) return res.sendStatus(409);
+      res.json(report);
+    }
     catch { res.status(503).json({ error: 'No se pudo leer el reporte de Moodle.' }); }
   });
   // Body parser errors can contain the submitted payload. Return only a safe status.

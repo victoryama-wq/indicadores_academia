@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { NavigationContext } from './core/navigation-context';
 const systemsOnly = () =>
-  inject(NavigationContext).profile() === 'sistemas' ||
+  (!inject(NavigationContext).vistaCoordinacion && inject(NavigationContext).profile() === 'sistemas') ||
   inject(Router).createUrlTree(['/restringido'], {
     queryParams: inject(NavigationContext).query(),
   });
@@ -10,7 +10,7 @@ export const routes: Routes = [
   {
     path: 'sistemas/cruce',
     title: 'Cruce SPAI–Moodle · Sistemas',
-    canMatch: [() => inject(NavigationContext).vistaCoordinacion],
+    canMatch: [() => inject(NavigationContext).privateProfile === 'sistemas'],
     loadComponent: () => import('./features/admin/cycle-match/cycle-match').then(m => m.CycleMatch),
   },
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },

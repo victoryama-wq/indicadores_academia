@@ -1,5 +1,9 @@
 # Estado actual de Indicadores de Academia
 
+## Permisos por perfil en revisión · 9 de diciembre de 2026
+
+Rama `codex/perfiles-ambitos`, basada en el cierre documental de la consolidación (`1a43594`). El [PR de perfiles](https://github.com/victoryama-wq/indicadores_academia/pulls?q=head%3Acodex%2Fperfiles-ambitos) conserva el recorrido de Edge y las comprobaciones del SHA propuesto. Las seis pruebas del cruce pasaron con Firestore emulado, incluyendo tres ámbitos ficticios, detalle y revocación. Sistemas y Academia deben revisar las combinaciones autorizadas antes de configurar identidades reales. [Contrato, evidencia y reanudación](PERFILES-AMBITOS.md).
+
 ## Consolidación en main y preparación de 27-2 · 9 de diciembre de 2026
 
 **Filtros institucionales y navegabilidad aprobados por Coordinación Académica el 8 de diciembre.** El [PR #32](https://github.com/victoryama-wq/indicadores_academia/pull/32) integró la aplicación en [main, SHA 15d6387](https://github.com/victoryama-wq/indicadores_academia/commit/15d63871f5faed40d335e423cf696b88189f7d3a). Sustituye al [PR #30 de filtros](https://github.com/victoryama-wq/indicadores_academia/pull/30) y al [PR #31 del libro de calificaciones](https://github.com/victoryama-wq/indicadores_academia/pull/31). La [CI del PR](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48332064182) corresponde a `d0e3133`. La [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48333710487) corresponde a `15d6387`.

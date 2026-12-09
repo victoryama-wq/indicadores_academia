@@ -26,6 +26,12 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
   const offering = {id:7801,numero:'21',materia:'Contabilidad Demo',program:'Demo',groups:['27-2 DEMO A'],teacher:'Docente Alfa',teacherId:'alfa',modality:'Virtual'};
   const other = {...offering,id:7802,numero:'22',materia:'Costos Demo',teacher:'Docente Beta',teacherId:'beta'};
   const gateway = previewGateway({
+    assignments: () => ({
+      'coord-demo': { active: true, role: 'coordinacion', grants: [
+        { cycle: 'p02', program: 'Demo', modality: 'Virtual', group: '27-2 DEMO A' }] },
+      'dir-demo': { active: true, role: 'direccion', grants: [
+        { cycle: 'p02', program: 'Otra', modality: '*', group: '*' }] },
+    }),
     batchStore:{reportCycle:async cycle=>({cycle,status:batchStage,serial:1,at:'2027-01-04T15:00:00Z',
       courses:batchStage==='complete' ? [offering,other] : []})},
     identifyStudent:(_lote,id)=>id,
@@ -58,6 +64,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
         return 'sesion-de-prueba';
       },
       async verifySessionCookie(value) {
+        if (['coord-demo', 'dir-demo'].includes(value)) return claims(value);
         assert.equal(value, 'sesion-de-prueba');
         return claims('sistemas-demo');
       },
@@ -83,6 +90,27 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
   const manual = process.argv.includes('--revision-coordinacion') && !process.env.CI;
   const browser = await chromium.launch({ channel: 'msedge', headless: !manual });
   try {
+    await t.test('Coordinación y Dirección recorren las cuatro vistas en su ámbito', async () => {
+      batchStage = 'complete';
+      for (const uid of ['coord-demo', 'dir-demo']) {
+        const context = await browser.newContext();
+        try {
+          await context.addCookies([{ name: '__session', value: uid, url: origin }]);
+          const page = await context.newPage();
+          for (const path of ['/inicio', '/grupos', '/docentes', '/reportes']) {
+            await page.goto(origin + path);
+            const panel = page.getByRole('region', { name: 'Reporte de Moodle' });
+            await expect(panel).toContainText('Cruce ejecutado');
+            await expect(panel).toContainText(uid === 'coord-demo' ? '2 imparticiones vinculadas' : '0 imparticiones vinculadas');
+            await expect(page.getByRole('link', { name: 'Cruce por ciclo' })).toHaveCount(0);
+          }
+          await page.goto(origin + '/asignaturas/7801?fuente=moodle&periodo=p02&carrera=Demo');
+          const panel = page.getByRole('region', { name: 'Reporte de Moodle' });
+          await expect(panel).toContainText(uid === 'coord-demo' ? '1 imparticiones vinculadas' : '0 imparticiones vinculadas');
+          if (uid === 'dir-demo') await expect(panel).not.toContainText('Balance Demo');
+        } finally { await context.close(); }
+      }
+    });
     for (const width of manual ? [1440] : [1440, 375, 320]) {
       await t.test(width + ' px', async (viewportTest) => {
         const context = await browser.newContext({ viewport: { width, height: 900 } });

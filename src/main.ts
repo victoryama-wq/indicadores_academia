@@ -2,6 +2,9 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
+import { PRIVATE_PROFILE } from './app/core/models';
+declare const ACADEMIA_VISTA_COORDINACION: boolean;
+
 async function start() {
   if (
     location.origin === 'http://127.0.0.1:4380' &&
@@ -17,6 +20,15 @@ async function start() {
         ]),
       ],
     });
+  }
+  if (typeof ACADEMIA_VISTA_COORDINACION !== 'undefined' && ACADEMIA_VISTA_COORDINACION) {
+    const response = await fetch('/api/perfil', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    if (!response.ok) {
+      location.replace('/ingreso.html?continuar=' + encodeURIComponent(location.pathname + location.search));
+      return;
+    }
+    const { role } = await response.json();
+    return bootstrapApplication(App, { providers: [...appConfig.providers, { provide: PRIVATE_PROFILE, useValue: role }] });
   }
   return bootstrapApplication(App, appConfig);
 }
