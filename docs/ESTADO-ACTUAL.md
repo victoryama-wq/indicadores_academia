@@ -2,7 +2,7 @@
 
 ## Permisos por perfil en revisión · 9 de diciembre de 2026
 
-Rama `codex/perfiles-ambitos`, basada en el cierre documental de la consolidación (`1a43594`). El [PR de perfiles](https://github.com/victoryama-wq/indicadores_academia/pulls?q=head%3Acodex%2Fperfiles-ambitos) conserva el recorrido de Edge y las comprobaciones del SHA propuesto. Las seis pruebas del cruce pasaron con Firestore emulado, incluyendo tres ámbitos ficticios, detalle y revocación. Sistemas y Academia deben revisar las combinaciones autorizadas antes de configurar identidades reales. [Contrato, evidencia y reanudación](PERFILES-AMBITOS.md).
+Rama `codex/perfiles-ambitos`, basada en el cierre documental de la consolidación (`1a43594`). El [PR #34 de perfiles](https://github.com/victoryama-wq/indicadores_academia/pull/34) conserva el recorrido de Edge y las comprobaciones del SHA propuesto. Las seis pruebas del cruce pasaron con Firestore emulado, incluyendo tres ámbitos ficticios, detalle y revocación. Sistemas y Academia deben revisar las combinaciones autorizadas antes de configurar identidades reales. [Contrato, evidencia y reanudación](PERFILES-AMBITOS.md).
 
 ## Consolidación en main y preparación de 27-2 · 9 de diciembre de 2026
 
