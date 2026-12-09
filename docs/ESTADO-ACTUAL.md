@@ -1,14 +1,22 @@
 # Estado actual de Indicadores de Academia
 
-## Visto bueno de Coordinación Académica · 8 de diciembre de 2026
+## Consolidación en main y preparación de 27-2 · 9 de diciembre de 2026
 
-Coordinación Académica aprobó los filtros institucionales y la navegabilidad de la aplicación publicada en Firebase. Sistemas comunicó el visto bueno el 9 de diciembre y autorizó consolidar la rama conjunta en `main`. La revisión aprobada es `vistaacademia-00013-nev`, aplicación `84a785f`. La auditoría operativa de 27-2 tiene sus propios hitos el 30 de diciembre y el 4 de enero.
+**Filtros institucionales y navegabilidad aprobados por Coordinación Académica el 8 de diciembre.** El [PR #32](https://github.com/victoryama-wq/indicadores_academia/pull/32) integró la aplicación en [main, SHA 15d6387](https://github.com/victoryama-wq/indicadores_academia/commit/15d63871f5faed40d335e423cf696b88189f7d3a). Sustituye al [PR #30 de filtros](https://github.com/victoryama-wq/indicadores_academia/pull/30) y al [PR #31 del libro de calificaciones](https://github.com/victoryama-wq/indicadores_academia/pull/31). La [CI del PR](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48332064182) corresponde a `d0e3133`. La [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48333710487) corresponde a `15d6387`.
+
+**Publicación vigente.** Aplicación `84a785f`, revisión `vistaacademia-00013-nev` al 100 % y Hosting `0032213de1070cee`. Codex comparó el árbol de aplicación y el paquete de la revisión activa con el código consolidado. La coincidencia permitió conservar el despliegue del 8 de diciembre.
+
+**Siguiente hito.** La [matriz de preparación institucional](AUDITORIA-PREPARACION-27-2.md) identifica las dependencias de población, cobertura de actividades, permisos por ámbito, históricos, volumen y costos. Sistemas, Escolares y Coordinación cargarán y validarán los archivos oficiales el **30 de diciembre de 2026**. El **4 de enero de 2027** corresponde al cruce, la verificación institucional y la puesta en operación con el alcance acreditado.
+
+## Comprobación previa a la consolidación
+
+Sistemas comunicó el visto bueno el 9 de diciembre y autorizó la consolidación.
 
 Desarrollo reconstruyó la combinación de los PR #30 y #31 desde sus puntas `afe5816` y `a8282c9`. El código combinado de aplicación y Functions coincide con `01f9617`. El único conflicto de la reconstrucción correspondió a este registro documental. La modificación funcional posterior fue la corrección de las tarjetas en `84a785f`. Desde esa publicación hasta `0a02e8d` solo cambiaron documentos.
 
-## Publicación de la corrección responsiva · 8 de diciembre de 2026
+## Antecedente de publicación de la corrección responsiva · 8 de diciembre de 2026
 
-**CANDIDATA PUBLICADA EN FIREBASE, PENDIENTE DE APROBACIÓN FUNCIONAL Y VISUAL DE COORDINACIÓN ACADÉMICA.**
+**Estado al finalizar el despliegue del 8 de diciembre.** Candidata publicada y remitida a Coordinación. El cierre de la revisión figura al inicio de este documento.
 
 Codex verificó el [SHA 84a785f842a0132cee73a3fcac87ff27f4273803](https://github.com/victoryama-wq/indicadores_academia/commit/84a785f842a0132cee73a3fcac87ff27f4273803) de [la rama conjunta](https://github.com/victoryama-wq/indicadores_academia/tree/codex/integracion-30-31). La [CI manual](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48148756792) aprobó [Validación Angular](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48148756792/job/147769849334) y [E2E Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48148756792/job/147769848651) para ese SHA. Localmente y en CI pasaron ambas compilaciones, 66 pruebas Angular, 4 de compatibilidad, 31 del lector, 14 de Functions y reportes, 5 del emulador, 37 E2E, el piloto ficticio y 26 comprobaciones de la vista privada. El paquete inicial mantiene un aviso de tamaño (504,77 kB demo y 504,70 kB vista frente a 500 kB).
 
@@ -34,9 +42,9 @@ En `codex/integracion-30-31` las tarjetas compartidas pasan a una columna por de
 
 **Decisión pendiente de Sistemas y Escolares.** La diferencia de totales desapareció. Falta comprobar las altas, ausencias y posibles sustituciones frente a Saeko por matrícula exacta del mismo ciclo y corte. El cero observado en la tarea no habilita «Sin entrega» del grupo. Mantener los indicadores por confirmar y el alcance de curso hasta conciliar destinatarios, excepciones y vigencia, con revisión del responsable antes de cambiar reglas.
 
-## Publicación inicial del 8 de diciembre de 2026 · Cancún
+## Antecedente de la publicación inicial del 8 de diciembre de 2026 · Cancún
 
-**CANDIDATA PUBLICADA EN FIREBASE, PENDIENTE DE APROBACIÓN FUNCIONAL Y VISUAL DE COORDINACIÓN ACADÉMICA.**
+**Estado al finalizar el despliegue del 8 de diciembre.** Candidata publicada y remitida a Coordinación. El cierre de la revisión figura al inicio de este documento.
 
 La [rama conjunta](https://github.com/victoryama-wq/indicadores_academia/tree/codex/integracion-30-31) contiene la [aplicación 01f96175c52b2ae11abdc74c18840ee1435b317e](https://github.com/victoryama-wq/indicadores_academia/commit/01f96175c52b2ae11abdc74c18840ee1435b317e). El [workflow manual](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48139047554) evaluó ese SHA. [Validación Angular](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48139047554/job/147735312907) aprobó ambas compilaciones, 66 unitarias, 4 de compatibilidad, 31 del lector, 14 de Functions y reportes y 5 del cruce emulado. [E2E Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48139047554/job/147735312567) aprobó 37 E2E, el piloto y 25 comprobaciones privadas con datos ficticios. La compilación privada avisó de 504,57 kB frente a 500 kB.
 
