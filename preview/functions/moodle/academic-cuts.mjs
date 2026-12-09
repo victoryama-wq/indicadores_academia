@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { BatchError } from './cycle-batch.mjs';
 import { operatingReport } from './operating-report.mjs';
 import { readCourseTasks } from './read-course.mjs';
-import { scopeCycle } from '../access.mjs';
+import { permitsCourse, scopeCycle } from '../access.mjs';
 
 const conflict = () => new BatchError(409, 'Cambió el cruce o hay una actualización posterior.');
 const unknown = () => new BatchError(404, 'Corte no disponible.');
@@ -75,7 +75,7 @@ export function academicCuts(db, batches) {
     const pages = await savePayload(payload, tasks.map(({ course: ignored, ...task }) => task));
     await db.runTransaction(async tx => {
       await check(tx, id);
-      if (!(await tx.get(marker)).exists) tx.create(marker, { payload: payload.id, pages, tasks: tasks.length, verified: tasks.filter(t => t.evidence).length });
+      if (!(await tx.get(marker)).exists) tx.create(marker, { course, payload: payload.id, pages, tasks: tasks.length, verified: tasks.filter(t => t.evidence).length });
     });
   }
 
@@ -117,18 +117,21 @@ export function academicCuts(db, batches) {
       manifest = result.docs[0];
     } else {
       const latest = (await root.get()).get('latest');
-      if (latest) manifest = await published.doc(latest).get();
+      if (latest) {
+        manifest = await published.doc(latest).get();
+        if (!manifest.exists) throw Error('No se pudo recuperar el último corte guardado');
+      }
     }
     if (!manifest?.exists) return null;
     const ref = attempts.doc(manifest.id);
-    const state = scopeCycle(access, await loadPayload(ref, manifest.get('pages')));
     if (courseId !== undefined) {
-      const course = state.courses.find(c => c.id === courseId);
-      if (!course) throw new BatchError(403, 'Fuera del ámbito asignado.');
-      const marker = await ref.collection('imparticiones').doc(String(course.id)).get();
+      const marker = await ref.collection('imparticiones').doc(String(courseId)).get();
+      if (!marker.exists || !permitsCourse(access, cycle, marker.get('course')))
+        throw new BatchError(403, 'Fuera del ámbito asignado.');
       const payload = marker.ref.collection('respuestas').doc(marker.get('payload'));
       return loadPayload(payload, marker.get('pages'));
     }
+    const state = scopeCycle(access, await loadPayload(ref, manifest.get('pages')));
     return { ...state, id: manifest.id, savedAt: manifest.get('savedAt'), day: manifest.get('day'),
       zone, sourceVersion: manifest.get('sourceVersion'), tasks: [], readAt: null };
   }

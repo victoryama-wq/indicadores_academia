@@ -2,7 +2,7 @@
 
 ## Cortes de 27-2 en revisión · 9 de diciembre de 2026
 
-La rama `codex/corte-academico` se revisa sobre `codex/perfiles-ambitos` para reutilizar la autorización en servidor. Revisar primero el [PR #34 de perfiles](https://github.com/victoryama-wq/indicadores_academia/pull/34) y después el [PR de cortes](https://github.com/victoryama-wq/indicadores_academia/pulls?q=head%3Acodex%2Fcorte-academico). En Edge con Firestore emulado se verificó la recuperación de las cuatro vistas, por fecha, recarga y segunda pestaña con cero llamadas al lector. El corte previo se recuperó tras fallo, actualización tardía y cambio de insumo. [Resultados, capturas y procedimiento](CORTES-ACADEMICOS.md).
+La rama `codex/corte-academico` se revisa sobre `codex/perfiles-ambitos` para reutilizar la autorización en servidor. Revisar primero el [PR #34 de perfiles](https://github.com/victoryama-wq/indicadores_academia/pull/34) y después el [PR #35 de cortes](https://github.com/victoryama-wq/indicadores_academia/pull/35). En Edge con Firestore emulado se verificó la recuperación de las cuatro vistas, por fecha, recarga y segunda pestaña con cero llamadas al lector. El corte previo se recuperó tras fallo, actualización tardía y cambio de insumo. [Resultados, capturas y procedimiento](CORTES-ACADEMICOS.md).
 
 **Reanudación.** Sistemas revisa los ámbitos ficticios y aporta las asignaciones privadas autorizadas. Academia revisa los totales, la cobertura y la recuperación del corte. Después de aceptar el primer PR, Desarrollo debe orientar el segundo a `main` y verificar la CI de esa combinación. La publicación en Firebase queda pendiente de revisión.
 
