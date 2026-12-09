@@ -6,7 +6,16 @@
 
 **Firestore.** Se leyó la release activa de `cloud.firestore`, reglamento `025e452e-853c-411a-b4ec-56337ec490dc`. Las concesiones específicas pertenecen a otras colecciones. Para `academiaCortes` y sus descendientes rige la denegación recursiva de lectura y escritura. El simulador de reglas evaluó ese código con 90 casos ficticios de lectura, listado, alta, modificación y baja sobre la cabecera y cinco rutas de subcolección. Todos obtuvieron la denegación esperada. El identificador del reglamento coincidía después del despliegue.
 
-**Acceso y recorrido en el dominio.** Inicio, Grupos y asignaturas, Seguimiento docente y Reportes devolvieron 302 al ingreso anónimo, conservando la ruta y los parámetros de 27-2. Las API de perfil y de corte devolvieron 401. La comprobación de las cuatro vistas con la sesión de Sistemas, el retorno después de Google y el cierre de sesión queda pendiente del recorrido interactivo.
+**Acceso y recorrido en el dominio.** Inicio, Grupos y asignaturas, Seguimiento docente y Reportes devolvieron 302 al ingreso anónimo, conservando la ruta y los parámetros de 27-2. Las API de perfil y de corte devolvieron 401. Sistemas completó el ingreso con Google desde el enlace directo. Desarrollo verificó el recorrido en el dominio publicado el 9 de diciembre, con cierre de la comprobación a las 15:34 de Cancún. Google devolvió la sesión al [enlace solicitado de Reportes](https://indicadores-academia.web.app/reportes?fuente=moodle&periodo=p02). Desde allí se recorrieron Inicio, Grupos y asignaturas, Seguimiento docente y Reportes. Las cuatro vistas conservaron la fuente Moodle y el ciclo 27-2 operativo, con el aviso «Insumos pendientes de carga · SPAI del 27-2».
+
+| Vista | Resultado observado con la cuenta de Sistemas |
+|---|---|
+| Inicio | Los seis indicadores, incluidos «Registros esperados» y «Sin entrega al corte», mostraron «Por confirmar». |
+| Grupos y asignaturas | El listado de grupos del ciclo estaba vacío y las cuatro tarjetas de resumen mostraron «Por confirmar». |
+| Seguimiento docente | La tabla indicó «Sin docentes con evidencia para esta selección». Las cuatro tarjetas de resumen mostraron «Por confirmar». |
+| Reportes | Se recuperó la misma URL y la consulta «Entregas calificadas y pendientes». Estudiantes únicos, entregas calificadas, entregas pendientes y avance de calificación mostraron «Por confirmar». |
+
+Al pulsar **Salir** se abrió el formulario de ingreso. Al reabrir el mismo enlace en esa pestaña, el dominio volvió a exigir Google y conservó el destino completo en `continuar`. El recorrido fue de consulta. El primer corte institucional continúa reservado para el cruce real. [Registro de publicación](https://github.com/victoryama-wq/indicadores_academia/pull/37).
 
 **Perfiles e insumos.** La configuración publicada habilita exclusivamente a Sistemas. Para Coordinación y Dirección faltan, por separado, la identidad institucional Google verificada y su UID, aprobación y vigencia del perfil, estado activo y las combinaciones autorizadas de ciclo, carrera, modalidad y grupo. Sistemas debe recibirlas por canal privado antes de habilitar lectores. El cambio de ámbito sobre un histórico, la restricción de operaciones y la recuperación del corte con cero llamadas nuevas a Moodle se comprobaron con datos ficticios en Edge y Firestore emulado. [Asignaciones](PERFILES-AMBITOS.md) · [Pruebas de cortes](CORTES-ACADEMICOS.md).
 
