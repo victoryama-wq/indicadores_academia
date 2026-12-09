@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export type Profile = 'coordinacion' | 'direccion' | 'sistemas';
+export const PRIVATE_PROFILE = new InjectionToken<Profile>('Perfil de la sesión privada');
 export type RecordState = 'calificada' | 'pendiente' | 'sin-entrega';
 export type StateFilter = 'todos' | 'recibida' | RecordState | 'vencido' | 'en-plazo';
 export interface QueryContext {

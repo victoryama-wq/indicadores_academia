@@ -63,14 +63,14 @@
         </span></a
       >
     }
-    @if (nav.vistaCoordinacion) {
+    @if (nav.privateProfile === 'sistemas') {
       <p class="nav-label">SISTEMAS</p>
       <a href="/piloto-moodle"><app-ui-icon name="book" /><span>Piloto de lectura Moodle</span></a>
       <a routerLink="/sistemas/cruce" routerLinkActive="active" ariaCurrentWhenActive="page">
         <app-ui-icon name="settings" /><span>Cruce por ciclo</span>
       </a>
     }
-    @if (nav.profile() === 'sistemas') {
+    @if (!nav.vistaCoordinacion && nav.profile() === 'sistemas') {
       <p class="nav-label">ADMINISTRACIÓN · SISTEMAS</p>
       <a
         routerLink="/admin/insumos"
