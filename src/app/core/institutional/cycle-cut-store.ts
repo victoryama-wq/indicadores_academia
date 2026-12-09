@@ -1,5 +1,7 @@
+import { readCourseTasks } from '../../../../preview/functions/moodle/read-course.mjs';
+import { NavigationContext } from '../navigation-context';
 import { cycleRevision } from './cycle-revision';
-import { Injectable, resource, signal } from '@angular/core';
+import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { CycleCut, Evidence, Offering, Task } from './cycle-cut';
 
 interface Result {
@@ -19,12 +21,89 @@ interface Result {
 export class CycleCutStore {
   readonly teacherSearch = signal('');
   readonly progress = signal({ read: 0, total: 0 });
+  private readonly nav = inject(NavigationContext);
+  readonly saving = signal(false);
+  readonly failure = signal(false);
+  private readonly selectedId = computed(() => String(this.nav.params()['corteId'] ?? ''));
+  private readonly selectedDay = computed(() => String(this.nav.params()['fechaReal'] ?? ''));
   readonly cut = resource({
-    params: () => cycleRevision(),
-    loader: ({ abortSignal }) => this.read(abortSignal),
+    params: () => this.nav.operatingCycle() ? ({
+      revision: cycleRevision(),
+      id: this.selectedId(),
+      day: this.selectedDay(),
+    }) : undefined,
+    loader: async ({ params, abortSignal }) => {
+      const selector = new URLSearchParams();
+      if (params.id) selector.set('id', params.id);
+      else if (params.day) selector.set('day', params.day);
+      const get = async <T>(params: URLSearchParams): Promise<T> => {
+        const response = await fetch('/api/cortes/p02?' + params, {
+          headers: { Accept: 'application/json' }, cache: 'no-store', signal: abortSignal,
+        });
+        if (!response.ok) throw Error('No se pudo recuperar el corte');
+        return response.json();
+      };
+      const saved = await get<CycleCut | null>(selector);
+      if (saved?.id) {
+        const id = saved.id;
+        saved.tasks = (await this.perCourse(saved.courses, async course => {
+          const rows = await get<Omit<Task, 'course'>[]>(new URLSearchParams({ id, course: String(course.id) }));
+          return rows.map(row => ({ ...row, course }));
+        })).flat();
+        saved.readAt = this.lastReading(saved.tasks);
+        return saved;
+      }
+      if (params.id || params.day) return { status: 'unavailable', courses: [], tasks: [], readAt: null };
+      return this.read(abortSignal);
+    },
   });
   refresh() {
     cycleRevision.update((n) => n + 1);
+  }
+  async save(): Promise<string | null> {
+    if (this.saving()) return null;
+    this.saving.set(true);
+    this.failure.set(false);
+    const post = async (params: Record<string, string>) => {
+      const response = await fetch('/api/cortes/p02?' + new URLSearchParams(params), {
+        method: 'POST', headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw Error('No se pudo guardar el corte');
+      return response;
+    };
+    try {
+      const { id, courses }: { id: string; courses: number[] } = await (await post({ action: 'begin' })).json();
+      for (const course of courses) {
+        await post({ action: 'collect', id, course: String(course) });
+      }
+      await post({ action: 'finish', id });
+      return id;
+    } catch {
+      this.failure.set(true);
+      return null;
+    } finally {
+      this.saving.set(false);
+    }
+  }
+  private async perCourse<T>(courses: Offering[], read: (course: Offering) => Promise<T>) {
+    this.progress.set({ read: 0, total: courses.length });
+    const results: T[] = [];
+    let next = 0;
+    const worker = async () => {
+      while (next < courses.length) {
+        const i = next++;
+        results[i] = await read(courses[i]);
+        this.progress.update(p => ({ ...p, read: p.read + 1 }));
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, courses.length) }, worker));
+    return results;
+  }
+  private lastReading(tasks: Task[]) {
+    return tasks.reduce<string | null>((last, task) => {
+      const at = task.evidence?.readAt;
+      return at && (!last || Date.parse(at) > Date.parse(last)) ? at : last;
+    }, null);
   }
   private async read(signal: AbortSignal): Promise<CycleCut> {
     this.progress.set({ read: 0, total: 0 });
@@ -58,75 +137,11 @@ export class CycleCutStore {
       r.status === base.status &&
       r.at === base.at &&
       r.serial === base.serial;
-    let changed = false;
-    async function readCourse(course: Offering): Promise<Task[]> {
-      const unavailable = (name: string, id: number | null, notice: string): Task => ({
-        course,
-        id,
-        name,
-        unit: null,
-        evidence: null,
-        notice,
-      });
-      let catalog: Result;
-      try {
-        catalog = await query(course.id);
-      } catch {
-        signal.throwIfAborted();
-        return [
-          unavailable('Catálogo de tareas', null, 'Lectura pendiente de verificar en Moodle.'),
-        ];
-      }
-      if (!same(catalog)) {
-        changed = true;
-        return [];
-      }
-      const tasks: Task[] = [];
-      if (catalog.notice || catalog.partial)
-        tasks.push(unavailable('Catálogo de tareas', null, catalog.notice || 'Catálogo parcial'));
-      for (const activity of catalog.activities) {
-        const task = unavailable(activity.name, activity.id, 'Sin cobertura para esta selección');
-        // Solo nombres que identifican expresamente la unidad.
-        task.type = /\bactividad\s+integradora\b/i.test(activity.name) ? 'integradora' : 'tarea';
-        task.unit = activity.name.match(/\bUnidad\s+(\d+)\b/i)?.[1] ?? null;
-        if (activity.supported) {
-          try {
-            const data = await query(course.id, activity.id);
-            if (!same(data)) {
-              changed = true;
-              break;
-            }
-            task.evidence = !data.notice && data.evidence ? data.evidence : null;
-            task.notice = data.evidence
-              ? undefined
-              : data.notice || 'Lectura pendiente de verificar en Moodle.';
-          } catch {
-            signal.throwIfAborted();
-            task.notice = 'Lectura pendiente de verificar en Moodle.';
-          }
-        }
-        tasks.push(task);
-      }
-      return tasks;
-    }
-    this.progress.set({ read: 0, total: courses.length });
-    let index = 0;
-    const results: Task[][] = [];
-    const worker = async () => {
-      while (index < courses.length && !changed) {
-        const i = index++;
-        results[i] = await readCourse(courses[i]);
-        signal.throwIfAborted();
-        this.progress.update((p) => ({ ...p, read: p.read + 1 }));
-      }
-    };
-    await Promise.all(Array.from({ length: Math.min(3, courses.length) }, worker));
-    if (changed || !same(await query())) throw Error('El cruce cambió durante la lectura');
+    const results = await this.perCourse(courses, async course =>
+      (await readCourseTasks(course, query, same, signal)).tasks);
+    if (!same(await query())) throw Error('El cruce cambió durante la lectura');
     cut.tasks = results.flat();
-    cut.readAt = cut.tasks.reduce<string | null>((last, t) => {
-      const time = t.evidence?.readAt;
-      return time && (!last || Date.parse(time) > Date.parse(last)) ? time : last;
-    }, null);
+    cut.readAt = this.lastReading(cut.tasks);
     return cut;
   }
 }

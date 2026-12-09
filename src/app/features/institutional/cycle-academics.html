@@ -30,19 +30,27 @@
         <button
           mat-stroked-button
           [disabled]="!date.value"
-          (click)="change({ fechaReal: date.value, lectura: null })"
+          (click)="change({ fechaReal: date.value, lectura: null, corteId: null })"
         >
           Consultar el corte seleccionado
         </button>
         <button mat-stroked-button (click)="refresh()" [disabled]="store.cut.isLoading()">
           Ver la lectura actual
         </button>
+        @if (nav.privateProfile === 'sistemas') {
+          <button mat-stroked-button (click)="save()" [disabled]="store.saving() || cut()?.status !== 'complete'">
+            {{ store.saving() ? 'Guardando corte…' : 'Guardar nuevo corte' }}
+          </button>
+        }
       </div>
     </ng-template>
   </app-context-filters>
+  @if (store.failure()) {
+    <p role="alert">La actualización falló. Puedes consultar el último corte guardado.</p>
+  }
   @if (store.cut.isLoading()) {
     <p role="status">
-      Consultando las imparticiones y sus tareas en Moodle…
+      Recuperando los datos del ciclo…
       @if (store.progress().total) {
         {{ store.progress().read }} de {{ store.progress().total }} imparticiones procesadas.
       }
@@ -69,6 +77,11 @@
     @if (historical()) {
       <p role="status">Sin datos para este corte</p>
     } @else {
+      @if (data.savedAt && data.id) {
+        <p>Corte guardado el {{ time(data.savedAt) }} · Cancún ·
+          <a [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
+        </p>
+      }
       @if (stamp(); as at) {
         <p>
           Corte de lectura: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún
@@ -353,7 +366,12 @@
       @if (categoryOpen()) {
         <section id="detalle-ciclo" class="panel p-4" tabindex="-1" aria-label="Entregas pendientes por actividad">
           <h2>Entregas pendientes · {{ taskCategoryLabel }}</h2>
-          @if (stamp(); as at) { <p>Corte del reporte: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún</p> }
+          @if (data.savedAt && data.id) {
+        <p>Corte guardado el {{ time(data.savedAt) }} · Cancún ·
+          <a [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
+        </p>
+      }
+      @if (stamp(); as at) { <p>Corte del reporte: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún</p> }
           @for (row of breakdown(); track row.task.course.id + ':' + row.task.id) {
             @if (row.counts.pending) {
               <h3>{{ row.task.name }} · {{ row.task.course.materia }}</h3>
@@ -376,7 +394,12 @@
         >
           <h2>{{ t.name }}</h2>
           <p>{{ t.course.materia }} · ID de actividad en Moodle: {{ t.id }}</p>
-          @if (stamp(); as at) {
+          @if (data.savedAt && data.id) {
+        <p>Corte guardado el {{ time(data.savedAt) }} · Cancún ·
+          <a [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
+        </p>
+      }
+      @if (stamp(); as at) {
             <p>
               Corte del reporte: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún
             </p>

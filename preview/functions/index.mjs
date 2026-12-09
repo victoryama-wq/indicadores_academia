@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { academicCuts } from './moodle/academic-cuts.mjs';
 import { firestoreBatchStore } from './moodle/batch-store.mjs';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onRequest } from 'firebase-functions/v2/https';
@@ -22,6 +23,7 @@ export const vistaAcademia = onRequest(
   previewGateway({
     auth: getAuth(),
     batchStore,
+    cutStore: academicCuts(getFirestore(), batchStore),
     identifyStudent: (batch, registration) => createHmac('sha256', token.value())
       .update(JSON.stringify(['academia-reportes-p02', batch, registration])).digest('hex'),
     catalogReader: () => moodleReader(token.value()),

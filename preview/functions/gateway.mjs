@@ -1,3 +1,4 @@
+import { registerCuts, cutPath } from './cut-routes.mjs';
 import { resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
 import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
@@ -8,7 +9,7 @@ import { join } from 'node:path';
 const duration = 60 * 60 * 1000;
 
 const batchPath = /^\/api\/sistemas\/cruces\/(p01|p02)$/;
-export function previewGateway({ auth, origin, systemsUid, assignments = () => ({}), directory, readPilot, readUnitActivity, readReport, batchStore, catalogReader, identifyStudent }) {
+export function previewGateway({ auth, origin, systemsUid, assignments = () => ({}), directory, readPilot, readUnitActivity, readReport, batchStore, cutStore, catalogReader, identifyStudent }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -51,7 +52,7 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
     }
   });
   app.use(async (req, res, next) => {
-    const writeBatch = req.method === 'POST' && batchPath.test(req.path);
+    const writeBatch = req.method === 'POST' && (batchPath.test(req.path) || req.path === cutPath);
     if (!['GET', 'HEAD'].includes(req.method) && !writeBatch) return res.sendStatus(405);
     if (writeBatch && (!origin() || req.get('Origin') !== origin())) return res.sendStatus(403);
     const cookie = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith('__session='));
@@ -72,6 +73,7 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
     }
     return res.sendStatus(401);
   });
+  registerCuts(app, { cutStore, catalogReader, identifyStudent });
   app.get('/api/perfil', (_req, res) => res.json({ role: res.locals.access.role }));
   app.use(['/api/sistemas/cruces', '/sistemas', '/piloto-moodle'], (_req, res, next) =>
     res.locals.access.role === 'sistemas' ? next() : res.sendStatus(403));
