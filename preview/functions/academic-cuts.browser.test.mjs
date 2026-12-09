@@ -22,7 +22,10 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   const cutStore = academicCuts(db, batchStore);
   let fail = false, pending = 2, calls = 0;
   const reader = {
-    searchCourses: async () => [{ id: 701, fullname: '1. Materia ficticia 27-2' }],
+    searchCourses: async () => {
+      calls++;
+      return [{ id: 701, fullname: '1. Materia ficticia 27-2' }];
+    },
     catalog: async () => {
       calls++;
       return { courseId: 701, course: '1. Materia ficticia 27-2', activities: [
@@ -43,11 +46,13 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
     carrera: 'Demo', modalidad: 'Virtual', comparte: '', docente: 'Docente Demo', cicloOrigen: '27-2' };
   await runBatch(batchStore, reader, 'p02', { revision: 0, rows: [row], sourceHash: '1'.repeat(64) });
   const grant = program => ({ cycle: 'p02', program, modality: '*', group: '*' });
+  let coordinationProgram = 'DEMO';
   const directory = fileURLToPath(new URL('./app/browser/', import.meta.url));
   const gateway = previewGateway({ batchStore, cutStore, directory, origin: () => origin,
     systemsUid: () => 'sis', assignments: () => ({
       dir: { role: 'direccion', active: true, grants: [grant('OTRA')] },
-      coord: { role: 'coordinacion', active: true, grants: [grant('DEMO')] },
+      coord: { role: 'coordinacion', active: true, grants: [grant(coordinationProgram)] },
+      'dir-control': { role: 'direccion', active: true, grants: [grant('DEMO')] },
     }),
     auth: { verifySessionCookie: async uid => ({ uid, email: uid + '@tecplayacar.edu.mx',
       email_verified: true, firebase: { sign_in_provider: 'google.com' } }) },
@@ -149,6 +154,49 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   await expect(cards).toHaveText(['4', '1', '3', '25 %']);
   await expect(page).toHaveURL(new RegExp(newer));
   assert.equal(calls, after);
+
+  await t.test('el mismo enlace histórico reevalúa el permiso y conserva el ámbito de otra sesión', async () => {
+    const link = origin + '/reportes?fuente=moodle&periodo=p02&corteId=' + id + '&detalleId=70';
+    const initialCalls = calls;
+    const session = async uid => {
+      const context = await browser.newContext();
+      await context.addCookies([{ name: '__session', value: uid, url: origin }]);
+      return context.newPage();
+    };
+    const coordination = await session('coord');
+    const direction = await session('dir-control');
+    const verify = async (tab, allowed) => {
+      await tab.goto(link);
+      await expect(tab).toHaveURL(link);
+      const region = tab.getByRole('region', { name: 'Reporte de Moodle' });
+      const metrics = region.getByRole('group', { name: 'Indicadores del corte' }).locator('strong');
+      await expect(metrics).toHaveText(allowed ? ['3', '1', '2', '33 %'] : Array(4).fill('Por confirmar'));
+      const manifest = await tab.request.get(origin + '/api/cortes/p02?id=' + id);
+      assert.equal(manifest.status(), 200);
+      assert.deepEqual((await manifest.json()).courses.map(course => course.id), allowed ? [701] : []);
+      const detail = region.getByRole('region', { name: 'Detalle de la actividad · Actividad integradora Unidad 1' });
+      const response = await tab.request.get(origin + '/api/cortes/p02?id=' + id + '&course=701');
+      assert.equal(response.status(), allowed ? 200 : 403);
+      if (allowed) {
+        await expect(detail).toContainText('Estudiantes y entregas · 3');
+        await expect(detail.getByText(/Estado en la actividad:/)).toHaveCount(3);
+      } else {
+        await expect(detail).toHaveCount(0);
+        await expect(region).not.toContainText('Actividad integradora Unidad 1');
+      }
+      assert.equal(calls - initialCalls, 0);
+    };
+    try {
+      await verify(coordination, true);
+      await verify(direction, true);
+      coordinationProgram = 'OTRA';
+      await verify(coordination, false);
+      await verify(direction, true);
+    } finally {
+      await coordination.context().close();
+      await direction.context().close();
+    }
+  });
 
   // Changing the SPAI revision during collection invalidates only the candidate.
   const changing = await begin();

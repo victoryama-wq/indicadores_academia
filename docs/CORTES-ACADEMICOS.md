@@ -18,13 +18,14 @@ Después de un fallo se puede volver con **Ver la lectura actual**, o abrir el e
 
 ## Evidencia reproducible
 
-El recorrido de Edge usa la función privada, Firestore emulado, tres identidades ficticias y un lector Moodle instrumentado en memoria. Parte de una impartición con una tarea acreditada y otra de equipo fuera de cobertura.
+El recorrido de Edge usa la función privada, Firestore emulado, identidades ficticias y un lector Moodle instrumentado en memoria. Parte de una impartición con una tarea acreditada y otra de equipo fuera de cobertura.
 
 | Comprobación | Resultado esperado y verificado localmente |
 |---|---|
 | Guardar desde Reportes | 3 personas, 1 entrega calificada, 2 pendientes y 33 % de avance. Cobertura de 1 impartición y 1 de 2 actividades con evidencia. |
 | Inicio, Grupos y asignaturas, Seguimiento docente, Reportes | El mismo ID en cada enlace. Cada ruta se comprueba tras una recarga y en una segunda pestaña. Cero llamadas al lector durante estas consultas y la apertura por fecha. |
 | Ámbito al recuperar un corte | Coordinación accede al curso asignado. Dirección con otra carrera obtiene un catálogo vacío y el detalle directo devuelve 403. Ambas identidades reciben 403 al intentar iniciar una actualización. |
+| Cambio de permiso sobre el histórico | La misma sesión de Coordinación reabre el mismo enlace al primer corte después de guardar uno más reciente. Al pasar de DEMO a OTRA, el listado pasa de una impartición a ninguna, las tarjetas muestran «Por confirmar» y el detalle responde 403. Dirección mantiene la impartición, las tres filas de detalle, una calificada, dos pendientes y 33 % en el mismo enlace. El contador del lector permanece sin incremento en las cuatro aperturas. |
 | Lectura fallida | El curso devuelve 503 y el cierre incompleto devuelve 409. Se recupera el ID anterior. |
 | Dos actualizaciones y cambio de insumo | La segunda guarda 1 calificada y 3 pendientes (25 %). El cierre tardío de la primera devuelve 409. El enlace anterior conserva 33 %. Un cambio de revisión SPAI también impide concluir el intento en curso. |
 
