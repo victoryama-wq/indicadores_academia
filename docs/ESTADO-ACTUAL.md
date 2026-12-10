@@ -1,5 +1,15 @@
 # Estado actual de Indicadores de Academia
 
+## Rediseño de Usuarios y carreras en revisión funcional · 10 de diciembre de 2026
+
+La rama `codex/directorio-saeko` parte del merge `e217fca` en `main`. **Usuarios registrados** concentra la consulta, edición y transferencia. El catálogo toma las claves y los metadatos del CSV de Saeko. El directorio conserva las asignaciones confirmadas y SPAI acredita la oferta del ciclo. [Procedimiento de Sistemas](DIRECTORIO.md).
+
+**Firestore emulado y datos ficticios.** Se revisaron 36 abreviaturas, incluidas ARQ y LARQ, 33 claves en cinco propuestas (8, 7, 6, 6 y 6), dos de Inglés excluidas y PSP sin asignar. Se comprobaron la primera importación, la cancelación, las claves contradictorias, la compatibilidad con una ficha anterior y la recarga idéntica. Tras transferir LAF, la recarga que aún propone a la titular anterior conserva el permiso de la receptora. La prueba verifica también cambio de nombre, propuesta «Sin asignar», ausencia del CSV, vigencia, restricciones, edición concurrente, consulta del ámbito en 27-2 y 27-3 y relevo completo con baja. Cada transferencia conserva actor y fecha en el historial.
+
+**Edge.** A 1440, 375 y 320 px el recorrido abre el listado, prepara una cuenta, edita su ficha, cancela y confirma una importación, transfiere LAF y consulta el historial. Comprueba el foco de retorno, los permisos de las sesiones de origen y destino después de la recarga y el rechazo de la vista previa abierta en otra pestaña. El archivo utilizado en las pruebas y las capturas contiene únicamente ejemplos ficticios. [Listado](evidencia-directorio-saeko/listado-1440.png) · [Discrepancia tras la recarga](evidencia-directorio-saeko/discrepancia-375.png) · [Resultado del relevo](evidencia-directorio-saeko/transferencia-320.png).
+
+**Punto de reanudación.** Sistemas revisa el recorrido funcional del PR con la muestra ficticia y valida la interpretación de propuestas y ámbitos. La importación del archivo oficial y el despliegue requieren su autorización. En producción sigue vigente `vistaacademia-00015-wal`, con Hosting `5fdf6f595b340850`.
+
 ## Portal institucional, Usuarios y carreras y Ciclos publicados · 10 de diciembre de 2026
 
 Sistemas autorizó la publicación del [SHA `64a9b551c691d85dc79e03d046f02570bd8553be`](https://github.com/victoryama-wq/indicadores_academia/commit/64a9b551c691d85dc79e03d046f02570bd8553be), con referencia funcional [`4a017e8`](https://github.com/victoryama-wq/indicadores_academia/commit/4a017e8bf304b3a4bf797780c9194a2e1746536f). Validación Angular y E2E Edge aprobaron en el [CI del SHA publicado](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48652414050). El [procedimiento reproducible](VISTA-FIREBASE.md#recursos-de-la-candidata-de-ciclos) conserva la implementación de la función y ambos lockfiles. La compilación privada terminó con un aviso de presupuesto inicial (+14,23 kB). El manifiesto del SDK contiene un único endpoint HTTPS de segunda generación, `vistaAcademia`, y una lista vacía de API requeridas.

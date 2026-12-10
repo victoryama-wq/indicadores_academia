@@ -10,7 +10,7 @@ La integración del piloto añade en **Reportes** una consulta de solo lectura d
 
 La vista privada incorpora **Sistemas → Cruce por ciclo**. Selecciona el ciclo, carga el XLSX de asignaciones SPAI o elige una versión guardada y pulsa **Ejecutar cruce**. Se muestran los vínculos automáticos en el resumen y las excepciones con su fila de origen. [Persistencia y acceso](docs/VISTA-FIREBASE.md#cruce-por-ciclo-de-sistemas) · [Estado de publicación](docs/ESTADO-ACTUAL.md)
 
-En la candidata de desarrollo, **Sistemas → Usuarios y carreras** administra accesos y vigencias desde la aplicación. [Ingreso, preparación de cuentas y recuperación](docs/DIRECTORIO.md).
+**Sistemas → Usuarios y carreras** administra accesos y vigencias desde la aplicación. El rediseño en revisión abre el listado por correo o carrera e incorpora la importación del catálogo Saeko con revisión previa. [Ingreso, preparación de cuentas y recuperación](docs/DIRECTORIO.md).
 
 ## Cómo retomar el proyecto
 

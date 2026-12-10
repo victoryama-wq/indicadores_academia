@@ -148,8 +148,12 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
         coverage.complete ? 'Sin oferta en este ciclo' : 'Pendiente de vincular con SPAI'}))});
     } catch { res.sendStatus(503); }
   });
-  app.post('/api/sistemas/directorio', express.json({limit:'64kb'}), async (req,res) => {
-    try { await registry.change(req.body,res.locals.actor); res.sendStatus(204); }
+  app.post('/api/sistemas/directorio', express.json({limit:'512kb'}), async (req,res) => {
+    try {
+      const preview = await registry.change(req.body,res.locals.actor);
+      if (preview) return res.json(preview);
+      res.sendStatus(204);
+    }
     catch (e) { res.status(e instanceof BatchError ? e.status : 503).json({error:e instanceof BatchError ? e.message : 'No se pudo guardar el cambio.'}); }
   });
   app.get(batchPath, async (req,res) => {
