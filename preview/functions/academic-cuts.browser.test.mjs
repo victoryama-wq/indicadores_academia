@@ -205,6 +205,12 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await verify(direction, true);
       const admin = await ctx.newPage();
       await admin.goto(origin+'/sistemas/usuarios');
+      await admin.getByRole('button',{name:'Carreras',exact:true}).click();
+      await expect(admin.getByText('OTRA · Carrera OTRA').locator('..')).toContainText('Pendiente de vincular con SPAI');
+      await expect(admin.getByText('DEMO · Carrera DEMO').locator('..')).toContainText('Vinculada con SPAI');
+      await admin.getByRole('button',{name:'Confirmar que la oferta está completa'}).click();
+      await expect(admin.getByText('OTRA · Carrera OTRA').locator('..')).toContainText('Sin oferta en este ciclo');
+      await admin.getByRole('button',{name:'Usuarios',exact:true}).click();
       const receiver = await session('dir');
       async function transfer(program, deactivate) {
         await admin.getByRole('button',{name:email('coord'),exact:true}).click();
@@ -219,6 +225,11 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       }
       await verify(receiver,false);
       await transfer('DEMO',false);
+      // Keep both tabs open and follow an Angular link. Neither session reloads by hand.
+      for (const [tab,expected] of [[coordination,0],[receiver,1]]) {
+        await tab.getByRole('navigation',{name:'Navegación principal'}).getByRole('link',{name:'Inicio',exact:true}).click();
+        await expect(tab.getByRole('region',{name:'Reporte de Moodle'})).toContainText(expected+' imparticiones vinculadas');
+      }
       await verify(receiver,true);
       for (const path of ['/inicio','/grupos','/docentes','/reportes']) {
         const url=origin+path+'?fuente=moodle&periodo=p02&corteId='+id;

@@ -1,5 +1,5 @@
 import { registerCuts, cutPath } from './cut-routes.mjs';
-import { institutional, resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
+import { sessionScope, institutional, resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
 import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
 import { BatchError, runBatch, saveBatchInput } from './moodle/cycle-batch.mjs';
@@ -90,7 +90,7 @@ export function previewGateway({ auth, origin, systemsUid, registry, assignments
     return res.sendStatus(401);
   });
   registerCuts(app, { cutStore, catalogReader, identifyStudent });
-  app.get('/api/perfil', (_req, res) => res.json({ role: res.locals.access.role }));
+  app.get('/api/perfil', (_req, res) => res.json({ role: res.locals.access.role, scope:sessionScope(res.locals.actor,res.locals.access) }));
   app.use(['/api/sistemas/directorio', '/api/sistemas/cruces', '/sistemas', '/piloto-moodle'], (_req, res, next) =>
     res.locals.access.role === 'sistemas' ? next() : deny(_req, res));
   app.get('/api/sistemas/directorio', async (req,res) => {
