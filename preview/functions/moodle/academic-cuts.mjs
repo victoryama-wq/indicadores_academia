@@ -11,12 +11,13 @@ const cancunDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
 });
 const chunkBytes = 384 * 1024;
-async function savePayload(ref, value) {
+async function savePayload(ref, value, guard) {
   const bytes = Buffer.from(JSON.stringify(value));
   const pages = Math.ceil(bytes.length / chunkBytes);
   for (let i = 0; i < pages; i++) {
-    await ref.collection('paginas').doc(String(i)).create({
-      bytes: bytes.subarray(i * chunkBytes, (i + 1) * chunkBytes),
+    await ref.firestore.runTransaction(async tx => {
+      await guard(tx);
+      tx.create(ref.collection('paginas').doc(String(i)),{bytes:bytes.subarray(i*chunkBytes,(i+1)*chunkBytes)});
     });
   }
   return pages;
@@ -27,13 +28,14 @@ async function loadPayload(ref, pages) {
   return JSON.parse(Buffer.concat(chunks.map(doc => doc.get('bytes'))).toString('utf8'));
 }
 
-export function academicCuts(db, batches) {
-  const cycle = 'p02';
+export function academicCuts(db, batches, cycle = 'p02', ensureEnabled = async () => {}) {
+  const guard = tx => ensureEnabled(cycle,tx);
   const root = db.collection('academiaCortes').doc(cycle);
   const source = db.collection('academiaCrucesSpai').doc(cycle);
   const attempts = root.collection('lecturas');
   const published = root.collection('guardados');
   async function check(tx, id) {
+    await guard(tx);
     const [head, batch, attempt] = await tx.getAll(root, source, attempts.doc(id));
     if (!attempt.exists || head.get('attempt') !== id ||
         batch.get('status') !== 'complete' || batch.get('revision') !== attempt.get('revision'))
@@ -47,13 +49,14 @@ export function academicCuts(db, batches) {
     const id = randomUUID();
     const ref = attempts.doc(id);
     await db.runTransaction(async tx => {
+      await guard(tx);
       const batch = await tx.get(source);
       if (batch.get('revision') !== state.revision || batch.get('status') !== 'complete') throw conflict();
       tx.create(ref, { revision: state.revision, sourceVersion: batch.get('version') });
       tx.set(root, { attempt: id }, { merge: true });
     });
-    const pages = await savePayload(ref, state);
-    await ref.update({ pages });
+    const pages = await savePayload(ref, state, guard);
+    await db.runTransaction(async tx => { await guard(tx); tx.update(ref,{pages}); });
     return { id, courses: state.courses.map(c => c.id) };
   }
 
@@ -72,7 +75,7 @@ export function academicCuts(db, batches) {
     if (failed) throw new BatchError(503, 'Lectura incompleta. Se conserva el último corte guardado.');
     // Retried concurrent requests write separate immutable pages; the first marker wins.
     const payload = marker.collection('respuestas').doc();
-    const pages = await savePayload(payload, tasks.map(({ course: ignored, ...task }) => task));
+    const pages = await savePayload(payload, tasks.map(({ course: ignored, ...task }) => task),guard);
     await db.runTransaction(async tx => {
       await check(tx, id);
       if (!(await tx.get(marker)).exists) tx.create(marker, { course, payload: payload.id, pages, tasks: tasks.length, verified: tasks.filter(t => t.evidence).length });

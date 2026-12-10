@@ -1,5 +1,11 @@
 # Estado actual de Indicadores de Academia
 
+## Ciclos y resguardo · 10 de diciembre de 2026
+
+La rama `codex/ciclos-resguardo` continúa sobre el [PR de portal y accesos](https://github.com/victoryama-wq/indicadores_academia/pull/38). En Firestore emulado, 27-3 admite alta, habilitación, cruce, corte y consulta con una identidad preparada previamente. El recorrido de cierre devuelve 410 en las cuatro rutas y las API, reabre el mismo corte y prueba dos generaciones de cierre. El reloj controlado comprueba el límite de 30 días y el reinicio del trabajador tras un lote. El ensayo conserva otro ciclo y el directorio. [Procedimiento e inventario](CICLOS-RESGUARDO.md).
+
+Sistemas revisará primero el portal y después ciclos. La publicación y la activación del trabajo programado requieren su indicación posterior. La referencia de producción es `vistaacademia-00014-juc`.
+
 ## Portal y directorio · 10 de diciembre de 2026
 
 Candidata de desarrollo en `codex/portal-accesos`, desde main `4db7971`. Sistemas revisa la preparación de cuentas, las transferencias y el portal en los artefactos de Edge. El siguiente cambio incorpora los ciclos y la depuración. Producción sigue en `vistaacademia-00014-juc`. [Procedimiento del directorio](DIRECTORIO.md).

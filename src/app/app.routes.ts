@@ -8,6 +8,11 @@ const systemsOnly = () =>
   });
 export const routes: Routes = [
   {
+    path:'sistemas/ciclos', title:'Ciclos · Sistemas',
+    canMatch:[() => inject(NavigationContext).privateProfile === 'sistemas'],
+    loadComponent:() => import('./features/admin/cycles/cycles').then(m => m.Cycles),
+  },
+  {
     path: 'sistemas/usuarios',
     title: 'Usuarios y carreras · Sistemas',
     canMatch: [() => inject(NavigationContext).privateProfile === 'sistemas'],

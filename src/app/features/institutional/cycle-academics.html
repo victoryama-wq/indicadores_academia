@@ -10,7 +10,7 @@
   >
 }
 <section class="real" aria-label="Reporte de Moodle">
-  <span class="eyebrow">Moodle institucional · 27-2 · Operativo</span>
+  <span class="eyebrow">Moodle institucional · {{nav.cycles.name(nav.cycle())}} · Operativo</span>
   <app-context-filters
     [reportMode]="report()"
     [sourceFields]="fields()"
@@ -61,7 +61,7 @@
     <p role="status">
       @switch (data.status) {
         @case ('empty') {
-          Insumos pendientes de carga · SPAI del 27-2.
+          Insumos pendientes de carga · SPAI del {{nav.cycles.name(nav.cycle())}}.
         }
         @case ('prepared') {
           Insumos cargados, cruce pendiente · SPAI versión {{ data.serial }}.

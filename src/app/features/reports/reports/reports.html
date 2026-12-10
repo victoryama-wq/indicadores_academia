@@ -11,7 +11,7 @@
 </div>
 @if (nav.vistaCoordinacion) {
   <nav aria-label="Fuente del reporte" class="flex flex-wrap gap-3 mb-4">
-    <a mat-stroked-button routerLink="/reportes" [queryParams]="{ fuente: 'moodle', reporte: 'entregas', periodo: 'p02' }"
+    <a mat-stroked-button routerLink="/reportes" [queryParams]="{ fuente: 'moodle', reporte: 'entregas', periodo: nav.cycles.current() }"
       [attr.aria-current]="real() ? 'page' : null">Moodle real</a>
     <a mat-stroked-button routerLink="/reportes" [queryParams]="{ fuente: 'simulada' }" [attr.aria-current]="!real() ? 'page' : null">Datos simulados</a>
   </nav>

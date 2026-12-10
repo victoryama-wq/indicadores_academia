@@ -1,6 +1,6 @@
 const cycleNames = { p01: '27-1', p02: '27-2' };
 export function cycleName(cycle) {
-  return cycleNames[cycle];
+  return cycleNames[cycle] ?? cycle;
 }
 
 const normalize = (s) =>

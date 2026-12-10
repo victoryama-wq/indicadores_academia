@@ -1,4 +1,6 @@
 import { accessDirectory } from './directory.mjs';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { cycleCatalog } from './cycles.mjs';
 import { createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
@@ -18,14 +20,26 @@ const token = defineSecret('MOODLE_PILOTO_TOKEN');
 const origin = defineString('VISTA_ORIGEN');
 const uid = defineString('VISTA_SISTEMAS_UID');
 const assignments = defineString('VISTA_AMBITOS', { default: '{}' });
-const batchStore = firestoreBatchStore(getFirestore());
+const db = getFirestore();
+const cycles = cycleCatalog(db);
+const batchStore = firestoreBatchStore(db, cycles.ensure);
+const purgeEnabled = defineString('ACADEMIA_DEPURACION', {default:'desactivada'});
+export const depurarCiclosAcademia = onSchedule({
+  schedule:'every 15 minutes',timeZone:'America/Cancun',timeoutSeconds:540,maxInstances:1,
+},async () => {
+  if (purgeEnabled.value() !== 'activada') return;
+  for (const cycle of await cycles.list()) {
+    if (['closed','purging'].includes(cycle.state) && Date.parse(cycle.due) <= Date.now())
+      await cycles.purge(cycle.id,cycle.generation);
+  }
+});
 export const vistaAcademia = onRequest(
   { maxInstances: 2, timeoutSeconds: 120, secrets: [token] },
   previewGateway({
     auth: getAuth(),
     registry: accessDirectory(getFirestore()),
     batchStore,
-    cutStore: academicCuts(getFirestore(), batchStore),
+    cycles, cutsFor: cycle => academicCuts(db,batchStore,cycle,cycles.ensure),
     identifyStudent: (batch, registration) => createHmac('sha256', token.value())
       .update(JSON.stringify(['academia-reportes-p02', batch, registration])).digest('hex'),
     catalogReader: () => moodleReader(token.value()),

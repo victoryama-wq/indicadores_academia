@@ -1,10 +1,11 @@
+import { CycleCatalog } from '../../../core/institutional/cycle-catalog';
 import { cycleRevision } from '../../../core/institutional/cycle-revision';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import type { TeachingRow } from '../../../core/reporting/population';
 
-type Cycle = 'p01' | 'p02';
+type Cycle = string;
 type Row = Pick<
   TeachingRow,
   | 'fila'
@@ -48,7 +49,8 @@ interface BatchState {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleMatch {
-  readonly cycle = signal<Cycle>('p02');
+  readonly catalog = inject(CycleCatalog);
+  readonly cycle = signal<Cycle>(this.catalog.current());
   readonly data = signal<BatchState | null>(null);
   readonly selected = signal('');
   readonly rows = signal<Row[] | null>(null);
@@ -63,7 +65,7 @@ export class CycleMatch {
   private sourceHash = '';
 
   constructor() {
-    void this.open('p02');
+    if (this.cycle()) void this.open(this.cycle());
   }
 
   async open(cycle: Cycle) {
@@ -187,7 +189,7 @@ export class CycleMatch {
       });
       if (id !== this.request) return;
       this.checkSession(response);
-      if (cycle === 'p02') cycleRevision.update((n) => n + 1);
+      if (cycle !== 'p01') cycleRevision.update((n) => n + 1);
       const message = response.ok
         ? saveOnly
           ? 'Versión de SPAI guardada.'

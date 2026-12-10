@@ -32,7 +32,7 @@
 </section>}
 } @else if (tab() === 'Carreras') {
 <section class="panel"><h2>Catálogo institucional</h2>
-<label>Ciclo de la oferta<select [(ngModel)]="cycle" (change)="load()"><option value="p01">27-1</option><option value="p02">27-2</option></select></label>
+<label>Ciclo de la oferta<select [(ngModel)]="cycle" (change)="load()">@for (c of catalog.enabled(); track c.id) {<option [value]="c.id">{{c.name}}</option>}</select></label>
 @for (c of data().careers; track c.code) {<p><strong>{{c.code}} · {{c.name}}</strong> · {{c.state}}</p>}
 <label>Clave SPAI<input [(ngModel)]="code"></label><label>Nombre oficial<input [(ngModel)]="name"></label>
 <button [disabled]="busy()" (click)="save({action:'career',code,name})">Registrar carrera</button></section>

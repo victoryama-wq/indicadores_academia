@@ -17,6 +17,6 @@ export const excludedCourse = (row) =>
 // Unknown and conflicting cycles must not look like a group with no declared cycle.
 export function declaredCycles(label) {
   return Array.from(fold(label).matchAll(/\b(?:20)?(\d{2})\s*-\s*(\d+)\b/g), ([, year, term]) =>
-    year === '27' && /^0?[12]$/.test(term) ? 'p0' + Number(term) : 'unsupported',
+    year === '27' && /^0?[12]$/.test(term) ? 'p0' + Number(term) : year + '-' + Number(term),
   );
 }

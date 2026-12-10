@@ -1,3 +1,4 @@
+import { NavigationContext } from '../../../core/navigation-context';
 import { bookGradeLabel, DeliveryGrade, pendingBookHint } from '../../../core/institutional/assignment-book';
 import { TYPE_LABELS, reportType } from '../../../core/reporting/report-models';
 import {
@@ -105,10 +106,9 @@ export class MoodleUnitReport {
   private readonly params = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
   });
-  readonly cycle = computed(
-    () => this.params().get('periodo') ?? (this.params().has('fuente') ? 'p01' : 'p02'),
-  );
-  readonly operating = computed(() => this.cycle() === 'p02');
+  readonly nav = inject(NavigationContext);
+  readonly cycle = this.nav.cycle;
+  readonly operating = computed(() => this.cycle() !== 'p01');
   readonly selectedCourse = computed(() =>
     this.params().get('asignatura') === 'todas' ? '' : this.params().get('asignatura') || '',
   );
@@ -117,7 +117,7 @@ export class MoodleUnitReport {
     params: () =>
       this.operating()
         ? new URLSearchParams({
-            curso: this.selectedCourse(),
+            periodo:this.cycle(), curso: this.selectedCourse(),
             actividad: this.selectedTask(),
           }).toString()
         : undefined,
@@ -135,14 +135,14 @@ export class MoodleUnitReport {
       notice?: string;
       partial?: boolean;
     }> => {
-      const res = await fetch('/api/sistemas/reportes/p02?' + params, {
+      const res = await fetch('/api/sistemas/reportes/'+encodeURIComponent(new URLSearchParams(params).get('periodo')!)+'?' + params, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
         signal: abortSignal,
       });
       if (!res.ok) throw Error();
       const result = await res.json();
-      if (result.cycle !== 'p02') throw Error();
+      if (result.cycle !== new URLSearchParams(params).get('periodo')) throw Error();
       return result;
     },
   });
@@ -236,6 +236,7 @@ export class MoodleUnitReport {
           : null
         : (this.store.latest()?.offering ?? null),
       this.operating() ? (this.batch()?.courses ?? []) : undefined,
+      this.nav.cycles.options(),
     ),
   );
   readonly rows = computed(() =>

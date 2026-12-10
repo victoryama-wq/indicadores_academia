@@ -34,6 +34,7 @@ export function unitScope(
   cut: string,
   offering: OfferingContext | null,
   operationalCourses?: OperationalCourse[],
+  cycleOptions = cycles,
 ) {
   const fields: ReportFilterField[] = [];
   let covered = true;
@@ -49,7 +50,7 @@ export function unitScope(
     });
     return selected;
   }
-  field('periodo', 'Ciclo', cycles, params.get('periodo') ?? (operationalCourses ? 'p02' : 'p01'));
+  field('periodo', 'Ciclo', cycleOptions, params.get('periodo') ?? (operationalCourses ? 'p02' : 'p01'));
   if (!operationalCourses && params.get('periodo') === 'p02') covered = false;
   field('corte', 'Información al…', [option(cut, cut)], cut);
   const program = offering?.program;
