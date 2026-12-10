@@ -1,3 +1,4 @@
+import { SESSION_SCOPE } from './app/core/private-navigation';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
@@ -27,8 +28,8 @@ async function start() {
       location.replace('/ingreso.html?continuar=' + encodeURIComponent(location.pathname + location.search));
       return;
     }
-    const { role } = await response.json();
-    return bootstrapApplication(App, { providers: [...appConfig.providers, { provide: PRIVATE_PROFILE, useValue: role }] });
+    const { role, scope } = await response.json();
+    return bootstrapApplication(App, { providers: [...appConfig.providers, {provide:SESSION_SCOPE,useValue:scope}, { provide: PRIVATE_PROFILE, useValue: role }] });
   }
   return bootstrapApplication(App, appConfig);
 }

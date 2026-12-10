@@ -1,10 +1,14 @@
+import { createHash } from 'node:crypto';
 // Each grant is one intersection. Combining lists across grants widens authority.
 const roles = new Set(['coordinacion', 'direccion']);
 const fields = ['program', 'modality', 'group'];
+export function institutional(claims) {
+  return Boolean(claims.uid && claims.firebase?.sign_in_provider === 'google.com' &&
+      claims.email_verified === true && typeof claims.email === 'string' &&
+      /^[^@\s]+@tecplayacar\.edu\.mx$/i.test(claims.email));
+}
 export function resolveAccess(claims, systemsUid, assignments) {
-  if (!claims.uid || claims.firebase?.sign_in_provider !== 'google.com' ||
-      claims.email_verified !== true || typeof claims.email !== 'string' ||
-      !/^[^@\s]+@tecplayacar\.edu\.mx$/i.test(claims.email)) return null;
+  if (!institutional(claims)) return null;
   if (claims.uid === systemsUid) return { role: 'sistemas' };
   const entry = assignments?.[claims.uid];
   if (!entry || !roles.has(entry.role) || entry.active !== true ||
@@ -20,7 +24,7 @@ function matches(granted, value) {
 
 export function permitsCourse(access, cycle, course) {
   if (access.role === 'sistemas') return true;
-  const grants = access.grants.filter(g => g.cycle === cycle &&
+  const grants = access.grants.filter(g => matches(g.cycle, cycle) &&
     matches(g.program, course.program) && matches(g.modality, course.modality));
   // A Moodle activity covers the entire offering, including its shared groups.
   return grants.some(g => g.group === '*') || (course.groups?.length > 0 &&
@@ -31,7 +35,12 @@ export function scopeCycle(access, state) {
   if (access.role === 'sistemas') return state;
   const courses = state.courses.filter(course => permitsCourse(access, state.cycle, course));
   const unresolved = Object.fromEntries(Object.entries(state.unresolved ?? {}).filter(([program]) =>
-    access.grants.some(g => g.cycle === state.cycle && matches(g.program, program) &&
+    access.grants.some(g => matches(g.cycle, state.cycle) && matches(g.program, program) &&
       g.modality === '*' && g.group === '*')));
   return { ...state, courses, unresolved };
+}
+
+export function sessionScope(uid, access, cycles = []) {
+  const grants = (access.grants ?? []).map(g => [g.cycle,g.program,g.modality,g.group]);
+  return createHash('sha256').update(JSON.stringify([uid,access.role,grants,cycles])).digest('hex');
 }

@@ -1,3 +1,4 @@
+import { accessDirectory } from './directory.mjs';
 import { createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
@@ -16,12 +17,12 @@ initializeApp();
 const token = defineSecret('MOODLE_PILOTO_TOKEN');
 const origin = defineString('VISTA_ORIGEN');
 const uid = defineString('VISTA_SISTEMAS_UID');
-const assignments = defineString('VISTA_AMBITOS', { default: '{}' });
 const batchStore = firestoreBatchStore(getFirestore());
 export const vistaAcademia = onRequest(
   { maxInstances: 2, timeoutSeconds: 120, secrets: [token] },
   previewGateway({
     auth: getAuth(),
+    registry: accessDirectory(getFirestore()),
     batchStore,
     cutStore: academicCuts(getFirestore(), batchStore),
     identifyStudent: (batch, registration) => createHmac('sha256', token.value())
@@ -32,7 +33,6 @@ export const vistaAcademia = onRequest(
     readPilot: () => readPilot(moodleReader(token.value())),
     readUnitActivity: kind => moodleReader(token.value()).unitActivity(kind),
     origin: () => origin.value(),
-    assignments: () => JSON.parse(assignments.value()),
     systemsUid: () => uid.value(),
     directory: fileURLToPath(new URL('./app/browser/', import.meta.url)),
   }),

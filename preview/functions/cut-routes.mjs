@@ -5,7 +5,7 @@ const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/;
 export function registerCuts(app, { cutStore, catalogReader, identifyStudent }) {
   app.get(cutPath, async (req, res) => {
     const access = res.locals.access;
-    if (access.role !== 'sistemas' && !access.grants.some(g => g.cycle === 'p02')) return res.sendStatus(403);
+    if (access.role !== 'sistemas' && !access.grants.some(g => ['p02','*'].includes(g.cycle))) return res.sendStatus(403);
     const { id, day, course } = req.query;
     if ((course !== undefined && (!id || typeof course !== 'string' || !/^[1-9]\d*$/.test(course))) ||
         (id !== undefined && (typeof id !== 'string' || !uuid.test(id))) ||

@@ -8,7 +8,7 @@ function destinationAfterLogin() {
     const target = new URL(path, location.origin);
     if (
       target.origin === location.origin &&
-      /^\/(?:inicio|piloto-moodle|sistemas\/cruce|reportes|grupos(?:\/[\w-]+)?|docentes(?:\/[\w-]+)?|(?:asignaturas|actividades|seguimiento)\/[\w-]+)\/?$/.test(target.pathname)
+      /^\/(?:inicio|piloto-moodle|sistemas\/(?:cruce|usuarios|ciclos)|reportes|grupos(?:\/[\w-]+)?|docentes(?:\/[\w-]+)?|(?:asignaturas|actividades|seguimiento)\/[\w-]+)\/?$/.test(target.pathname)
     ) {
       target.hash = location.hash;
       return target.href;
@@ -47,7 +47,7 @@ try {
       }
       status.textContent =
         response.status === 403
-          ? 'Esta cuenta no tiene acceso a la vista previa.'
+          ? 'Esta cuenta no tiene acceso a Indicadores de Academia. Ingresa con otra cuenta institucional.'
           : 'Vuelve a iniciar sesión.';
     } catch {
       status.textContent = 'No se completó el ingreso con Google. Puedes volver a intentarlo.';

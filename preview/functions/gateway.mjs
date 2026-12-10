@@ -1,15 +1,27 @@
 import { registerCuts, cutPath } from './cut-routes.mjs';
-import { resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
+import { sessionScope, institutional, resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
 import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
 import { BatchError, runBatch, saveBatchInput } from './moodle/cycle-batch.mjs';
 import { operatingReport } from './moodle/operating-report.mjs';
 import { join } from 'node:path';
 
+// Titles, messages and action labels are server-owned. Hrefs contain only local paths and encoded query values.
+function portalState(title, message, actions) {
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/portal.css"><title>'+title+
+    ' · Indicadores de Academia</title></head><body><header><span class="mark" aria-hidden="true">T↗</span> TEC PLAYA</header><main><section><h1>'+title+'</h1><p>'+message+'</p>'+
+    actions.map(([label,href])=>'<p><a class="portal-action" href="'+href+'">'+label+'</a></p>').join('')+'</section></main></body></html>';
+}
+function deny(req,res) {
+  if (!req.path.startsWith('/api/') && req.accepts('html'))
+    return res.status(403).type('html').send(portalState('Acceso restringido','Tu cuenta no tiene permiso para esta consulta.',
+      [['Volver al ingreso','/ingreso.html?continuar='+encodeURIComponent(req.originalUrl)]]));
+  return res.sendStatus(403);
+}
 const duration = 60 * 60 * 1000;
 
 const batchPath = /^\/api\/sistemas\/cruces\/(p01|p02)$/;
-export function previewGateway({ auth, origin, systemsUid, assignments = () => ({}), directory, readPilot, readUnitActivity, readReport, batchStore, cutStore, catalogReader, identifyStudent }) {
+export function previewGateway({ auth, origin, systemsUid, registry, assignments = () => ({}), directory, readPilot, readUnitActivity, readReport, batchStore, cutStore, catalogReader, identifyStudent }) {
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -19,8 +31,11 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
     next();
   });
 
-  function accessFor(claims) {
-    return resolveAccess(claims, systemsUid(), assignments());
+  async function accessFor(claims, bind = false) {
+    if (!institutional(claims)) return null;
+    if (claims.uid === systemsUid()) return {role:"sistemas"};
+    const legacy = () => resolveAccess(claims, systemsUid(), assignments());
+    return registry ? registry.resolve(claims, bind) : legacy();
   }
   app.post(['/sesion', '/salir'], (req, res, next) => {
     if (!origin() || req.get('Origin') !== origin()) return res.sendStatus(403);
@@ -35,9 +50,9 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
     if (typeof token !== 'string') return res.sendStatus(400);
     try {
       const claims = await auth.verifyIdToken(token, true);
-      if (!accessFor(claims)) return res.sendStatus(403);
       const age = Date.now() / 1000 - claims.auth_time;
       if (!Number.isFinite(age) || age < -60 || age > 300) return res.sendStatus(401);
+      if (!await accessFor(claims, true)) return res.sendStatus(403);
       const cookie = await auth.createSessionCookie(token, { expiresIn: duration });
       res.cookie('__session', cookie, {
         maxAge: duration,
@@ -52,15 +67,16 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
     }
   });
   app.use(async (req, res, next) => {
-    const writeBatch = req.method === 'POST' && (batchPath.test(req.path) || req.path === cutPath);
+    const writeBatch = req.method === 'POST' && (batchPath.test(req.path) || req.path === cutPath || req.path === "/api/sistemas/directorio");
     if (!['GET', 'HEAD'].includes(req.method) && !writeBatch) return res.sendStatus(405);
     if (writeBatch && (!origin() || req.get('Origin') !== origin())) return res.sendStatus(403);
     const cookie = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith('__session='));
     if (cookie) {
       try {
         const claims = await auth.verifySessionCookie(cookie.slice('__session='.length), true);
-        res.locals.access = accessFor(claims);
-        if (!res.locals.access) return res.sendStatus(403);
+        res.locals.actor = claims.uid;
+        res.locals.access = await accessFor(claims);
+        if (!res.locals.access) return deny(req, res);
         return next();
       } catch {
         /* Solicitar una sesión nueva. */
@@ -74,9 +90,24 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
     return res.sendStatus(401);
   });
   registerCuts(app, { cutStore, catalogReader, identifyStudent });
-  app.get('/api/perfil', (_req, res) => res.json({ role: res.locals.access.role }));
-  app.use(['/api/sistemas/cruces', '/sistemas', '/piloto-moodle'], (_req, res, next) =>
-    res.locals.access.role === 'sistemas' ? next() : res.sendStatus(403));
+  app.get('/api/perfil', (_req, res) => res.json({ role: res.locals.access.role, scope:sessionScope(res.locals.actor,res.locals.access) }));
+  app.use(['/api/sistemas/directorio', '/api/sistemas/cruces', '/sistemas', '/piloto-moodle'], (_req, res, next) =>
+    res.locals.access.role === 'sistemas' ? next() : deny(_req, res));
+  app.get('/api/sistemas/directorio', async (req,res) => {
+    try {
+      const data = await registry.list();
+      const cycle = req.query.periodo ?? 'p02';
+      if (!['p01','p02'].includes(cycle)) return res.sendStatus(400);
+      const {programs,...coverage} = await batchStore.programs(cycle);
+      res.json({...data, coverage, careers:data.careers.map(c => ({...c, state:
+        programs.includes(c.code) ? 'Vinculada con SPAI' :
+        coverage.complete ? 'Sin oferta en este ciclo' : 'Pendiente de vincular con SPAI'}))});
+    } catch { res.sendStatus(503); }
+  });
+  app.post('/api/sistemas/directorio', express.json({limit:'64kb'}), async (req,res) => {
+    try { await registry.change(req.body,res.locals.actor); res.sendStatus(204); }
+    catch (e) { res.status(e instanceof BatchError ? e.status : 503).json({error:e instanceof BatchError ? e.message : 'No se pudo guardar el cambio.'}); }
+  });
   app.get(batchPath, async (req,res) => {
     try {
       res.json(await batchStore.state(req.params[0]));
@@ -88,7 +119,8 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
     if (!req.is('application/json')) return res.sendStatus(415);
     if (req.rawBody?.length > 3 * 1024 * 1024) return res.sendStatus(413);
     try {
-      if (req.body?.action === 'save') await saveBatchInput(batchStore, req.params[0], req.body);
+      if (req.body?.action === 'confirmOffer') await batchStore.confirmOffer(req.params[0],req.body.version,req.body.revision,res.locals.actor);
+      else if (req.body?.action === 'save') await saveBatchInput(batchStore, req.params[0], req.body);
       else await runBatch(batchStore, catalogReader(), req.params[0], req.body);
       res.sendStatus(204);
     } catch (error) {
@@ -101,7 +133,7 @@ export function previewGateway({ auth, origin, systemsUid, assignments = () => (
       const {curso, actividad, lote} = req.query;
       if (lote !== undefined && (typeof lote !== 'string' || !/^[a-f0-9-]{36}$/.test(lote))) return res.sendStatus(400);
       const access = res.locals.access;
-      if (access.role !== 'sistemas' && !access.grants.some(g => g.cycle === 'p02')) return res.sendStatus(403);
+      if (access.role !== 'sistemas' && !access.grants.some(g => ['p02','*'].includes(g.cycle))) return res.sendStatus(403);
       const state = scopeCycle(access, await batchStore.reportCycle('p02'));
       if (curso && access.role !== 'sistemas' && !state.courses.some(c => String(c.id) === curso)) return res.sendStatus(403);
       const result = await operatingReport({ reportCycle: () => state }, catalogReader(), 'p02', curso, actividad,

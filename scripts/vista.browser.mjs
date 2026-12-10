@@ -73,9 +73,13 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
   });
   const loginPage = await readFile(new URL('../preview/public/ingreso.html', import.meta.url));
   const loginScript = await readFile(new URL('../preview/public/ingreso.js', import.meta.url));
+  const portalCss = await readFile(new URL("../preview/public/portal.css",import.meta.url));
+  const font = await readFile(new URL("../preview/public/inter-latin-600.woff2", import.meta.url));
   const server = createServer((req, res) => {
     if (new URL(req.url, 'http://localhost').pathname === '/ingreso.html')
       return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(loginPage);
+    if (req.url === "/portal.css") return res.writeHead(200,{"Content-Type":"text/css"}).end(portalCss);
+    if (req.url === "/inter-latin-600.woff2") return res.writeHead(200, {"Content-Type":"font/woff2"}).end(font);
     if (req.url === '/ingreso.js')
       return res
         .writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
@@ -161,8 +165,16 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
           await page.goto(origin + '/reportes');
           await expect(page).toHaveURL(origin + '/ingreso.html?continuar=%2Freportes');
           const ingresar = page.getByRole('button', { name: 'Ingresar con Google' });
-          await ingresar.click();
+          await expect(ingresar).toBeEnabled();
+          assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(v => v.id),[]);
+          await page.keyboard.press('Tab');
+          await expect(ingresar).toBeFocused();
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          await mkdir('test-results/portal', {recursive:true});
+          await page.screenshot({path:'test-results/portal/ingreso-'+width+'.png'});
+          await page.keyboard.press('Enter');
           await expect(page.getByRole('status')).toContainText('Esta cuenta no tiene acceso');
+          await page.screenshot({path:'test-results/portal/sin-acceso-'+width+'.png'});
           selectedUid = 'sistemas-demo';
           await ingresar.click();
           await expect(page).toHaveURL(origin + '/reportes');
