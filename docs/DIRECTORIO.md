@@ -11,6 +11,10 @@ Sistemas abre **Usuarios y carreras** para consultar el directorio, editar el á
 | Cuenta, perfil, carreras, modalidades, grupos y fechas | Ficha confirmada por Sistemas | Las ediciones y transferencias explícitas gobiernan el acceso. El ingreso comprueba el ámbito vigente. |
 | Oferta de un periodo | Versión de SPAI y sus imparticiones | La cobertura se consulta por ciclo. Una carrera activa en Saeko puede estar pendiente de vincular con SPAI. |
 
+El catálogo, la ficha y el historial conservan la abreviatura que Sistemas seleccionó. Para la oferta y la autorización, el servidor compara `COMPUB` de Saeko con `CONPUB` de SPAI como la misma carrera. Aplica también las restricciones de modalidad, grupo, ciclo y vigencia. Una asignación previa bajo la clave equivalente ya cuenta como ocupada al revisar un CSV.
+
+En cada lectura de **Usuarios registrados**, el servidor calcula el estado al día de Cancún, con inicio y fin inclusivos. Una ficha activa con alguna asignación vigente muestra «Activa · Asignación vigente». Si todas vencieron muestra «Sin acceso · Asignación vencida». Si aún no hay ninguna vigente y alguna empieza más adelante, muestra «Sin acceso · Asignación futura». Las fichas sin asignaciones y las dadas de baja conservan sus estados propios.
+
 ## Importar el catálogo
 
 1. En **Carreras → Importar catálogo de Saeko**, selecciona el CSV UTF-8 exportado por Saeko. Se admite BOM, separador de coma, comillas dobles y saltos de línea dentro de campos entrecomillados. Los encabezados en orden son **Abreviatura, Nombre del programa, Estado del programa, Nombre del plan, Estado de abreviatura, Coordinador responsable, Observaciones**.

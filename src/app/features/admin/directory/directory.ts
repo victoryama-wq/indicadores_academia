@@ -30,7 +30,7 @@ interface Person {
 }
 interface Registry {
   coverage?: { version: string | null; revision: number; complete: boolean };
-  users: Person[];
+  users: (Person & { accessStatus: string })[];
   careers: {
     code: string;
     name: string;

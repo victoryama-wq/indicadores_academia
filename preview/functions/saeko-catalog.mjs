@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { isGrantCurrent } from './access.mjs';
+import { canonical } from './moodle/offering-rules.mjs';
 import { BatchError } from './moodle/cycle-batch.mjs';
 
 const headers = [
@@ -87,20 +89,18 @@ export function catalogPreview(csv, careers, people, today) {
     const present = Boolean(next);
     const name = next?.name ?? old.name;
     const saeko = next?.saeko ?? { ...old.saeko, present: false };
+    const program = canonical(code);
+    const equivalent = (g) => canonical(g.program) === program;
     const owners = people
       .filter(
         (p) =>
           p.role === 'coordinacion' &&
           p.active &&
-          p.grants.some(
-            (g) => g.program === code && g.start <= today && (!g.end || g.end >= today),
-          ),
+          p.grants.some((g) => equivalent(g) && isGrantCurrent(g, today)),
       )
       .map((p) => p.email)
       .sort();
-    const occupied = people.some(
-      (p) => p.role === 'coordinacion' && p.grants.some((g) => g.program === code),
-    );
+    const occupied = people.some((p) => p.role === 'coordinacion' && p.grants.some(equivalent));
     const excluded = excludedProgram(code);
     const proposed =
       present && saeko.proposal && saeko.proposal.toLowerCase() !== 'sin asignar'

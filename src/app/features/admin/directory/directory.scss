@@ -90,6 +90,9 @@ td {
   border-bottom: 1px solid #d5dfec;
   overflow-wrap: anywhere;
 }
+td[data-label='Perfil'] {
+  white-space: nowrap;
+}
 th {
   font-size: 0.9rem;
   color: #334762;

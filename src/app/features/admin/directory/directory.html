@@ -51,7 +51,7 @@
                     {{ programs(u.grants).join(', ') || 'Sin asignaciones' }}
                   </td>
                   <td data-label="Estado">
-                    {{ !u.active ? 'Baja' : u.grants.length ? 'Activa' : 'Preparada sin carreras' }}
+                    {{ u.accessStatus }}
                   </td>
                   <td>
                     <button

@@ -1,6 +1,16 @@
 import { createHash } from 'node:crypto';
 import { BatchError } from './moodle/cycle-batch.mjs';
 import { catalogPreview, excludedProgram } from './saeko-catalog.mjs';
+import { isGrantCurrent } from './access.mjs';
+import { canonical } from './moodle/offering-rules.mjs';
+
+function accessStatus(person, today) {
+  if (!person.active) return 'Baja';
+  if (!person.grants.length) return 'Preparada sin carreras';
+  if (person.grants.some((g) => isGrantCurrent(g, today))) return 'Activa · Asignación vigente';
+  if (person.grants.some((g) => g.start > today)) return 'Sin acceso · Asignación futura';
+  return 'Sin acceso · Asignación vencida';
+}
 
 const key = (value) => createHash('sha256').update(value).digest('hex');
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Cancun', dateStyle: 'short' });
@@ -74,7 +84,7 @@ export function accessDirectory(db, now = () => new Date()) {
       }
       const today = day.format(now());
       const grants = u.grants
-        .filter((g) => g.start <= today && (!g.end || g.end >= today))
+        .filter((g) => isGrantCurrent(g, today))
         .map((g) => ({ ...g, cycle: '*' }));
       if (!grants.length) return null;
       if (!u.uid) {
@@ -95,6 +105,7 @@ export function accessDirectory(db, now = () => new Date()) {
       throw new BatchError(409, 'Cambió el catálogo o el directorio. Revisa de nuevo el archivo.');
     const links = body.links ?? [];
     if (!Array.isArray(links)) invalid('Revisa las vinculaciones.');
+    const linkedPrograms = new Set();
     const selected = new Map(),
       targets = new Map(),
       changes = [];
@@ -110,8 +121,9 @@ export function accessDirectory(db, now = () => new Date()) {
       const grants = targets.get(email) ?? [...(person?.grants ?? [])];
       for (const code of link.codes) {
         const row = preview.rows.find((r) => r.code === code);
-        if (!row?.eligible || row.proposed !== link.proposal || selected.has(code))
+        if (!row?.eligible || row.proposed !== link.proposal || linkedPrograms.has(canonical(code)))
           invalid('La carrera no está disponible para esta propuesta.');
+        linkedPrograms.add(canonical(code));
         selected.set(code, { email, proposal: row.proposed });
         grants.push(validateGrant({ ...link.scope, program: code }));
       }
@@ -250,8 +262,13 @@ export function accessDirectory(db, now = () => new Date()) {
         values(careers),
         values(log.orderBy('at', 'desc').limit(100)),
       ]);
+      const today = day.format(now());
       return {
-        users: people.map(({ uid, ...u }) => ({ ...u, linked: Boolean(uid) })),
+        users: people.map(({ uid, ...u }) => ({
+          ...u,
+          linked: Boolean(uid),
+          accessStatus: accessStatus(u, today),
+        })),
         careers: programs,
         history,
       };

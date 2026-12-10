@@ -5,7 +5,7 @@ import test from 'node:test';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { accessDirectory } from './directory.mjs';
-import { permitsCourse } from './access.mjs';
+import { permitsCourse, scopeCycle } from './access.mjs';
 import { catalogPreview } from './saeko-catalog.mjs';
 
 const csv = await readFile(
@@ -55,6 +55,28 @@ test('CSV: BOM, comillas, saltos, incidencias de fila y abreviaturas independien
   assert.throws(() => parse(header + '\n"sin cierre'), /Fila 2/);
 });
 
+test('una ficha heredada CONPUB conserva la propuesta COMPUB y sus incidencias de oferta', () => {
+  const grant = { ...scope, program: 'CONPUB', cycle: '*', modality: '*' };
+  const person = {
+    email: a.email,
+    role: 'coordinacion',
+    active: true,
+    revision: 1,
+    grants: [grant],
+  };
+  const row = catalogPreview(csv, [], [person], '2027-01-04').rows.find((r) => r.code === 'COMPUB');
+  assert.deepEqual(row.owners, [a.email]);
+  assert.equal(row.eligible, false);
+  const state = {
+    cycle: 'p02',
+    courses: [{ program: 'COMPUB' }, { program: 'LAF' }],
+    unresolved: { COMPUB: 2, LAF: 1 },
+  };
+  const visible = scopeCycle(person, state);
+  assert.deepEqual(visible.courses, [{ program: 'COMPUB' }]);
+  assert.deepEqual(visible.unresolved, { COMPUB: 2 });
+});
+
 test('importación atómica, directorio heredado, recarga y transferencia con vigencia entre ciclos', async (t) => {
   assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^127\.0\.0\.1:\d+$/);
   const id = 'demo-saeko-' + randomUUID().slice(0, 8),
@@ -79,6 +101,18 @@ test('importación atómica, directorio heredado, recarga y transferencia con vi
   const bad =
     csv + csv.split('\n')[1].replace('Programa ficticio LAF', 'Nombre contradictorio') + '\n';
   await assert.rejects(confirm(await review(bad), [], bad), { status: 400 });
+  const aliases = csv.replaceAll('FIC09', 'CONPUB');
+  await assert.rejects(
+    confirm(
+      await review(aliases),
+      [
+        { proposal: 'Coordinadora A', email: a.email, scope, codes: ['COMPUB'] },
+        { proposal: 'Coordinador B', email: b.email, scope, codes: ['CONPUB'] },
+      ],
+      aliases,
+    ),
+    { status: 400 },
+  );
   const initial = await review();
   assert.deepEqual(
     (await directory.list()).careers.map((c) => c.code),
