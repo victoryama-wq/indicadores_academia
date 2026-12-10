@@ -32,9 +32,15 @@
       </button>
     }
     @if (c.state === 'closed' || c.state === 'closing') {
-      <button [disabled]="busy()" (click)="change('reopen', c.id, c.revision)">
+      <button
+        [disabled]="busy() || c.deadline <= sampledAt()"
+        (click)="change('reopen', c.id, c.revision)"
+      >
         Reabrir ciclo
       </button>
+      @if (c.deadline <= sampledAt()) {
+        <p>El plazo de reapertura ha vencido.</p>
+      }
     }
     @if (proposal(); as p) {
       @if (p.id === c.id) {

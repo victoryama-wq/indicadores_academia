@@ -16,6 +16,10 @@ function effective(record, time) {
     ? { ...record, state: 'closed' }
     : record;
 }
+function reopenForMs(record, time) {
+  if (!['closed', 'closing'].includes(record?.state)) return 0;
+  return Math.max(0, Date.parse(record.due) - time);
+}
 const active = (record) => ['enabled', 'closing'].includes(record?.state);
 export function cycleCatalog(db, clock = () => Date.now()) {
   const records = db.collection('academiaCiclos');
@@ -32,8 +36,11 @@ export function cycleCatalog(db, clock = () => Date.now()) {
   }
   async function list() {
     const all = new Map(initialCycles.map((c) => [c.id, c]));
-    for (const doc of (await records.get()).docs) all.set(doc.id, effective(doc.data(), clock()));
-    return [...all.values()].sort((a, b) => b.name.localeCompare(a.name));
+    for (const doc of (await records.get()).docs) all.set(doc.id, doc.data());
+    const time = clock();
+    return [...all.values()]
+      .map((record) => ({ ...effective(record, time), reopenForMs: reopenForMs(record, time) }))
+      .sort((a, b) => b.name.localeCompare(a.name));
   }
   async function enabled() {
     return (await list()).filter(active);
@@ -49,9 +56,7 @@ export function cycleCatalog(db, clock = () => Date.now()) {
         record = { id, name: id, state: 'prepared' };
       else if (
         (action === 'enable' && old?.state === 'prepared') ||
-        (action === 'reopen' &&
-          ['closed', 'closing'].includes(old?.state) &&
-          clock() < Date.parse(old.due))
+        (action === 'reopen' && reopenForMs(old, clock()) > 0)
       )
         record = { id, name: old.name, state: 'enabled' };
       else if (action === 'close' && old?.state === 'enabled') {

@@ -157,4 +157,33 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
   await expect(person.getByRole('region', { name: 'Reporte de Moodle' })).toContainText(
     '1 imparticiones vinculadas',
   );
+  await section.getByRole('button', { name: 'Cerrar ciclo' }).click();
+  await section.getByRole('button', { name: 'Confirmar cierre de 27-3' }).click();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Cierre programado');
+  const due = Date.parse((await cycles.get('27-3')).due);
+  clock = due - 5000;
+  // Deliberately unrelated browser wall time; only elapsed time should advance the server deadline.
+  await admin.clock.install({ time: new Date('2033-03-01T00:00:00Z') });
+  await admin.clock.pauseAt(new Date('2033-03-01T00:00:05Z'));
+  const listed = admin.waitForResponse(r => r.url().endsWith('/api/sistemas/ciclos') && r.request().method() === 'GET');
+  await admin.getByRole('button', { name: 'Actualizar estados' }).dispatchEvent('click');
+  await listed;
+  const reopen = section.getByRole('button', { name: 'Reabrir ciclo' });
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Cerrado · en resguardo');
+  clock = due - 1;
+  await admin.clock.runFor(4999);
+  await expect(reopen).toBeEnabled();
+  clock = due;
+  await admin.clock.runFor(1);
+  await expect(reopen).toBeDisabled();
+  await expect(section).toContainText('El plazo de reapertura ha vencido.');
+  clock += 60000;
+  await admin.clock.fastForward(60000);
+  await expect(reopen).toBeDisabled();
+  assert.equal((await cycles.get('27-3')).state, 'closed');
+  await admin.clock.resume();
+  await admin.reload();
+  await expect(reopen).toBeDisabled();
+  await admin.screenshot({ path: 'test-results/ciclos/plazo-vencido.png', fullPage: true });
+
 });

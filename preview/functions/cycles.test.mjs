@@ -131,6 +131,9 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
     false,
   );
   assert.equal(calls, startCalls);
+  const remaining = async () => (await cycles.list()).find((c) => c.id === id).reopenForMs;
+  now = Date.parse(first.due) - 1;
+  assert.equal(await remaining(), 1);
   await cycles.change({ id, action: 'reopen', revision: first.revision });
   assert.equal((await ask(cut)).status, 200);
   now += 3600000;
@@ -138,7 +141,15 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
   now = Date.parse(last.due) - 1;
   assert.equal(await cycles.purge(id, last.generation), false);
   assert.equal((await orphan.get()).exists, true);
-  now++;
+  for (const offset of [0, 60000]) {
+    now = Date.parse(last.due) + offset;
+    assert.equal(await remaining(), 0);
+    await assert.rejects(cycles.change({ id, action: 'reopen', revision: last.revision }), {
+      status: 409,
+    });
+    assert.deepEqual(await cycles.get(id), last);
+    assert.equal((await orphan.get()).exists, true);
+  }
   assert.equal(await cycles.purge(id, first.generation), false);
   assert.equal((await orphan.get()).exists, true);
   assert.equal(await cycles.purge(id, last.generation, 1), false);
