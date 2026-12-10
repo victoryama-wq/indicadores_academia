@@ -10,6 +10,8 @@ En Firestore, `academiaCortes/p02` contiene el intento en curso y el puntero al 
 
 La API requiere sesión en cada solicitud. Antes de entregar el catálogo o las tareas guardadas aplica el perfil y ámbito vigentes sobre las imparticiones del corte. Coordinación y Dirección solo consultan. El navegador envía identificadores al solicitar una actualización. La función obtiene directamente del lector la evidencia que persiste.
 
+La candidata de ciclos amplía este mecanismo a los periodos operativos habilitados. El cierre bloquea el enlace histórico y la reapertura durante el resguardo permite recuperar las mismas páginas. [Ciclo de vida y depuración](CICLOS-RESGUARDO.md).
+
 ## Recuperación
 
 Una actualización se inicia sobre una revisión SPAI y reúne una respuesta por curso. Una lectura transitoria fallida impide publicar el candidato. Una actividad explícitamente restringida conserva su aviso y cuenta en la cobertura parcial. Al finalizar, una transacción comprueba el identificador del último intento, la revisión SPAI y la cobertura de cursos antes de mover el puntero. El proceso puede interrumpirse entre cursos sin modificar el corte anterior.

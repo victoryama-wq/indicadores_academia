@@ -1,3 +1,4 @@
+import { academicFetch } from './cycle-catalog';
 import { readCourseTasks } from '../../../../preview/functions/moodle/read-course.mjs';
 import { NavigationContext } from '../navigation-context';
 import { cycleRevision } from './cycle-revision';
@@ -28,16 +29,17 @@ export class CycleCutStore {
   private readonly selectedDay = computed(() => String(this.nav.params()['fechaReal'] ?? ''));
   readonly cut = resource({
     params: () => this.nav.operatingCycle() ? ({
-      revision: cycleRevision(),
+      cycle:this.nav.cycle(), revision: cycleRevision(),
       id: this.selectedId(),
       day: this.selectedDay(),
     }) : undefined,
     loader: async ({ params, abortSignal }) => {
+      const cycle = params.cycle;
       const selector = new URLSearchParams();
       if (params.id) selector.set('id', params.id);
       else if (params.day) selector.set('day', params.day);
       const get = async <T>(params: URLSearchParams): Promise<T> => {
-        const response = await fetch('/api/cortes/p02?' + params, {
+        const response = await academicFetch(cycle,'/api/cortes/'+encodeURIComponent(cycle)+'?' + params, {
           headers: { Accept: 'application/json' }, cache: 'no-store', signal: abortSignal,
         });
         if (!response.ok) throw Error('No se pudo recuperar el corte');
@@ -54,7 +56,7 @@ export class CycleCutStore {
         return saved;
       }
       if (params.id || params.day) return { status: 'unavailable', courses: [], tasks: [], readAt: null };
-      return this.read(abortSignal);
+      return this.read(cycle,abortSignal);
     },
   });
   refresh() {
@@ -64,8 +66,9 @@ export class CycleCutStore {
     if (this.saving()) return null;
     this.saving.set(true);
     this.failure.set(false);
+    const cycle = this.nav.cycle();
     const post = async (params: Record<string, string>) => {
-      const response = await fetch('/api/cortes/p02?' + new URLSearchParams(params), {
+      const response = await academicFetch(cycle,'/api/cortes/'+encodeURIComponent(cycle)+'?' + new URLSearchParams(params), {
         method: 'POST', headers: { Accept: 'application/json' },
       });
       if (!response.ok) throw Error('No se pudo guardar el corte');
@@ -105,14 +108,14 @@ export class CycleCutStore {
       return at && (!last || Date.parse(at) > Date.parse(last)) ? at : last;
     }, null);
   }
-  private async read(signal: AbortSignal): Promise<CycleCut> {
+  private async read(cycle:string, signal: AbortSignal): Promise<CycleCut> {
     this.progress.set({ read: 0, total: 0 });
     const lote = crypto.randomUUID();
     const query = async (course?: number, task?: number): Promise<Result> => {
       const params = new URLSearchParams({ lote });
       if (course) params.set('curso', String(course));
       if (task) params.set('actividad', String(task));
-      const res = await fetch('/api/sistemas/reportes/p02?' + params, {
+      const res = await academicFetch(cycle,'/api/sistemas/reportes/'+encodeURIComponent(cycle)+'?' + params, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
         signal,

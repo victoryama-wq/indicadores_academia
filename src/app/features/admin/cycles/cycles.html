@@ -1,0 +1,66 @@
+<h1>Ciclos</h1>
+<section class="panel">
+  <h2>Nuevo ciclo</h2>
+  <label>Periodo institucional<input placeholder="27-3" [(ngModel)]="name" /></label>
+  <button [disabled]="busy()" (click)="change('create', name, 0)">Crear ciclo</button>
+  <button (click)="load()">Actualizar estados</button>
+</section>
+<p role="status">{{ message() }}</p>
+@for (c of rows(); track c.id) {
+  <section class="panel">
+    <h2>{{ c.name }} · {{ labels[c.state] }}</h2>
+    @if (c.closedAt) {
+      <p>Cierre efectivo {{ format(c.closedAt) }} · Cancún</p>
+    }
+    @if (c.due) {
+      <p>Depuración prevista {{ format(c.due) }} · Cancún</p>
+    }
+    @if (c.purgedAt) {
+      <p>Eliminación verificada {{ format(c.purgedAt) }} · Cancún</p>
+      @for (entry of c.counts | keyvalue; track entry.key) {
+        <p>{{ entry.key }} · {{ entry.value }} documentos eliminados</p>
+      }
+    }
+    @if (c.state === 'prepared') {
+      <button [disabled]="busy()" (click)="change('enable', c.id, c.revision)">
+        Habilitar ciclo
+      </button>
+    }
+    @if (c.state === 'enabled' || c.state === 'closed') {
+      <button [disabled]="busy()" (click)="preview(c.id)">
+        {{ c.state === 'enabled' ? 'Cerrar ciclo' : 'Vista previa de depuración' }}
+      </button>
+    }
+    @if (c.state === 'closed' || c.state === 'closing') {
+      <button
+        [disabled]="busy() || c.deadline <= sampledAt()"
+        (click)="change('reopen', c.id, c.revision)"
+      >
+        Reabrir ciclo
+      </button>
+      @if (c.deadline <= sampledAt()) {
+        <p>El plazo de reapertura ha vencido.</p>
+      }
+    }
+    @if (proposal(); as p) {
+      @if (p.id === c.id) {
+        <h3>Copias académicas del ciclo {{ c.name }}</h3>
+        @for (entry of p.counts | keyvalue; track entry.key) {
+          <p>{{ entry.key }} · {{ entry.value }} documentos</p>
+        } @empty {
+          <p>Sin documentos académicos guardados.</p>
+        }
+        @if (c.state === 'enabled') {
+          <p>
+            Cierre efectivo {{ format(p.closedAt) }}. Eliminación prevista {{ format(p.due) }}.
+            Ambas horas corresponden a Cancún.
+          </p>
+          <button [disabled]="busy()" (click)="change('close', c.id, p.revision, p.closedAt)">
+            Confirmar cierre de {{ c.name }}
+          </button>
+        }
+        <button (click)="proposal.set(null)">Cancelar</button>
+      }
+    }
+  </section>
+}

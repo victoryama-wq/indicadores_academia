@@ -257,10 +257,7 @@ export class CycleAcademics {
     };
     const csFor = (key: string) => selectCourses(cs, { ...f, [key]: undefined });
     return [
-      field('periodo', this.report() ? 'Ciclo' : 'Periodo', [
-        ['p02', '27-2 · Operativo'],
-        ['p01', '27-1 · Ensayo'],
-      ]),
+      field('periodo', this.report() ? 'Ciclo' : 'Periodo', this.nav.cycles.options().map(c => [c.value,c.label]),this.nav.cycle()),
       field('corte', this.report() ? 'Información al…' : 'Corte', [
         [
           this.stamp() ?? 'actual',
@@ -403,7 +400,7 @@ export class CycleAcademics {
     return {
       ...this.filters(),
       fuente: 'moodle',
-      periodo: 'p02',
+      periodo: this.nav.cycle(),
       corteId: this.cut()?.id ?? this.filters()['corteId'],
       lectura: this.filters()['lectura'] || this.stamp(),
       detalleId: null,
@@ -415,9 +412,9 @@ export class CycleAcademics {
     return this.router.navigate([path], { queryParams: this.context(extra), scroll: 'manual' });
   }
   filter({ key, value }: { key: ReportFilterField['key']; value: string }) {
-    if (key === 'periodo' && value === 'p01') {
-      void this.router.navigate(['/reportes'], {
-        queryParams: { fuente: 'moodle', periodo: 'p01', reporte: 'entregas' },
+    if (key === 'periodo') {
+      void this.router.navigate([value === 'p01' || this.isDetailPage() ? '/reportes' : this.path()], {
+        queryParams: { fuente: 'moodle', periodo: value, reporte: 'entregas' },
       });
       return;
     }
@@ -441,7 +438,7 @@ export class CycleAcademics {
     void this.router.navigate(['/' + list], {
       queryParams: {
         fuente: 'moodle',
-        periodo: 'p02',
+        periodo: this.nav.cycle(),
         reporte: this.query(),
         corteId: this.cut()?.id,
         lectura: this.stamp(),
@@ -449,7 +446,9 @@ export class CycleAcademics {
     });
   }
   async save() {
+    const cycle = this.nav.cycle();
     const id = await this.store.save();
+    if (!id || this.nav.cycle() !== cycle) return;
     await this.change({ corteId: id, lectura: null, fechaReal: null, corte: null });
     this.store.refresh();
   }
@@ -484,7 +483,7 @@ export class CycleAcademics {
       const saved = this.cut()?.id;
       this.nav.operatingCutId.set(saved ?? null);
       if (saved && !this.filters()['corteId'] && this.nav.operatingCycle()) {
-        void this.router.navigate([], { queryParams: { fuente: 'moodle', periodo: 'p02', corteId: saved },
+        void this.router.navigate([], { queryParams: { fuente: 'moodle', periodo: this.nav.cycle(), corteId: saved },
           queryParamsHandling: 'merge', replaceUrl: true, scroll: 'manual' });
       }
     });

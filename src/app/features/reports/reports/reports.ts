@@ -326,7 +326,7 @@ export class Reports {
   setView(view: Query) {
     if (this.real()) {
       void this.router.navigate([], {
-        queryParams: { reporte: view, fuente: 'moodle', periodo: this.nav.params()['periodo'] ?? (this.nav.params()['fuente'] ? 'p01' : 'p02') },
+        queryParams: { reporte: view, fuente: 'moodle', periodo: this.nav.cycle() },
         queryParamsHandling: 'merge',
         scroll: 'manual',
       });

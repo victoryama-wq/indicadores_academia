@@ -3,6 +3,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app';
 
+import { ENABLED_CYCLES } from './app/core/institutional/cycle-catalog';
 import { PRIVATE_PROFILE } from './app/core/models';
 declare const ACADEMIA_VISTA_COORDINACION: boolean;
 
@@ -28,8 +29,8 @@ async function start() {
       location.replace('/ingreso.html?continuar=' + encodeURIComponent(location.pathname + location.search));
       return;
     }
-    const { role, scope } = await response.json();
-    return bootstrapApplication(App, { providers: [...appConfig.providers, {provide:SESSION_SCOPE,useValue:scope}, { provide: PRIVATE_PROFILE, useValue: role }] });
+    const { role, cycles, scope } = await response.json();
+    return bootstrapApplication(App, { providers: [...appConfig.providers, {provide:ENABLED_CYCLES,useValue:cycles}, {provide:SESSION_SCOPE,useValue:scope}, { provide: PRIVATE_PROFILE, useValue: role }] });
   }
   return bootstrapApplication(App, appConfig);
 }

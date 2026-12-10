@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { CycleCatalog } from '../../../core/institutional/cycle-catalog';
+import { inject, ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 interface Grant {
@@ -56,9 +57,8 @@ export class Directory {
   readonly busy = signal(false);
   readonly message = signal('');
   person = emptyPerson();
-  code = '';
-  name = '';
-  cycle = 'p02';
+  readonly catalog = inject(CycleCatalog);
+  code = ''; name = ''; cycle = this.catalog.current();
   readonly target = signal('');
   readonly selected = signal<string[]>([]);
   deactivate = false;

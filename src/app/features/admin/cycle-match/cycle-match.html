@@ -11,10 +11,9 @@
     id="ciclo-spai"
     #cycleSelect
     [value]="cycle()"
-    (change)="file.value = ''; open(cycleSelect.value === 'p02' ? 'p02' : 'p01')"
+    (change)="file.value = ''; open(cycleSelect.value)"
   >
-    <option value="p01">27-1</option>
-    <option value="p02">27-2</option>
+    @for (c of catalog.enabled(); track c.id) {<option [value]="c.id">{{c.name}}</option>}
   </select>
   <label for="version-spai">Versión guardada de SPAI</label
   ><select
@@ -78,7 +77,7 @@
     <section class="panel">
       <h2>Último cruce válido</h2>
       <p>
-        Ciclo {{ cycle() === 'p01' ? '27-1' : '27-2' }} · Versión {{ result.serial }} de SPAI ·
+        Ciclo {{ catalog.name(cycle()) }} · Versión {{ result.serial }} de SPAI ·
         {{ stamp(result.at) }} de Cancún
       </p>
       <dl>

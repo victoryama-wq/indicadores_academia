@@ -139,8 +139,7 @@
     <h2>Catálogo institucional</h2>
     <label
       >Ciclo de la oferta<select [(ngModel)]="cycle" (change)="load()">
-        <option value="p01">27-1</option>
-        <option value="p02">27-2</option>
+        @for (c of catalog.enabled(); track c.id) {<option [value]="c.id">{{c.name}}</option>}
       </select></label
     >
     @for (c of data().careers; track c.code) {

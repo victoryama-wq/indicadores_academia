@@ -1,3 +1,4 @@
+import { CycleCatalog } from './institutional/cycle-catalog';
 import { reportType } from './reporting/report-models';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { NavigationEnd, NavigationExtras, Params, Router } from '@angular/router';
@@ -30,7 +31,8 @@ export class NavigationContext {
   );
   readonly path = toSignal(this.router.events.pipe(filter(e=>e instanceof NavigationEnd),map(e=>e.urlAfterRedirects.split(/[?#]/)[0])),{initialValue:this.router.url.split(/[?#]/)[0]});
   readonly context = computed<QueryContext>(() => {
-    const p = this.params();
+    const p = {...this.params()};
+    if (this.vistaCoordinacion && !p['periodo'] && !this.cycles.enabled().some(c => c.id === 'p01')) p['periodo'] = this.cycles.current();
     return Object.fromEntries(
       Object.entries(
         /^\/(docentes|reportes|admin\/insumos)/.test(this.router.url)
@@ -103,13 +105,14 @@ export class NavigationContext {
       (!params['fuente'] && !Object.keys(params).length));
   });
 
-  readonly operatingCycle = computed(() => this.institutionalReports() &&
-    (this.params()['periodo'] ?? (this.params()['fuente'] ? 'p01' : 'p02')) === 'p02');
+  readonly cycles = inject(CycleCatalog);
+  readonly cycle = computed<string>(() => this.params()['periodo'] ?? (this.params()['fuente'] === 'moodle' ? 'p01' : this.cycles.current()));
+  readonly operatingCycle = computed(() => this.institutionalReports() && !!this.cycle() && this.cycle() !== 'p01');
 
   query(extra: Params = {}): Params {
     if (this.institutionalReports()) {
       const {detalleId, estadoDetalle, origen, ...filters}=this.params();
-      return {...filters, fuente:'moodle', periodo:this.operatingCycle()?'p02':'p01', ...(this.operatingCycle()?{corteId:filters['corteId'] ?? this.operatingCutId(), lectura:filters['lectura'] ?? this.operatingReadAt()}:{}), ...extra};
+      return {...filters, fuente:'moodle', periodo:this.cycle(), ...(this.operatingCycle()?{corteId:filters['corteId'] ?? this.operatingCutId(), lectura:filters['lectura'] ?? this.operatingReadAt()}:{}), ...extra};
     }
     return {
       ...this.context(),

@@ -1,5 +1,13 @@
 # Estado actual de Indicadores de Academia
 
+## Ciclos y resguardo · 10 de diciembre de 2026
+
+La rama `codex/ciclos-resguardo` continúa sobre el [PR de portal y accesos](https://github.com/victoryama-wq/indicadores_academia/pull/38). En Firestore emulado, 27-3 admite alta, habilitación, cruce, corte y consulta con una identidad preparada previamente. El recorrido de cierre devuelve 410 en las cuatro rutas y las API, reabre el mismo corte y prueba dos generaciones de cierre. El reloj controlado comprueba el límite de 30 días y el reinicio del trabajador tras un lote. El ensayo conserva otro ciclo y el directorio. En Edge, Sistemas habilitó 27-3 desde el menú y la misma lectora seleccionó su carrera en las cuatro rutas, abrió la página de ciclo cerrado a 320 px y recuperó el enlace tras la reapertura. [Captura del resguardo](evidencia-portal/ciclo-cerrado-320.png). [Procedimiento e inventario](CICLOS-RESGUARDO.md).
+
+El recorrido de Edge en Firestore emulado mantiene abierta la ficha durante el vencimiento con un reloj de navegador distinto del servidor. Comprueba el botón un milisegundo antes, en el límite y un minuto después, con el trabajador aún pendiente. El ensayo de servidor comprueba la aceptación antes del límite y el rechazo desde el vencimiento. La evidencia queda en `test-results/ciclos/plazo-vencido.png` del artefacto `playwright-edge`.
+
+Sistemas revisará primero el [PR #38](https://github.com/victoryama-wq/indicadores_academia/pull/38) y después el [PR #39](https://github.com/victoryama-wq/indicadores_academia/pull/39). La publicación y la activación del trabajo programado requieren su indicación posterior. La referencia de producción es `vistaacademia-00014-juc`.
+
 ## Portal y directorio · 10 de diciembre de 2026
 
 Candidata de desarrollo en `codex/portal-accesos`, desde main `4db7971`. Sistemas revisa la preparación de cuentas, las transferencias y el portal en los artefactos de Edge. El siguiente cambio incorpora los ciclos y la depuración. Producción sigue en `vistaacademia-00014-juc`. [PR #38 y CI](https://github.com/victoryama-wq/indicadores_academia/pull/38) · [Procedimiento del directorio](DIRECTORIO.md) · [Ingreso a 320 px](evidencia-portal/ingreso-320.png).

@@ -1,6 +1,6 @@
 <section class="real" aria-label="Reporte de Moodle">
   <span class="eyebrow"
-    >Moodle institucional · {{ operating() ? '27-2 · Operativo' : '27-1 · Ensayo' }}</span
+    >Moodle institucional · {{ operating() ? nav.cycles.name(cycle()) + ' · Operativo' : '27-1 · Ensayo' }}</span
   >
   <h2>
     {{
@@ -46,7 +46,7 @@
     <p role="status">
       @switch (state.status) {
         @case ('empty') {
-          Insumos pendientes de carga · SPAI del 27-2.
+          Insumos pendientes de carga · SPAI del {{nav.cycles.name(cycle())}}.
         }
         @case ('prepared') {
           Insumos cargados, cruce pendiente · SPAI versión {{ state.serial }}.
@@ -185,7 +185,7 @@
                   </h3>
                   <p>
                     Curso {{ data.courseId }} ·
-                    {{ operating() ? 'Ciclo 27-2' : 'Unidad 1 · Ciclo 27-1' }} · Corte del reporte:
+                    {{ operating() ? 'Ciclo ' + nav.cycles.name(cycle()) : 'Unidad 1 · Ciclo 27-1' }} · Corte del reporte:
                     <time [attr.datetime]="data.readAt">{{ time(data.readAt) }}</time> · Cancún
                   </p>
                   <p>

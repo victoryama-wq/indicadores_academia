@@ -26,7 +26,7 @@ async function readPages(tx, ref, name, count) {
   );
 }
 
-export function firestoreBatchStore(db) {
+export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
   const root = (cycle) => db.collection('academiaCrucesSpai').doc(cycle);
   let cachedOffering;
   const courseCatalogs = new Map();
@@ -46,6 +46,7 @@ export function firestoreBatchStore(db) {
     },
     confirmOffer(cycle,version,revision,actor) {
       return db.runTransaction(async tx => {
+        await ensureEnabled(cycle,tx);
         const head = root(cycle);
         const state = await tx.get(head);
         if (!version || state.get('revision') !== revision || state.get('version') !== version) throw stale();
@@ -129,6 +130,7 @@ export function firestoreBatchStore(db) {
     },
     begin(cycle, version, uploaded, expected, status = 'running') {
       return db.runTransaction(async (tx) => {
+        await ensureEnabled(cycle,tx);
         const head = root(cycle),
           ref = head.collection('versiones').doc(version);
         const [state, input] = await tx.getAll(head, ref);
@@ -154,6 +156,7 @@ export function firestoreBatchStore(db) {
     },
     finish(cycle, version, revision, result) {
       return db.runTransaction(async (tx) => {
+        await ensureEnabled(cycle,tx);
         const head = root(cycle);
         const state = await tx.get(head);
         if (state.get('revision') !== revision || state.get('version') !== version) throw stale();

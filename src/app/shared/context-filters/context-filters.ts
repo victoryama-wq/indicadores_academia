@@ -33,6 +33,17 @@ export interface ReportFilterField {
   templateUrl: './context-filters.html',
 })
 export class ContextFilters {
+  private periodOptions() {
+    const demo = this.reportMode()
+        ? [...CYCLES]
+        : [
+            { value: 'p01', label: '27-1 · Sep–Dic 2026' },
+            { value: 'p02', label: '27-2 · Sin datos demo' },
+          ];
+    if (!this.nav.vistaCoordinacion) return demo;
+    return this.nav.cycles.enabled().map(c => demo.find(d => d.value === c.id) ??
+      {value:c.id,label:c.name+' · Sin datos demo'});
+  }
   readonly sourceFields = input<ReportFilterField[] | null>(null);
   readonly sourceChange = output<{ key: ReportFilterField['key']; value: string }>();
   readonly sourceReset = output<void>();
@@ -57,12 +68,7 @@ export class ContextFilters {
     {
       key: 'periodo',
       label: this.reportMode() ? 'Ciclo' : 'Periodo',
-      options: this.reportMode()
-        ? [...CYCLES]
-        : [
-            { value: 'p01', label: '27-1 · Sep–Dic 2026' },
-            { value: 'p02', label: '27-2 · Sin datos demo' },
-          ],
+      options: this.periodOptions(),
     },
     {
       key: 'corte',
