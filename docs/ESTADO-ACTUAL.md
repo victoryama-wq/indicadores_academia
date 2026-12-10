@@ -11,6 +11,8 @@ Tras integrar el #38, Desarrollo cambió la base del #39 a `main` y sincronizó 
 
 **Punto de reanudación para Sistemas.** Producción tiene como última revisión confirmada `vistaacademia-00014-juc`. Para preparar el despliegue, Sistemas debe revisar las altas autorizadas del directorio, las reglas de acceso directo a Firestore y la vía de recuperación. La publicación en Firebase y la activación de `depurarCiclosAcademia` quedan pendientes de autorización de Sistemas. El valor predeterminado de `ACADEMIA_DEPURACION` es `desactivada`. [Directorio](DIRECTORIO.md) · [Ciclos y resguardo](CICLOS-RESGUARDO.md) · [Procedimiento de Firebase](VISTA-FIREBASE.md).
 
+El [PR #40 de cierre documental](https://github.com/victoryama-wq/indicadores_academia/pull/40) registra la integración de esta actualización. El SHA funcional de referencia para Sistemas es `92ec847`.
+
 ## Ciclos y resguardo · 10 de diciembre de 2026
 
 En Firestore emulado, 27-3 admite alta, habilitación, cruce, corte y consulta con una identidad preparada previamente. El recorrido de cierre devuelve 410 en las cuatro rutas y las API, reabre el mismo corte y prueba dos generaciones de cierre. El reloj controlado comprueba el límite de 30 días y el reinicio del trabajador tras un lote. El ensayo conserva otro ciclo y el directorio. En Edge, Sistemas habilitó 27-3 desde el menú y la misma lectora seleccionó su carrera en las cuatro rutas, abrió la página de ciclo cerrado a 320 px y recuperó el enlace tras la reapertura. [Captura del resguardo](evidencia-portal/ciclo-cerrado-320.png). [Procedimiento e inventario](CICLOS-RESGUARDO.md).
