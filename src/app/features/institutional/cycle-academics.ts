@@ -446,7 +446,9 @@ export class CycleAcademics {
     });
   }
   async save() {
+    const cycle = this.nav.cycle();
     const id = await this.store.save();
+    if (!id || this.nav.cycle() !== cycle) return;
     await this.change({ corteId: id, lectura: null, fechaReal: null, corte: null });
     this.store.refresh();
   }

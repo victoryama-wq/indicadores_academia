@@ -31,7 +31,8 @@ export class NavigationContext {
   );
   readonly path = toSignal(this.router.events.pipe(filter(e=>e instanceof NavigationEnd),map(e=>e.urlAfterRedirects.split(/[?#]/)[0])),{initialValue:this.router.url.split(/[?#]/)[0]});
   readonly context = computed<QueryContext>(() => {
-    const p = this.params();
+    const p = {...this.params()};
+    if (this.vistaCoordinacion && !p['periodo'] && !this.cycles.enabled().some(c => c.id === 'p01')) p['periodo'] = this.cycles.current();
     return Object.fromEntries(
       Object.entries(
         /^\/(docentes|reportes|admin\/insumos)/.test(this.router.url)

@@ -93,7 +93,7 @@ export function cycleCatalog(db, clock = () => Date.now()) {
         const kind = category(ref);
         counts[kind] = (counts[kind] ?? 0) + 1;
       }
-    const closedAt = new Date(clock() + 120000).toISOString();
+    const closedAt = new Date(Math.floor(clock() / 60000) * 60000 + 120000).toISOString();
     return {
       counts,
       closedAt,

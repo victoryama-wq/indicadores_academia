@@ -26,3 +26,15 @@ export class CycleCatalog {
     this.enabled.set((await response.json()).cycles);
   }
 }
+
+// A period can close while its tab is open. Re-enter through the gateway to show the recovery link.
+export async function academicFetch(cycle: string, url: string, options: RequestInit) {
+  const route = location.href;
+  const result = await fetch(url, options);
+  if (result.status === 410 && route === location.href && !options.signal?.aborted) {
+    const target = new URL(route);
+    target.searchParams.set('periodo', cycle);
+    location.replace(target.href);
+  }
+  return result;
+}

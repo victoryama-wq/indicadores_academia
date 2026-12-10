@@ -1,3 +1,4 @@
+import { academicFetch } from '../../../core/institutional/cycle-catalog';
 import { NavigationContext } from '../../../core/navigation-context';
 import { bookGradeLabel, DeliveryGrade, pendingBookHint } from '../../../core/institutional/assignment-book';
 import { TYPE_LABELS, reportType } from '../../../core/reporting/report-models';
@@ -76,7 +77,7 @@ class UnitReading {
     this.busy.set(true);
     this.failure.set(false);
     try {
-      const response = await fetch('/api/sistemas/reporte-unidad-1', {
+      const response = await academicFetch('p01','/api/sistemas/reporte-unidad-1', {
         headers: { Accept: 'application/json' },
         credentials: 'same-origin',
         cache: 'no-store',
@@ -135,14 +136,15 @@ export class MoodleUnitReport {
       notice?: string;
       partial?: boolean;
     }> => {
-      const res = await fetch('/api/sistemas/reportes/'+encodeURIComponent(new URLSearchParams(params).get('periodo')!)+'?' + params, {
+      const requestedCycle = new URLSearchParams(params).get('periodo')!;
+      const res = await academicFetch(requestedCycle,'/api/sistemas/reportes/'+encodeURIComponent(requestedCycle)+'?' + params, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
         signal: abortSignal,
       });
       if (!res.ok) throw Error();
       const result = await res.json();
-      if (result.cycle !== new URLSearchParams(params).get('periodo')) throw Error();
+      if (result.cycle !== requestedCycle) throw Error();
       return result;
     },
   });

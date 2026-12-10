@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import express from 'express';
+import { chromium, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { initializeApp, deleteApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { cycleCatalog } from './cycles.mjs';
+import { accessDirectory } from './directory.mjs';
+import { previewGateway } from './gateway.mjs';
+import { firestoreBatchStore } from './moodle/batch-store.mjs';
+import { runBatch } from './moodle/cycle-batch.mjs';
+import { academicCuts } from './moodle/academic-cuts.mjs';
+
+test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace después del resguardo', async (t) => {
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^127\.0\.0\.1:\d+$/);
+  const projectId = 'demo-ciclos-ui-' + randomUUID().slice(0, 8);
+  const app = initializeApp({ projectId }, projectId);
+  t.after(() => deleteApp(app));
+  const db = getFirestore(app);
+  let clock = Date.parse('2027-01-04T16:00:00Z');
+  const cycles = cycleCatalog(db, () => clock),
+    registry = accessDirectory(db, () => new Date(clock));
+  const batchStore = firestoreBatchStore(db, cycles.ensure);
+  const reader = {
+    searchCourses: async () => [{ id: 801, fullname: '1. Materia demo 27-3' }],
+    catalog: async () => ({ courseId: 801, course: '1. Materia demo 27-3', activities: [] }),
+  };
+  const claims = (uid) => ({
+    uid,
+    email: uid + '@tecplayacar.edu.mx',
+    email_verified: true,
+    firebase: { sign_in_provider: 'google.com' },
+    auth_time: Math.floor(Date.now() / 1000),
+  });
+  await registry.change({ action: 'career', code: 'DEMO', name: 'Carrera demo' }, 'sis');
+  await registry.change(
+    {
+      action: 'user',
+      email: claims('lectora').email,
+      role: 'coordinacion',
+      active: true,
+      revision: 0,
+      grants: [{ program: 'DEMO', modality: '*', group: '*', start: '2026-12-01' }],
+    },
+    'sis',
+  );
+  const web = express();
+  web.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
+  web.use(
+    previewGateway({
+      cycles,
+      registry,
+      batchStore,
+      cutsFor: (id) => academicCuts(db, batchStore, id, cycles.ensure),
+      catalogReader: () => reader,
+      origin: () => origin,
+      systemsUid: () => 'sis',
+      directory: fileURLToPath(new URL('./app/browser', import.meta.url)),
+      auth: {
+        verifyIdToken: async (token) => claims(token),
+        createSessionCookie: async (token) => token,
+        verifySessionCookie: async (token) => claims(token),
+      },
+    }),
+  );
+  const server = web.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise((r) => server.close(r)));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({ channel: 'msedge' });
+  t.after(() => browser.close());
+  const signIn = async (uid) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    const response = await context.request.post(origin + '/sesion', {
+      headers: { Origin: origin },
+      data: { idToken: uid },
+    });
+    assert.equal(response.status(), 204);
+    return context.newPage();
+  };
+  const admin = await signIn('sis'),
+    person = await signIn('lectora');
+  await admin.goto(origin + '/sistemas/ciclos');
+  await admin.getByLabel('Periodo institucional').fill('27-3');
+  await admin.getByRole('button', { name: 'Crear ciclo' }).click();
+  let section = admin
+    .locator('section')
+    .filter({ has: admin.getByRole('heading', { name: /27-3 ·/ }) });
+  await section.getByRole('button', { name: 'Habilitar ciclo' }).click();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Habilitado');
+  await runBatch(batchStore, reader, '27-3', {
+    revision: 0,
+    sourceHash: '1'.repeat(64),
+    rows: [
+      {
+        fila: 1,
+        numero: '1',
+        materia: 'Materia demo',
+        carrera: 'DEMO',
+        grupo: '27-3 DEMO A',
+        comparte: '',
+        cicloOrigen: '27-3',
+      },
+    ],
+  });
+  await person.goto(origin + '/reportes?fuente=moodle&periodo=p02');
+  await person.getByRole('combobox', { name: 'Ciclo', exact: true }).click();
+  await person.getByRole('option', { name: '27-3 · Operativo' }).click();
+  await expect(person).toHaveURL(/periodo=27-3/);
+  const direct = person.url();
+  for (const path of ['/inicio', '/grupos', '/docentes', '/reportes']) {
+    await person.goto(origin + path + '?fuente=moodle&periodo=27-3');
+    await expect(person.getByRole('region', { name: 'Reporte de Moodle' })).toContainText(
+      '1 imparticiones vinculadas',
+    );
+    await expect(
+      person.getByRole('combobox', {
+        name: path === '/reportes' ? 'Ciclo' : 'Periodo',
+        exact: true,
+      }),
+    ).toContainText('27-3');
+  }
+  assert.equal((await person.request.get(origin + '/api/sistemas/ciclos')).status(), 403);
+  await section.getByRole('button', { name: 'Cerrar ciclo' }).click();
+  await expect(section).toContainText('Eliminación prevista');
+  await mkdir('test-results/ciclos', { recursive: true });
+  await admin.screenshot({ path: 'test-results/ciclos/vista-previa.png', fullPage: true });
+  await section.getByRole('button', { name: 'Confirmar cierre de 27-3' }).click();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Cierre programado');
+  clock = Date.parse((await cycles.get('27-3')).closedAt);
+  await person.setViewportSize({ width: 320, height: 720 });
+  assert.equal((await person.goto(direct)).status(), 410);
+  await expect(person.getByRole('heading', { name: 'Ciclo cerrado' })).toBeVisible();
+  await expect(person.getByRole('link', { name: 'Ir al ciclo vigente' })).toHaveAttribute(
+    'href',
+    /periodo=p02/,
+  );
+  assert.deepEqual(
+    (await new AxeBuilder({ page: person }).analyze()).violations.map((v) => v.id),
+    [],
+  );
+  await person.screenshot({ path: 'test-results/ciclos/ciclo-cerrado-320.png' });
+  await admin.getByRole('button', { name: 'Actualizar estados' }).click();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText(
+    '27-3 · Cerrado · en resguardo',
+  );
+  await section.getByRole('button', { name: 'Reabrir ciclo' }).click();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Habilitado');
+  await person.goto(direct);
+  await expect(person.getByRole('region', { name: 'Reporte de Moodle' })).toContainText(
+    '1 imparticiones vinculadas',
+  );
+});

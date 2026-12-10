@@ -109,7 +109,7 @@ jobs:
           npm run test:vista:ui
 
       - name: Recuperar cortes en Edge con Firestore emulado
-        run: bash scripts/firestore-ci.sh preview/functions/academic-cuts.browser.test.mjs
+        run: bash scripts/firestore-ci.sh preview/functions/academic-cuts.browser.test.mjs preview/functions/cycles.browser.test.mjs
 
       - name: Conservar reporte y resultados de Playwright
         if: ${{ !cancelled() }}

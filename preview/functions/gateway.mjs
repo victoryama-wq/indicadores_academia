@@ -105,7 +105,8 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
     } catch(e) {
       const status = e instanceof BatchError ? e.status : 503;
       if ((page || pilot && !path.startsWith('/api')) && (status === 410 || status === 404)) {
-        const current = (await enabled())[0];
+        let current;
+        try { current = (await enabled())[0]; } catch { return res.sendStatus(503); }
         const actions = [];
         if (current) actions.push(['Ir al ciclo vigente','/inicio?fuente=moodle&amp;periodo='+encodeURIComponent(current.id)]);
         if (res.locals.access.role === 'sistemas') actions.push(['Administrar ciclos','/sistemas/ciclos']);
@@ -116,7 +117,10 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
     }
   });
   registerCuts(app, { cutStore, cutsFor, catalogReader, identifyStudent });
-  app.get('/api/perfil', async (_req, res) => res.json({ role: res.locals.access.role, cycles:(await enabled()).map(({id,name}) => ({id,name})) }));
+  app.get('/api/perfil', async (_req,res) => {
+    try { res.json({role:res.locals.access.role,cycles:(await enabled()).map(({id,name}) => ({id,name}))}); }
+    catch {res.status(503).json({error:'Catálogo de ciclos no disponible.'});}
+  });
   app.use(['/api/sistemas/ciclos','/api/sistemas/directorio', '/api/sistemas/cruces', '/sistemas', '/piloto-moodle'], (_req, res, next) =>
     res.locals.access.role === 'sistemas' ? next() : deny(_req, res));
   app.get('/api/sistemas/ciclos', async (req,res) => {
