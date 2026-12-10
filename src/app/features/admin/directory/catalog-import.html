@@ -51,12 +51,11 @@
             @if (r.previousName && r.name !== r.previousName) {
               <p>Nombre anterior: {{ r.previousName }}</p>
             }
-            @if (
-              r.previousProposal &&
-              r.proposed !== r.previousProposal &&
-              r.previousProposal.toLowerCase() !== 'sin asignar'
-            ) {
+            @if (r.previousProposal && r.previousProposal !== (r.proposed || 'Sin asignar')) {
               <p>Propuesta anterior: {{ r.previousProposal }}</p>
+            }
+            @for (field of r.previousFields; track field.label) {
+              <p>{{ field.label }} anterior: {{ field.value || 'Sin dato' }}</p>
             }
             @if (r.reviewReason) {
               <p>

@@ -35,7 +35,7 @@ interface Registry {
     code: string;
     name: string;
     state: string;
-    saeko?: { plan: string; status: string; present: boolean };
+    saeko?: { plan: string; status: string; abbreviationStatus: string; present: boolean };
   }[];
   history: {
     actor: string;

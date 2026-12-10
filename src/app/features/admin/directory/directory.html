@@ -272,9 +272,10 @@
     >
     @for (c of data().careers; track c.code) {
       <p>
-        <strong>{{ c.code }} · {{ c.name }}</strong> · {{ c.state }}
+        <strong>{{ c.code }} · {{ c.name }}</strong> · Oferta SPAI: {{ c.state }}
         @if (c.saeko; as info) {
-          · {{ info.plan }} · {{ info.status }}
+          · Saeko: {{ info.status }} · Plan: {{ info.plan || 'Sin dato' }} · Abreviatura:
+          {{ info.abbreviationStatus }}
           {{ info.present ? '' : ' · Ausente del último CSV' }}
         }
         @if (c.code === 'ING' || c.code === 'ING-FCS') {

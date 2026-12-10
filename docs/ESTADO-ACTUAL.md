@@ -8,7 +8,9 @@ La rama `codex/directorio-saeko` parte del merge `e217fca` en `main`. **Usuarios
 
 **Edge.** A 1440, 375 y 320 px el recorrido abre el listado, prepara una cuenta, edita su ficha, cancela y confirma una importación, transfiere LAF y consulta el historial. Comprueba el foco de retorno, los permisos de las sesiones de origen y destino después de la recarga y el rechazo de la vista previa abierta en otra pestaña. El archivo utilizado en las pruebas y las capturas contiene únicamente ejemplos ficticios. [Listado](evidencia-directorio-saeko/listado-1440.png) · [Discrepancia tras la recarga](evidencia-directorio-saeko/discrepancia-375.png) · [Resultado del relevo](evidencia-directorio-saeko/transferencia-320.png).
 
-**Punto de reanudación.** Sistemas revisa el recorrido funcional del PR con la muestra ficticia y valida la interpretación de propuestas y ámbitos. La importación del archivo oficial y el despliegue requieren su autorización. En producción sigue vigente `vistaacademia-00015-wal`, con Hosting `5fdf6f595b340850`.
+**Reproducción local.** Con la aplicación privada compilada mediante `npm run build:vista`, Edge disponible y Firestore emulado en loopback, ejecuta `node --test preview/functions/saeko-catalog.test.mjs preview/functions/saeko-directory.browser.test.mjs`. Los recorridos comprobaron con axe el listado y la vista previa en los tres anchos. La compilación conserva el aviso de presupuesto inicial de 14,23 kB. [Entorno Linux](VALIDACION-LINUX.md).
+
+**Punto de reanudación.** Sistemas revisa el recorrido funcional del [PR #44](https://github.com/victoryama-wq/indicadores_academia/pull/44) con la muestra ficticia y valida la interpretación de propuestas y ámbitos. La importación del archivo oficial y el despliegue requieren su autorización. En producción sigue vigente `vistaacademia-00015-wal`, con Hosting `5fdf6f595b340850`.
 
 ## Portal institucional, Usuarios y carreras y Ciclos publicados · 10 de diciembre de 2026
 

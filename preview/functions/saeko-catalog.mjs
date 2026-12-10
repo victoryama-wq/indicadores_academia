@@ -132,6 +132,16 @@ export function catalogPreview(csv, careers, people, today) {
       proposed,
       previousName: old?.name ?? '',
       previousProposal: old?.saeko?.proposal ?? '',
+      previousFields: old?.saeko
+        ? [
+            ['Plan', 'plan'],
+            ['Estado del programa', 'status'],
+            ['Estado de abreviatura', 'abbreviationStatus'],
+            ['Observaciones', 'notes'],
+          ]
+            .filter(([, key]) => old.saeko[key] !== saeko[key])
+            .map(([label, key]) => ({ label, value: old.saeko[key] }))
+        : [],
       eligible: Boolean(proposed && !excluded && !occupied && !conflicts.has(code)),
       kind: conflicts.has(code) ? 'review' : kind,
     });

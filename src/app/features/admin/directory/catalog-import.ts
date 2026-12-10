@@ -6,6 +6,7 @@ interface Row {
   name: string;
   previousName: string;
   previousProposal: string;
+  previousFields: { label: string; value: string }[];
   line: number | null;
   proposed: string;
   owners: string[];

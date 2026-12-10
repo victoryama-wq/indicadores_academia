@@ -32,4 +32,6 @@ La importación admite archivos de hasta 256 KiB. Una confirmación admite hasta
 
 El primer ingreso reciente con Google vincula el UID al correo institucional verificado. Si otro UID presenta el mismo correo, Sistemas verifica al titular por canal privado antes de autorizar la sustitución desde la ficha. La función utiliza el directorio como fuente de lectores. Cada consulta revalida el ámbito y la revocación de sesión. El UID reservado de Sistemas conserva la administración con el directorio vacío.
 
+Para migrar accesos heredados de `VISTA_AMBITOS`, Sistemas revisa el correo, las restricciones y las fechas antes de registrar al lector en el directorio. Una baja o cambio de correo no recupera el permiso anterior. Al cambiar el ámbito, Angular vuelve a abrir el corte con los permisos vigentes.
+
 Antes de publicar, verificar el origen autorizado, Google Workspace y la denegación de acceso directo de clientes a las colecciones del directorio, identidades, carreras e historial. La identidad de ejecución de la función necesita lectura y escritura. Las cargas oficiales, la publicación y la depuración se autorizan por separado. [Procedimiento de Firebase](VISTA-FIREBASE.md) · [Registro y evidencia](ESTADO-ACTUAL.md).
