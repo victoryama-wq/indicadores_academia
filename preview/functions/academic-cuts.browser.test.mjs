@@ -301,7 +301,8 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await admin.getByLabel('Correo institucional').fill(email('relevo'));
       await admin.getByRole('button', { name: 'Añadir carrera' }).click();
       const assignment = admin.getByRole('group', { name: 'Asignación 1', exact: true });
-      await assignment.getByLabel('Carrera', { exact: true }).selectOption('AUX');
+      await expect(assignment).toBeVisible();
+      await assignment.getByRole('combobox').selectOption('AUX');
       const group = assignment.getByLabel('Grupo (* para todos)');
       await group.fill('');
       await group.pressSequentially('Grupo ficticio');
