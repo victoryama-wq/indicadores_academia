@@ -1,6 +1,6 @@
 import { initialCycles } from './cycles.mjs';
 import { registerCuts, cutPath } from './cut-routes.mjs';
-import { institutional, resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
+import { sessionScope, institutional, resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
 import { pilotPage } from './moodle/piloto.mjs';
 import express from 'express';
 import { BatchError, runBatch, saveBatchInput } from './moodle/cycle-batch.mjs';
@@ -118,7 +118,11 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
   });
   registerCuts(app, { cutStore, cutsFor, catalogReader, identifyStudent });
   app.get('/api/perfil', async (_req,res) => {
-    try { res.json({role:res.locals.access.role,cycles:(await enabled()).map(({id,name}) => ({id,name}))}); }
+    try {
+      const options = (await enabled()).map(({id,name}) => ({id,name}));
+      res.json({role:res.locals.access.role, cycles:options,
+        scope:sessionScope(res.locals.actor,res.locals.access,options.map(c => c.id))});
+    }
     catch {res.status(503).json({error:'Catálogo de ciclos no disponible.'});}
   });
   app.use(['/api/sistemas/ciclos','/api/sistemas/directorio', '/api/sistemas/cruces', '/sistemas', '/piloto-moodle'], (_req, res, next) =>

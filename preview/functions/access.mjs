@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Each grant is one intersection. Combining lists across grants widens authority.
 const roles = new Set(['coordinacion', 'direccion']);
 const fields = ['program', 'modality', 'group'];
@@ -37,4 +38,9 @@ export function scopeCycle(access, state) {
     access.grants.some(g => matches(g.cycle, state.cycle) && matches(g.program, program) &&
       g.modality === '*' && g.group === '*')));
   return { ...state, courses, unresolved };
+}
+
+export function sessionScope(uid, access, cycles = []) {
+  const grants = (access.grants ?? []).map(g => [g.cycle,g.program,g.modality,g.group]);
+  return createHash('sha256').update(JSON.stringify([uid,access.role,grants,cycles])).digest('hex');
 }

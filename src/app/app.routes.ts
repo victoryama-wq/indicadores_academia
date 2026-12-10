@@ -1,3 +1,4 @@
+import { checkPrivateScope } from './core/private-navigation';
 import { inject } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { NavigationContext } from './core/navigation-context';
@@ -6,7 +7,7 @@ const systemsOnly = () =>
   inject(Router).createUrlTree(['/restringido'], {
     queryParams: inject(NavigationContext).query(),
   });
-export const routes: Routes = [
+const pages: Routes = [
   {
     path:'sistemas/ciclos', title:'Ciclos · Sistemas',
     canMatch:[() => inject(NavigationContext).privateProfile === 'sistemas'],
@@ -111,3 +112,9 @@ export const routes: Routes = [
       import('./features/system/status-page/status-page').then((m) => m.StatusPage),
   },
 ];
+
+export const routes: Routes = pages.map(page => page.redirectTo ? page : {
+  ...page,
+  runGuardsAndResolvers:'always',
+  canActivate:[checkPrivateScope,...(page.canActivate ?? [])],
+});

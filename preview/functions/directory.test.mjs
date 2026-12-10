@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { accessDirectory } from './directory.mjs';
-import { permitsCourse } from './access.mjs';
+import { permitsCourse, scopeCycle } from './access.mjs';
 
 test('cinco altas previas, vinculación, transferencia concurrente y sustitución en la sesión abierta', async (t) => {
   assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^127\.0\.0\.1:\d+$/);
@@ -40,7 +40,11 @@ test('cinco altas previas, vinculación, transferencia concurrente y sustitució
     assert.equal(await read(person), null);
     const access = await read(person, true);
     for (const cycle of ['p01', 'p02', '27-3']) {
-      assert.equal(permitsCourse(access, cycle, { program, modality: 'Virtual' }), true);
+      const courses = Array.from('ABCDEF', (program) => ({ program, modality: 'Virtual' }));
+      assert.deepEqual(
+        scopeCycle(access, { cycle, courses }).courses.map((c) => c.program),
+        i ? [program] : ['A', 'F'],
+      );
       assert.equal(permitsCourse(access, cycle, { program, modality: 'Presencial' }), false);
     }
   }

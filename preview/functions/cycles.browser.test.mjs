@@ -133,6 +133,8 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
   await section.getByRole('button', { name: 'Confirmar cierre de 27-3' }).click();
   await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Cierre programado');
   clock = Date.parse((await cycles.get('27-3')).closedAt);
+  await person.getByRole('navigation',{name:'Navegación principal'}).getByRole('link',{name:'Inicio',exact:true}).click();
+  await expect(person.getByRole('heading',{name:'Ciclo cerrado'})).toBeVisible();
   await person.setViewportSize({ width: 320, height: 720 });
   assert.equal((await person.goto(direct)).status(), 410);
   await expect(person.getByRole('heading', { name: 'Ciclo cerrado' })).toBeVisible();
