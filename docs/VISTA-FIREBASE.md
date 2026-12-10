@@ -2,6 +2,10 @@
 
 La publicación prevista de **Indicadores de Academia** sustituye la portada y las rutas de **Seguimiento académico** en `https://indicadores-academia.web.app`. Sistemas ingresa con su cuenta institucional y ve Coordinación con datos ficticios. Los XLSX institucionales y los cotejos del piloto local permanecen en el equipo de Sistemas. La ruta privada del piloto en Firebase consulta una tarea predeterminada con el token de servicio vinculado a la función.
 
+## Recursos de la candidata de ciclos
+
+La candidata incorpora un segundo export de Functions para la depuración. Al preparar una publicación posterior, comprobar los nombres individuales de los recursos y las opciones de despliegue de la CLI instalada. Publicar toda la base de código incluiría también el trabajo programado. Sistemas debe autorizar por separado su creación y activación y comprobar el valor del parámetro antes de publicar. [Operación y supervisión](CICLOS-RESGUARDO.md) · [Portal de Hosting y directorio](DIRECTORIO.md).
+
 ## Revisión local
 
 Con Node 24.14.1 en la raíz, ejecuta `npm ci`, `npm run build` y `npm run build:vista`. La demo y el piloto local consumen la primera compilación. La segunda fija el perfil de Coordinación y genera `preview/functions/app/browser`. Con Node 22, instala las dependencias mediante `npm ci --engine-strict --prefix preview/functions` y ejecuta `node --test preview/functions/gateway.test.mjs`. El paquete de la función fija la dependencia transitiva `@firebase/database-compat` en 2.1.7 porque 2.1.8 exige Node 24.12 o superior. Con Microsoft Edge instalado, `npm run test:vista:ui` verifica la vista compilada usando identidades ficticias. `npm run test:moodle` y `npm run test:moodle:ui` prueban el piloto local.

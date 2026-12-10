@@ -7,9 +7,16 @@ import { BatchError, runBatch, saveBatchInput } from './moodle/cycle-batch.mjs';
 import { operatingReport } from './moodle/operating-report.mjs';
 import { join } from 'node:path';
 
+// Titles, messages and action labels are server-owned. Hrefs contain only local paths and encoded query values.
+function portalState(title, message, actions) {
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/portal.css"><title>'+title+
+    ' · Indicadores de Academia</title></head><body><header><span class="mark" aria-hidden="true">T↗</span> TEC PLAYA</header><main><section><h1>'+title+'</h1><p>'+message+'</p>'+
+    actions.map(([label,href])=>'<p><a class="portal-action" href="'+href+'">'+label+'</a></p>').join('')+'</section></main></body></html>';
+}
 function deny(req,res) {
   if (!req.path.startsWith('/api/') && req.accepts('html'))
-    return res.status(403).type('html').send('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Acceso restringido</title><main><h1>Acceso restringido</h1><p>Tu cuenta no tiene permiso para esta consulta.</p><a href="/ingreso.html">Volver al ingreso</a></main></html>');
+    return res.status(403).type('html').send(portalState('Acceso restringido','Tu cuenta no tiene permiso para esta consulta.',
+      [['Volver al ingreso','/ingreso.html?continuar='+encodeURIComponent(req.originalUrl)]]));
   return res.sendStatus(403);
 }
 const duration = 60 * 60 * 1000;
@@ -29,7 +36,7 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
     if (!institutional(claims)) return null;
     if (claims.uid === systemsUid()) return {role:"sistemas"};
     const legacy = () => resolveAccess(claims, systemsUid(), assignments());
-    return registry ? registry.resolve(claims, legacy, bind) : legacy();
+    return registry ? registry.resolve(claims, bind) : legacy();
   }
   app.post(['/sesion', '/salir'], (req, res, next) => {
     if (!origin() || req.get('Origin') !== origin()) return res.sendStatus(403);
@@ -99,8 +106,11 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
       const status = e instanceof BatchError ? e.status : 503;
       if ((page || pilot && !path.startsWith('/api')) && (status === 410 || status === 404)) {
         const current = (await enabled())[0];
-        const link = current ? '<a href="/inicio?fuente=moodle&amp;periodo='+encodeURIComponent(current.id)+'">Ir al ciclo vigente</a>' : '<p>No hay ciclos habilitados.</p>';
-        return res.status(status).type('html').send('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ciclo cerrado</title><main><h1>Ciclo cerrado</h1>'+link+(res.locals.access.role === 'sistemas' ? '<a href="/sistemas/ciclos">Administrar ciclos</a>' : '')+'</main></html>');
+        const actions = [];
+        if (current) actions.push(['Ir al ciclo vigente','/inicio?fuente=moodle&amp;periodo='+encodeURIComponent(current.id)]);
+        if (res.locals.access.role === 'sistemas') actions.push(['Administrar ciclos','/sistemas/ciclos']);
+        return res.status(status).type('html').send(portalState('Ciclo cerrado',current ?
+          'Este periodo está fuera de consulta. Puedes continuar en el ciclo vigente.' : 'No hay ciclos habilitados.',actions));
       }
       res.status(status).json({error:e instanceof BatchError ? e.message : 'Catálogo no disponible.'});
     }
@@ -124,10 +134,10 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
       const cycle = req.query.periodo || options[0]?.id;
       if (!cycle) return res.json({...data, careers:data.careers.map(c => ({...c,state:'Sin ciclo habilitado'}))});
       if (!options.some(c => c.id === cycle)) return res.sendStatus(410);
-      const offer = await batchStore.reportCycle(cycle);
-      res.json({...data, careers:data.careers.map(c => ({...c, state:
-        offer.courses.some(row => row.program === c.code) ? 'Vinculada con SPAI' :
-        offer.status === 'complete' && !offer.unresolved?.[c.code] ? 'Sin oferta en este ciclo' : 'Pendiente de vincular con SPAI'}))});
+      const {programs,...coverage} = await batchStore.programs(cycle);
+      res.json({...data, coverage, careers:data.careers.map(c => ({...c, state:
+        programs.includes(c.code) ? 'Vinculada con SPAI' :
+        coverage.complete ? 'Sin oferta en este ciclo' : 'Pendiente de vincular con SPAI'}))});
     } catch { res.sendStatus(503); }
   });
   app.post('/api/sistemas/directorio', express.json({limit:'64kb'}), async (req,res) => {
@@ -145,7 +155,8 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
     if (!req.is('application/json')) return res.sendStatus(415);
     if (req.rawBody?.length > 3 * 1024 * 1024) return res.sendStatus(413);
     try {
-      if (req.body?.action === 'save') await saveBatchInput(batchStore, req.params[0], req.body);
+      if (req.body?.action === 'confirmOffer') await batchStore.confirmOffer(req.params[0],req.body.version,req.body.revision,res.locals.actor);
+      else if (req.body?.action === 'save') await saveBatchInput(batchStore, req.params[0], req.body);
       else await runBatch(batchStore, catalogReader(), req.params[0], req.body);
       res.sendStatus(204);
     } catch (error) {

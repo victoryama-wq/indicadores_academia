@@ -36,7 +36,7 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
     },
     'sis',
   );
-  await registry.resolve(person, () => null, true);
+  await registry.resolve(person, true);
   await cycles.change({ id, action: 'create', revision: 0 });
   await assert.rejects(cycles.ensure(id), { status: 410 });
   await cycles.change({ id, action: 'enable', revision: 1 });
@@ -158,5 +158,5 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
   assert.equal((await orphan.get()).exists, false);
   assert.equal((await keep.get()).exists, true);
   assert.equal((await registry.list()).users.length, 1);
-  assert.equal((await registry.resolve(person, () => null, false)).role, 'coordinacion');
+  assert.equal((await registry.resolve(person, false)).role, 'coordinacion');
 });

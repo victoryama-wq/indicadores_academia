@@ -19,7 +19,6 @@ initializeApp();
 const token = defineSecret('MOODLE_PILOTO_TOKEN');
 const origin = defineString('VISTA_ORIGEN');
 const uid = defineString('VISTA_SISTEMAS_UID');
-const assignments = defineString('VISTA_AMBITOS', { default: '{}' });
 const db = getFirestore();
 const cycles = cycleCatalog(db);
 const batchStore = firestoreBatchStore(db, cycles.ensure);
@@ -48,7 +47,6 @@ export const vistaAcademia = onRequest(
     readPilot: () => readPilot(moodleReader(token.value())),
     readUnitActivity: kind => moodleReader(token.value()).unitActivity(kind),
     origin: () => origin.value(),
-    assignments: () => JSON.parse(assignments.value()),
     systemsUid: () => uid.value(),
     directory: fileURLToPath(new URL('./app/browser/', import.meta.url)),
   }),
