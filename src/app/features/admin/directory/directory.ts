@@ -36,6 +36,11 @@ interface Registry {
     }[];
   }[];
 }
+type DirectoryRead =
+  | { status: 'loading' | 'error'; cycle: string }
+  | { status: 'ready'; cycle: string; registry: Registry };
+const emptyRegistry: Registry = { users: [], careers: [], history: [] };
+
 const emptyPerson = (): Person => ({
   email: '',
   role: 'coordinacion',
@@ -53,45 +58,90 @@ const emptyPerson = (): Person => ({
 })
 export class Directory {
   readonly tab = signal('Usuarios');
-  readonly data = signal<Registry>({ users: [], careers: [], history: [] });
-  readonly busy = signal(false);
-  readonly message = signal('');
-  person = emptyPerson();
   readonly catalog = inject(CycleCatalog);
-  code = ''; name = ''; cycle = this.catalog.current();
+  private readonly read = signal<DirectoryRead>({
+    status: 'loading',
+    cycle: this.catalog.current(),
+  });
+  readonly cycle = computed(() => this.read().cycle);
+  readonly loading = computed(() => this.read().status === 'loading');
+  readonly data = computed(() => {
+    const read = this.read();
+    return read.status === 'ready' ? read.registry : emptyRegistry;
+  });
+  readonly offerToConfirm = computed(() => {
+    const read = this.read();
+    if (read.status !== 'ready') return null;
+    const coverage = read.registry.coverage;
+    if (!read.cycle || !coverage?.version || coverage.complete) return null;
+    return { cycle: read.cycle, version: coverage.version, revision: coverage.revision };
+  });
+  readonly busy = signal(false);
+  private readonly saveMessage = signal('');
+  readonly message = computed(() => {
+    if (this.loading()) return 'Cargando el directorio…';
+    if (this.read().status === 'error') return 'No se pudo recuperar el directorio.';
+    return this.saveMessage();
+  });
+  readonly person = signal(emptyPerson());
+  readonly code = signal('');
+  readonly name = signal('');
   readonly target = signal('');
   readonly selected = signal<string[]>([]);
-  deactivate = false;
+  readonly deactivate = signal(false);
   readonly receiver = computed(() => this.data().users.find((u) => u.email === this.target()));
+  readonly storedGrants = computed(
+    () => this.data().users.find((u) => u.email === this.person().email)?.grants ?? [],
+  );
+  readonly movedGrants = computed(() =>
+    this.storedGrants().filter((g) => this.selected().includes(g.program)),
+  );
+  readonly remaining = computed(() =>
+    this.programs(this.storedGrants()).filter((p) => !this.selected().includes(p)),
+  );
+  readonly resulting = computed(() => [
+    ...new Set([...this.programs(this.receiver()?.grants ?? []), ...this.selected()]),
+  ]);
+
   constructor() {
     void this.load();
   }
-  storedGrants() {
-    return this.data().users.find((u) => u.email === this.person.email)?.grants ?? [];
-  }
   edit(person?: Person) {
-    this.person = person ? structuredClone(person) : emptyPerson();
+    this.person.set(person ?? emptyPerson());
     this.target.set('');
     this.selected.set([]);
-    this.deactivate = false;
+    this.deactivate.set(false);
+  }
+  updatePerson(fields: Partial<Pick<Person, 'email' | 'role' | 'active'>>) {
+    this.person.update((person) => ({ ...person, ...fields }));
   }
   add() {
-    this.person.grants.push({
+    const grant: Grant = {
       program: this.data().careers[0]?.code ?? '',
       modality: '*',
       group: '*',
       start: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Cancun' }).format(new Date()),
       end: null,
-    });
+    };
+    this.person.update((person) => ({ ...person, grants: [...person.grants, grant] }));
+  }
+  updateGrant(index: number, fields: Partial<Grant>) {
+    this.person.update((person) => ({
+      ...person,
+      grants: person.grants.map((grant, i) => (i === index ? { ...grant, ...fields } : grant)),
+    }));
+  }
+  removeGrant(index: number) {
+    this.person.update((person) => ({
+      ...person,
+      grants: person.grants.filter((_, i) => i !== index),
+    }));
   }
   programs(grants: Grant[]) {
     return [...new Set(grants.map((g) => g.program))];
   }
   select(code: string, checked: boolean) {
     this.selected.update((list) => (checked ? [...list, code] : list.filter((v) => v !== code)));
-  }
-  movedGrants() {
-    return this.storedGrants().filter((g) => this.selected().includes(g.program));
   }
   describe(g: Grant) {
     return [
@@ -101,22 +151,20 @@ export class Directory {
       g.start + ' – ' + (g.end || 'sin fecha de fin'),
     ].join(' · ');
   }
-  remaining() {
-    return this.programs(this.storedGrants()).filter((p) => !this.selected().includes(p));
-  }
-  resulting() {
-    return [...new Set([...this.programs(this.receiver()?.grants ?? []), ...this.selected()])];
-  }
-  async load() {
+  async load(cycle = this.cycle()) {
+    if (cycle !== this.cycle()) this.saveMessage.set('');
+    const pending = { status: 'loading', cycle } as const;
+    this.read.set(pending);
     try {
       const response = await fetch(
-        '/api/sistemas/directorio?periodo=' + encodeURIComponent(this.cycle),
+        '/api/sistemas/directorio?periodo=' + encodeURIComponent(cycle),
         { headers: { Accept: 'application/json' } },
       );
       if (!response.ok) throw Error();
-      this.data.set(await response.json());
+      const registry: Registry = await response.json();
+      if (this.read() === pending) this.read.set({ status: 'ready', cycle, registry });
     } catch {
-      this.message.set('No se pudo recuperar el directorio.');
+      if (this.read() === pending) this.read.set({ status: 'error', cycle });
     }
   }
   async save(body: object, path = '/api/sistemas/directorio') {
@@ -129,35 +177,35 @@ export class Directory {
         body: JSON.stringify(body),
       });
       if (!response.ok) throw Error((await response.json()).error ?? 'Revisa los datos.');
-      this.message.set('Cambio registrado.');
+      this.saveMessage.set('Cambio registrado.');
       this.edit();
-      this.code = '';
-      this.name = '';
+      this.code.set('');
+      this.name.set('');
     } catch (error) {
-      this.message.set(error instanceof Error ? error.message : 'Cambio pendiente.');
+      this.saveMessage.set(error instanceof Error ? error.message : 'Cambio pendiente.');
     } finally {
       await this.load();
       this.busy.set(false);
     }
   }
   confirmOffer() {
-    const info = this.data().coverage;
-    if (info?.version)
+    const info = this.offerToConfirm();
+    if (info)
       return this.save(
         { action: 'confirmOffer', revision: info.revision, version: info.version },
-        '/api/sistemas/cruces/' + encodeURIComponent(this.cycle),
+        '/api/sistemas/cruces/' + encodeURIComponent(info.cycle),
       );
     return Promise.resolve();
   }
   transfer() {
     return this.save({
       action: 'transfer',
-      email: this.person.email,
-      revision: this.person.revision,
+      email: this.person().email,
+      revision: this.person().revision,
       target: this.target(),
       targetRevision: this.receiver()?.revision,
       programs: this.selected(),
-      deactivate: this.deactivate,
+      deactivate: this.deactivate(),
     });
   }
 }

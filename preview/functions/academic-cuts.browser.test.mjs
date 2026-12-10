@@ -169,6 +169,60 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   await expect(page).toHaveURL(new RegExp(newer));
   assert.equal(calls, after);
 
+  for (const lateStatus of [200, 503]) {
+    await t.test('el directorio conserva 27-2 tras la respuesta tardía de 27-1 · HTTP ' + lateStatus, { timeout: 30000 }, async (t) => {
+      const admin = await ctx.newPage();
+      t.after(() => admin.close());
+      const directoryUrl = origin + '/api/sistemas/directorio?periodo=';
+      const registryFor = (version, revision) => ({
+        careers: [{ code: 'DEMO', name: 'Carrera demo', state: version }],
+        users: [], history: [], coverage: { version, revision, complete: false },
+      });
+      const initial = registryFor('SPAI inicial', 1);
+      const previous = registryFor('SPAI 27-1', 12);
+      const current = registryFor('SPAI 27-2', 23);
+      await admin.route(directoryUrl + 'p02', route => route.fulfill({ json: initial }));
+      await admin.goto(origin + '/sistemas/usuarios');
+      await admin.getByRole('button', { name: 'Carreras', exact: true }).click();
+      const cycle = admin.getByLabel('Ciclo de la oferta');
+      const confirm = admin.getByRole('button', { name: 'Confirmar que la oferta está completa' });
+      await expect(confirm).toBeEnabled();
+
+      const pendingPrevious = Promise.withResolvers();
+      const pendingCurrent = Promise.withResolvers();
+      await admin.route(directoryUrl + 'p01', route => pendingPrevious.resolve(route), { times: 1 });
+      await admin.route(directoryUrl + 'p02', route => pendingCurrent.resolve(route), { times: 1 });
+      await cycle.selectOption('p01');
+      const first = await pendingPrevious.promise;
+      await expect(confirm).toBeDisabled();
+      await expect(admin.getByText('SPAI inicial', { exact: false })).toHaveCount(0);
+      await cycle.selectOption('p02');
+      const second = await pendingCurrent.promise;
+      await expect(confirm).toBeDisabled();
+      await second.fulfill({ json: current });
+      const career = admin.getByText('DEMO · Carrera demo').locator('..');
+      await expect(career).toContainText('SPAI 27-2');
+      await expect(confirm).toBeEnabled();
+
+      const late = admin.waitForResponse(directoryUrl + 'p01');
+      await first.fulfill({ status: lateStatus, json: previous });
+      await (await late).finished();
+      // Let the completed fetch and Angular render before inspecting the surviving selection.
+      await admin.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await expect(cycle).toHaveValue('p02');
+      await expect(career).toContainText('SPAI 27-2');
+      await expect(admin.getByRole('status')).not.toContainText('No se pudo recuperar el directorio.');
+      await expect(confirm).toBeEnabled();
+
+      await admin.route('**/api/sistemas/cruces/*', route => route.fulfill({ status: 204 }));
+      const posted = admin.waitForRequest(req => req.method() === 'POST');
+      await confirm.click();
+      const request = await posted;
+      assert.equal(request.url(), origin + '/api/sistemas/cruces/p02');
+      assert.deepEqual(request.postDataJSON(), { action: 'confirmOffer', version: 'SPAI 27-2', revision: 23 });
+    });
+  }
+
   await t.test('el mismo enlace histórico reevalúa el permiso y conserva el ámbito de otra sesión', async () => {
     const link = origin + '/reportes?fuente=moodle&periodo=p02&corteId=' + id + '&detalleId=70';
     const initialCalls = calls;
@@ -245,6 +299,17 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await verify(receiver,true);
       await admin.getByRole('button', { name: 'Nueva persona' }).click();
       await admin.getByLabel('Correo institucional').fill(email('relevo'));
+      await admin.getByRole('button', { name: 'Añadir carrera' }).click();
+      const assignment = admin.getByRole('group', { name: 'Asignación 1', exact: true });
+      await expect(assignment).toBeVisible();
+      await assignment.getByRole('combobox').selectOption('AUX');
+      const group = assignment.getByLabel('Grupo (* para todos)');
+      await group.fill('');
+      await group.pressSequentially('Grupo ficticio');
+      await expect(group).toBeFocused();
+      await expect(group).toHaveValue('Grupo ficticio');
+      await assignment.getByRole('button', { name: 'Quitar asignación' }).click();
+      await expect(assignment).toHaveCount(0);
       await admin.getByRole('button', { name: 'Guardar usuario' }).click();
       const prepared = admin.getByRole('button', { name: email('relevo'), exact: true });
       await expect(prepared.locator('..')).toContainText('Preparada sin carreras');
