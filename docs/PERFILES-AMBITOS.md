@@ -1,5 +1,7 @@
 # Asignaciones de acceso institucional
 
+La candidata del [directorio institucional](DIRECTORIO.md) sustituye el parámetro de lectores por asignaciones persistentes desde la aplicación. El siguiente procedimiento corresponde a la revisión publicada.
+
 Sistemas conserva el UID administrador en `VISTA_SISTEMAS_UID`. Para cada lector debe entregar por un canal privado el UID de Firebase Authentication, el correo institucional verificado asociado al ingreso con Google, el perfil aprobado, el estado activo y todas las combinaciones autorizadas de ciclo, carrera, modalidad y grupo. Registrar quién autorizó cada asignación, su vigencia y quién ejecutará su baja. El servidor lee la configuración privada `VISTA_AMBITOS` de la función. El valor inicial es un objeto vacío. La activación o revocación de una asignación requiere aplicar la configuración de la función y revisar la revisión que recibe tráfico. Para revocación urgente Sistemas también puede revocar la sesión Firebase.
 
 Ejemplo exclusivamente ficticio del contenido de ese parámetro:

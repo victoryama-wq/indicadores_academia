@@ -2,7 +2,7 @@
 
 ## Portal y directorio · 10 de diciembre de 2026
 
-Candidata de desarrollo en `codex/portal-accesos`, desde main `4db7971`. Sistemas revisa la preparación de cuentas, las transferencias y el portal en los artefactos de Edge. El siguiente cambio incorpora los ciclos y la depuración. Producción sigue en `vistaacademia-00014-juc`. [Procedimiento del directorio](DIRECTORIO.md).
+Candidata de desarrollo en `codex/portal-accesos`, desde main `4db7971`. Sistemas revisa la preparación de cuentas, las transferencias y el portal en los artefactos de Edge. El siguiente cambio incorpora los ciclos y la depuración. Producción sigue en `vistaacademia-00014-juc`. [PR #38 y CI](https://github.com/victoryama-wq/indicadores_academia/pull/38) · [Procedimiento del directorio](DIRECTORIO.md) · [Ingreso a 320 px](evidencia-portal/ingreso-320.png).
 
 ## Publicación de permisos y cortes de 27-2 · 9 de diciembre de 2026
 

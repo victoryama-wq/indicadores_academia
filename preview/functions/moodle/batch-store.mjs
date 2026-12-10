@@ -31,6 +31,27 @@ export function firestoreBatchStore(db) {
   let cachedOffering;
   const courseCatalogs = new Map();
   return {
+    async programs(cycle) {
+      return db.runTransaction(async tx => {
+        const head = root(cycle);
+        const status = await tx.get(head);
+        const version = status.get('version');
+        if (!version) return {programs:[],revision:0,complete:false,version:null};
+        const ref = head.collection('versiones').doc(version);
+        const input = await tx.get(ref);
+        const rows = await readPages(tx,ref,'insumo',input.get('pages'));
+        return {programs:[...new Set(rows.map(r => canonical(r.carrera)))],revision:status.get('revision'),
+          version,complete:input.get('fullOffer') === true};
+      },{readOnly:true});
+    },
+    confirmOffer(cycle,version,revision,actor) {
+      return db.runTransaction(async tx => {
+        const head = root(cycle);
+        const state = await tx.get(head);
+        if (!version || state.get('revision') !== revision || state.get('version') !== version) throw stale();
+        tx.update(head.collection('versiones').doc(version),{fullOffer:true,confirmedBy:actor,confirmedAt:new Date().toISOString()});
+      });
+    },
     async offering(cycle, courseId) {
       return db.runTransaction(
         async (tx) => {

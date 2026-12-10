@@ -8,6 +8,7 @@ import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { chromium, expect } from '@playwright/test';
 import { previewGateway } from './gateway.mjs';
+import { accessDirectory } from './directory.mjs';
 import { academicCuts } from './moodle/academic-cuts.mjs';
 import { firestoreBatchStore } from './moodle/batch-store.mjs';
 import { runBatch } from './moodle/cycle-batch.mjs';
@@ -45,23 +46,36 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   const row = { fila: 2, numero: '1', grupo: '27-2 DEMO A', materia: 'Materia ficticia',
     carrera: 'Demo', modalidad: 'Virtual', comparte: '', docente: 'Docente Demo', cicloOrigen: '27-2' };
   await runBatch(batchStore, reader, 'p02', { revision: 0, rows: [row], sourceHash: '1'.repeat(64) });
-  const grant = program => ({ cycle: 'p02', program, modality: '*', group: '*' });
-  let coordinationProgram = 'DEMO';
+  const registry = accessDirectory(db);
+  const email = uid => uid + '@tecplayacar.edu.mx';
+  const grant = program => ({program, modality:'*',group:'*',start:'2020-01-01'});
+  const programs = ['DEMO','OTRA','AUX','C3','C4','C5'];
+  for (const code of programs) await registry.change({action:'career',code,name:'Carrera '+code},'sis');
+  const people = [
+    ['coord','coordinacion',['DEMO','AUX']], ['coord2','coordinacion',['OTRA']],
+    ['coord3','coordinacion',['C3']], ['coord4','coordinacion',['C4']], ['coord5','coordinacion',['C5']],
+    ['dir','direccion',['OTRA']], ['dir-control','direccion',['DEMO']],
+  ];
+  const claims = uid => ({uid,email:email(uid),email_verified:true,
+    firebase:{sign_in_provider:'google.com'},auth_time:Math.floor(Date.now()/1000)});
+  for (const [uid,role,scope] of people)
+    await registry.change({action:'user',email:email(uid),role,active:true,revision:0,grants:scope.map(grant)},'sis');
   const directory = fileURLToPath(new URL('./app/browser/', import.meta.url));
-  const gateway = previewGateway({ batchStore, cutStore, directory, origin: () => origin,
-    systemsUid: () => 'sis', assignments: () => ({
-      dir: { role: 'direccion', active: true, grants: [grant('OTRA')] },
-      coord: { role: 'coordinacion', active: true, grants: [grant(coordinationProgram)] },
-      'dir-control': { role: 'direccion', active: true, grants: [grant('DEMO')] },
-    }),
-    auth: { verifySessionCookie: async uid => ({ uid, email: uid + '@tecplayacar.edu.mx',
-      email_verified: true, firebase: { sign_in_provider: 'google.com' } }) },
+  const gateway = previewGateway({ batchStore, cutStore, directory, registry, origin: () => origin,
+    systemsUid: () => 'sis',
+    auth: {verifySessionCookie:async uid=>claims(uid),verifyIdToken:async uid=>claims(uid),createSessionCookie:async uid=>uid},
     catalogReader: () => reader, identifyStudent: (_batch, value) => 'alias-' + value.slice(-1),
   });
   const server = gateway.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise(ok => server.close(ok)));
   const origin = 'http://127.0.0.1:' + server.address().port;
+  for (const [uid,,scope] of people) {
+    const login = await fetch(origin+'/sesion',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({idToken:uid})});
+    assert.equal(login.status,204);
+    const response = await fetch(origin+'/api/sistemas/reportes/p02',{headers:{Cookie:login.headers.get('set-cookie').split(';')[0],Accept:'application/json'}});
+    assert.deepEqual((await response.json()).courses.map(c=>c.id),scope.includes('DEMO') ? [701] : []);
+  }
   const browser = await chromium.launch({ channel: 'msedge' });
   t.after(() => browser.close());
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
@@ -189,9 +203,37 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
     try {
       await verify(coordination, true);
       await verify(direction, true);
-      coordinationProgram = 'OTRA';
+      const admin = await ctx.newPage();
+      await admin.goto(origin+'/sistemas/usuarios');
+      const receiver = await session('dir');
+      async function transfer(program, deactivate) {
+        await admin.getByRole('button',{name:email('coord'),exact:true}).click();
+        await admin.getByLabel('Persona receptora').selectOption(email('dir'));
+        await admin.getByRole('checkbox',{name:program,exact:true}).check();
+        if (deactivate) await admin.getByLabel('Dar de baja al completar la transferencia').check();
+        await expect(admin.getByText(email('coord')+' conservará '+(deactivate ? 'ninguna carrera.' : 'AUX.'))).toBeVisible();
+        await mkdir('test-results/directorio',{recursive:true});
+        await admin.screenshot({path:'test-results/directorio/'+(deactivate?'sustitucion':'transferencia')+'.png',fullPage:true});
+        await admin.getByRole('button',{name:'Confirmar transferencia'}).click();
+        await expect(admin.getByRole('heading',{name:'Alta de persona'})).toBeVisible();
+      }
+      await verify(receiver,false);
+      await transfer('DEMO',false);
+      await verify(receiver,true);
+      for (const path of ['/inicio','/grupos','/docentes','/reportes']) {
+        const url=origin+path+'?fuente=moodle&periodo=p02&corteId='+id;
+        await receiver.goto(url);
+        await check(receiver,path);
+        await coordination.goto(url);
+        await expect(coordination.getByRole('region',{name:'Reporte de Moodle'})).toContainText('0 imparticiones vinculadas');
+      }
       await verify(coordination, false);
       await verify(direction, true);
+      await transfer('AUX',true);
+      assert.equal((await coordination.request.get(link)).status(),403);
+      await verify(receiver,true);
+      await receiver.context().close();
+      await admin.close();
     } finally {
       await coordination.context().close();
       await direction.context().close();
