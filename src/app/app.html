@@ -65,6 +65,7 @@
     }
     @if (nav.privateProfile === 'sistemas') {
       <p class="nav-label">SISTEMAS</p>
+      <a routerLink="/sistemas/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page"><app-ui-icon name="people" /> Usuarios y carreras</a>
       <a href="/piloto-moodle"><app-ui-icon name="book" /><span>Piloto de lectura Moodle</span></a>
       <a routerLink="/sistemas/cruce" routerLinkActive="active" ariaCurrentWhenActive="page">
         <app-ui-icon name="settings" /><span>Cruce por ciclo</span>

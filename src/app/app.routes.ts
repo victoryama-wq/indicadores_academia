@@ -8,6 +8,12 @@ const systemsOnly = () =>
   });
 export const routes: Routes = [
   {
+    path: 'sistemas/usuarios',
+    title: 'Usuarios y carreras · Sistemas',
+    canMatch: [() => inject(NavigationContext).privateProfile === 'sistemas'],
+    loadComponent: () => import('./features/admin/directory/directory').then(m => m.Directory),
+  },
+  {
     path: 'sistemas/cruce',
     title: 'Cruce SPAI–Moodle · Sistemas',
     canMatch: [() => inject(NavigationContext).privateProfile === 'sistemas'],

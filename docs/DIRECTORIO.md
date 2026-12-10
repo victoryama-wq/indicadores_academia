@@ -1,0 +1,10 @@
+# Portal y administración de accesos
+
+Sistemas abre **Usuarios y carreras → Carreras**, registra cada clave canónica de SPAI y su nombre oficial, y comprueba su oferta por ciclo. En **Usuarios** prepara cada correo institucional, perfil y asignaciones con fechas inclusivas de Cancún. Un asterisco concede todas las modalidades o grupos de esa carrera. La autorización opera sobre la impartición completa, incluidos los grupos compartidos.
+
+El primer ingreso reciente con Google vincula el UID al correo verificado. Un UID distinto que presente el mismo correo queda bloqueado para revisión de Sistemas. El directorio prevalece sobre los permisos heredados de ese correo. Cada solicitud vuelve a comprobar la sesión revocada y el ámbito vigente. Para migrar, revisar el correo, las restricciones y vigencias antes de registrar a cada lector. Los permisos nuevos abarcan varios ciclos. Retirar las entradas migradas de la configuración privada al preparar la siguiente revisión.
+
+**Recuperación.** El UID reservado en `VISTA_SISTEMAS_UID` conserva la administración con su cuenta institucional verificada aun cuando el directorio no tenga usuarios. Para sustituir al administrador, Sistemas valida al titular por canal privado y aplica el procedimiento de configuración y recuperación de la función. La baja de un lector se realiza desde su ficha. Para una sustitución, elegir las carreras y la persona receptora, revisar ambas asignaciones y confirmar la transferencia con baja.
+
+**Preparación de la publicación.** Revisar el origen autorizado, Google Workspace y las reglas efectivas de Firestore para denegar todo acceso directo de clientes a `academiaUsuarios`, `academiaCarreras`, `academiaIdentidades` y `academiaHistorial`. La identidad de la función necesita lectura y escritura. La pantalla y sus recursos públicos pertenecen a Hosting. Coordinar su publicación con la de Functions después de la revisión. El historial conserva el actor, la hora UTC y las asignaciones anteriores y posteriores. Únicamente Sistemas puede consultarlo.
+

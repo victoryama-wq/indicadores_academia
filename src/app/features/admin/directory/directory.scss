@@ -1,0 +1,11 @@
+:host { display:block; max-width:65rem }
+.panel { margin-block:1rem; padding:clamp(1rem,3vw,2rem) }
+label { display:block; margin:.7rem 0 }
+input,select,button { max-width:100%; min-height:44px; padding:.4rem .6rem; font:inherit; border:1px solid #8491a4; border-radius:6px; background:white; color:#14263e }
+label input:not([type=checkbox]),select { display:block; width:min(100%,25rem) }
+input[type=checkbox] { min-height:0 }
+button { cursor:pointer; margin:.2rem; color:#003178 }
+button[aria-pressed=true] { background:#003178; color:white }
+fieldset { min-width:0; margin:.7rem 0 }
+pre,p,summary,button { white-space:pre-wrap; overflow-wrap:anywhere }
+

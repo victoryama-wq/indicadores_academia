@@ -1,5 +1,9 @@
 # Estado actual de Indicadores de Academia
 
+## Portal y directorio · 10 de diciembre de 2026
+
+Candidata de desarrollo en `codex/portal-accesos`, desde main `4db7971`. Sistemas revisa la preparación de cuentas, las transferencias y el portal en los artefactos de Edge. El siguiente cambio incorpora los ciclos y la depuración. Producción sigue en `vistaacademia-00014-juc`. [Procedimiento del directorio](DIRECTORIO.md).
+
 ## Publicación de permisos y cortes de 27-2 · 9 de diciembre de 2026
 
 **Producción.** El 9 de diciembre, de 15:26:46 a 15:28:16 de Cancún, se publicó exclusivamente `functions:vista-academia` desde [`fc9d11070133d4863a0b0727860b89a48e91a124`](https://github.com/victoryama-wq/indicadores_academia/commit/fc9d11070133d4863a0b0727860b89a48e91a124), con [CI aprobada](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48379608083). Cloud Run confirmó `vistaacademia-00014-juc` lista con el 100 % del tráfico. Antes atendía `vistaacademia-00013-nev` al 100 %. Se verificaron la versión de Hosting `0032213de1070cee`, el mismo origen y UID de Sistemas y el enlace a la versión 2 del secreto.

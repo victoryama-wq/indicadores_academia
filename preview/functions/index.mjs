@@ -1,3 +1,4 @@
+import { accessDirectory } from './directory.mjs';
 import { createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { initializeApp } from 'firebase-admin/app';
@@ -22,6 +23,7 @@ export const vistaAcademia = onRequest(
   { maxInstances: 2, timeoutSeconds: 120, secrets: [token] },
   previewGateway({
     auth: getAuth(),
+    registry: accessDirectory(getFirestore()),
     batchStore,
     cutStore: academicCuts(getFirestore(), batchStore),
     identifyStudent: (batch, registration) => createHmac('sha256', token.value())

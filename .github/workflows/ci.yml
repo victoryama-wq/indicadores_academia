@@ -59,7 +59,7 @@ jobs:
       - name: Comprobar acceso a la vista previa con identidades ficticias
         run: node --test preview/functions/gateway.test.mjs preview/functions/moodle/unit-activities.test.mjs scripts/unit-report.test.mjs
       - name: Verificar el cruce por ciclo con Firestore emulado
-        run: bash scripts/firestore-ci.sh preview/functions/moodle/cycle-batch.test.mjs
+        run: bash scripts/firestore-ci.sh preview/functions/moodle/cycle-batch.test.mjs preview/functions/directory.test.mjs
 
   e2e-edge:
     name: E2E Edge
