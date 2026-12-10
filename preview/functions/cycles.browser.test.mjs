@@ -160,18 +160,25 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
   await section.getByRole('button', { name: 'Cerrar ciclo' }).click();
   await section.getByRole('button', { name: 'Confirmar cierre de 27-3' }).click();
   await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Cierre programado');
+  const reopen = section.getByRole('button', { name: 'Reabrir ciclo' });
+  await expect(reopen).toBeEnabled();
   const due = Date.parse((await cycles.get('27-3')).due);
   clock = due - 5000;
   // Deliberately unrelated browser wall time; only elapsed time should advance the server deadline.
+  // Keep real paints so the DOM can reflect each instant while the deadline clock is paused.
+  const paint = await admin.evaluateHandle(() => ({
+    requestAnimationFrame: window.requestAnimationFrame,
+    cancelAnimationFrame: window.cancelAnimationFrame,
+  }));
   await admin.clock.install({ time: new Date('2033-03-01T00:00:00Z') });
   await admin.clock.pauseAt(new Date('2033-03-01T00:00:05Z'));
-  const listed = admin.waitForResponse(r => r.url().endsWith('/api/sistemas/ciclos') && r.request().method() === 'GET');
+  await admin.evaluate(frames => { Object.assign(window, frames); }, paint);
+  const refreshed = admin.waitForResponse(r => r.url().endsWith('/api/perfil'));
   await admin.getByRole('button', { name: 'Actualizar estados' }).dispatchEvent('click');
-  await listed;
-  const reopen = section.getByRole('button', { name: 'Reabrir ciclo' });
-  await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Cerrado · en resguardo');
+  await refreshed;
   clock = due - 1;
   await admin.clock.runFor(4999);
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('27-3 · Cerrado · en resguardo');
   await expect(reopen).toBeEnabled();
   clock = due;
   await admin.clock.runFor(1);
@@ -185,5 +192,4 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
   await admin.reload();
   await expect(reopen).toBeDisabled();
   await admin.screenshot({ path: 'test-results/ciclos/plazo-vencido.png', fullPage: true });
-
 });
