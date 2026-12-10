@@ -243,6 +243,49 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await transfer('AUX',true);
       assert.equal((await coordination.request.get(link)).status(),403);
       await verify(receiver,true);
+      await admin.getByRole('button', { name: 'Nueva persona' }).click();
+      await admin.getByLabel('Correo institucional').fill(email('relevo'));
+      await admin.getByRole('button', { name: 'Guardar usuario' }).click();
+      const prepared = admin.getByRole('button', { name: email('relevo'), exact: true });
+      await expect(prepared.locator('..')).toContainText('Preparada sin carreras');
+
+      const incoming = await browser.newContext();
+      const login = () => incoming.request.post(origin + '/sesion', {
+        headers: { Origin: origin }, data: { idToken: 'relevo' },
+      });
+      assert.equal((await login()).status(), 403);
+      assert.equal((await incoming.cookies()).some(c => c.name === '__session'), false);
+
+      await admin.getByRole('button', { name: email('dir-control'), exact: true }).click();
+      await admin.getByLabel('Persona receptora').selectOption(email('relevo'));
+      await admin.getByRole('checkbox', { name: 'DEMO', exact: true }).check();
+      await admin.getByLabel('Dar de baja al completar la transferencia').check();
+      await expect(admin.getByText(email('dir-control') + ' conservará ninguna carrera.')).toBeVisible();
+      await expect(admin.getByText(email('relevo') + ' tendrá DEMO.')).toBeVisible();
+      await expect(admin.getByText('La ficha de origen quedará de baja al confirmar.')).toBeVisible();
+      await expect(admin.getByText('La ficha receptora conservará su perfil de Coordinación.')).toBeVisible();
+      await admin.screenshot({ path: 'test-results/directorio/relevo-sin-carreras.png', fullPage: true });
+      await admin.getByRole('button', { name: 'Confirmar transferencia' }).click();
+      await expect(prepared.locator('..')).toContainText('Activa');
+      assert.equal((await direction.request.get(link)).status(), 403);
+      assert.equal((await login()).status(), 204);
+      await verify(await incoming.newPage(), true);
+
+      const { history } = await registry.list();
+      const movements = history.filter(h => h.action === 'transfer' && h.changes.some(c => c.email === email('relevo')));
+      assert.equal(movements.length, 1);
+      const [movement] = movements;
+      assert.equal(movement.actor, 'sis');
+      const [outgoing, replacement] = movement.changes;
+      assert.equal(outgoing.email, email('dir-control'));
+      assert.equal(outgoing.before.active, true);
+      assert.equal(outgoing.after.active, false);
+      assert.deepEqual(outgoing.after.grants, []);
+      assert.equal(replacement.email, email('relevo'));
+      assert.deepEqual(replacement.before.grants, []);
+      assert.deepEqual(replacement.after.grants, outgoing.before.grants);
+      assert.deepEqual(replacement.after.grants.map(g => g.program), ['DEMO']);
+      await incoming.close();
       await receiver.context().close();
       await admin.close();
     } finally {

@@ -134,7 +134,6 @@ export function accessDirectory(db, now = () => new Date()) {
         )
           invalid('Revisa el perfil y las asignaciones.');
         const grants = body.grants.map(validateGrant);
-        if (body.active && !grants.length) invalid('Asigna al menos una carrera.');
         const refs = [...new Set(grants.map((g) => g.program))].map((p) => careers.doc(p));
         if (refs.length && (await tx.getAll(...refs)).some((doc) => !doc.exists))
           invalid('Registra primero las carreras.');
