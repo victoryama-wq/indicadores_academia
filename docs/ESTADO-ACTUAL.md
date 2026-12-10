@@ -1,18 +1,29 @@
 # Estado actual de Indicadores de Academia
 
+## Consolidación del portal, directorio y ciclos en `main` · 10 de diciembre de 2026
+
+| Cambio | SHA revisado | Merge en `main` | Validación Angular y E2E Edge |
+|---|---|---|---|
+| [#38 · Portal y directorio](https://github.com/victoryama-wq/indicadores_academia/pull/38) | `17bb139` | [`01f897e`](https://github.com/victoryama-wq/indicadores_academia/commit/01f897e2fbd0b2ecb98451e115d1ebccaa0b7e08) | [CI del SHA revisado](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48595798323) · [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48599500125) |
+| [#39 · Ciclos, resguardo y depuración](https://github.com/victoryama-wq/indicadores_academia/pull/39) | `4037322` | [`92ec847`](https://github.com/victoryama-wq/indicadores_academia/commit/92ec847ac8629fa14ea9061c7753e79f27d02e40) | [CI del PR contra main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48601372263) · [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48602747379) |
+
+Tras integrar el #38, Desarrollo cambió la base del #39 a `main` y sincronizó su rama con `01f897e`. El árbol de `4037322` coincide con el de la candidata `533d87f` y con el del merge. El diferencial de 36 archivos incorpora el catálogo de ciclos, su uso en las vistas y los cortes, el resguardo, la depuración, las pruebas y sus guías. En el directorio solo cambia la selección del ciclo de la oferta. [Diferencial revisado](https://github.com/victoryama-wq/indicadores_academia/pull/39/files).
+
+**Punto de reanudación para Sistemas.** Producción tiene como última revisión confirmada `vistaacademia-00014-juc`. Para preparar el despliegue, Sistemas debe revisar las altas autorizadas del directorio, las reglas de acceso directo a Firestore y la vía de recuperación. La publicación en Firebase y la activación de `depurarCiclosAcademia` quedan pendientes de autorización de Sistemas. El valor predeterminado de `ACADEMIA_DEPURACION` es `desactivada`. [Directorio](DIRECTORIO.md) · [Ciclos y resguardo](CICLOS-RESGUARDO.md) · [Procedimiento de Firebase](VISTA-FIREBASE.md).
+
+El [PR #40 de cierre documental](https://github.com/victoryama-wq/indicadores_academia/pull/40) registra la integración de esta actualización. El SHA funcional de referencia para Sistemas es `92ec847`.
+
 ## Ciclos y resguardo · 10 de diciembre de 2026
 
-La rama `codex/ciclos-resguardo` continúa sobre el [PR de portal y accesos](https://github.com/victoryama-wq/indicadores_academia/pull/38). En Firestore emulado, 27-3 admite alta, habilitación, cruce, corte y consulta con una identidad preparada previamente. El recorrido de cierre devuelve 410 en las cuatro rutas y las API, reabre el mismo corte y prueba dos generaciones de cierre. El reloj controlado comprueba el límite de 30 días y el reinicio del trabajador tras un lote. El ensayo conserva otro ciclo y el directorio. En Edge, Sistemas habilitó 27-3 desde el menú y la misma lectora seleccionó su carrera en las cuatro rutas, abrió la página de ciclo cerrado a 320 px y recuperó el enlace tras la reapertura. [Captura del resguardo](evidencia-portal/ciclo-cerrado-320.png). [Procedimiento e inventario](CICLOS-RESGUARDO.md).
+En Firestore emulado, 27-3 admite alta, habilitación, cruce, corte y consulta con una identidad preparada previamente. El recorrido de cierre devuelve 410 en las cuatro rutas y las API, reabre el mismo corte y prueba dos generaciones de cierre. El reloj controlado comprueba el límite de 30 días y el reinicio del trabajador tras un lote. El ensayo conserva otro ciclo y el directorio. En Edge, Sistemas habilitó 27-3 desde el menú y la misma lectora seleccionó su carrera en las cuatro rutas, abrió la página de ciclo cerrado a 320 px y recuperó el enlace tras la reapertura. [Captura del resguardo](evidencia-portal/ciclo-cerrado-320.png). [Procedimiento e inventario](CICLOS-RESGUARDO.md).
 
 El recorrido de Edge en Firestore emulado mantiene abierta la ficha durante el vencimiento con un reloj de navegador distinto del servidor. Comprueba el botón un milisegundo antes, en el límite y un minuto después, con el trabajador aún pendiente. El ensayo de servidor comprueba la aceptación antes del límite y el rechazo desde el vencimiento. La evidencia queda en `test-results/ciclos/plazo-vencido.png` del artefacto `playwright-edge`.
 
-Sistemas revisará primero el [PR #38](https://github.com/victoryama-wq/indicadores_academia/pull/38) y después el [PR #39](https://github.com/victoryama-wq/indicadores_academia/pull/39). La publicación y la activación del trabajo programado requieren su indicación posterior. La referencia de producción es `vistaacademia-00014-juc`.
-
 ## Portal y directorio · 10 de diciembre de 2026
 
-Candidata de desarrollo en `codex/portal-accesos`, desde main `4db7971`. Sistemas revisa la preparación de cuentas, las transferencias y el portal en los artefactos de Edge. El siguiente cambio incorpora los ciclos y la depuración. Producción sigue en `vistaacademia-00014-juc`. [PR #38 y CI](https://github.com/victoryama-wq/indicadores_academia/pull/38) · [Procedimiento del directorio](DIRECTORIO.md) · [Ingreso a 320 px](evidencia-portal/ingreso-320.png).
+[Procedimiento del directorio](DIRECTORIO.md) · [Ingreso a 320 px](evidencia-portal/ingreso-320.png).
 
-El recorrido de Edge con Firestore emulado prepara a la receptora por correo sin carreras, comprueba el rechazo del ingreso y confirma la transferencia con baja de la titular sobre un corte ficticio. Verifica el rechazo en la sesión anterior, las cifras y el detalle en la nueva, así como un único movimiento con ambas fichas. La captura está en `test-results/directorio/relevo-sin-carreras.png` del artefacto `playwright-edge`. Sistemas revisará el recorrido en el PR antes de autorizar la publicación.
+El recorrido de Edge con Firestore emulado prepara a la receptora por correo sin carreras, comprueba el rechazo del ingreso y confirma la transferencia con baja de la titular sobre un corte ficticio. Verifica el rechazo en la sesión anterior, las cifras y el detalle en la nueva, así como un único movimiento con ambas fichas. La captura está en `test-results/directorio/relevo-sin-carreras.png` del artefacto `playwright-edge`.
 
 ## Publicación de permisos y cortes de 27-2 · 9 de diciembre de 2026
 
