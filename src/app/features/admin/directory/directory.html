@@ -11,7 +11,7 @@
     <button (click)="edit()">Nueva persona</button>
     @for (u of data().users; track u.email) {
       <p>
-        <button (click)="edit(u)">{{ u.email }}</button> {{ u.active ? 'Activa' : 'Baja' }} ·
+        <button (click)="edit(u)">{{ u.email }}</button> {{ !u.active ? 'Baja' : u.grants.length ? 'Activa' : 'Preparada sin carreras' }} ·
         {{ u.linked ? 'Vinculada' : 'Primer ingreso pendiente' }}
       </p>
     }
@@ -30,7 +30,10 @@
         <option value="direccion">Dirección</option>
       </select></label
     >
-    <label><input type="checkbox" [(ngModel)]="person.active" /> Acceso activo</label>
+    <label><input type="checkbox" [(ngModel)]="person.active" /> Ficha activa</label>
+    @if (person.active && !person.grants.length) {
+      <p>Puedes guardar el correo sin carreras. El ingreso requiere una asignación vigente.</p>
+    }
     @if (person.pendingUid) {
       <p>
         Una identidad Google distinta solicitó este correo. Verifica el UID
@@ -116,6 +119,10 @@
       @if (receiver() && selected().length) {
         <p>{{ person.email }} conservará {{ remaining().join(', ') || 'ninguna carrera' }}.</p>
         <p>{{ target() }} tendrá {{ resulting().join(', ') }}.</p>
+        @if (deactivate && !remaining().length) {
+          <p>La ficha de origen quedará de baja al confirmar.</p>
+        }
+        <p>La ficha receptora conservará su perfil de {{ receiver()?.role === 'direccion' ? 'Dirección' : 'Coordinación' }}.</p>
         <ul aria-label="Asignaciones que se trasladarán">
           @for (grant of movedGrants(); track $index) {
             <li>{{ describe(grant) }}</li>
