@@ -1,12 +1,12 @@
 # Estado actual de Indicadores de Academia
 
-## Corrección del directorio en revisión · 10 de diciembre de 2026
+## Corrección del directorio integrada en `main` · 10 de diciembre de 2026
 
 El [PR #41](https://github.com/victoryama-wq/indicadores_academia/pull/41) parte de `main` en `386d887`, con el código funcional consolidado en `92ec847`. Atiende las [dos observaciones del PR #38](https://github.com/victoryama-wq/indicadores_academia/pull/38#pullrequestreview-6283840283). La ficha y sus asignaciones se editan con signals y actualizaciones inmutables. Al elegir otro ciclo, **Usuarios y carreras** invalida la cobertura anterior y bloquea la confirmación hasta recibir la lectura vigente.
 
 En Edge, con datos ficticios, la respuesta de 27-2 llegó antes que la de 27-1. Tanto con un HTTP 200 tardío como con un 503 tardío de 27-1, se conservaron la oferta y la selección de 27-2. La confirmación se envió a `/api/sistemas/cruces/p02` con la versión y la revisión de la segunda lectura. Con Firestore emulado se ejercitaron el directorio, la previsualización de las dos fichas, la transferencia con baja y la revocación de la sesión anterior. Para repetir el recorrido en el emulador, compila con `npm run build:vista` y ejecuta `node --test preview/functions/directory.test.mjs preview/functions/academic-cuts.browser.test.mjs`. [Preparación en Ubuntu](VALIDACION-LINUX.md).
 
-**Punto de reanudación.** Revisar el correctivo en la rama `codex/directorio-cobertura` y sus [controles de CI](https://github.com/victoryama-wq/indicadores_academia/pull/41/checks). La referencia publicada sigue siendo `vistaacademia-00014-juc`. El despliegue en Firebase y la activación de la depuración quedan pendientes de autorización de Sistemas.
+**Punto de reanudación.** Sistemas puede retomar el correctivo desde el merge [`4a017e8`](https://github.com/victoryama-wq/indicadores_academia/commit/4a017e8bf304b3a4bf797780c9194a2e1746536f), cuyo árbol coincide con el SHA revisado `1e43b3c`. Antes de autorizar la publicación, corresponde verificar las altas del directorio, las reglas efectivas de Firestore y la revisión disponible para recuperación. [CI del merge en main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48644772209). La referencia publicada sigue siendo `vistaacademia-00014-juc`. El despliegue en Firebase y la activación de la depuración quedan pendientes de autorización de Sistemas.
 
 ## Consolidación del portal, directorio y ciclos en `main` · 10 de diciembre de 2026
 
