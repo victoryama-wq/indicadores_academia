@@ -4,7 +4,15 @@ La publicación prevista de **Indicadores de Academia** sustituye la portada y l
 
 ## Recursos de la candidata de ciclos
 
-La candidata incorpora un segundo export de Functions para la depuración. Al preparar una publicación posterior, comprobar los nombres individuales de los recursos y las opciones de despliegue de la CLI instalada. Publicar toda la base de código incluiría también el trabajo programado. Sistemas debe autorizar por separado su creación y activación y comprobar el valor del parámetro antes de publicar. [Operación y supervisión](CICLOS-RESGUARDO.md) · [Portal de Hosting y directorio](DIRECTORIO.md).
+El repositorio conserva el trabajador de depuración. Para una publicación limitada al portal, parte del SHA aprobado y prepara un directorio nuevo fuera del checkout. Con Node 24.14.1 activo, indica en `NODE22_BIN` el directorio de ejecutables de Node 22 y ejecuta:
+
+```bash
+scripts/preparar-portal-https.sh "$SHA_APROBADO" "$PAQUETE_NUEVO"
+```
+
+El script extrae el árbol de Git, instala desde los dos lockfiles, compila la aplicación privada y genera un punto de entrada que reexporta únicamente `vistaAcademia`. El SDK escribe `manifiesto-https.json` en la raíz del paquete. El script comprueba que el único endpoint sea HTTPS de segunda generación y que el manifiesto carezca de requisitos de Cloud Scheduler. Un error interrumpe la preparación.
+
+Coloca la configuración privada verificada por Sistemas en `preview/functions/.env.indicadores-academia` dentro del paquete, con permisos 0600. Confirma la coincidencia de origen, UID y enlace al secreto con la revisión activa, y fija `ACADEMIA_DEPURACION=desactivada`. Mantén el paquete fuera de Git y descarta las trazas detalladas de la CLI que podrían contener la configuración. Ejecuta los comandos de publicación desde la raíz del paquete. Si la CLI requiere habilitar Scheduler, detén la publicación. [Operación y supervisión](CICLOS-RESGUARDO.md) · [Directorio](DIRECTORIO.md).
 
 ## Revisión local
 
@@ -50,7 +58,7 @@ En la consulta del 20 de noviembre de 2026, el canal `live` apuntaba a la versi�
 ## Publicación y restauración con autorización
 
 1. Confirmar el destino, el registro previo y la disponibilidad del nombre `vistaAcademia` y de la base de código `vista-academia`. Revisar cualquier colisión con funciones existentes antes de continuar.
-2. Publicar primero la función con `firebase deploy --project indicadores-academia --only functions:vista-academia`. Tras verificarla, cambiar el sitio con `firebase deploy --project indicadores-academia --only hosting:vista-sistemas`. La compilación privada permanece en el paquete de la función.
+2. Desde el paquete HTTPS verificado, publicar primero la función con `firebase deploy --project indicadores-academia --only functions:vista-academia:vistaAcademia`. Tras confirmar revisión lista, tráfico efectivo y respuesta en el dominio, cambiar el sitio con `firebase deploy --project indicadores-academia --only hosting:vista-sistemas`. La compilación privada permanece en el paquete de la función.
 3. En el sitio predeterminado, verificar el ingreso de Sistemas, el rechazo de otra cuenta institucional, la recarga de `/reportes`, la navegación móvil y el cierre de sesión. Registrar la nueva versión del canal `live`.
 4. Si se autoriza la restauración, abrir **Firebase Console → Hosting → indicadores-academia → Historial de versiones**, localizar la publicación anterior por versión y hora, abrir su menú y elegir **Revertir (Roll back)**. Consultar de nuevo `live`: la nueva release de restauración debe apuntar al ID de versión anterior. Abrir el sitio en una ventana privada y comprobar el recorrido de Seguimiento académico. Esta operación restaura los archivos y la configuración de Hosting. Los usuarios, los datos, los proveedores de acceso y las funciones se administran por separado.
 

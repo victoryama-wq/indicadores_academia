@@ -1,5 +1,22 @@
 # Estado actual de Indicadores de Academia
 
+## Portal institucional, Usuarios y carreras y Ciclos publicados · 10 de diciembre de 2026
+
+Sistemas autorizó la publicación del [SHA `64a9b551c691d85dc79e03d046f02570bd8553be`](https://github.com/victoryama-wq/indicadores_academia/commit/64a9b551c691d85dc79e03d046f02570bd8553be), con referencia funcional [`4a017e8`](https://github.com/victoryama-wq/indicadores_academia/commit/4a017e8bf304b3a4bf797780c9194a2e1746536f). Validación Angular y E2E Edge aprobaron en el [CI del SHA publicado](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48652414050). El [procedimiento reproducible](VISTA-FIREBASE.md#recursos-de-la-candidata-de-ciclos) conserva la implementación de la función y ambos lockfiles. La compilación privada terminó con un aviso de presupuesto inicial (+14,23 kB). El manifiesto del SDK contiene un único endpoint HTTPS de segunda generación, `vistaAcademia`, y una lista vacía de API requeridas.
+
+| Recurso publicado | Hora de Cancún | Producción | Referencia para recuperación |
+|---|---|---|---|
+| `functions:vista-academia:vistaAcademia` | 16:53:36 | `vistaacademia-00015-wal`, lista, 100 % del tráfico | `vistaacademia-00014-juc`, antes al 100 % |
+| `hosting:vista-sistemas`, canal `live` | 16:54:13 | Versión `5fdf6f595b340850`, release `1796939653266000` | Versión `0032213de1070cee`, release `1796162003188000` |
+
+**Comprobaciones de producción.** Antes de publicar Hosting se verificaron la respuesta de la nueva revisión a Reportes (302 con la ruta y la consulta originales en `continuar`) y el rechazo de la consulta JSON anónima a `/api/perfil` (401). Se repitieron ambas lecturas tras publicar Hosting. Los cinco archivos públicos recuperados del dominio coincidieron byte por byte con el paquete. Edge mostró el ingreso con Google habilitado a 320 y 1440 px. El documento midió exactamente el ancho de cada ventana y los controles quedaron dentro de sus límites. [Captura a 320 px](evidencia-portal/produccion-ingreso-320.png) · [Captura de escritorio](evidencia-portal/produccion-ingreso-1440.png).
+
+Service Usage confirmó Cloud Scheduler en `DISABLED`. El inventario de Functions de todas las regiones confirmó la ausencia de `depurarCiclosAcademia`. El origen y la identidad de Sistemas coincidieron con la configuración privada anterior, el enlace al secreto conservó su versión y la depuración quedó `desactivada`.
+
+**Punto de reanudación.** Completar con la cuenta de Sistemas el ingreso desde el enlace privado, el retorno exacto, la consulta de ambos módulos, el cambio 27-1 → 27-2, los insumos pendientes y el cierre de sesión. Las altas y los cierres de ciclo quedan para su momento operativo. [Reportes 27-2](https://indicadores-academia.web.app/reportes?fuente=moodle&periodo=p02) · [Usuarios y carreras](https://indicadores-academia.web.app/sistemas/usuarios) · [Ciclos](https://indicadores-academia.web.app/sistemas/ciclos).
+
+Para recuperar con autorización de Sistemas, dirigir el 100 % del tráfico del servicio `vistaacademia` en `us-central1` a la revisión anterior y revertir el sitio a la versión anterior mediante el historial de Hosting. Verificar el tráfico, el ID de versión en la nueva release de restauración y el retorno al enlace privado. [Revisiones de Cloud Run](https://console.cloud.google.com/run/detail/us-central1/vistaacademia/revisions?project=indicadores-academia) · [Historial de Hosting](https://console.firebase.google.com/project/indicadores-academia/hosting/sites/indicadores-academia).
+
 ## Corrección del directorio integrada en `main` · 10 de diciembre de 2026
 
 El [PR #41](https://github.com/victoryama-wq/indicadores_academia/pull/41) parte de `main` en `386d887`, con el código funcional consolidado en `92ec847`. Atiende las [dos observaciones del PR #38](https://github.com/victoryama-wq/indicadores_academia/pull/38#pullrequestreview-6283840283). La ficha y sus asignaciones se editan con signals y actualizaciones inmutables. Al elegir otro ciclo, **Usuarios y carreras** invalida la cobertura anterior y bloquea la confirmación hasta recibir la lectura vigente.
