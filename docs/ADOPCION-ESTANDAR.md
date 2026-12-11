@@ -1,0 +1,92 @@
+# Adopción de Tecplayacar Webapp Standards
+
+**Decisión del 11 de diciembre de 2026 (Cancún) · IMP-2026-12-11-001.** Proyecto en desarrollo. La primera entrega incorpora instrucciones locales de continuidad y evalúa la evidencia disponible para Usuarios y carreras. Su integración se acredita en Git después de la revisión autorizada. El [estado actual](ESTADO-ACTUAL.md) identifica la rama activa, las aprobaciones y la última publicación.
+
+## Referencia y alcance
+
+La versión normativa es **0.2.0**. La base es [`aa81fbd97a833379107087ca81151764bc3c1cf0`](https://github.com/victoryama-wq/tecplayacar-webapp-standards/commit/aa81fbd97a833379107087ca81151764bc3c1cf0). Se seleccionó la revisión documental [`fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614`](https://github.com/victoryama-wq/tecplayacar-webapp-standards/commit/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614). Git confirmó dos commits posteriores a la base, con las guías por etapa y sin diferencias en el documento rector, las reglas, la lista de revisión ni las plantillas. Para cambiar de referencia, Desarrollo compara los dos árboles, señala el efecto en los módulos y propone la actualización en un PR.
+
+GitHub identificó esta aplicación como pública y el repositorio rector como privado. Esta ficha publica decisiones propias del proyecto y enlaces a revisiones fijas. Las instrucciones para trabajar con ellas están en [AGENTS.md](../AGENTS.md). Para el equipo con acceso al rector, las fuentes consultadas son:
+
+- [Documento rector][rector], [adopción por etapa][etapa], [adopción progresiva][progresiva], [caso Indicadores][ejemplo] y [uso con Codex][codex].
+- [Continuidad][continuidad], [arquitectura][arquitectura], [seguridad][seguridad] y [pruebas y entrega][entrega].
+- [Revisión de módulo][revision], [plantilla de instrucciones][agentes] y [plantilla de registro][registro].
+
+## Dónde trabajar y dónde registrar el resultado
+
+| Necesidad | Fuente del proyecto |
+|---|---|
+| Entrar al proyecto, instalar y ejecutar | [README](../README.md) |
+| Trabajar, probar y retomar una entrega | [AGENTS.md](../AGENTS.md) |
+| Encontrar el último resultado y la siguiente acción | Encabezado del [estado actual](ESTADO-ACTUAL.md) |
+| Rastrear una decisión, una implementación o una rectificación | Entradas fechadas en ese mismo archivo, de más reciente a más antigua |
+| Saber qué edición del estándar aplica y cómo se evaluará un módulo | Esta ficha |
+| Consultar contratos por módulo | [Directorio](DIRECTORIO.md), [ámbitos](PERFILES-AMBITOS.md), [cortes](CORTES-ACADEMICOS.md) y [ciclos](CICLOS-RESGUARDO.md) |
+| Reproducir pruebas o recuperar una publicación | [Validación Linux](VALIDACION-LINUX.md), [CI](../.github/workflows/ci.yml) y [procedimiento Firebase](VISTA-FIREBASE.md) |
+
+## Arquitectura y controles que se conservan
+
+Versiones comprobadas en `e217fca` y conservadas al integrar el #44 en `a2a6d9c`, contrastadas con los [paquetes de aplicación](../package.json), su [lockfile](../package-lock.json), los [paquetes de Functions](../preview/functions/package.json), su [lockfile](../preview/functions/package-lock.json) y el [workflow](../.github/workflows/ci.yml).
+
+| Capa | Implementación y comprobación |
+|---|---|
+| Aplicación | Angular Core 21.2.26, CLI 21.2.29, Material/CDK 21.2.14, TypeScript 5.9.3, RxJS 7.8.2 y Tailwind CSS 4.3.5. Rutas por funcionalidad, componentes standalone, signals y estilos institucionales. |
+| Herramientas | Node 24.14.1 en CI Angular, npm 11.11.0 declarado, Vitest 4.1.12 y Playwright 1.65.0 con Edge. Instalación desde lockfiles mediante `npm ci`. |
+| Límite de confianza | Hosting sirve el ingreso y reescribe las rutas privadas a la función HTTPS `vistaAcademia`. El portal usa Google Workspace mediante Firebase Auth Web 13.4.0. Functions usa Node 22, Firebase Admin 13.10.0 y Firebase Functions 7.4.0. La API verifica sesión, perfil, ámbito y vigencias antes de entregar datos o aceptar una operación. Firestore conserva el directorio y los cortes. [Rutas de Hosting](../firebase.json) · [Ingreso](../preview/public/ingreso.js) · [Permisos](PERFILES-AMBITOS.md). |
+| Entrega | Para PR a main se ejecutan Validación Angular y E2E Edge. El ruleset activo exige Validación Angular. Se conservan ambos trabajos, las compilaciones demo y privada, las identidades ficticias y el emulador. [Protección de main](https://github.com/victoryama-wq/indicadores_academia/rules/26983172). |
+
+**Desarrollo** comprueba los contratos y permisos efectivos, revisa el diferencial y adjunta resultados atribuibles al SHA. Para cada cambio selecciona pruebas positivas, negativas y de recuperación pertinentes. Usa evidencias ficticias en el repositorio público. Si propone una biblioteca o una excepción, registra necesidad, versión, compatibilidad, licencia, riesgo, responsable y condición de revisión.
+
+**Sistemas** confirma la correspondencia entre responsable, cuenta institucional, ámbito y vigencia, revisa el recorrido operativo y autoriza por separado las acciones de producción. Las asignaciones, los archivos oficiales y las credenciales se gestionan por canal privado. Las decisiones sobre filtros y navegación ya aprobadas por Coordinación se conservan.
+
+## Primera evaluación técnica · Usuarios y carreras
+
+Corte del 11 de diciembre sobre el [PR #44 a `45eac3f`][pr44]. **Cumple** se limita al caso, SHA y entorno de la fila. **Pendiente** identifica la evidencia que falta. **No aplica** requiere una razón ligada al recorrido. La evaluación usa la [ejecución previa de CI][ci44], el [procedimiento de esa revisión][guia44], las [pruebas en Edge][edge44] y las [pruebas de catálogo y Firestore][catalogo44]. Los recorridos del rediseño usan datos ficticios y Firestore emulado.
+
+| Criterio | Resultado | Evidencia o comprobación pendiente |
+|---|---|---|
+| Localizar, editar y volver con búsqueda y foco | Cumple | Edge abre la ruta de Sistemas, filtra por correo y por LAF, cancela o guarda la ficha y comprueba el foco y la búsqueda. |
+| Carga, error recuperable, vacío, búsqueda sin resultados y éxito | Cumple | Edge retiene la primera lectura, devuelve 503 y reintenta. Distingue directorio vacío de búsqueda sin coincidencias y comprueba el resultado de la confirmación. |
+| Formularios y confirmación de operaciones | Cumple | Alta sin carreras, selección de cuenta, cancelación de la importación, revisión de origen/destino y confirmación de transferencia. La prueba comprueba listado, historial y acceso de ambas sesiones. |
+| Presentación, teclado y adaptación | Cumple | Recorridos de 1440, 375 y 320 px, acciones con Enter y retorno de foco. Axe sobre listado y vista previa. [Capturas de esa revisión][capturas44]. |
+| Accesibilidad del recorrido completo | Pendiente | Desarrollo debe comprobar ampliación, anuncio de errores y lectura de las confirmaciones con tecnología de asistencia. Las capturas y axe cubren estados concretos. |
+| Foco contenido en diálogo modal | No aplica | La ficha y la revisión del archivo son vistas dentro del módulo. Se evalúa el traslado y retorno de foco al cambiar de vista. |
+| Selección de ciclo y respuestas obsoletas | Cumple | El editor invalida la lectura anterior y solo acepta la respuesta vigente. La regresión invierte el orden de las respuestas y comprueba ciclo, versión y revisión al confirmar. [Corrección integrada y pruebas](https://github.com/victoryama-wq/indicadores_academia/pull/41). |
+| Validación e idempotencia del catálogo | Cumple | El lector prueba BOM, comillas, filas contradictorias y 36 claves ficticias. Cancelar deja el catálogo intacto. Una recarga idéntica conserva asignaciones y movimientos. |
+| Equivalencia de clave y límites de acceso | Cumple | Se conserva COMPUB en Saeko, se vincula CONPUB en SPAI, se abre el curso 704 y se deniegan 705 y 706 por carrera o modalidad. Desarrollo publicó la evidencia y resolvió el [hilo de revisión][hilo44] tras el visto bueno de Sistemas. |
+| Transferencia, vigencias y revocación | Cumple | Relevo de LAF, recarga del CSV anterior y revisión del historial. Una sesión pierde el ámbito y la otra lo obtiene en la siguiente consulta. El listado distingue vigencia futura, vencida y actual con fecha de Cancún controlada. |
+| Ediciones concurrentes y confirmaciones antiguas | Cumple | Un cambio del directorio invalida la vista previa en otra pestaña. La prueba observa el rechazo y comprueba la titularidad después de una nueva lectura. |
+| Carga de datos y presupuesto | Pendiente | El contrato limita archivo y transacción. La muestra de 36 claves acredita el recorrido. Falta medir tiempos y lecturas con volumen representativo. El build privado registró 14,23 kB sobre el aviso inicial de 500 kB; el umbral de error es 1 MB. [Presupuestos](../angular.json). |
+| Evidencia reproducible | Cumple | La CI del #44 aprobó las pruebas unitarias, compilaciones, Edge y Firestore emulado en su SHA. En el PR están versionados la muestra, las capturas y los comandos de reproducción. |
+
+## Excepciones y siguientes decisiones
+
+| Decisión para esta etapa | Medida y condición para revisarla |
+|---|---|
+| Usar un solo archivo para estado e historial | Desarrollo mantiene el estado arriba y conserva entradas fechadas con identificadores estables. Revisar el mapeo si deja de ser posible encontrar un hito desde el README. |
+| Mantener Hosting → Functions, autenticación y componentes existentes | Las reglas se aplican al módulo que cambie. Para proponer otra arquitectura, App Hosting o nuevas dependencias se requiere un problema demostrado y una evaluación de compatibilidad, seguridad, licencia y recuperación. |
+| Mantener el aviso de tamaño con sus umbrales actuales | Desarrollo registra el tamaño al modificar el módulo y compara los artefactos de ambas compilaciones. Priorizar la reducción de carga si crece o afecta la navegación. |
+
+Sistemas dio el visto bueno funcional al SHA `45eac3f` para el relevo de LAF, la recarga de Saeko, el historial, la equivalencia y los permisos. El merge `a2a6d9c` tiene el mismo árbol que ese SHA. La [respuesta técnica][hilo44], las pruebas con datos ficticios y la revisión de Sistemas sustentan el resultado del directorio. El [estado actual](ESTADO-ACTUAL.md) enlaza la CI de integración y las comprobaciones de la entrega documental.
+
+La siguiente decisión es revisar el [PR documental #45](https://github.com/victoryama-wq/indicadores_academia/pull/45) contra esa base y autorizar su integración por separado. Para una futura intervención técnica quedan la accesibilidad del recorrido completo y el rendimiento a volumen representativo. La cobertura evaluada sigue limitada a los casos y entornos indicados en la tabla.
+
+[rector]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/estandar-rector.md
+[etapa]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/adopcion-por-etapa.md
+[progresiva]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/adopcion-progresiva.md
+[ejemplo]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/ejemplo-adopcion-indicadores.md
+[codex]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/uso-con-codex.md
+[continuidad]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards/project-continuity.md
+[arquitectura]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards/architecture.md
+[seguridad]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards/security.md
+[entrega]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards/testing-and-delivery.md
+[revision]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/checklists/module-review.md
+[agentes]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/templates/agents-project.md
+[registro]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/templates/implementation-record.md
+[pr44]: https://github.com/victoryama-wq/indicadores_academia/pull/44
+[ci44]: https://github.com/victoryama-wq/indicadores_academia/actions/runs/48673636331
+[hilo44]: https://github.com/victoryama-wq/indicadores_academia/pull/44#discussion_r4890966955
+[capturas44]: https://github.com/victoryama-wq/indicadores_academia/tree/45eac3f9344c40b064b54a410d27cbe250376a69/docs/evidencia-directorio-saeko
+[guia44]: https://github.com/victoryama-wq/indicadores_academia/blob/45eac3f9344c40b064b54a410d27cbe250376a69/docs/DIRECTORIO.md
+[edge44]: https://github.com/victoryama-wq/indicadores_academia/blob/45eac3f9344c40b064b54a410d27cbe250376a69/preview/functions/saeko-directory.browser.test.mjs
+[catalogo44]: https://github.com/victoryama-wq/indicadores_academia/blob/45eac3f9344c40b064b54a410d27cbe250376a69/preview/functions/saeko-catalog.test.mjs

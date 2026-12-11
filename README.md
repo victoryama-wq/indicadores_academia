@@ -10,13 +10,17 @@ La integración del piloto añade en **Reportes** una consulta de solo lectura d
 
 La vista privada incorpora **Sistemas → Cruce por ciclo**. Selecciona el ciclo, carga el XLSX de asignaciones SPAI o elige una versión guardada y pulsa **Ejecutar cruce**. Se muestran los vínculos automáticos en el resumen y las excepciones con su fila de origen. [Persistencia y acceso](docs/VISTA-FIREBASE.md#cruce-por-ciclo-de-sistemas) · [Estado de publicación](docs/ESTADO-ACTUAL.md)
 
-**Sistemas → Usuarios y carreras** administra accesos y vigencias desde la aplicación. El rediseño en revisión abre el listado por correo o carrera e incorpora la importación del catálogo Saeko con revisión previa. [Ingreso, preparación de cuentas y recuperación](docs/DIRECTORIO.md).
+**Sistemas → Usuarios y carreras** administra accesos y vigencias desde la aplicación. El rediseño integrado en `main` permite buscar por correo o carrera e importar el catálogo Saeko con revisión previa. Su publicación requiere autorización de Sistemas. [Ingreso, preparación de cuentas y recuperación](docs/DIRECTORIO.md).
 
 ## Cómo retomar el proyecto
 
 1. Lee el [estado actual](docs/ESTADO-ACTUAL.md) para identificar la última implementación, la publicación confirmada y la siguiente acción.
 2. Sigue el [protocolo de Codex](AGENTS.md) para comprobar la rama, los cambios locales y los PR antes de editar.
 3. Para investigar un cambio, abre el PR y la ejecución de CI enlazados en el estado. Para publicar o recuperar la vista, consulta la [guía de Firebase](docs/VISTA-FIREBASE.md).
+
+## Estándar institucional
+
+La [ficha de adopción de Tecplayacar Webapp Standards 0.2.0](docs/ADOPCION-ESTANDAR.md) fija las referencias y recoge la evaluación del directorio integrado. [AGENTS.md](AGENTS.md) contiene las instrucciones de trabajo. El inicio del [estado actual](docs/ESTADO-ACTUAL.md) indica dónde retomar y sus entradas fechadas conservan el historial. Para el contrato y la evidencia de cada recorrido, sigue las guías de [Usuarios y carreras](docs/DIRECTORIO.md), [perfiles y ámbitos](docs/PERFILES-AMBITOS.md), [validación local](docs/VALIDACION-LINUX.md) y [publicación y recuperación](docs/VISTA-FIREBASE.md).
 
 ## Ejecutar en Linux con NVM
 
