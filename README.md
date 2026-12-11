@@ -18,6 +18,10 @@ En la candidata de desarrollo, **Sistemas → Usuarios y carreras** administra a
 2. Sigue el [protocolo de Codex](AGENTS.md) para comprobar la rama, los cambios locales y los PR antes de editar.
 3. Para investigar un cambio, abre el PR y la ejecución de CI enlazados en el estado. Para publicar o recuperar la vista, consulta la [guía de Firebase](docs/VISTA-FIREBASE.md).
 
+## Estándar institucional
+
+La [ficha de adopción de Tecplayacar Webapp Standards 0.2.0](docs/ADOPCION-ESTANDAR.md) fija las referencias y evalúa el directorio en revisión. [AGENTS.md](AGENTS.md) contiene las instrucciones de trabajo. El inicio del [estado actual](docs/ESTADO-ACTUAL.md) indica dónde retomar y sus entradas fechadas conservan el historial. Para el contrato y la evidencia de cada recorrido, sigue las guías de [Usuarios y carreras](docs/DIRECTORIO.md), [perfiles y ámbitos](docs/PERFILES-AMBITOS.md), [validación local](docs/VALIDACION-LINUX.md) y [publicación y recuperación](docs/VISTA-FIREBASE.md).
+
 ## Ejecutar en Linux con NVM
 
 Desde la raíz de la copia que vayas a probar, carga NVM y selecciona la versión del proyecto. En una copia nueva ejecuta `npm ci` una vez antes de arrancar.

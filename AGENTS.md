@@ -7,6 +7,16 @@
 3. Contrasta el registro con los PR abiertos, sus commits y las comprobaciones del SHA que vas a retomar. Conserva los cambios locales de otras tareas y reutiliza la rama correspondiente cuando exista. Si las fuentes discrepan, identifica la última evidencia fechada para cada entorno.
 4. Abre la guía específica del área que vas a modificar. El [procedimiento de Firebase](docs/VISTA-FIREBASE.md) aplica cuando la tarea incluye publicación o recuperación.
 
+## Aplicar el estándar en una implementación significativa
+
+Estas reglas locales cubren funcionalidades, correcciones, configuración y documentación que cambien un hito. La [ficha de adopción](docs/ADOPCION-ESTANDAR.md) identifica la revisión aplicable, los controles y las excepciones del proyecto.
+
+1. Tras cotejar estado, Git y PR, lee en la ficha los requisitos del módulo. Define quién usará el resultado, qué operación está autorizada y qué evidencia permitirá aceptarla.
+2. Conserva los límites entre interfaz, servicio y datos, la autorización por ámbito en servidor y los controles del repositorio. Evalúa por separado cualquier cambio de arquitectura, dependencia, versión del estándar o destino de publicación.
+3. Prueba los recorridos afectados con los datos y el entorno apropiados. Para accesos o importaciones, usa identidades ficticias y Firestore emulado. Comprueba el resultado visible y el permiso efectivo. Revisa el diferencial completo y el índice antes de publicar la rama.
+4. Actualiza las guías cuyo contrato cambió. Registra cada entrega significativa al inicio del [estado actual](docs/ESTADO-ACTUAL.md) con un ID estable `IMP-AAAA-MM-DD-NNN` (fecha de Cancún y consecutivo libre de ese día). Conserva ese ID al añadir resultados posteriores. Indica base, alcance, archivos, decisiones, comprobaciones, entorno, resultados y límites. Vincula el commit desde Git o el PR una vez que exista.
+5. Deja arriba el estado vigente y la siguiente acción con responsable, rama o PR y criterio de aceptación. Distingue lo local, integrado, comprobado en CI y publicado. Identifica lo fallido, omitido y pendiente, y usa la fecha y el SHA de la evidencia previa cuando la cites. Al pausar, identifica también lo que quedó sin guardar. Mantén datos personales y configuración privada fuera de las evidencias.
+
 ## Al cerrar o pausar una tarea
 
 1. Revisa el diff contra el alcance solicitado y comprueba los archivos pendientes. Ejecuta las verificaciones correspondientes al cambio. Registra qué pasó, qué falló y qué quedó pendiente, con el comando o enlace de CI del SHA comprobado.

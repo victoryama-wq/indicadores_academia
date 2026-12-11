@@ -1,4 +1,16 @@
-# Estado actual de Indicadores de Academia
+# Indicadores de Academia · Estado actual e historial
+
+## IMP-2026-12-11-001 · Adopción documental del estándar · 11 de diciembre de 2026
+
+**Estado al preparar la entrega (Cancún).** La base integrada es `e217fca11cc326a20ad88f8447a97ffda757023a`, cierre del #43 con ambos trabajos aprobados. El desarrollo funcional activo es **Sistemas → Usuarios y carreras**, rama `codex/directorio-saeko`. El #44 sigue en revisión con Angular y Edge aprobados para `45eac3f9344c40b064b54a410d27cbe250376a69`. Su prueba recorre la importación de COMPUB y la consulta de CONPUB. El hilo de revisión continúa abierto. [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48659568147) · [CI del #44](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48673636331) · [Observación y respuesta pendiente de revisión](https://github.com/victoryama-wq/indicadores_academia/pull/44#discussion_r4880767016).
+
+**Entrega documental.** Desarrollo preparó la [ficha de adopción y evaluación del módulo](ADOPCION-ESTANDAR.md), amplió las instrucciones locales en `AGENTS.md`, enlazó la ficha desde `README.md` y añadió esta entrada. Se verificaron las dos revisiones rectoras, los manifiestos, lockfiles, reglas de rama y evidencia fechada del directorio. La rama independiente `docs/adopcion-estandar-tecplayacar` permite revisar el estándar mientras Sistemas evalúa el #44. El SHA de la entrega y los resultados propios de Validación Angular y E2E Edge se consultan en el [PR documental](https://github.com/victoryama-wq/indicadores_academia/pull/45) y en [sus comprobaciones](https://github.com/victoryama-wq/indicadores_academia/pull/45/checks).
+
+**Comprobaciones de esta entrega.** Se resolvieron los enlaces locales de los cuatro documentos, se cotejaron las rutas fijadas a un commit y se comprobó que las entradas históricas permanecen íntegras. `git diff --cached --check` pasó. Una simulación con `git merge-tree` sobre la punta del #44 incorpora ambos diferenciales sin conflictos y conserva el orden de las entradas. El validador del rector pasó en su copia privada. Las pruebas funcionales locales y la consulta a producción se omitieron por el alcance documental.
+
+**Última publicación documentada.** El 10 de diciembre se publicó `64a9b55` (referencia funcional `4a017e8`), con Functions `vistaacademia-00015-wal` y Hosting `5fdf6f595b340850`. La evidencia de producción figura en la entrada de ese día. Esta revisión se hizo en Git y GitHub.
+
+**Reanudación.** Sistemas revisa búsqueda, vigencias, equivalencia y transferencia con recarga de LAF sobre la muestra ficticia del [PR #44](https://github.com/victoryama-wq/indicadores_academia/pull/44). Desarrollo coteja el resultado con la [evaluación](ADOPCION-ESTANDAR.md), atiende el hilo y actualiza este estado sobre el `main` resultante cuando se autorice la integración funcional. Para cerrar la adopción documental, conciliar ambas entradas y los enlaces del README, comprobar los dos trabajos del SHA final de la rama y obtener revisión e integración autorizadas. La carga oficial, el despliegue y la depuración siguen pendientes de autorización de Sistemas.
 
 ## Portal institucional, Usuarios y carreras y Ciclos publicados · 10 de diciembre de 2026
 
