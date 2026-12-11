@@ -1,5 +1,18 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-11-005 · Adopción institucional de Tecplayacar Webapp Standards 0.2.0 · 11 de diciembre de 2026
+
+**Decisión de Sistemas.** Tecplayacar Webapp Standards 0.2.0 queda adoptado como referencia institucional para Indicadores Academia. La base normativa es `aa81fbd` y la revisión documental elegida es `fe1a0f6`. Cada implementación significativa comienza con el protocolo de [AGENTS.md](../AGENTS.md) y se cierra con un registro verificable y un punto de reanudación. La [ficha de adopción](ADOPCION-ESTANDAR.md) fija las referencias y conserva las excepciones y las brechas.
+
+**Cierre en GitHub.** El 11 de diciembre a las 12:10:28 de Cancún se integró el [PR #45](https://github.com/victoryama-wq/indicadores_academia/pull/45) mediante [merge commit `c3ac4319c9621c6f54b425ad8087ed80175522f0`](https://github.com/victoryama-wq/indicadores_academia/commit/c3ac4319c9621c6f54b425ad8087ed80175522f0). Al integrar, la base seguía en `a2a6d9c`, la punta coincidía con la autorizada por Sistemas, ambos controles del PR estaban aprobados y GitHub mostraba cero hilos de revisión. Los dos padres del merge son esa base y `95e662642d8e6aaa1e81992fd7b5a0685fe16f13`. Git devolvió el mismo árbol para el merge y la punta revisada. El diferencial se limitó a `AGENTS.md`, `README.md`, `docs/ADOPCION-ESTANDAR.md` y `docs/ESTADO-ACTUAL.md`. Se conserva en la ascendencia la [evidencia de Sistemas en `2872910`](https://github.com/victoryama-wq/indicadores_academia/commit/28729107cc0c5eb75c0bab56e2d27bf40587f5bc). [Validación Angular y E2E Edge del PR](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48830860404) · [Resultados de ambos controles del merge en main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/48833265929).
+
+| Ámbito | Último hito acreditado |
+|---|---|
+| Directorio integrado | El [PR #44](https://github.com/victoryama-wq/indicadores_academia/pull/44) incorporó el SHA funcional `45eac3f` a `main` en `a2a6d9c`, con el visto bueno de Sistemas al relevo de LAF, la recarga de Saeko, el historial, COMPUB/CONPUB y los permisos efectivos. |
+| Producción | La última publicación documentada es la del 10 de diciembre, SHA `64a9b55`, Functions `vistaacademia-00015-wal` y Hosting `5fdf6f595b340850`. El cierre del #45 se verificó en Git y GitHub. |
+
+**Reanudación.** El registro posterior al merge actualiza este archivo y la ficha de adopción en la rama `codex/cierre-estandar-020`. Sistemas puede revisar el [PR del registro de cierre](https://github.com/victoryama-wq/indicadores_academia/pull/46). Para la siguiente revisión técnica autorizada del directorio, Desarrollo deberá documentar el resultado del recorrido con ampliación y tecnología de asistencia y medir tiempos, lecturas y tamaño del paquete con datos ficticios de volumen representativo. Los requisitos pendientes siguen abiertos en la ficha. Las operaciones de producción requieren autorización independiente.
+
 ## IMP-2026-12-11-004 · Directorio integrado y adopción documental conciliada · 11 de diciembre de 2026
 
 **Decisión de Sistemas.** Sistemas dio el visto bueno funcional a `45eac3f9344c40b064b54a410d27cbe250376a69` y autorizó integrar el #44. Aceptó el relevo de LAF, la conservación de la asignación tras recargar el catálogo Saeko, el historial, la equivalencia COMPUB/CONPUB y los permisos efectivos. La evidencia local del emulador y las comprobaciones por ciclo se conservan en [`2872910`](https://github.com/victoryama-wq/indicadores_academia/commit/28729107cc0c5eb75c0bab56e2d27bf40587f5bc) y en las entradas siguientes.

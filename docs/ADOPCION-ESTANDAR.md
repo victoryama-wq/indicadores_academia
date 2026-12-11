@@ -1,6 +1,6 @@
 # Adopción de Tecplayacar Webapp Standards
 
-**Decisión del 11 de diciembre de 2026 (Cancún) · IMP-2026-12-11-001.** Proyecto en desarrollo. La primera entrega incorpora instrucciones locales de continuidad y evalúa la evidencia disponible para Usuarios y carreras. Su integración se acredita en Git después de la revisión autorizada. El [estado actual](ESTADO-ACTUAL.md) identifica la rama activa, las aprobaciones y la última publicación.
+**Adopción institucional · 11 de diciembre de 2026 (Cancún).** Sistemas aprobó Tecplayacar Webapp Standards **0.2.0** como referencia para las siguientes implementaciones de Indicadores Academia. El [PR #45](https://github.com/victoryama-wq/indicadores_academia/pull/45) integró en `main` el SHA revisado `95e6626` mediante el merge `c3ac431`. Desde esa integración, [AGENTS.md](../AGENTS.md) rige el inicio, la verificación y el cierre de cada implementación significativa. El [estado actual](ESTADO-ACTUAL.md) conserva la propuesta IMP-2026-12-11-001 y el cierre IMP-2026-12-11-005.
 
 ## Referencia y alcance
 
@@ -69,7 +69,7 @@ Corte del 11 de diciembre sobre el [PR #44 a `45eac3f`][pr44]. **Cumple** se lim
 
 Sistemas dio el visto bueno funcional al SHA `45eac3f` para el relevo de LAF, la recarga de Saeko, el historial, la equivalencia y los permisos. El merge `a2a6d9c` tiene el mismo árbol que ese SHA. La [respuesta técnica][hilo44], las pruebas con datos ficticios y la revisión de Sistemas sustentan el resultado del directorio. El [estado actual](ESTADO-ACTUAL.md) enlaza la CI de integración y las comprobaciones de la entrega documental.
 
-La siguiente decisión es revisar el [PR documental #45](https://github.com/victoryama-wq/indicadores_academia/pull/45) contra esa base y autorizar su integración por separado. Para una futura intervención técnica quedan la accesibilidad del recorrido completo y el rendimiento a volumen representativo. La cobertura evaluada sigue limitada a los casos y entornos indicados en la tabla.
+En la siguiente intervención autorizada sobre el directorio, Desarrollo deberá comprobar la ampliación y los anuncios de errores y confirmaciones con tecnología de asistencia. También queda medir tiempos y lecturas con un volumen representativo y comparar el tamaño de la compilación privada con el presupuesto vigente. La matriz identifica qué recorridos y entornos cuentan con evidencia. Los demás módulos se evaluarán al intervenir en ellos.
 
 [rector]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/estandar-rector.md
 [etapa]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/adopcion-por-etapa.md
