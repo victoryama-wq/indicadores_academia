@@ -1,172 +1,262 @@
 <h1>Usuarios y carreras</h1>
 <nav aria-label="Secciones del directorio">
   @for (label of ['Usuarios', 'Carreras', 'Historial']; track label) {
-    <button (click)="tab.set(label)" [attr.aria-pressed]="tab() === label">{{ label }}</button>
+    <button (click)="setTab(label)" [attr.aria-pressed]="tab() === label">{{ label }}</button>
   }
 </nav>
 <p role="status">{{ message() }}</p>
+<datalist id="directory-modalities"><option value="Todas las modalidades"></option></datalist>
+<datalist id="directory-groups"><option value="Todos los grupos"></option></datalist>
 @if (tab() === 'Usuarios') {
   @let draft = person();
-  <section class="panel">
-    <h2>Usuarios registrados</h2>
-    <button (click)="edit()">Nueva persona</button>
-    @for (u of data().users; track u.email) {
-      <p>
-        <button (click)="edit(u)">{{ u.email }}</button>
-        {{ !u.active ? 'Baja' : u.grants.length ? 'Activa' : 'Preparada sin carreras' }} ·
-        {{ u.linked ? 'Vinculada' : 'Primer ingreso pendiente' }}
-      </p>
-    }
-  </section>
-  <section class="panel">
-    <h2>{{ draft.revision ? 'Ficha de la persona' : 'Alta de persona' }}</h2>
-    <label
-      >Correo institucional<input
-        type="email"
-        [ngModel]="draft.email"
-        (ngModelChange)="updatePerson({ email: $event })"
-        [disabled]="!!draft.revision"
-    /></label>
-    <label
-      >Perfil<select [ngModel]="draft.role" (ngModelChange)="updatePerson({ role: $event })">
-        <option value="coordinacion">Coordinación</option>
-        <option value="direccion">Dirección</option>
-      </select></label
-    >
-    <label
-      ><input
-        type="checkbox"
-        [ngModel]="draft.active"
-        (ngModelChange)="updatePerson({ active: $event })"
-      />
-      Ficha activa</label
-    >
-    @if (draft.active && !draft.grants.length) {
-      <p>Puedes guardar el correo sin carreras. El ingreso requiere una asignación vigente.</p>
-    }
-    @if (draft.pendingUid) {
-      <p>
-        Una identidad Google distinta solicitó este correo. Verifica el UID
-        {{ draft.pendingUid }} por canal institucional.
-      </p>
-      <button
-        [disabled]="busy()"
-        (click)="
-          save({
-            action: 'approveIdentity',
-            email: draft.email,
-            revision: draft.revision,
-            pendingUid: draft.pendingUid,
-          })
-        "
-      >
-        Autorizar sustitución de identidad
-      </button>
-    }
-    <h3>Asignaciones</h3>
-    @for (g of draft.grants; track $index; let i = $index) {
-      <fieldset>
-        <legend>Asignación {{ i + 1 }}</legend>
+  @if (mode() === 'list') {
+    <section class="panel" aria-labelledby="registered">
+      <div class="toolbar">
+        <h2 id="registered">Usuarios registrados</h2>
+        <button id="new-user" class="primary" [disabled]="!ready() || busy()" (click)="edit()">
+          Nuevo usuario
+        </button>
+      </div>
+      @if (ready()) {
+        <p>{{ data().users.length }} fichas registradas</p>
         <label
-          >Carrera<select
-            [ngModel]="g.program"
-            (ngModelChange)="updateGrant(i, { program: $event })"
+          >Buscar por correo o carrera<input
+            id="directory-search"
+            type="search"
+            [(ngModel)]="search"
+        /></label>
+        @if (!data().users.length) {
+          <p>Aún no hay usuarios registrados</p>
+        } @else if (!filtered().length) {
+          <p>Sin coincidencias para esta búsqueda.</p>
+        } @else {
+          <table aria-label="Directorio de accesos">
+            <thead>
+              <tr>
+                <th>Correo institucional</th>
+                <th>Perfil</th>
+                <th>Carreras asignadas</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of filtered(); track u.email) {
+                <tr>
+                  <td data-label="Correo institucional">{{ u.email }}</td>
+                  <td data-label="Perfil">
+                    {{ u.role === 'direccion' ? 'Dirección' : 'Coordinación' }}
+                  </td>
+                  <td data-label="Carreras asignadas">
+                    {{ programs(u.grants).join(', ') || 'Sin asignaciones' }}
+                  </td>
+                  <td data-label="Estado">
+                    {{ u.accessStatus }}
+                  </td>
+                  <td>
+                    <button
+                      [id]="'edit-' + u.email"
+                      [attr.aria-label]="'Editar ' + u.email"
+                      (click)="edit(u)"
+                    >
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      } @else if (failed()) {
+        <button (click)="load()">Volver a intentar</button>
+      }
+    </section>
+  } @else {
+    <section class="panel">
+      <h2 id="editor-title" tabindex="-1">{{ draft.revision ? draft.email : 'Nuevo usuario' }}</h2>
+      @if (draft.revision && draft.active) {
+        <button [attr.aria-pressed]="mode() === 'edit'" (click)="mode.set('edit')">
+          Editar asignaciones
+        </button>
+        <button [attr.aria-pressed]="mode() === 'transfer'" (click)="mode.set('transfer')">
+          Transferir carreras
+        </button>
+      }
+      @if (mode() === 'edit') {
+        <p>
+          Captura el correo institucional, selecciona el perfil y elige las carreras del catálogo.
+        </p>
+        <label
+          >Correo institucional<input
+            type="email"
+            [ngModel]="draft.email"
+            (ngModelChange)="updatePerson({ email: $event })"
+            [disabled]="!!draft.revision"
+        /></label>
+        <label
+          >Perfil<select
+            aria-label="Perfil"
+            [ngModel]="draft.role"
+            (ngModelChange)="updatePerson({ role: $event })"
           >
-            @for (c of data().careers; track c.code) {
-              <option [value]="c.code">{{ c.code }} · {{ c.name }}</option>
-            }
+            <option value="coordinacion">Coordinación</option>
+            <option value="direccion">Dirección</option>
           </select></label
         >
         <label
-          >Modalidad (* para todas)<input
-            [ngModel]="g.modality"
-            (ngModelChange)="updateGrant(i, { modality: $event })" /></label
-        ><label
-          >Grupo (* para todos)<input
-            [ngModel]="g.group"
-            (ngModelChange)="updateGrant(i, { group: $event })"
-        /></label>
-        <label
-          >Inicio<input
-            type="date"
-            [ngModel]="g.start"
-            (ngModelChange)="updateGrant(i, { start: $event })" /></label
-        ><label
-          >Fin opcional<input
-            type="date"
-            [ngModel]="g.end"
-            (ngModelChange)="updateGrant(i, { end: $event })"
-        /></label>
-        <button (click)="removeGrant(i)">Quitar asignación</button>
-      </fieldset>
-    }
-    <button [disabled]="!data().careers.length" (click)="add()">Añadir carrera</button>
-    <button
-      [disabled]="busy()"
-      (click)="
-        save({
-          action: 'user',
-          email: draft.email,
-          role: draft.role,
-          active: draft.active,
-          revision: draft.revision,
-          grants: draft.grants,
-        })
-      "
-    >
-      Guardar usuario
-    </button>
-  </section>
-  @if (draft.revision && draft.active) {
-    <section class="panel">
-      <h2>Transferir carreras</h2>
-      <label
-        >Persona receptora<select [ngModel]="target()" (ngModelChange)="target.set($event)">
-          <option value="">Seleccionar</option>
-          @for (u of data().users; track u.email) {
-            @if (u.active && u.email !== draft.email) {
-              <option [value]="u.email">{{ u.email }}</option>
-            }
-          }
-        </select></label
-      >
-      @for (p of programs(storedGrants()); track p) {
-        <label
           ><input
             type="checkbox"
-            #pick
-            [checked]="selected().includes(p)"
-            (change)="select(p, pick.checked)"
+            [ngModel]="draft.active"
+            (ngModelChange)="updatePerson({ active: $event })"
           />
-          {{ p }}</label
+          Ficha activa</label
         >
-      }
-      <label
-        ><input type="checkbox" [(ngModel)]="deactivate" /> Dar de baja al completar la
-        transferencia</label
-      >
-      @if (receiver() && selected().length) {
-        <p>{{ draft.email }} conservará {{ remaining().join(', ') || 'ninguna carrera' }}.</p>
-        <p>{{ target() }} tendrá {{ resulting().join(', ') }}.</p>
-        @if (deactivate() && !remaining().length) {
-          <p>La ficha de origen quedará de baja al confirmar.</p>
+        @if (draft.active && !draft.grants.length) {
+          <p>Puedes guardar el correo sin carreras. El ingreso requiere una asignación vigente.</p>
         }
-        <p>
-          La ficha receptora conservará su perfil de
-          {{ receiver()?.role === 'direccion' ? 'Dirección' : 'Coordinación' }}.
-        </p>
-        <ul aria-label="Asignaciones que se trasladarán">
-          @for (grant of movedGrants(); track $index) {
-            <li>{{ describe(grant) }}</li>
-          }
-        </ul>
-        <button [disabled]="busy() || (deactivate() && !!remaining().length)" (click)="transfer()">
-          Confirmar transferencia
+        @if (draft.pendingUid) {
+          <p>
+            Una identidad Google distinta solicitó este correo. Verifica el UID
+            {{ draft.pendingUid }} por canal institucional.
+          </p>
+          <button
+            [disabled]="busy()"
+            (click)="
+              save({
+                action: 'approveIdentity',
+                email: draft.email,
+                revision: draft.revision,
+                pendingUid: draft.pendingUid,
+              })
+            "
+          >
+            Autorizar sustitución de identidad
+          </button>
+        }
+        <h3>Asignaciones</h3>
+        @for (g of draft.grants; track $index; let i = $index) {
+          <fieldset>
+            <legend>Asignación {{ i + 1 }}</legend>
+            <label
+              >Carrera<select
+                [ngModel]="g.program"
+                (ngModelChange)="updateGrant(i, { program: $event })"
+              >
+                @for (c of data().careers; track c.code) {
+                  <option
+                    [disabled]="(c.code === 'ING' || c.code === 'ING-FCS') && g.program !== c.code"
+                    [value]="c.code"
+                  >
+                    {{ c.code }} · {{ c.name }}
+                  </option>
+                }
+              </select></label
+            >
+            <label
+              >Modalidad<input
+                list="directory-modalities"
+                placeholder="Todas las modalidades"
+                [ngModel]="g.modality === '*' ? '' : g.modality"
+                (ngModelChange)="
+                  updateGrant(i, {
+                    modality: $event === 'Todas las modalidades' ? '*' : $event || '*',
+                  })
+                " /></label
+            ><label
+              >Grupo<input
+                list="directory-groups"
+                placeholder="Todos los grupos"
+                [ngModel]="g.group === '*' ? '' : g.group"
+                (ngModelChange)="
+                  updateGrant(i, { group: $event === 'Todos los grupos' ? '*' : $event || '*' })
+                "
+            /></label>
+            <label
+              >Inicio<input
+                type="date"
+                [ngModel]="g.start"
+                (ngModelChange)="updateGrant(i, { start: $event })" /></label
+            ><label
+              >Fin opcional<input
+                type="date"
+                [ngModel]="g.end"
+                (ngModelChange)="updateGrant(i, { end: $event })"
+            /></label>
+            <button (click)="removeGrant(i)">Quitar asignación</button>
+          </fieldset>
+        }
+        <button [disabled]="!data().careers.length" (click)="add()">Añadir carrera</button>
+        <button
+          class="primary"
+          [disabled]="busy()"
+          (click)="
+            save({
+              action: 'user',
+              email: draft.email,
+              role: draft.role,
+              active: draft.active,
+              revision: draft.revision,
+              grants: draft.grants,
+            })
+          "
+        >
+          Guardar usuario
         </button>
+      } @else {
+        <h2>Transferir carreras</h2>
+        <label
+          >Persona receptora<select [ngModel]="target()" (ngModelChange)="target.set($event)">
+            <option value="">Seleccionar</option>
+            @for (u of data().users; track u.email) {
+              @if (u.active && u.email !== draft.email) {
+                <option [value]="u.email">{{ u.email }}</option>
+              }
+            }
+          </select></label
+        >
+        @for (p of programs(storedGrants()); track p) {
+          <label
+            ><input
+              type="checkbox"
+              #pick
+              [checked]="selected().includes(p)"
+              (change)="select(p, pick.checked)"
+            />
+            {{ p }}</label
+          >
+        }
+        <label
+          ><input type="checkbox" [(ngModel)]="deactivate" /> Dar de baja al completar la
+          transferencia</label
+        >
+        @if (receiver() && selected().length) {
+          <p>{{ draft.email }} conservará {{ remaining().join(', ') || 'ninguna carrera' }}.</p>
+          <p>{{ target() }} tendrá {{ resulting().join(', ') }}.</p>
+          @if (deactivate() && !remaining().length) {
+            <p>La ficha de origen quedará de baja al confirmar.</p>
+          }
+          <p>
+            La ficha receptora conservará su perfil de
+            {{ receiver()?.role === 'direccion' ? 'Dirección' : 'Coordinación' }}.
+          </p>
+          <ul aria-label="Asignaciones que se trasladarán">
+            @for (grant of movedGrants(); track $index) {
+              <li>{{ describe(grant) }}</li>
+            }
+          </ul>
+          <button
+            [disabled]="busy() || (deactivate() && !!remaining().length)"
+            (click)="transfer()"
+          >
+            Confirmar transferencia
+          </button>
+        }
       }
+      <button [disabled]="busy()" (click)="closeEditor()">Cancelar</button>
     </section>
   }
 } @else if (tab() === 'Carreras') {
+  <app-catalog-import [accounts]="coordinators()" (imported)="load()" />
   <section class="panel">
     <h2>Catálogo institucional</h2>
     <label
@@ -182,7 +272,15 @@
     >
     @for (c of data().careers; track c.code) {
       <p>
-        <strong>{{ c.code }} · {{ c.name }}</strong> · {{ c.state }}
+        <strong>{{ c.code }} · {{ c.name }}</strong> · Oferta SPAI: {{ c.state }}
+        @if (c.saeko; as info) {
+          · Saeko: {{ info.status }} · Plan: {{ info.plan || 'Sin dato' }} · Abreviatura:
+          {{ info.abbreviationStatus }}
+          {{ info.present ? '' : ' · Ausente del último CSV' }}
+        }
+        @if (c.code === 'ING' || c.code === 'ING-FCS') {
+          · Excluida de seguimiento
+        }
       </p>
     }
     @if (offerToConfirm()) {
@@ -193,18 +291,15 @@
         Confirmar que la oferta está completa
       </button>
     }
-    <label>Clave SPAI<input [(ngModel)]="code" /></label
-    ><label>Nombre oficial<input [(ngModel)]="name" /></label>
-    <button [disabled]="busy()" (click)="save({ action: 'career', code: code(), name: name() })">
-      Registrar carrera
-    </button>
   </section>
 } @else {
   <section class="panel">
     <h2>Últimos cambios</h2>
     @for (h of data().history; track $index) {
       <details>
-        <summary>{{ h.at }} · {{ h.action }}</summary>
+        <summary>
+          {{ h.at }} · {{ h.action === 'transfer' ? 'Transferencia de carreras' : h.action }}
+        </summary>
         <p>Responsable {{ h.actor }}</p>
         @for (change of h.changes; track $index) {
           <p>{{ change.email || change.code }}</p>

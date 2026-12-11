@@ -26,7 +26,7 @@ GitHub identificó esta aplicación como pública y el repositorio rector como p
 
 ## Arquitectura y controles que se conservan
 
-Versiones de la base integrada `e217fca`, contrastadas con los [paquetes de aplicación](../package.json), su [lockfile](../package-lock.json), los [paquetes de Functions](../preview/functions/package.json), su [lockfile](../preview/functions/package-lock.json) y el [workflow](../.github/workflows/ci.yml).
+Versiones comprobadas en `e217fca` y conservadas al integrar el #44 en `a2a6d9c`, contrastadas con los [paquetes de aplicación](../package.json), su [lockfile](../package-lock.json), los [paquetes de Functions](../preview/functions/package.json), su [lockfile](../preview/functions/package-lock.json) y el [workflow](../.github/workflows/ci.yml).
 
 | Capa | Implementación y comprobación |
 |---|---|
@@ -53,7 +53,7 @@ Corte del 11 de diciembre sobre el [PR #44 a `45eac3f`][pr44]. **Cumple** se lim
 | Foco contenido en diálogo modal | No aplica | La ficha y la revisión del archivo son vistas dentro del módulo. Se evalúa el traslado y retorno de foco al cambiar de vista. |
 | Selección de ciclo y respuestas obsoletas | Cumple | El editor invalida la lectura anterior y solo acepta la respuesta vigente. La regresión invierte el orden de las respuestas y comprueba ciclo, versión y revisión al confirmar. [Corrección integrada y pruebas](https://github.com/victoryama-wq/indicadores_academia/pull/41). |
 | Validación e idempotencia del catálogo | Cumple | El lector prueba BOM, comillas, filas contradictorias y 36 claves ficticias. Cancelar deja el catálogo intacto. Una recarga idéntica conserva asignaciones y movimientos. |
-| Equivalencia de clave y límites de acceso | Cumple | Se conserva COMPUB en Saeko, se vincula CONPUB en SPAI, se abre el curso 704 y se deniegan 705 y 706 por carrera o modalidad. El [hilo de revisión][hilo44] sigue a cargo de Desarrollo y del revisor. |
+| Equivalencia de clave y límites de acceso | Cumple | Se conserva COMPUB en Saeko, se vincula CONPUB en SPAI, se abre el curso 704 y se deniegan 705 y 706 por carrera o modalidad. Desarrollo publicó la evidencia y resolvió el [hilo de revisión][hilo44] tras el visto bueno de Sistemas. |
 | Transferencia, vigencias y revocación | Cumple | Relevo de LAF, recarga del CSV anterior y revisión del historial. Una sesión pierde el ámbito y la otra lo obtiene en la siguiente consulta. El listado distingue vigencia futura, vencida y actual con fecha de Cancún controlada. |
 | Ediciones concurrentes y confirmaciones antiguas | Cumple | Un cambio del directorio invalida la vista previa en otra pestaña. La prueba observa el rechazo y comprueba la titularidad después de una nueva lectura. |
 | Carga de datos y presupuesto | Pendiente | El contrato limita archivo y transacción. La muestra de 36 claves acredita el recorrido. Falta medir tiempos y lecturas con volumen representativo. El build privado registró 14,23 kB sobre el aviso inicial de 500 kB; el umbral de error es 1 MB. [Presupuestos](../angular.json). |
@@ -67,7 +67,9 @@ Corte del 11 de diciembre sobre el [PR #44 a `45eac3f`][pr44]. **Cumple** se lim
 | Mantener Hosting → Functions, autenticación y componentes existentes | Las reglas se aplican al módulo que cambie. Para proponer otra arquitectura, App Hosting o nuevas dependencias se requiere un problema demostrado y una evaluación de compatibilidad, seguridad, licencia y recuperación. |
 | Mantener el aviso de tamaño con sus umbrales actuales | Desarrollo registra el tamaño al modificar el módulo y compara los artefactos de ambas compilaciones. Priorizar la reducción de carga si crece o afecta la navegación. |
 
-Primero, Sistemas revisa en el #44 que después de transferir LAF y recargar el CSV anterior la receptora conserve su carrera en el listado, historial y consulta efectiva. La respuesta técnica preparada por Desarrollo y la repetición de las pruebas del SHA funcional están en la entrada IMP-2026-12-11-002 del [estado actual](ESTADO-ACTUAL.md). Después, abordar accesibilidad y rendimiento en cambios acotados con mediciones antes y después. Ampliar la evaluación a otro módulo cuando se autorice una modificación de ese módulo. El cierre documental requiere revisión, CI del diferencial conciliado e integración autorizada. La cobertura técnica sigue limitada a la evidencia de cada fila.
+Sistemas dio el visto bueno funcional al SHA `45eac3f` para el relevo de LAF, la recarga de Saeko, el historial, la equivalencia y los permisos. El merge `a2a6d9c` tiene el mismo árbol que ese SHA. La [respuesta técnica][hilo44], las pruebas con datos ficticios y la revisión de Sistemas sustentan el resultado del directorio. El [estado actual](ESTADO-ACTUAL.md) enlaza la CI de integración y las comprobaciones de la entrega documental.
+
+La siguiente decisión es revisar el [PR documental #45](https://github.com/victoryama-wq/indicadores_academia/pull/45) contra esa base y autorizar su integración por separado. Para una futura intervención técnica quedan la accesibilidad del recorrido completo y el rendimiento a volumen representativo. La cobertura evaluada sigue limitada a los casos y entornos indicados en la tabla.
 
 [rector]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/estandar-rector.md
 [etapa]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/docs/adopcion-por-etapa.md
@@ -83,7 +85,7 @@ Primero, Sistemas revisa en el #44 que después de transferir LAF y recargar el 
 [registro]: https://github.com/victoryama-wq/tecplayacar-webapp-standards/blob/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/templates/implementation-record.md
 [pr44]: https://github.com/victoryama-wq/indicadores_academia/pull/44
 [ci44]: https://github.com/victoryama-wq/indicadores_academia/actions/runs/48673636331
-[hilo44]: https://github.com/victoryama-wq/indicadores_academia/pull/44#discussion_r4880767016
+[hilo44]: https://github.com/victoryama-wq/indicadores_academia/pull/44#discussion_r4890966955
 [capturas44]: https://github.com/victoryama-wq/indicadores_academia/tree/45eac3f9344c40b064b54a410d27cbe250376a69/docs/evidencia-directorio-saeko
 [guia44]: https://github.com/victoryama-wq/indicadores_academia/blob/45eac3f9344c40b064b54a410d27cbe250376a69/docs/DIRECTORIO.md
 [edge44]: https://github.com/victoryama-wq/indicadores_academia/blob/45eac3f9344c40b064b54a410d27cbe250376a69/preview/functions/saeko-directory.browser.test.mjs

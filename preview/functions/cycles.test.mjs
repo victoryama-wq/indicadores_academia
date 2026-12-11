@@ -24,7 +24,7 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
   const cutsFor = (cycle) => academicCuts(db, batches, cycle, cycles.ensure);
   const registry = accessDirectory(db, () => new Date(now));
   const person = { uid: 'coordinacion', email: 'coordinacion-ficticia@tecplayacar.edu.mx' };
-  await registry.change({ action: 'career', code: 'DEMO', name: 'Programa ficticio' }, 'sis');
+  await db.doc('academiaCarreras/DEMO').set({ code: 'DEMO', name: 'Programa ficticio' });
   await registry.change(
     {
       action: 'user',
