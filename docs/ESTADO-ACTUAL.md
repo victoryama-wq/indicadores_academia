@@ -1,5 +1,15 @@
 # Indicadores de Academia · Estado actual e historial
 
+## Validación del relevo de LAF por Sistemas · 11 de diciembre de 2026
+
+**Resultado de IMP-2026-12-11-003.** Sistemas confirmó en el entorno local del [PR #44](https://github.com/victoryama-wq/indicadores_academia/pull/44), SHA `45eac3f`, que B conservó LAF tras recargar el CSV anterior y que A perdió el acceso a esa carrera.
+
+A las 11:53 de Cancún, Desarrollo consultó el mismo emulador desde una sesión de navegador independiente. El listado mostró siete carreras vigentes en A y únicamente LAF en B. El historial contenía una transferencia por `sistemas-demo` con el antes y después de ambas fichas. LAF conservó modalidad Virtual, todos los grupos y su vigencia. La vista previa de la muestra ficticia seguía proponiendo a A y reconocía a B como responsable vigente.
+
+En la API de Reportes, los enlaces LAF 701 (27-2) y 801 (27-3) devolvieron 403 a A y 200 a B. A conservó el curso virtual CONPUB en ambos ciclos mediante su asignación COMPUB. Ambas cuentas recibieron 403 en el curso de otra carrera, el CONPUB presencial y la administración del directorio. Se compararon fichas, catálogo e historial antes y después del cotejo y coincidieron. El entorno conserva la transferencia realizada por Sistemas.
+
+**Reanudación.** El criterio funcional del relevo está validado. Para integrar el #44 falta autorización expresa de Sistemas. Después corresponde conciliar el [PR documental #45](https://github.com/victoryama-wq/indicadores_academia/pull/45) con el nuevo `main` y comprobar la CI de esa punta. El [hilo de equivalencia](https://github.com/victoryama-wq/indicadores_academia/pull/44#discussion_r4880767016) queda para su revisor.
+
 ## IMP-2026-12-11-003 · Entorno local de revisión manual para Sistemas · 11 de diciembre de 2026
 
 **Estado en Ubuntu.** Desarrollo inició la vista privada del [PR #44](https://github.com/victoryama-wq/indicadores_academia/pull/44) en el worktree `~/.codex/worktrees/directorio-saeko/indicadores_academia`, rama `codex/directorio-saeko`. El checkout y la punta remota coincidían en `45eac3f9344c40b064b54a410d27cbe250376a69`. El selector está en `http://127.0.0.1:4344/revision`. El servicio de usuario `academia-pr44-local` mantiene la aplicación y Firestore emulado, cuyo puerto principal es `127.0.0.1:18444`. Se comprobó con `ss -ltnp` que también los puertos auxiliares del emulador escuchaban exclusivamente en loopback.
