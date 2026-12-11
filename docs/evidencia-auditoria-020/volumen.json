@@ -1,0 +1,114 @@
+{
+  "base": {
+    "users": 2,
+    "careers": 36,
+    "history": 2,
+    "repositoryOps": {
+      "queryDocs": 40,
+      "txDocs": 3,
+      "set": 0,
+      "update": 0,
+      "create": 0,
+      "delete": 0
+    },
+    "bytes": 12638,
+    "httpMs": [
+      27.47,
+      28.25,
+      27.71,
+      28.74,
+      28.22,
+      30.4,
+      24.43,
+      27.59,
+      23.83,
+      26.63,
+      20.55,
+      20.07
+    ],
+    "reloadWithRowsMs": [
+      136.05,
+      128.66,
+      129.37,
+      145.59,
+      115.19
+    ],
+    "filterTwoFramesMs": [
+      13.4,
+      15.5,
+      17.9,
+      14.7,
+      15.5
+    ],
+    "rendererHeapBytes": [
+      10496616,
+      13940224,
+      17676292,
+      22905956,
+      28124724
+    ]
+  },
+  "batch": {
+    "ms": 48.8,
+    "rows": 450,
+    "fakeCatalogCalls": 1,
+    "ops": {
+      "queryDocs": 0,
+      "txDocs": 3,
+      "set": 48,
+      "update": 2,
+      "create": 0,
+      "delete": 0
+    },
+    "linked": 450
+  },
+  "volumen": {
+    "users": 50,
+    "careers": 36,
+    "history": 50,
+    "repositoryOps": {
+      "queryDocs": 136,
+      "txDocs": 25,
+      "set": 0,
+      "update": 0,
+      "create": 0,
+      "delete": 0
+    },
+    "bytes": 31376,
+    "httpMs": [
+      33.34,
+      37.63,
+      33.1,
+      30.68,
+      34.2,
+      34.6,
+      33.53,
+      31.92,
+      29.42,
+      30.85,
+      23.52,
+      33.78
+    ],
+    "reloadWithRowsMs": [
+      156.42,
+      132.07,
+      132.27,
+      131.4,
+      131.68
+    ],
+    "filterTwoFramesMs": [
+      12.7,
+      14.3,
+      14.8,
+      14,
+      14
+    ],
+    "rendererHeapBytes": [
+      29892692,
+      12195228,
+      17621096,
+      23040920,
+      28455296
+    ]
+  }
+}

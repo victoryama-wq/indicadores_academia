@@ -1,0 +1,39 @@
+{
+  "reflow": [
+    {
+      "width": 320,
+      "scroll": 399,
+      "label": "Actividad Moodle",
+      "right": 399
+    },
+    {
+      "width": 375,
+      "scroll": 399,
+      "label": "Actividad Moodle",
+      "right": 399
+    },
+    {
+      "width": 768,
+      "scroll": 768,
+      "label": "Actividad Moodle",
+      "right": 748
+    },
+    {
+      "width": 1024,
+      "scroll": 1024,
+      "label": "Actividad Moodle",
+      "right": 994
+    },
+    {
+      "width": 1440,
+      "scroll": 1440,
+      "label": "Actividad Moodle",
+      "right": 1410
+    }
+  ],
+  "stale": {
+    "requests": 2,
+    "visibleHeading": "27-2 · Habilitado",
+    "visibleStatus": "No se pudo recuperar el estado de los ciclos."
+  }
+}

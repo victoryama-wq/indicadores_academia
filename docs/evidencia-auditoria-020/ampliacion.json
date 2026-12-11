@@ -1,0 +1,37 @@
+{
+  "zoom": {
+    "ratio": 2,
+    "geometry": [
+      720,
+      720,
+      2
+    ],
+    "status": [
+      {
+        "live": "polite",
+        "children": [
+          "Indica un correo institucional."
+        ]
+      }
+    ],
+    "restored": true
+  },
+  "control": {
+    "visible": "2",
+    "name": "Ver las entregas pendientes de Actividad integradora (Tarea)"
+  },
+  "closed": {
+    "width": 375,
+    "scroll": 399,
+    "excess": [
+      "SELECT."
+    ]
+  },
+  "open": {
+    "width": 375,
+    "scroll": 399,
+    "excess": [
+      "SELECT."
+    ]
+  }
+}
