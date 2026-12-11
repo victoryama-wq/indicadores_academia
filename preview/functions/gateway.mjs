@@ -1,3 +1,4 @@
+import { canonical } from './moodle/offering-rules.mjs';
 import { initialCycles } from './cycles.mjs';
 import { registerCuts, cutPath } from './cut-routes.mjs';
 import { sessionScope, institutional, resolveAccess, scopeCycle, permitsCourse } from './access.mjs';
@@ -143,13 +144,18 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
       if (!cycle) return res.json({...data, careers:data.careers.map(c => ({...c,state:'Sin ciclo habilitado'}))});
       if (!options.some(c => c.id === cycle)) return res.sendStatus(410);
       const {programs,...coverage} = await batchStore.programs(cycle);
+      const offered = new Set(programs.map(canonical));
       res.json({...data, coverage, careers:data.careers.map(c => ({...c, state:
-        programs.includes(c.code) ? 'Vinculada con SPAI' :
+        offered.has(canonical(c.code)) ? 'Vinculada con SPAI' :
         coverage.complete ? 'Sin oferta en este ciclo' : 'Pendiente de vincular con SPAI'}))});
     } catch { res.sendStatus(503); }
   });
-  app.post('/api/sistemas/directorio', express.json({limit:'64kb'}), async (req,res) => {
-    try { await registry.change(req.body,res.locals.actor); res.sendStatus(204); }
+  app.post('/api/sistemas/directorio', express.json({limit:'512kb'}), async (req,res) => {
+    try {
+      const preview = await registry.change(req.body,res.locals.actor);
+      if (preview) return res.json(preview);
+      res.sendStatus(204);
+    }
     catch (e) { res.status(e instanceof BatchError ? e.status : 503).json({error:e instanceof BatchError ? e.message : 'No se pudo guardar el cambio.'}); }
   });
   app.get(batchPath, async (req,res) => {

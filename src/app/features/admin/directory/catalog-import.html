@@ -1,0 +1,145 @@
+<section class="panel" aria-labelledby="importar">
+  <h2 id="importar">Importar catálogo de Saeko</h2>
+  <p>
+    El archivo actualiza los datos de las carreras. Para conceder acceso, selecciona una propuesta y
+    confirma su cuenta y alcance.
+  </p>
+  @if (!review()) {
+    <label
+      >Seleccionar archivo CSV<input
+        #file
+        type="file"
+        accept=".csv,text/csv"
+        [disabled]="busy()"
+        (change)="choose(file.files?.item(0) ?? null)"
+    /></label>
+    <button class="primary" [disabled]="!selectedFile() || busy()" (click)="request(false)">
+      Revisar cambios
+    </button>
+  }
+  <p aria-live="polite">{{ busy() ? 'Procesando el catálogo…' : message() }}</p>
+  @if (review(); as result) {
+    <h3>Revisar cambios</h3>
+    <p>
+      {{ selectedFile()?.name }} · {{ result.counts.new }} nuevas · {{ result.counts.same }} sin
+      cambios · {{ result.counts.updated }} actualizadas · {{ result.counts.review }} requieren
+      revisión
+    </p>
+    @for (issue of result.issues; track $index) {
+      <p>Fila {{ issue.line }} · {{ issue.code }} · {{ issue.reason }}</p>
+    }
+    <datalist id="cuentas-coordinacion">
+      @for (email of accounts(); track email) {
+        <option [value]="email"></option>
+      }
+    </datalist>
+    @for (group of groups(); track group.name) {
+      <details class="proposal">
+        <summary>
+          {{ group.name }} · {{ group.rows.length }} carreras
+          @if (group.attention) {
+            · {{ group.attention }} por revisar
+          }
+        </summary>
+        @for (r of group.rows; track r.code) {
+          <article class="preview-row">
+            <strong>{{ r.code }} · {{ r.name }}</strong>
+            <p>
+              {{ labels[r.kind] }} · {{ r.line ? 'Fila ' + r.line : 'Ausente del archivo' }} ·
+              {{ r.saeko.plan }} · {{ r.saeko.status }} · {{ r.saeko.abbreviationStatus }}
+            </p>
+            @if (r.previousName && r.name !== r.previousName) {
+              <p>Nombre anterior: {{ r.previousName }}</p>
+            }
+            @if (r.previousProposal && r.previousProposal !== (r.proposed || 'Sin asignar')) {
+              <p>Propuesta anterior: {{ r.previousProposal }}</p>
+            }
+            @for (field of r.previousFields; track field.label) {
+              <p>{{ field.label }} anterior: {{ field.value || 'Sin dato' }}</p>
+            }
+            @if (r.reviewReason) {
+              <p>
+                <strong>{{ r.reviewReason }}</strong>
+              </p>
+            }
+            <p>
+              Responsable en Saeko:
+              {{ !r.saeko.present ? 'Ausente del archivo' : r.proposed || 'Sin asignar' }}
+            </p>
+            <p>Responsable vigente en el directorio: {{ r.owners.join(', ') || 'Sin asignar' }}</p>
+            @if (r.saeko.notes) {
+              <p>{{ r.saeko.notes }}</p>
+            }
+          </article>
+        }
+        @if (group.eligible.length) {
+          <label
+            ><input
+              #bind
+              type="checkbox"
+              [checked]="!!links().get(group.name)"
+              (change)="toggle(group.name, group.eligible, bind.checked)"
+            />
+            Vincular carreras de {{ group.name }}</label
+          >
+          @if (links().get(group.name); as link) {
+            <fieldset [disabled]="busy()">
+              <legend>Asignación explícita de Coordinación</legend>
+              <label
+                >Correo institucional existente o nuevo<input
+                  #email
+                  type="email"
+                  list="cuentas-coordinacion"
+                  [value]="link.email"
+                  (input)="update(link, { email: email.value })"
+              /></label>
+              @for (row of group.eligible; track row.code) {
+                <label
+                  ><input
+                    #pick
+                    type="checkbox"
+                    [checked]="link.codes.includes(row.code)"
+                    (change)="selectCode(link, row.code, pick.checked)"
+                  />
+                  {{ row.code }}</label
+                >
+              }
+              <label
+                >Modalidad<input
+                  #mod
+                  [value]="link.scope.modality === '*' ? '' : link.scope.modality"
+                  placeholder="Todas las modalidades"
+                  (input)="update(link, { scope: { ...link.scope, modality: mod.value || '*' } })"
+              /></label>
+              <label
+                >Grupo<input
+                  #grp
+                  [value]="link.scope.group === '*' ? '' : link.scope.group"
+                  placeholder="Todos los grupos"
+                  (input)="update(link, { scope: { ...link.scope, group: grp.value || '*' } })"
+              /></label>
+              <label
+                >Vigente desde<input
+                  #start
+                  type="date"
+                  [value]="link.scope.start"
+                  (input)="update(link, { scope: { ...link.scope, start: start.value } })"
+              /></label>
+              <label
+                >Fin opcional<input
+                  #end
+                  type="date"
+                  [value]="link.scope.end"
+                  (input)="update(link, { scope: { ...link.scope, end: end.value } })"
+              /></label>
+            </fieldset>
+          }
+        }
+      </details>
+    }
+    <button class="primary" [disabled]="busy() || !canConfirm()" (click)="request(true)">
+      Confirmar importación
+    </button>
+    <button [disabled]="busy()" (click)="cancel()">Cancelar importación</button>
+  }
+</section>

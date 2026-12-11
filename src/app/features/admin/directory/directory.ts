@@ -1,5 +1,15 @@
 import { CycleCatalog } from '../../../core/institutional/cycle-catalog';
-import { inject, ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ElementRef,
+  Injector,
+  inject,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  signal,
+} from '@angular/core';
+import { CatalogImport } from './catalog-import';
 import { FormsModule } from '@angular/forms';
 
 interface Grant {
@@ -20,8 +30,13 @@ interface Person {
 }
 interface Registry {
   coverage?: { version: string | null; revision: number; complete: boolean };
-  users: Person[];
-  careers: { code: string; name: string; state: string }[];
+  users: (Person & { accessStatus: string })[];
+  careers: {
+    code: string;
+    name: string;
+    state: string;
+    saeko?: { plan: string; status: string; abbreviationStatus: string; present: boolean };
+  }[];
   history: {
     actor: string;
     action: string;
@@ -51,13 +66,57 @@ const emptyPerson = (): Person => ({
 });
 @Component({
   selector: 'app-directory',
-  imports: [FormsModule],
+  imports: [FormsModule, CatalogImport],
   templateUrl: './directory.html',
   styleUrl: './directory.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Directory {
   readonly tab = signal('Usuarios');
+  readonly mode = signal<'list' | 'edit' | 'transfer'>('list');
+  readonly search = signal('');
+  readonly ready = computed(() => this.read().status === 'ready');
+  readonly failed = computed(() => this.read().status === 'error');
+  readonly coordinators = computed(() =>
+    this.data()
+      .users.filter((u) => u.active && u.role === 'coordinacion')
+      .map((u) => u.email),
+  );
+  readonly filtered = computed(() => {
+    const query = this.search().trim().toLocaleLowerCase('es');
+    const careers = new Map(this.data().careers.map((c) => [c.code, c.name]));
+    return this.data()
+      .users.filter((u) =>
+        [u.email, ...u.grants.map((g) => g.program + ' ' + (careers.get(g.program) ?? ''))].some(
+          (value) => value.toLocaleLowerCase('es').includes(query),
+        ),
+      )
+      .sort((a, b) => a.email.localeCompare(b.email));
+  });
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private originId = 'new-user';
+  private focus(id: string) {
+    afterNextRender(
+      () => {
+        const el =
+          this.host.nativeElement.ownerDocument.getElementById(id) ??
+          this.host.nativeElement.querySelector<HTMLInputElement>('#directory-search');
+        el?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+  closeEditor() {
+    this.mode.set('list');
+    this.focus(this.originId);
+  }
+  setTab(label: string) {
+    this.mode.set('list');
+    this.saveMessage.set('');
+    this.tab.set(label);
+  }
+
   readonly catalog = inject(CycleCatalog);
   private readonly read = signal<DirectoryRead>({
     status: 'loading',
@@ -84,8 +143,6 @@ export class Directory {
     return this.saveMessage();
   });
   readonly person = signal(emptyPerson());
-  readonly code = signal('');
-  readonly name = signal('');
   readonly target = signal('');
   readonly selected = signal<string[]>([]);
   readonly deactivate = signal(false);
@@ -107,6 +164,10 @@ export class Directory {
     void this.load();
   }
   edit(person?: Person) {
+    this.originId = person ? 'edit-' + person.email : 'new-user';
+    this.mode.set('edit');
+    this.focus('editor-title');
+    this.saveMessage.set('');
     this.person.set(person ?? emptyPerson());
     this.target.set('');
     this.selected.set([]);
@@ -117,7 +178,7 @@ export class Directory {
   }
   add() {
     const grant: Grant = {
-      program: this.data().careers[0]?.code ?? '',
+      program: this.data().careers.find((c) => !['ING', 'ING-FCS'].includes(c.code))?.code ?? '',
       modality: '*',
       group: '*',
       start: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Cancun' }).format(new Date()),
@@ -167,7 +228,7 @@ export class Directory {
       if (this.read() === pending) this.read.set({ status: 'error', cycle });
     }
   }
-  async save(body: object, path = '/api/sistemas/directorio') {
+  async save(body: object, path = '/api/sistemas/directorio', success = 'Cambio registrado.') {
     if (this.busy()) return;
     this.busy.set(true);
     try {
@@ -177,15 +238,14 @@ export class Directory {
         body: JSON.stringify(body),
       });
       if (!response.ok) throw Error((await response.json()).error ?? 'Revisa los datos.');
-      this.saveMessage.set('Cambio registrado.');
-      this.edit();
-      this.code.set('');
-      this.name.set('');
+      this.saveMessage.set(success);
+      if (this.mode() !== 'list') this.mode.set('list');
     } catch (error) {
       this.saveMessage.set(error instanceof Error ? error.message : 'Cambio pendiente.');
     } finally {
       await this.load();
       this.busy.set(false);
+      if (this.tab() === 'Usuarios' && this.mode() === 'list') this.focus(this.originId);
     }
   }
   confirmOffer() {
@@ -198,14 +258,18 @@ export class Directory {
     return Promise.resolve();
   }
   transfer() {
-    return this.save({
-      action: 'transfer',
-      email: this.person().email,
-      revision: this.person().revision,
-      target: this.target(),
-      targetRevision: this.receiver()?.revision,
-      programs: this.selected(),
-      deactivate: this.deactivate(),
-    });
+    return this.save(
+      {
+        action: 'transfer',
+        email: this.person().email,
+        revision: this.person().revision,
+        target: this.target(),
+        targetRevision: this.receiver()?.revision,
+        programs: this.selected(),
+        deactivate: this.deactivate(),
+      },
+      '/api/sistemas/directorio',
+      'Transferencia confirmada. ' + this.target() + ' recibió ' + this.selected().join(', ') + '.',
+    );
   }
 }

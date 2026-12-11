@@ -59,7 +59,7 @@ jobs:
       - name: Comprobar acceso a la vista previa con identidades ficticias
         run: node --test preview/functions/gateway.test.mjs preview/functions/moodle/unit-activities.test.mjs scripts/unit-report.test.mjs
       - name: Verificar el cruce por ciclo con Firestore emulado
-        run: bash scripts/firestore-ci.sh preview/functions/moodle/cycle-batch.test.mjs preview/functions/directory.test.mjs preview/functions/cycles.test.mjs
+        run: bash scripts/firestore-ci.sh preview/functions/moodle/cycle-batch.test.mjs preview/functions/directory.test.mjs preview/functions/saeko-catalog.test.mjs preview/functions/cycles.test.mjs
 
   e2e-edge:
     name: E2E Edge
@@ -109,7 +109,7 @@ jobs:
           npm run test:vista:ui
 
       - name: Recuperar cortes en Edge con Firestore emulado
-        run: bash scripts/firestore-ci.sh preview/functions/academic-cuts.browser.test.mjs preview/functions/cycles.browser.test.mjs
+        run: bash scripts/firestore-ci.sh preview/functions/academic-cuts.browser.test.mjs preview/functions/cycles.browser.test.mjs preview/functions/saeko-directory.browser.test.mjs
 
       - name: Conservar reporte y resultados de Playwright
         if: ${{ !cancelled() }}

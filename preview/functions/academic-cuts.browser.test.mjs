@@ -50,7 +50,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   const email = uid => uid + '@tecplayacar.edu.mx';
   const grant = program => ({program, modality:'*',group:'*',start:'2020-01-01'});
   const programs = ['DEMO','OTRA','AUX','C3','C4','C5'];
-  for (const code of programs) await registry.change({action:'career',code,name:'Carrera '+code},'sis');
+  for (const code of programs) await db.collection('academiaCarreras').doc(code).set({code,name:'Carrera '+code});
   const people = [
     ['coord','coordinacion',['DEMO','AUX']], ['coord2','coordinacion',['OTRA']],
     ['coord3','coordinacion',['C3']], ['coord4','coordinacion',['C4']], ['coord5','coordinacion',['C5']],
@@ -267,7 +267,8 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await admin.getByRole('button',{name:'Usuarios',exact:true}).click();
       const receiver = await session('dir');
       async function transfer(program, deactivate) {
-        await admin.getByRole('button',{name:email('coord'),exact:true}).click();
+        await admin.getByRole('button',{name:'Editar '+email('coord'),exact:true}).click();
+        await admin.getByRole('button',{name:'Transferir carreras',exact:true}).click();
         await admin.getByLabel('Persona receptora').selectOption(email('dir'));
         await admin.getByRole('checkbox',{name:program,exact:true}).check();
         if (deactivate) await admin.getByLabel('Dar de baja al completar la transferencia').check();
@@ -275,7 +276,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
         await mkdir('test-results/directorio',{recursive:true});
         await admin.screenshot({path:'test-results/directorio/'+(deactivate?'sustitucion':'transferencia')+'.png',fullPage:true});
         await admin.getByRole('button',{name:'Confirmar transferencia'}).click();
-        await expect(admin.getByRole('heading',{name:'Alta de persona'})).toBeVisible();
+        await expect(admin.getByRole('heading',{name:'Usuarios registrados'})).toBeVisible();
       }
       await verify(receiver,false);
       await transfer('DEMO',false);
@@ -297,13 +298,13 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await transfer('AUX',true);
       assert.equal((await coordination.request.get(link)).status(),403);
       await verify(receiver,true);
-      await admin.getByRole('button', { name: 'Nueva persona' }).click();
+      await admin.getByRole('button', { name: 'Nuevo usuario' }).click();
       await admin.getByLabel('Correo institucional').fill(email('relevo'));
       await admin.getByRole('button', { name: 'Añadir carrera' }).click();
       const assignment = admin.getByRole('group', { name: 'Asignación 1', exact: true });
       await expect(assignment).toBeVisible();
-      await assignment.getByRole('combobox').selectOption('AUX');
-      const group = assignment.getByLabel('Grupo (* para todos)');
+      await assignment.getByLabel('Carrera').selectOption('AUX');
+      const group = assignment.getByLabel('Grupo',{exact:true});
       await group.fill('');
       await group.pressSequentially('Grupo ficticio');
       await expect(group).toBeFocused();
@@ -311,8 +312,8 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await assignment.getByRole('button', { name: 'Quitar asignación' }).click();
       await expect(assignment).toHaveCount(0);
       await admin.getByRole('button', { name: 'Guardar usuario' }).click();
-      const prepared = admin.getByRole('button', { name: email('relevo'), exact: true });
-      await expect(prepared.locator('..')).toContainText('Preparada sin carreras');
+      const prepared = admin.getByRole('button', { name: 'Editar '+email('relevo'), exact: true });
+      await expect(prepared.locator('xpath=ancestor::tr')).toContainText('Preparada sin carreras');
 
       const incoming = await browser.newContext();
       const login = () => incoming.request.post(origin + '/sesion', {
@@ -321,7 +322,8 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       assert.equal((await login()).status(), 403);
       assert.equal((await incoming.cookies()).some(c => c.name === '__session'), false);
 
-      await admin.getByRole('button', { name: email('dir-control'), exact: true }).click();
+      await admin.getByRole('button', { name: 'Editar '+email('dir-control'), exact: true }).click();
+      await admin.getByRole('button',{name:'Transferir carreras',exact:true}).click();
       await admin.getByLabel('Persona receptora').selectOption(email('relevo'));
       await admin.getByRole('checkbox', { name: 'DEMO', exact: true }).check();
       await admin.getByLabel('Dar de baja al completar la transferencia').check();
@@ -331,7 +333,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       await expect(admin.getByText('La ficha receptora conservará su perfil de Coordinación.')).toBeVisible();
       await admin.screenshot({ path: 'test-results/directorio/relevo-sin-carreras.png', fullPage: true });
       await admin.getByRole('button', { name: 'Confirmar transferencia' }).click();
-      await expect(prepared.locator('..')).toContainText('Activa');
+      await expect(prepared.locator('xpath=ancestor::tr')).toContainText('Activa');
       assert.equal((await direction.request.get(link)).status(), 403);
       assert.equal((await login()).status(), 204);
       await verify(await incoming.newPage(), true);

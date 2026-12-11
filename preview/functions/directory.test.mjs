@@ -26,7 +26,7 @@ test('cinco altas previas, vinculación, transferencia concurrente y sustitució
   });
   const read = (person, bind = false) => directory.resolve(person, bind);
   for (const code of ['A', 'B', 'C', 'D', 'E', 'F'])
-    await change({ action: 'career', code, name: 'Carrera ' + code });
+    await getFirestore(app).collection('academiaCarreras').doc(code).set({ code, name: 'Carrera ' + code });
   for (const [i, person] of people.entries()) {
     const program = 'ABCDE'[i];
     await change({

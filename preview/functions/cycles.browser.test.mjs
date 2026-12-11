@@ -37,7 +37,7 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
     firebase: { sign_in_provider: 'google.com' },
     auth_time: Math.floor(Date.now() / 1000),
   });
-  await registry.change({ action: 'career', code: 'DEMO', name: 'Carrera demo' }, 'sis');
+  await db.doc('academiaCarreras/DEMO').set({ code: 'DEMO', name: 'Carrera demo' });
   await registry.change(
     {
       action: 'user',
