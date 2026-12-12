@@ -1,0 +1,156 @@
+{
+  "edge": "158.0.4370.61",
+  "states": [
+    {
+      "id": "inicio-demo-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "headings": [
+        "Seguimiento a plataforma Moodle",
+        "ENF-301",
+        "Resumen de la selección",
+        "Cobertura de la demo"
+      ],
+      "focus": "",
+      "loadMs": 133,
+      "violations": [],
+      "incomplete": 1
+    },
+    {
+      "id": "grupo-demo-1024",
+      "width": 1024,
+      "scroll": 1024,
+      "headings": [
+        "Grupo ENF-301",
+        "Asignaturas del grupo"
+      ],
+      "focus": "",
+      "loadMs": 133,
+      "violations": [],
+      "incomplete": 1
+    },
+    {
+      "id": "exportacion-demo-768",
+      "width": 768,
+      "scroll": 768,
+      "headings": [
+        "Plan de cuidados",
+        "Estudiantes · Pendientes de calificar"
+      ],
+      "focus": "",
+      "loadMs": 133,
+      "violations": [],
+      "incomplete": 2
+    },
+    {
+      "id": "directorio-1440",
+      "width": 1440,
+      "scroll": 1440,
+      "headings": [
+        "Usuarios y carreras",
+        "Usuarios registrados"
+      ],
+      "focus": "",
+      "loadMs": 66,
+      "violations": [],
+      "incomplete": 0
+    },
+    {
+      "id": "directorio-320",
+      "width": 320,
+      "scroll": 320,
+      "headings": [
+        "Usuarios y carreras",
+        "Usuarios registrados"
+      ],
+      "focus": "",
+      "loadMs": 66,
+      "violations": [],
+      "incomplete": 0
+    },
+    {
+      "id": "ficha-375",
+      "width": 375,
+      "scroll": 375,
+      "headings": [
+        "Usuarios y carreras",
+        "Nuevo usuario"
+      ],
+      "focus": "editor-title",
+      "loadMs": 66,
+      "violations": [],
+      "incomplete": 0
+    },
+    {
+      "id": "importacion-1024",
+      "width": 1024,
+      "scroll": 1024,
+      "headings": [
+        "Usuarios y carreras",
+        "Importar catálogo de Saeko",
+        "Catálogo institucional"
+      ],
+      "focus": "",
+      "loadMs": 57,
+      "violations": [],
+      "incomplete": 0
+    },
+    {
+      "id": "reportes-768",
+      "width": 768,
+      "scroll": 768,
+      "headings": [
+        "Reportes",
+        "Resumen del reporte",
+        "Desglose por tipo de actividad"
+      ],
+      "focus": "",
+      "loadMs": 58,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "count": 1,
+          "first": [
+            "#pendientes-tipo-tarea"
+          ]
+        }
+      ],
+      "incomplete": 1
+    },
+    {
+      "id": "menu-375",
+      "width": 375,
+      "scroll": 399,
+      "headings": [
+        "Reportes",
+        "Resumen del reporte",
+        "Desglose por tipo de actividad"
+      ],
+      "focus": "",
+      "loadMs": 58,
+      "violations": [],
+      "incomplete": 3
+    },
+    {
+      "id": "directorio-zoom-css-768",
+      "width": 768,
+      "scroll": 768,
+      "headings": [
+        "Usuarios y carreras",
+        "Usuarios registrados"
+      ],
+      "focus": "",
+      "loadMs": 60,
+      "violations": [],
+      "incomplete": 0
+    }
+  ],
+  "keyboard": {
+    "dialogReturn": true,
+    "errorText": "Indica un correo institucional.",
+    "editorReturn": true,
+    "menuReturn": true,
+    "zoomReturn": true
+  }
+}

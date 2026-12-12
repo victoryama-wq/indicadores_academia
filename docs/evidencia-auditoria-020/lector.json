@@ -1,0 +1,17 @@
+{
+  "lector": "Orca 50.3",
+  "atspi": "2.60.4",
+  "conteo": "Entradas SPEECH OUTPUT que contienen cada frase",
+  "espera_1_3_segundos": {
+    "Guardar usuario": 1,
+    "Confirmar transferencia": 1,
+    "Indica un correo institucional.": 0,
+    "Transferencia confirmada.": 0
+  },
+  "espera_4_5_segundos": {
+    "Guardar usuario": 1,
+    "Confirmar transferencia": 1,
+    "Indica un correo institucional.": 0,
+    "Transferencia confirmada.": 0
+  }
+}
