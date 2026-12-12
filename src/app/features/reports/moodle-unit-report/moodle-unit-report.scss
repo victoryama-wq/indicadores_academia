@@ -33,6 +33,21 @@ input {
   padding: 0.5rem;
   max-width: 100%;
 }
+.moodle-activity {
+  grid-template-columns: minmax(0, 1fr);
+}
+.moodle-activity select,
+.moodle-activity select::picker(select) {
+  appearance: base-select;
+}
+.moodle-activity select::picker(select) {
+  inline-size: anchor-size(width);
+}
+.moodle-activity select,
+.moodle-activity option {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .detail {
   background: #f2f6fc;
   border-left: 0.25rem solid #24548a;
