@@ -32,6 +32,10 @@ La importación admite archivos de hasta 256 KiB. Una confirmación admite hasta
 - Para un relevo, prepara primero la cuenta receptora. Abre **Editar → Transferir carreras** en el origen, selecciona el destino y las carreras, y revisa qué conservará cada ficha. La transferencia respeta las restricciones y fechas originales. La baja opcional requiere trasladar todas las carreras de origen. **Confirmar transferencia** guarda ambas fichas y el movimiento en una sola transacción. En la siguiente consulta el servidor aplica el nuevo alcance incluso a una sesión abierta.
 - Al guardar o cancelar se recupera el listado con su búsqueda y el foco vuelve al botón de origen. Si la ficha dejó de coincidir con el filtro, el foco vuelve a la búsqueda. En **Historial**, abre «Transferencia de carreras» para consultar el actor, la hora UTC y el antes y el después de ambas fichas.
 
+Al guardar, un correo vacío o ajeno al dominio institucional y una vigencia incompleta o invertida señalan el campo que debe revisarse. El foco se sitúa en el primer campo inválido y la ficha conserva los valores capturados. Tras un guardado correcto se muestra el correo. La confirmación de una transferencia identifica la receptora y las carreras trasladadas.
+
+Si falla la conexión o el servicio, el borrador sigue disponible. Comprueba el directorio y el historial si desconoces si la escritura llegó a completarse. Ante un conflicto de revisión, **Recargar ficha** sustituye el borrador por los valores vigentes. Verifica de nuevo las asignaciones y la previsualización antes de confirmar. **Cancelar** vuelve al listado con su búsqueda.
+
 ## Identidad y recuperación
 
 El primer ingreso reciente con Google vincula el UID al correo institucional verificado. Si otro UID presenta el mismo correo, Sistemas verifica al titular por canal privado antes de autorizar la sustitución desde la ficha. La función utiliza el directorio como fuente de lectores. Cada consulta revalida el ámbito y la revocación de sesión. El UID reservado de Sistemas conserva la administración con el directorio vacío.

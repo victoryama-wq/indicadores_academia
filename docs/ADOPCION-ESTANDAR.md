@@ -24,6 +24,16 @@ GitHub identificó esta aplicación como pública y el repositorio rector como p
 | Consultar contratos por módulo | [Directorio](DIRECTORIO.md), [ámbitos](PERFILES-AMBITOS.md), [cortes](CORTES-ACADEMICOS.md) y [ciclos](CICLOS-RESGUARDO.md) |
 | Reproducir pruebas o recuperar una publicación | [Validación Linux](VALIDACION-LINUX.md), [CI](../.github/workflows/ci.yml) y [procedimiento Firebase](VISTA-FIREBASE.md) |
 
+## Referencias aprobadas
+
+| Área y fecha | Alcance que se conserva | Evidencia funcional y visual |
+|---|---|---|
+| Coordinación Académica, 30 de noviembre de 2026 | Inicio, Grupos y asignaturas, Seguimiento docente y Reportes con datos simulados. | [Registro de aceptación y recorrido](https://github.com/victoryama-wq/indicadores_academia/blob/8a2bda61e196e51301e3d88cab492cc9f20e4459/docs/ESTADO-ACTUAL.md#L524) · [Referencia de Reportes](evidencia-reportes-27-2/aprobada-simulada-1440.png) |
+| Coordinación Académica, 8 de diciembre de 2026 | Filtros institucionales y navegabilidad de las cuatro vistas publicadas. | [Cierre y alcance](https://github.com/victoryama-wq/indicadores_academia/blob/8a2bda61e196e51301e3d88cab492cc9f20e4459/docs/ESTADO-ACTUAL.md#L221) · [Paneles por vista, fuente y ancho](evidencia-filtros-institucionales/README.md) |
+| Sistemas, PR #44 | Localización y edición de fichas, relevo de LAF, recarga del catálogo, historial, equivalencia de claves y permisos en el directorio. | [Revisión funcional y SHA][pr44] · [Capturas de datos ficticios][capturas44] |
+
+Cada intervención conserva las vistas, estructuras, indicadores, filtros, tablas, jerarquías de información y recorridos comprendidos en su aprobación. Un cambio sustancial requiere justificación, comparación antes y después y visto bueno de Coordinación Académica o Sistemas conforme al alcance. Una validación técnica del lector de Moodle acredita únicamente la cobertura probada.
+
 ## Arquitectura y controles que se conservan
 
 Versiones comprobadas en `e217fca` y conservadas al integrar el #44 en `a2a6d9c`, contrastadas con los [paquetes de aplicación](../package.json), su [lockfile](../package-lock.json), los [paquetes de Functions](../preview/functions/package.json), su [lockfile](../preview/functions/package-lock.json) y el [workflow](../.github/workflows/ci.yml).

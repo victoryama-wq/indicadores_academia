@@ -6,6 +6,14 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Evolución de M2 · 12 de diciembre de 2026
+
+| ID | Estado y alcance intervenido | Evidencia y pendiente |
+|---|---|---|
+| AX02 | Cumplimiento parcial en Usuarios y carreras. En la medición final, guardado, transferencia, error 503 y conflicto 409 produjeron una salida de voz cada uno. | La descripción y el estado inválido del correo se comprobaron en Edge y AT-SPI. Falta acreditar el anuncio espontáneo de las validaciones de correo y la regularidad del relevo con la persona revisora. [Prueba, límites y capturas](evidencia-m2/README.md). |
+| FT01 | Cumple en los casos locales intervenidos del editor de fichas: identificación de correo y vigencia inválidos, conservación de entradas, reintento y foco. El requisito global permanece parcial. | Ciclos conserva su brecha original. El conflicto requiere recargar explícitamente antes de confirmar el nuevo estado. [Regresión del directorio](../preview/functions/saeko-directory.browser.test.mjs). |
+| QA02 | Cumplimiento parcial. Reportes volvió a registrar dos posiciones horizontales frente a una a 375 px en la CI documental del #49. | El [primer intento](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49017713394/job/150771673238) y el [reintento aprobado](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49017713394/job/150774066875) corresponden al mismo SHA. Causa pendiente para M5. |
+
 ## Evolución verificada · M1 de Reportes · 12 de diciembre de 2026
 
 | ID | Línea base del #47 | Estado tras M1 en Edge local | Evidencia y límite |
