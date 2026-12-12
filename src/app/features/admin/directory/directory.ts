@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { CatalogImport } from './catalog-import';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { FormsModule } from '@angular/forms';
 
 interface Grant {
@@ -95,23 +96,36 @@ export class Directory {
   });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly announcer = inject(LiveAnnouncer);
   private originId = 'new-user';
-  private focus(id: string) {
+  private focus(id: string, result?: string) {
     afterNextRender(
       () => {
         const el =
           this.host.nativeElement.ownerDocument.getElementById(id) ??
           this.host.nativeElement.querySelector<HTMLInputElement>('#directory-search');
         el?.focus();
+        if (result) void this.announcer.announce(result);
       },
       { injector: this.injector },
     );
   }
-  closeEditor() {
+  async closeEditor() {
+    if (this.conflict() && this.mode() !== 'list') {
+      this.busy.set(true);
+      await this.load();
+      this.busy.set(false);
+    }
+    this.conflict.set(false);
     this.mode.set('list');
-    this.focus(this.originId);
+    this.saveMessage.set('');
+    this.focus(this.failed() ? 'retry-directory' : this.originId);
   }
   setTab(label: string) {
+    if (this.conflict()) {
+      this.conflict.set(false);
+      void this.load();
+    }
     this.mode.set('list');
     this.saveMessage.set('');
     this.tab.set(label);
@@ -136,13 +150,35 @@ export class Directory {
     return { cycle: read.cycle, version: coverage.version, revision: coverage.revision };
   });
   readonly busy = signal(false);
-  private readonly saveMessage = signal('');
+  readonly saveMessage = signal('');
+  readonly conflict = signal(false);
+  private readonly submitted = signal(false);
   readonly message = computed(() => {
+    if (this.busy()) return '';
     if (this.loading()) return 'Cargando el directorio…';
     if (this.read().status === 'error') return 'No se pudo recuperar el directorio.';
-    return this.saveMessage();
+    return '';
   });
   readonly person = signal(emptyPerson());
+  readonly fieldErrors = computed(() => {
+    const errors: Record<string, string> = {};
+    if (!this.submitted()) return errors;
+    const draft = this.person();
+    if (!draft.email) errors['directory-email'] = 'Indica un correo institucional.';
+    else if (draft.email.length > 254 || !/^[^@\s]+@tecplayacar\.edu\.mx$/i.test(draft.email))
+      errors['directory-email'] = 'Usa un correo institucional de tecplayacar.edu.mx.';
+    draft.grants.forEach((grant, i) => {
+      if (!grant.program) errors['program-' + i] = 'Selecciona una carrera del catálogo.';
+      for (const key of ['modality', 'group'] as const) {
+        if (!grant[key].trim() || grant[key].length > 128)
+          errors[key + '-' + i] = 'Indica un valor de hasta 128 caracteres.';
+      }
+      if (!grant.start) errors['start-' + i] = 'Indica el inicio de la vigencia.';
+      if (grant.end && grant.end < grant.start)
+        errors['end-' + i] = 'El fin es anterior al inicio.';
+    });
+    return errors;
+  });
   readonly target = signal('');
   readonly selected = signal<string[]>([]);
   readonly deactivate = signal(false);
@@ -164,6 +200,8 @@ export class Directory {
     void this.load();
   }
   edit(person?: Person) {
+    this.submitted.set(false);
+    this.conflict.set(false);
     this.originId = person ? 'edit-' + person.email : 'new-user';
     this.mode.set('edit');
     this.focus('editor-title');
@@ -228,24 +266,89 @@ export class Directory {
       if (this.read() === pending) this.read.set({ status: 'error', cycle });
     }
   }
-  async save(body: object, path = '/api/sistemas/directorio', success = 'Cambio registrado.') {
+  savePerson() {
+    this.submitted.set(true);
+    const invalid = Object.keys(this.fieldErrors())[0];
+    if (invalid) {
+      this.saveMessage.set('');
+      this.focus(invalid);
+      return;
+    }
+    const { email, role, active, revision, grants } = this.person();
+    return this.save(
+      { action: 'user', email, role, active, revision, grants },
+      '/api/sistemas/directorio',
+      'Usuario guardado correctamente. ' + email + '.',
+    );
+  }
+
+  async reloadPerson() {
     if (this.busy()) return;
     this.busy.set(true);
+    const email = this.person().email;
+    await this.load();
+    this.busy.set(false);
+    if (this.ready()) {
+      const latest = this.data().users.find((user) => user.email === email);
+      if (latest) {
+        const origin = this.originId;
+        this.edit(latest);
+        this.originId = origin;
+      } else {
+        this.conflict.set(false);
+        await this.closeEditor();
+      }
+    }
+  }
+
+  async save(body: object, path = '/api/sistemas/directorio', success = 'Cambio registrado.') {
+    if (this.busy() || (this.mode() !== 'list' && this.conflict())) return;
+    const trigger = this.host.nativeElement.ownerDocument.activeElement;
+    this.busy.set(true);
+    this.saveMessage.set('');
+    let result = '';
     try {
       const response = await fetch(path, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(body),
       });
-      if (!response.ok) throw Error((await response.json()).error ?? 'Revisa los datos.');
-      this.saveMessage.set(success);
-      if (this.mode() !== 'list') this.mode.set('list');
-    } catch (error) {
-      this.saveMessage.set(error instanceof Error ? error.message : 'Cambio pendiente.');
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        if (response.status === 409 && this.mode() !== 'list') {
+          this.conflict.set(true);
+          result = 'Otra operación modificó el registro. Recarga antes de confirmar.';
+        } else {
+          result =
+            typeof detail?.error === 'string'
+              ? detail.error
+              : 'No se pudo confirmar la operación. Revisa el directorio antes de reintentar.';
+        }
+        if (this.mode() === 'list') await this.load();
+      } else {
+        result = success;
+        this.mode.set('list');
+        await this.load();
+      }
+    } catch {
+      result =
+        'No se pudo confirmar la operación. Comprueba la conexión y revisa el directorio antes de reintentar.';
     } finally {
-      await this.load();
       this.busy.set(false);
-      if (this.tab() === 'Usuarios' && this.mode() === 'list') this.focus(this.originId);
+    }
+    this.saveMessage.set(result);
+    if (this.tab() === 'Usuarios' && this.mode() === 'list') {
+      this.focus(this.failed() ? 'retry-directory' : this.originId, result);
+    } else if (this.conflict()) {
+      this.focus('reload-person', result);
+    } else {
+      afterNextRender(
+        () => {
+          if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+          void this.announcer.announce(result);
+        },
+        { injector: this.injector },
+      );
     }
   }
   confirmOffer() {

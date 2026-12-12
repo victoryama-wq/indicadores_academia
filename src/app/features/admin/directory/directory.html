@@ -1,10 +1,11 @@
 <h1>Usuarios y carreras</h1>
 <nav aria-label="Secciones del directorio">
   @for (label of ['Usuarios', 'Carreras', 'Historial']; track label) {
-    <button (click)="setTab(label)" [attr.aria-pressed]="tab() === label">{{ label }}</button>
+    <button [disabled]="busy()" (click)="setTab(label)" [attr.aria-pressed]="tab() === label">{{ label }}</button>
   }
 </nav>
 <p role="status">{{ message() }}</p>
+@if (saveMessage()) { <p>{{ saveMessage() }}</p> }
 <datalist id="directory-modalities"><option value="Todas las modalidades"></option></datalist>
 <datalist id="directory-groups"><option value="Todos los grupos"></option></datalist>
 @if (tab() === 'Usuarios') {
@@ -68,17 +69,17 @@
           </table>
         }
       } @else if (failed()) {
-        <button (click)="load()">Volver a intentar</button>
+        <button id="retry-directory" (click)="load()">Volver a intentar</button>
       }
     </section>
   } @else {
     <section class="panel">
       <h2 id="editor-title" tabindex="-1">{{ draft.revision ? draft.email : 'Nuevo usuario' }}</h2>
       @if (draft.revision && draft.active) {
-        <button [attr.aria-pressed]="mode() === 'edit'" (click)="mode.set('edit')">
+        <button [disabled]="busy() || conflict()" [attr.aria-pressed]="mode() === 'edit'" (click)="mode.set('edit')">
           Editar asignaciones
         </button>
-        <button [attr.aria-pressed]="mode() === 'transfer'" (click)="mode.set('transfer')">
+        <button [disabled]="busy() || conflict()" [attr.aria-pressed]="mode() === 'transfer'" (click)="mode.set('transfer')">
           Transferir carreras
         </button>
       }
@@ -88,11 +89,16 @@
         </p>
         <label
           >Correo institucional<input
-            type="email"
+            type="email" id="directory-email" required
+            [attr.aria-invalid]="fieldErrors()['directory-email'] ? 'true' : null"
+            [attr.aria-describedby]="fieldErrors()['directory-email'] ? 'directory-email-error' : null"
             [ngModel]="draft.email"
             (ngModelChange)="updatePerson({ email: $event })"
             [disabled]="!!draft.revision"
         /></label>
+        @if (fieldErrors()['directory-email']; as error) {
+          <p class="field-error" id="directory-email-error">{{ error }}</p>
+        }
         <label
           >Perfil<select
             aria-label="Perfil"
@@ -120,7 +126,7 @@
             {{ draft.pendingUid }} por canal institucional.
           </p>
           <button
-            [disabled]="busy()"
+            [disabled]="busy() || conflict()"
             (click)="
               save({
                 action: 'approveIdentity',
@@ -138,7 +144,9 @@
           <fieldset>
             <legend>Asignación {{ i + 1 }}</legend>
             <label
-              >Carrera<select
+              >Carrera<select [id]="'program-' + i"
+                [attr.aria-invalid]="fieldErrors()['program-' + i] ? 'true' : null"
+                [attr.aria-describedby]="fieldErrors()['program-' + i] ? 'error-program-' + i : null"
                 [ngModel]="g.program"
                 (ngModelChange)="updateGrant(i, { program: $event })"
               >
@@ -152,8 +160,14 @@
                 }
               </select></label
             >
+            @if (fieldErrors()['program-' + i]; as error) {
+              <p class="field-error" [id]="'error-program-' + i">{{ error }}</p>
+            }
+
             <label
-              >Modalidad<input
+              >Modalidad<input [id]="'modality-' + i"
+                [attr.aria-invalid]="fieldErrors()['modality-' + i] ? 'true' : null"
+                [attr.aria-describedby]="fieldErrors()['modality-' + i] ? 'error-modality-' + i : null"
                 list="directory-modalities"
                 placeholder="Todas las modalidades"
                 [ngModel]="g.modality === '*' ? '' : g.modality"
@@ -162,8 +176,14 @@
                     modality: $event === 'Todas las modalidades' ? '*' : $event || '*',
                   })
                 " /></label
-            ><label
-              >Grupo<input
+            >
+            @if (fieldErrors()['modality-' + i]; as error) {
+              <p class="field-error" [id]="'error-modality-' + i">{{ error }}</p>
+            }
+            <label
+              >Grupo<input [id]="'group-' + i"
+                [attr.aria-invalid]="fieldErrors()['group-' + i] ? 'true' : null"
+                [attr.aria-describedby]="fieldErrors()['group-' + i] ? 'error-group-' + i : null"
                 list="directory-groups"
                 placeholder="Todos los grupos"
                 [ngModel]="g.group === '*' ? '' : g.group"
@@ -171,34 +191,41 @@
                   updateGrant(i, { group: $event === 'Todos los grupos' ? '*' : $event || '*' })
                 "
             /></label>
+            @if (fieldErrors()['group-' + i]; as error) {
+              <p class="field-error" [id]="'error-group-' + i">{{ error }}</p>
+            }
+
             <label
-              >Inicio<input
+              >Inicio<input [id]="'start-' + i"
+                [attr.aria-invalid]="fieldErrors()['start-' + i] ? 'true' : null"
+                [attr.aria-describedby]="fieldErrors()['start-' + i] ? 'error-start-' + i : null"
                 type="date"
                 [ngModel]="g.start"
                 (ngModelChange)="updateGrant(i, { start: $event })" /></label
-            ><label
-              >Fin opcional<input
+            >
+            @if (fieldErrors()['start-' + i]; as error) {
+              <p class="field-error" [id]="'error-start-' + i">{{ error }}</p>
+            }
+            <label
+              >Fin opcional<input [id]="'end-' + i"
+                [attr.aria-invalid]="fieldErrors()['end-' + i] ? 'true' : null"
+                [attr.aria-describedby]="fieldErrors()['end-' + i] ? 'error-end-' + i : null"
                 type="date"
                 [ngModel]="g.end"
                 (ngModelChange)="updateGrant(i, { end: $event })"
             /></label>
+            @if (fieldErrors()['end-' + i]; as error) {
+              <p class="field-error" [id]="'error-end-' + i">{{ error }}</p>
+            }
+
             <button (click)="removeGrant(i)">Quitar asignación</button>
           </fieldset>
         }
         <button [disabled]="!data().careers.length" (click)="add()">Añadir carrera</button>
         <button
           class="primary"
-          [disabled]="busy()"
-          (click)="
-            save({
-              action: 'user',
-              email: draft.email,
-              role: draft.role,
-              active: draft.active,
-              revision: draft.revision,
-              grants: draft.grants,
-            })
-          "
+          [disabled]="busy() || conflict()"
+          (click)="savePerson()"
         >
           Guardar usuario
         </button>
@@ -245,12 +272,16 @@
             }
           </ul>
           <button
-            [disabled]="busy() || (deactivate() && !!remaining().length)"
+            [disabled]="busy() || conflict() || (deactivate() && !!remaining().length)"
             (click)="transfer()"
           >
             Confirmar transferencia
           </button>
         }
+      }
+      @if (conflict()) {
+        <p>Al recargar se sustituye el borrador por la ficha vigente.</p>
+        <button id="reload-person" [disabled]="busy()" (click)="reloadPerson()">Recargar ficha</button>
       }
       <button [disabled]="busy()" (click)="closeEditor()">Cancelar</button>
     </section>
