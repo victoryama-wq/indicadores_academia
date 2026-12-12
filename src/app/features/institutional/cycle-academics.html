@@ -120,8 +120,7 @@
           </p>
         }
         @if (choices().length && report()) {
-          <label
-            >Actividad Moodle
+          <label class="moodle-activity">Actividad Moodle
             <select #task (change)="change({ tareaReal: task.value || null })">
               <option value="" [selected]="!filters()['tareaReal']">Todas las tareas</option>
               @for (t of choices(); track t.id) {
@@ -309,13 +308,14 @@
             <td data-label="Asignatura">Total de las actividades del desglose</td>
             <td data-label="Calificadas">{{ categoryCounts().graded ?? 'Por confirmar' }}</td>
             <td data-label="Pendientes">
-              @if (categoryCounts().pending) {
+              @let pending = categoryCounts().pending;
+              @if (pending) {
                 <button mat-button id="pendientes-tipo-tarea" (click)="openCategory()"
                   [attr.aria-expanded]="categoryOpen()"
-                  [attr.aria-label]="'Ver las entregas pendientes de ' + taskCategoryLabel">
-                  {{ categoryCounts().pending }}
+                  [attr.aria-label]="pending + (pending === 1 ? ' entrega pendiente de ' : ' entregas pendientes de ') + taskCategoryLabel">
+                  {{ pending }}
                 </button>
-              } @else { {{ categoryCounts().pending ?? 'Por confirmar' }} }
+              } @else { {{ pending ?? 'Por confirmar' }} }
             </td>
           </tr>
         }

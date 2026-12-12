@@ -6,6 +6,15 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Evolución verificada · M1 de Reportes · 12 de diciembre de 2026
+
+| ID | Línea base del #47 | Estado tras M1 en Edge local | Evidencia y límite |
+|---|---|---|---|
+| NV03 | No cumple. Documento de 399 px a 320 y 375 px. | **Cumple en los cinco anchos comprobados.** El documento cabe a 320, 375, 768, 1024 y 1440 px y el título largo permanece legible al elegir la actividad. | [Comparación y capturas](evidencia-m1/README.md). Prueba con datos ficticios y Firestore emulado. |
+| AX03 | No cumple. El nombre accesible omite la cifra visible. | **Cumple para el control comprobado.** El nombre incluye cifra y categoría. Uno, varios y cero conservan su comportamiento y el botón recupera el foco al cerrar el detalle. | [axe y árbol accesible](evidencia-m1/despues.json) · [Regresiones en Edge](../preview/functions/academic-cuts.browser.test.mjs). Verificación por voz pendiente. |
+
+## Línea base histórica de la etapa 4.1
+
 | ID | Estándar | Módulo | Requisito | Estado | Evidencia | Hallazgo | Impacto | Prioridad | Acción | Criterio de aceptación |
 |---|---|---|---|---|---|---|---|---|---|---|
 | AR01 | S01 Arquitectura | Router | Separar funcionalidades y cargar bajo demanda | Cumple | [Rutas][rutas], [build][audit] | Hay carga diferida de componentes y de rutas hijas de Grupos. | Menor trabajo al entrar a otra funcionalidad | — | Preservar división | Acceso directo y recarga de cada ruta siguen operativos. |

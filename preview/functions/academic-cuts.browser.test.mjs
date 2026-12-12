@@ -7,6 +7,7 @@ import test from 'node:test';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { chromium, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { previewGateway } from './gateway.mjs';
 import { accessDirectory } from './directory.mjs';
 import { academicCuts } from './moodle/academic-cuts.mjs';
@@ -22,6 +23,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   const batchStore = firestoreBatchStore(db);
   const cutStore = academicCuts(db, batchStore);
   let fail = false, pending = 2, calls = 0;
+  const longTask = 'Actividad integradora de planeación y seguimiento de proyectos interdisciplinarios con revisión por pares · Entrega final';
   const reader = {
     searchCourses: async () => {
       calls++;
@@ -31,7 +33,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
       calls++;
       return { courseId: 701, course: '1. Materia ficticia 27-2', activities: [
         { id: 70, name: 'Actividad integradora Unidad 1', supported: true },
-        { id: 71, name: 'Tarea de equipo', supported: false },
+        { id: 71, name: longTask, supported: false },
       ] };
     },
     snapshot: async () => {
@@ -85,6 +87,82 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   const panel = page.getByRole('region', { name: 'Reporte de Moodle' });
   const cards = panel.getByRole('group', { name: 'Indicadores del corte' }).locator('strong');
   await expect(cards).toHaveText(['3', '1', '2', '33 %']);
+  await t.test('Actividad Moodle permite elegir un título largo con teclado en cinco anchos', async t => {
+    const tab = await ctx.newPage();
+    t.after(() => tab.close());
+    const activity = tab.getByRole('combobox', { name: 'Actividad Moodle', exact: true });
+    const label = longTask + ' · ' + row.materia;
+    const captured = 'test-results/m1-reportes';
+    await mkdir(captured, { recursive: true });
+    const fits = () => activity.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const field = el.labels[0].getBoundingClientRect();
+      return document.documentElement.scrollWidth <= innerWidth &&
+        box.left >= Math.max(0, field.left) - 1 && box.right <= Math.min(innerWidth, field.right) + 1;
+    });
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await tab.setViewportSize({ width, height: 850 });
+      await tab.goto(origin + '/reportes?fuente=moodle&periodo=p02');
+      await expect(activity.locator('option').last()).toHaveText(label);
+      await tab.evaluate(() => document.fonts.ready);
+      assert.ok(await fits(), 'Selector en reposo a ' + width);
+      const shortHeight = (await activity.boundingBox()).height;
+      await activity.press('Enter');
+      const option = tab.getByRole('option', { name: label, exact: true });
+      await expect(option).toBeVisible();
+      const readable = await option.evaluate(el => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const box = el.getBoundingClientRect();
+        const lines = [...text.getClientRects()].filter(line => line.width > 0);
+        return lines.length > 0 && lines.every(line =>
+          line.left >= Math.max(0, box.left) - 1 && line.right <= Math.min(innerWidth, box.right) + 1 &&
+          line.top >= box.top - 1 && line.bottom <= box.bottom + 1);
+      });
+      assert.ok(readable, 'Texto completo en el desplegable a ' + width);
+      if (width === 320) await tab.screenshot({ path: captured + '/opciones-320.png' });
+      await tab.keyboard.press('End');
+      await tab.keyboard.press('Enter');
+      await expect(activity).toHaveValue('71');
+      await expect(tab).toHaveURL(/tareaReal=71/);
+      await expect(activity.locator('option:checked')).toHaveText(label);
+      assert.ok(await fits(), 'Selector con actividad elegida a ' + width);
+      if (width <= 375) {
+        assert.ok((await activity.boundingBox()).height > shortHeight, 'El título seleccionado ocupa varias líneas');
+        if (width === 320) await activity.screenshot({ path: captured + '/seleccion-320.png' });
+      }
+    }
+  });
+
+  await t.test('el botón de categoría anuncia los pendientes del corte y devuelve el foco', async t => {
+    const tab = await ctx.newPage();
+    t.after(() => { pending = 2; return tab.close(); });
+    const category = tab.getByRole('row').filter({
+      has: tab.getByRole('rowheader', { name: 'Actividad integradora (Tarea)', exact: true }),
+    });
+    const cell = category.getByRole('cell').last();
+    for (const [count, text] of [[2, '2 entregas pendientes'], [1, '1 entrega pendiente'], [0, '0']]) {
+      pending = count;
+      await tab.goto(origin + '/reportes?fuente=moodle&periodo=p02');
+      await expect(cell).toHaveText(String(count));
+      const button = cell.getByRole('button');
+      if (!count) {
+        await expect(button).toHaveCount(0);
+        continue;
+      }
+      await expect(button).toHaveAccessibleName(text + ' de Actividad integradora (Tarea)');
+      const audit = await new AxeBuilder({ page: tab }).include('#pendientes-tipo-tarea')
+        .withRules(['label-content-name-mismatch']).analyze();
+      assert.deepEqual(audit.violations.map(rule => rule.id), []);
+      await button.press('Enter');
+      const detail = tab.getByRole('region', { name: 'Entregas pendientes por actividad' });
+      await expect(detail).toBeFocused();
+      await expect(detail.getByRole('listitem')).toHaveCount(count);
+      await detail.getByRole('button', { name: 'Volver al resumen' }).press('Enter');
+      await expect(button).toBeFocused();
+    }
+  });
+
   const edit = panel.getByRole('button', { name: 'Cambiar corte', exact: true });
   if (!(await edit.isVisible())) await panel.getByRole('button', { name: 'Más filtros' }).click();
   await edit.click();

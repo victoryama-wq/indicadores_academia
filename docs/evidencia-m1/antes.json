@@ -1,0 +1,50 @@
+{
+  "edge": "158.0.4370.61",
+  "mediciones": [
+    {
+      "viewport": 320,
+      "documento": 399,
+      "etiqueta": 292,
+      "selector": 385,
+      "bordeDerecho": 399,
+      "columna": "385px"
+    },
+    {
+      "viewport": 375,
+      "documento": 399,
+      "etiqueta": 347,
+      "selector": 385,
+      "bordeDerecho": 399,
+      "columna": "385px"
+    },
+    {
+      "viewport": 768,
+      "documento": 768,
+      "etiqueta": 728,
+      "selector": 728,
+      "bordeDerecho": 748,
+      "columna": "728px"
+    },
+    {
+      "viewport": 1024,
+      "documento": 1024,
+      "etiqueta": 722,
+      "selector": 722,
+      "bordeDerecho": 994,
+      "columna": "722px"
+    },
+    {
+      "viewport": 1440,
+      "documento": 1440,
+      "etiqueta": 1138,
+      "selector": 1138,
+      "bordeDerecho": 1410,
+      "columna": "1138px"
+    }
+  ],
+  "boton": "- button \"Ver las entregas pendientes de Actividad integradora (Tarea)\": \"2\"",
+  "violaciones": [
+    "label-content-name-mismatch"
+  ],
+  "retornoDeFoco": true
+}
