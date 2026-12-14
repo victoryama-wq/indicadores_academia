@@ -250,17 +250,21 @@ export class Directory {
       g.start + ' – ' + (g.end || 'sin fecha de fin'),
     ].join(' · ');
   }
+  private async fetchRegistry(cycle: string): Promise<Registry> {
+    const response = await fetch(
+      '/api/sistemas/directorio?periodo=' + encodeURIComponent(cycle),
+      { headers: { Accept: 'application/json' } },
+    );
+    if (!response.ok) throw Error();
+    return response.json();
+  }
+
   async load(cycle = this.cycle()) {
     if (cycle !== this.cycle()) this.saveMessage.set('');
     const pending = { status: 'loading', cycle } as const;
     this.read.set(pending);
     try {
-      const response = await fetch(
-        '/api/sistemas/directorio?periodo=' + encodeURIComponent(cycle),
-        { headers: { Accept: 'application/json' } },
-      );
-      if (!response.ok) throw Error();
-      const registry: Registry = await response.json();
+      const registry = await this.fetchRegistry(cycle);
       if (this.read() === pending) this.read.set({ status: 'ready', cycle, registry });
     } catch {
       if (this.read() === pending) this.read.set({ status: 'error', cycle });
@@ -286,18 +290,29 @@ export class Directory {
     if (this.busy()) return;
     this.busy.set(true);
     const email = this.person().email;
-    await this.load();
-    this.busy.set(false);
-    if (this.ready()) {
-      const latest = this.data().users.find((user) => user.email === email);
-      if (latest) {
-        const origin = this.originId;
-        this.edit(latest);
-        this.originId = origin;
-      } else {
-        this.conflict.set(false);
-        await this.closeEditor();
-      }
+    const cycle = this.cycle();
+    let registry: Registry;
+    try {
+      registry = await this.fetchRegistry(cycle);
+    } catch {
+      const message =
+        'No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar';
+      this.saveMessage.set(message);
+      this.focus('reload-person', message);
+      return;
+    } finally {
+      this.busy.set(false);
+    }
+
+    this.read.set({ status: 'ready', cycle, registry });
+    const latest = registry.users.find((user) => user.email === email);
+    if (latest) {
+      const origin = this.originId;
+      this.edit(latest);
+      this.originId = origin;
+    } else {
+      this.conflict.set(false);
+      await this.closeEditor();
     }
   }
 

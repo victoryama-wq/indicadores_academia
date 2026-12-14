@@ -208,6 +208,39 @@ for (const width of [1440, 375, 320])
     await expect(page.getByLabel('Ficha activa')).not.toBeChecked();
     await expect(save).toBeDisabled();
     await expect(button('Recargar ficha')).toBeFocused();
+    const reload = button('Recargar ficha');
+    const reloadFailure = 'No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar';
+    async function failReload(confirmButton) {
+      const editor = page.locator('app-directory section.panel');
+      const values = () => editor.locator('input, select').evaluateAll(fields =>
+        fields.map(field => [field.id, field.value, field.checked ?? null]));
+      const draft = await values();
+      const noticeCount = notices.filter(text => text === reloadFailure).length;
+      const requests = [];
+      const recordMethod = req => {
+        if (new URL(req.url()).pathname === '/api/sistemas/directorio') requests.push(req.method());
+      };
+      page.on('request', recordMethod);
+      const heldRead = Promise.withResolvers();
+      await page.route('**/api/sistemas/directorio?*', route => heldRead.resolve(route), { times: 1 });
+      await reload.press('Enter');
+      const read = await heldRead.promise;
+      await expect(reload).toBeDisabled();
+      await expect(confirmButton).toBeDisabled();
+      await read.fulfill({ status: 503 });
+      await expect(reload).toBeFocused();
+      await expect(confirmButton).toBeDisabled();
+      await expect(button('Cancelar')).toBeEnabled();
+      await expect(page.locator('app-directory').getByText(reloadFailure, { exact: true })).toBeVisible();
+      await expect(page.locator('app-directory [role=status]')).toBeEmpty();
+      await expect(announcement).toHaveText(reloadFailure);
+      assert.deepEqual(await values(), draft);
+      await accessible();
+      assert.equal(notices.filter(text => text === reloadFailure).length, noticeCount + 1);
+      page.off('request', recordMethod);
+      assert.deepEqual(requests, ['GET']);
+    }
+    await failReload(save);
     await button('Recargar ficha').press('Enter');
     await expect(page.getByLabel('Perfil', { exact: true })).toHaveValue('direccion');
     await expect(page.getByLabel('Ficha activa')).toBeChecked();
@@ -328,6 +361,28 @@ for (const width of [1440, 375, 320])
         (await fetch(reportUrl + '?curso=' + outside, { headers: readerHeaders })).status,
         403,
       );
+    // Keep the receiver, grants and transfer preview when the stale editor cannot reload.
+    await page.reload();
+    await observeNotices();
+    await search.fill('coord-demo-a');
+    await edit(a).press('Enter');
+    await button('Transferir carreras').press('Enter');
+    await page.getByLabel('Persona receptora').selectOption(b);
+    await page.getByRole('checkbox', { name: 'LAF', exact: true }).check();
+    const grants = page.getByRole('list', { name: 'Asignaciones que se trasladarán' });
+    const previewGrant = 'LAF · Virtual · Todos los grupos · 2027-01-04 – 2027-01-04';
+    await expect(grants).toHaveText(previewGrant);
+    const latestReceiver = (await registry.list()).users.find(user => user.email === b);
+    await registry.change({ ...latestReceiver, action: 'user' }, 'otro-sistemas-demo');
+    const confirmTransfer = button('Confirmar transferencia');
+    await confirmTransfer.press('Enter');
+    await expect(announcement).toContainText('Otra operación modificó');
+    await failReload(confirmTransfer);
+    await expect(grants).toHaveText(previewGrant);
+    await expect(page.getByText(b + ' tendrá LAF.')).toBeVisible();
+    await button('Cancelar').press('Enter');
+    await expect(edit(a)).toBeFocused();
+    await expect(search).toHaveValue('coord-demo-a');
     // Another Sistemas tab reviews the original file before the transfer.
     const stale = await ctx.newPage();
     await stale.goto(origin + '/sistemas/usuarios');
@@ -346,7 +401,7 @@ for (const width of [1440, 375, 320])
     await button('Confirmar transferencia').press('Enter');
     await expect(announcement).toHaveText('Transferencia confirmada. ' + b + ' recibió LAF.');
     assert.equal(notices.filter(text => text.startsWith('Transferencia confirmada.')).length, 1);
-    assert.equal(notices.filter(text => text.startsWith('Otra operación modificó')).length, 1);
+    assert.equal(notices.filter(text => text.startsWith('Otra operación modificó')).length, 2);
     assert.equal(notices.filter(text => text.startsWith('No se pudo confirmar')).length, 1);
     await expect(edit(a)).toBeFocused();
     await expect(search).toHaveValue('coord-demo-a');
