@@ -6,6 +6,13 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Seguimiento de M2 · 14 de diciembre de 2026
+
+| ID | Estado del alcance revisado | Evidencia y límite |
+|---|---|---|
+| AX02 | Recarga fallida tras un 409 validada localmente. En las cuatro vueltas, el botón recuperó el foco y Orca emitió el mensaje una vez. El requisito del módulo mantiene cumplimiento parcial. | [Edge, AX, AT-SPI, Orca y axe al 100 % y 200 %](evidencia-m2/recarga-409.json). Pendiente de aceptación de Sistemas en su puesto, incluida la valoración de los mensajes de correo documentados el 12 de diciembre. |
+| FT01 | Cumple en la recuperación intervenida de Usuarios y carreras. El borrador y la previsualización sobreviven al fallo, la revisión anterior permanece bloqueada y se puede reintentar o cancelar. | [Regresión y salidas verificadas](evidencia-m2/README.md). FT01 permanece parcial en su alcance global por las brechas de Ciclos. |
+
 ## Evolución de M2 · 12 de diciembre de 2026
 
 | ID | Estado y alcance intervenido | Evidencia y pendiente |

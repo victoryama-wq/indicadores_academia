@@ -1,5 +1,21 @@
 # M2 · Accesibilidad de Usuarios y carreras
 
+## Recarga tras conflicto · 14 de diciembre de 2026
+
+La revisión local `79f176c` del 12 de diciembre registró que al fallar la recarga el foco pasaba al documento. La nueva regresión en Edge a 1440 px falló sobre el código de aplicación `ff35932` en la aserción de foco de **Recargar ficha**. Con `d407f0a` pasó a 1440, 375 y 320 px. La suite de directorio, catálogo y navegador completó siete casos. El editor y la transferencia conservan los valores de sus controles tras el GET fallido, y la transferencia conserva también su previsualización. La prueba verifica que la recuperación hace un único GET, mantiene bloqueada la confirmación obsoleta, devuelve el foco y crea una sola notificación por fallo. [Regresión](../../preview/functions/saeko-directory.browser.test.mjs).
+
+Con la vista privada compilada, el gateway real y Firestore en loopback, una segunda edición ficticia produjo un 409. El laboratorio respondió con un 503 al siguiente GET del directorio. En Edge se activó **Recargar ficha** con Enter. Se comprobaron el mensaje visible, el árbol AX, el foco y el mensaje mediante AT-SPI, el texto del canal CDK y la traza de Orca 50.3. Se ajustó el zoom nativo de la pestaña y se verificó su valor con `chrome.tabs.getZoom`. En cada zoom se probó primero reintentar y luego cancelar. El reintento recuperó la ficha activa con el nuevo perfil. Cancelar conservó «relevo» y devolvió el foco a Editar B.
+
+| Zoom | Salidas comprobadas | Foco tras fallar | Emisiones de Orca por fallo | Infracciones de axe en el directorio |
+|---|---|---|---|---|
+| 100 % | Reintentar y cancelar | Recargar ficha en ambas | 1 y 1 | 0 |
+| 200 % | Reintentar y cancelar | Recargar ficha en ambas | 1 y 1 | 0 |
+
+La [medición por recorrido](recarga-409.json) incluye el intervalo de observación, el mensaje emitido y las verificaciones de estado. Se conserva aparte la evidencia del 12 de diciembre. La aceptación de la claridad del mensaje en el puesto corresponde a Sistemas.
+
+## Línea base del 12 de diciembre
+
+
 Comparación del 12 de diciembre de 2026 entre el merge documental `ecdf913` y la intervención M2. Desarrollo utilizó la vista privada compilada, el gateway del repositorio, proyectos ficticios independientes en Firestore emulado y la misma operación de Sistemas. La muestra prepara dos fichas ficticias y una asignación de LAF para transferir. [Resultados por estado](comparacion.json) · [Correo vacío antes, 375 px](antes-375.png) · [Después, 375 px](despues-375.png).
 
 | Recorrido | Resultado visible y foco en M2 | Comprobación accesible |

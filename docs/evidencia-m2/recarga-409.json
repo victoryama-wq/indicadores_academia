@@ -1,0 +1,91 @@
+{
+  "shaFuncional": "d407f0a4fccc69b47b2c32de6a02113a2dd72f16",
+  "fechaCancun": "2026-12-14",
+  "lineaBase": {
+    "sha": "ff35932636b43db6d237f4a41dfe4d731f168fac",
+    "regresionEdge1440": "toBeFocused: Expected focused, Received inactive",
+    "revisionLocal": "79f176c"
+  },
+  "recorridos": [
+    {
+      "zoom": 100,
+      "caso": "409 → GET 503",
+      "salida": "reintentar",
+      "start": 1797255258910,
+      "end": 1797255260967,
+      "foco": "reload-person",
+      "ax": true,
+      "atspi": {
+        "botonEnfocado": true,
+        "mensajeExpuesto": true
+      },
+      "violacionesAxe": [],
+      "guardarBloqueado": true,
+      "borradorConservado": true,
+      "retornoAlOrigen": true,
+      "emisionesOrca": [
+        "No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar"
+      ]
+    },
+    {
+      "zoom": 100,
+      "caso": "409 → GET 503",
+      "salida": "cancelar",
+      "start": 1797255267339,
+      "end": 1797255269384,
+      "foco": "reload-person",
+      "ax": true,
+      "atspi": {
+        "botonEnfocado": true,
+        "mensajeExpuesto": true
+      },
+      "violacionesAxe": [],
+      "guardarBloqueado": true,
+      "borradorConservado": true,
+      "retornoAlOrigen": true,
+      "emisionesOrca": [
+        "No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar"
+      ]
+    },
+    {
+      "zoom": 200,
+      "caso": "409 → GET 503",
+      "salida": "reintentar",
+      "start": 1797255275662,
+      "end": 1797255277707,
+      "foco": "reload-person",
+      "ax": true,
+      "atspi": {
+        "botonEnfocado": true,
+        "mensajeExpuesto": true
+      },
+      "violacionesAxe": [],
+      "guardarBloqueado": true,
+      "borradorConservado": true,
+      "retornoAlOrigen": true,
+      "emisionesOrca": [
+        "No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar"
+      ]
+    },
+    {
+      "zoom": 200,
+      "caso": "409 → GET 503",
+      "salida": "cancelar",
+      "start": 1797255284063,
+      "end": 1797255286111,
+      "foco": "reload-person",
+      "ax": true,
+      "atspi": {
+        "botonEnfocado": true,
+        "mensajeExpuesto": true
+      },
+      "violacionesAxe": [],
+      "guardarBloqueado": true,
+      "borradorConservado": true,
+      "retornoAlOrigen": true,
+      "emisionesOrca": [
+        "No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar"
+      ]
+    }
+  ]
+}

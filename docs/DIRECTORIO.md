@@ -34,7 +34,7 @@ La importación admite archivos de hasta 256 KiB. Una confirmación admite hasta
 
 Al guardar, un correo vacío o ajeno al dominio institucional y una vigencia incompleta o invertida señalan el campo que debe revisarse. El foco se sitúa en el primer campo inválido y la ficha conserva los valores capturados. Tras un guardado correcto se muestra el correo. La confirmación de una transferencia identifica la receptora y las carreras trasladadas.
 
-Si falla la conexión o el servicio, el borrador sigue disponible. Comprueba el directorio y el historial si desconoces si la escritura llegó a completarse. Ante un conflicto de revisión, **Recargar ficha** sustituye el borrador por los valores vigentes. Verifica de nuevo las asignaciones y la previsualización antes de confirmar. **Cancelar** vuelve al listado con su búsqueda.
+Si falla la conexión o el servicio, el borrador sigue disponible. Comprueba el directorio y el historial si desconoces si la escritura llegó a completarse. Ante un conflicto de revisión, **Recargar ficha** sustituye el borrador cuando se obtienen los valores vigentes. Si la lectura falla, se conserva íntegra la edición y la confirmación continúa bloqueada. El foco vuelve a **Recargar ficha** y el lector indica que puedes reintentar o cancelar. Verifica de nuevo las asignaciones y la previsualización antes de confirmar. **Cancelar** vuelve al listado con su búsqueda.
 
 ## Identidad y recuperación
 
