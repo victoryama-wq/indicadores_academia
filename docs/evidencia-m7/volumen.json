@@ -1,0 +1,642 @@
+[
+  {
+    "name": "control",
+    "courses": 6,
+    "units": 1,
+    "syntheticPerCourse": 0,
+    "groups": {
+      "18": 2,
+      "35": 2,
+      "60": 2
+    },
+    "batch": {
+      "elapsedMs": 29.53,
+      "memory": {
+        "initialRSS": 113905664,
+        "peakRSS": 119341056,
+        "peakHeap": 35293512
+      },
+      "fs": {
+        "calls": 4,
+        "queries": 0,
+        "returned": 1,
+        "absent": 4,
+        "writes": 6
+      }
+    },
+    "generate": {
+      "elapsedMs": 269.47,
+      "memory": {
+        "initialRSS": 119341056,
+        "peakRSS": 131952640,
+        "peakHeap": 38369400
+      },
+      "fs": {
+        "calls": 78,
+        "queries": 1,
+        "returned": 82,
+        "absent": 43,
+        "writes": 18
+      },
+      "http": {
+        "latencyMs": {
+          "n": 8,
+          "p50": 32.53,
+          "p95": 48.61,
+          "max": 48.61
+        },
+        "peak": 1,
+        "totalBytes": 114,
+        "maxBytes": 69,
+        "stages": {
+          "begin": {
+            "n": 1,
+            "p50": 48.61,
+            "p95": 48.61,
+            "max": 48.61
+          },
+          "collect": {
+            "n": 6,
+            "p50": 32.53,
+            "p95": 34.47,
+            "max": 34.47
+          },
+          "finish": {
+            "n": 1,
+            "p50": 25.92,
+            "p95": 25.92,
+            "max": 25.92
+          }
+        }
+      }
+    },
+    "reader": {
+      "catalog": 12,
+      "snapshot": 6,
+      "synthetic": 0,
+      "services": {
+        "core_course_search_courses": 1,
+        "mod_assign_get_assignments": 18,
+        "core_enrol_get_enrolled_users": 6,
+        "mod_assign_get_submissions": 6,
+        "mod_assign_get_grades": 6,
+        "core_webservice_get_site_info": 6,
+        "mod_assign_list_participants": 6,
+        "gradereport_user_get_grade_items": 6
+      },
+      "responseBytes": 96069
+    },
+    "stored": {
+      "documents": 15,
+      "total": 32779,
+      "max": 7205,
+      "pageMax": 7028,
+      "catalogPages": 1,
+      "responsePages": 6,
+      "splitCourses": 0,
+      "coverage": {
+        "courses": 6,
+        "tasks": 6,
+        "verified": 6
+      }
+    },
+    "byId": {
+      "elapsedMs": 47.04,
+      "memory": {
+        "initialRSS": 132083712,
+        "peakRSS": 132345856,
+        "peakHeap": 42313928
+      },
+      "fs": {
+        "calls": 27,
+        "queries": 0,
+        "returned": 20,
+        "absent": 7,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 7,
+          "p50": 17.72,
+          "p95": 21.34,
+          "max": 21.34
+        },
+        "peak": 3,
+        "totalBytes": 28564,
+        "maxBytes": 7028
+      }
+    },
+    "concurrent": {
+      "elapsedMs": 68.61,
+      "memory": {
+        "initialRSS": 132345856,
+        "peakRSS": 134574080,
+        "peakHeap": 42318344
+      },
+      "fs": {
+        "calls": 44,
+        "queries": 1,
+        "returned": 44,
+        "absent": 9,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 9,
+          "p50": 22.73,
+          "p95": 26.61,
+          "max": 26.61
+        },
+        "peak": 4,
+        "totalBytes": 31364,
+        "maxBytes": 7028
+      }
+    },
+    "extraReaderCalls": 0,
+    "latePages": 0,
+    "integrity": {
+      "failed": 503,
+      "incomplete": 409,
+      "revisionChanged": 409,
+      "superseded": 409,
+      "modifiedScope": 403,
+      "revoked": 403,
+      "partial": {
+        "courses": 6,
+        "tasks": 7,
+        "verified": 6
+      }
+    }
+  },
+  {
+    "name": "media",
+    "courses": 150,
+    "units": 3,
+    "syntheticPerCourse": 0,
+    "groups": {
+      "18": 48,
+      "35": 48,
+      "60": 48,
+      "180": 5,
+      "510": 1
+    },
+    "batch": {
+      "elapsedMs": 42.56,
+      "memory": {
+        "initialRSS": 113963008,
+        "peakRSS": 120971264,
+        "peakHeap": 35214216
+      },
+      "fs": {
+        "calls": 4,
+        "queries": 0,
+        "returned": 1,
+        "absent": 4,
+        "writes": 20
+      }
+    },
+    "generate": {
+      "elapsedMs": 4809.44,
+      "memory": {
+        "initialRSS": 120971264,
+        "peakRSS": 183709696,
+        "peakHeap": 70663304
+      },
+      "fs": {
+        "calls": 1518,
+        "queries": 1,
+        "returned": 1680,
+        "absent": 907,
+        "writes": 306
+      },
+      "http": {
+        "latencyMs": {
+          "n": 152,
+          "p50": 31.82,
+          "p95": 38.08,
+          "max": 51.95
+        },
+        "peak": 1,
+        "totalBytes": 594,
+        "maxBytes": 549,
+        "stages": {
+          "begin": {
+            "n": 1,
+            "p50": 51.95,
+            "p95": 51.95,
+            "max": 51.95
+          },
+          "collect": {
+            "n": 150,
+            "p50": 31.76,
+            "p95": 37.53,
+            "max": 44.76
+          },
+          "finish": {
+            "n": 1,
+            "p50": 39.1,
+            "p95": 39.1,
+            "max": 39.1
+          }
+        }
+      }
+    },
+    "reader": {
+      "catalog": 600,
+      "snapshot": 450,
+      "synthetic": 0,
+      "services": {
+        "core_course_search_courses": 1,
+        "mod_assign_get_assignments": 1050,
+        "core_enrol_get_enrolled_users": 450,
+        "mod_assign_get_submissions": 450,
+        "mod_assign_get_grades": 450,
+        "core_webservice_get_site_info": 450,
+        "mod_assign_list_participants": 450,
+        "gradereport_user_get_grade_items": 450
+      },
+      "responseBytes": 16157296
+    },
+    "stored": {
+      "documents": 303,
+      "total": 2550114,
+      "max": 175842,
+      "pageMax": 175663,
+      "catalogPages": 1,
+      "responsePages": 150,
+      "splitCourses": 0,
+      "coverage": {
+        "courses": 150,
+        "tasks": 450,
+        "verified": 450
+      }
+    },
+    "byId": {
+      "elapsedMs": 658.04,
+      "memory": {
+        "initialRSS": 183119872,
+        "peakRSS": 185348096,
+        "peakHeap": 62148632
+      },
+      "fs": {
+        "calls": 603,
+        "queries": 0,
+        "returned": 452,
+        "absent": 151,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 151,
+          "p50": 12.67,
+          "p95": 16.46,
+          "max": 20.83
+        },
+        "peak": 3,
+        "totalBytes": 2454979,
+        "maxBytes": 175663
+      }
+    },
+    "concurrent": {
+      "elapsedMs": 890.42,
+      "memory": {
+        "initialRSS": 185348096,
+        "peakRSS": 189788160,
+        "peakHeap": 72988416
+      },
+      "fs": {
+        "calls": 834,
+        "queries": 1,
+        "returned": 834,
+        "absent": 167,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 167,
+          "p50": 17.56,
+          "p95": 26.21,
+          "max": 31.91
+        },
+        "peak": 6,
+        "totalBytes": 2660087,
+        "maxBytes": 175663
+      }
+    },
+    "extraReaderCalls": 0
+  },
+  {
+    "name": "operativa",
+    "courses": 450,
+    "units": 7,
+    "syntheticPerCourse": 0,
+    "groups": {
+      "18": 144,
+      "35": 144,
+      "60": 144,
+      "180": 15,
+      "510": 3
+    },
+    "batch": {
+      "elapsedMs": 44.01,
+      "memory": {
+        "initialRSS": 114614272,
+        "peakRSS": 121491456,
+        "peakHeap": 35399288
+      },
+      "fs": {
+        "calls": 4,
+        "queries": 0,
+        "returned": 1,
+        "absent": 4,
+        "writes": 50
+      }
+    },
+    "generate": {
+      "elapsedMs": 13826.86,
+      "memory": {
+        "initialRSS": 121491456,
+        "peakRSS": 196173824,
+        "peakHeap": 69813816
+      },
+      "fs": {
+        "calls": 4524,
+        "queries": 1,
+        "returned": 5019,
+        "absent": 2710,
+        "writes": 909
+      },
+      "http": {
+        "latencyMs": {
+          "n": 452,
+          "p50": 29.16,
+          "p95": 39.9,
+          "max": 80.66
+        },
+        "peak": 1,
+        "totalBytes": 1794,
+        "maxBytes": 1749,
+        "stages": {
+          "begin": {
+            "n": 1,
+            "p50": 80.66,
+            "p95": 80.66,
+            "max": 80.66
+          },
+          "collect": {
+            "n": 450,
+            "p50": 29.16,
+            "p95": 39.57,
+            "max": 75.77
+          },
+          "finish": {
+            "n": 1,
+            "p50": 32.87,
+            "p95": 32.87,
+            "max": 32.87
+          }
+        }
+      }
+    },
+    "reader": {
+      "catalog": 3600,
+      "snapshot": 3150,
+      "synthetic": 0,
+      "services": {
+        "core_course_search_courses": 1,
+        "mod_assign_get_assignments": 6750,
+        "core_enrol_get_enrolled_users": 3150,
+        "mod_assign_get_submissions": 3150,
+        "mod_assign_get_grades": 3150,
+        "core_webservice_get_site_info": 3150,
+        "mod_assign_list_participants": 3150,
+        "gradereport_user_get_grade_items": 3150
+      },
+      "responseBytes": 218149144
+    },
+    "stored": {
+      "documents": 906,
+      "total": 17327329,
+      "max": 393395,
+      "pageMax": 393216,
+      "catalogPages": 1,
+      "responsePages": 453,
+      "splitCourses": 3,
+      "coverage": {
+        "courses": 450,
+        "tasks": 3150,
+        "verified": 3150
+      }
+    },
+    "byId": {
+      "elapsedMs": 1786.41,
+      "memory": {
+        "initialRSS": 192135168,
+        "peakRSS": 211550208,
+        "peakHeap": 92071600
+      },
+      "fs": {
+        "calls": 1803,
+        "queries": 0,
+        "returned": 1355,
+        "absent": 451,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 451,
+          "p50": 11.7,
+          "p95": 15.72,
+          "max": 21.19
+        },
+        "peak": 3,
+        "totalBytes": 17041207,
+        "maxBytes": 409879
+      }
+    },
+    "concurrent": {
+      "elapsedMs": 2404.65,
+      "memory": {
+        "initialRSS": 211550208,
+        "peakRSS": 299339776,
+        "peakHeap": 154191152
+      },
+      "fs": {
+        "calls": 2484,
+        "queries": 1,
+        "returned": 2487,
+        "absent": 497,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 497,
+          "p50": 15.87,
+          "p95": 23.63,
+          "max": 30.98
+        },
+        "peak": 6,
+        "totalBytes": 18460880,
+        "maxBytes": 409879
+      }
+    },
+    "extraReaderCalls": 0
+  },
+  {
+    "name": "ampliada",
+    "courses": 450,
+    "units": 7,
+    "syntheticPerCourse": 14,
+    "groups": {
+      "18": 144,
+      "35": 144,
+      "60": 144,
+      "180": 15,
+      "510": 3
+    },
+    "batch": {
+      "elapsedMs": 35.92,
+      "memory": {
+        "initialRSS": 113893376,
+        "peakRSS": 120770560,
+        "peakHeap": 35540424
+      },
+      "fs": {
+        "calls": 4,
+        "queries": 0,
+        "returned": 1,
+        "absent": 4,
+        "writes": 50
+      }
+    },
+    "generate": {
+      "elapsedMs": 13917.78,
+      "memory": {
+        "initialRSS": 120770560,
+        "peakRSS": 205926400,
+        "peakHeap": 71015256
+      },
+      "fs": {
+        "calls": 4530,
+        "queries": 1,
+        "returned": 5028,
+        "absent": 2713,
+        "writes": 912
+      },
+      "http": {
+        "latencyMs": {
+          "n": 452,
+          "p50": 29.6,
+          "p95": 40.41,
+          "max": 91.13
+        },
+        "peak": 1,
+        "totalBytes": 1794,
+        "maxBytes": 1749,
+        "stages": {
+          "begin": {
+            "n": 1,
+            "p50": 52.53,
+            "p95": 52.53,
+            "max": 52.53
+          },
+          "collect": {
+            "n": 450,
+            "p50": 29.59,
+            "p95": 40.03,
+            "max": 91.13
+          },
+          "finish": {
+            "n": 1,
+            "p50": 43.49,
+            "p95": 43.49,
+            "max": 43.49
+          }
+        }
+      }
+    },
+    "reader": {
+      "catalog": 9900,
+      "snapshot": 9450,
+      "synthetic": 6300,
+      "services": {
+        "core_course_search_courses": 1,
+        "mod_assign_get_assignments": 13050,
+        "core_enrol_get_enrolled_users": 3150,
+        "mod_assign_get_submissions": 3150,
+        "mod_assign_get_grades": 3150,
+        "core_webservice_get_site_info": 3150,
+        "mod_assign_list_participants": 3150,
+        "gradereport_user_get_grade_items": 3150
+      },
+      "responseBytes": 224591524
+    },
+    "stored": {
+      "documents": 909,
+      "total": 46087870,
+      "max": 393395,
+      "pageMax": 393216,
+      "catalogPages": 1,
+      "responsePages": 456,
+      "splitCourses": 3,
+      "coverage": {
+        "courses": 450,
+        "tasks": 9450,
+        "verified": 9450
+      }
+    },
+    "byId": {
+      "elapsedMs": 1966.35,
+      "memory": {
+        "initialRSS": 213745664,
+        "peakRSS": 283406336,
+        "peakHeap": 133004496
+      },
+      "fs": {
+        "calls": 1803,
+        "queries": 0,
+        "returned": 1358,
+        "absent": 451,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 451,
+          "p50": 12.7,
+          "p95": 17.83,
+          "max": 29.33
+        },
+        "peak": 3,
+        "totalBytes": 45801211,
+        "maxBytes": 1104503
+      }
+    },
+    "concurrent": {
+      "elapsedMs": 2558.26,
+      "memory": {
+        "initialRSS": 283406336,
+        "peakRSS": 356085760,
+        "peakHeap": 185249736
+      },
+      "fs": {
+        "calls": 2484,
+        "queries": 1,
+        "returned": 2490,
+        "absent": 497,
+        "writes": 0
+      },
+      "http": {
+        "latencyMs": {
+          "n": 497,
+          "p50": 16.86,
+          "p95": 24.14,
+          "max": 31.89
+        },
+        "peak": 6,
+        "totalBytes": 49614520,
+        "maxBytes": 1104503
+      }
+    },
+    "extraReaderCalls": 0
+  }
+]

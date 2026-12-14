@@ -2,6 +2,28 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
+## M4 integrada y propuesta M7 · 14 de diciembre de 2026
+
+[Recibo del #54](https://github.com/victoryama-wq/indicadores_academia/pull/54#issuecomment-7709123801). La [verificación previa del directorio](VISTA-FIREBASE.md#comprobar-el-directorio-antes-de-publicar) requiere autorización de lectura privada. Se mantienen los dos controles obligatorios.
+
+**M7 en revisión.** Sistemas debe revisar la [comparación y recomendación operativa](CORTES-ACADEMICOS.md#m7--capacidad-y-recuperación-en-laboratorio), el rechazo de páginas tardías, el coste transaccional y ambos controles. La descarga de históricos no necesita consultas Moodle. La generación masiva real queda condicionada por latencia, límites de peticiones, disponibilidad de insumos, memoria y autorización de Sistemas. PE04, FB03 y SE03 conservan comprobaciones de campo pendientes. Sin ampliar la configuración.
+
+### Preparación de M10 por entregas
+
+Secuencia propuesta para autorizar por separado. [Ficha de decisiones y comprobación de servicios](INVENTARIO-COMPONENTES.md#m10--ficha-de-decisión-para-las-tres-áreas). M7 no modifica Reportes. Toda comparación respeta fuente, ruta, corte, filtros y aprobaciones del 30 de noviembre y 8 de diciembre. Los cambios sustanciales requieren evidencia comparativa y visto bueno del área responsable.
+
+| Entrega | Jornadas | Qué puede comenzar con datos ficticios tras autorización | Condición de aceptación |
+|---|---:|---|---|
+| M10.1 · Contrato común de indicadores y cobertura | 0,75–1,5 | Proyecciones del simulado, piloto y operativo. Reutilizar selectores y contratos vigentes. | Probar cero, desconocido, parcial, consulta no disponible y unidad de conteo sin alterar el significado por origen. |
+| M10.2 · Homologación visual | 0,5–1 | Sobre M10.1, componer filtros, tarjetas, tabla y retorno al control. | Comparar en Edge las tres fuentes, escritorio y móvil. Coordinación valida la referencia y diferencias justificadas. |
+| M10.3 · Generalización de lectores | 2,5–4,5 | En paralelo a M10.2, reutilizar tareas y piloto para construir casos por tipo, unidad, libro e intento, con transporte ficticio. | Validar capacidades por tipo, incidencias, volumen y persistencia. La cobertura real exige servicios ya autorizados y dictamen académico. |
+| M10.4 · Población y destinatarios | 2,5–4 | Probar cotejo Saeko–SPAI y adaptador de certificaciones ficticias con grupos, restricciones y caducidad. | Escolares acredita padrón y cambios. Sistemas y Coordinación certifican alcance por actividad. Bloquear inferencias ante discrepancia. |
+| M10.5 · Indicadores, detalle y aceptación | 1,25–2,5 | Diseñar pruebas de las decisiones A–G desde M10.1. Integrar tras las anteriores. | Conciliar cifras y detalle autorizado sin duplicar personas, recuperar corte y foco. Exigir aprobación funcional sobre cobertura certificada. |
+
+**Capacidad tras aceptar M7.** De 14,5–25,5 se descuentan 2–3 jornadas de M7. Quedan **12,5–22,5 jornadas-persona** antes del cierre técnico. M6 1–2, M9 1–2 incluida FT01 en Ciclos, M10 7,5–13,5, accesibilidad y continuidad 1–2, seguridad y recuperación 2–3. El cálculo supone certificación privada utilizable. Si se requiere el servicio Moodle específico, subiría a 15,5–27,5 más el plazo externo. Cualquier optimización adicional de la lectura masiva se estimará al conocer el cupo. Reservar 2–4 días hábiles de dictamen, propuestos para el 15–16 y 22–23 de diciembre, fuera del esfuerzo de Desarrollo. Dos personas en ocho días hábiles del 15 al 24 cubren 16 jornadas. El extremo alto requiere paralelismo y disponibilidad confirmada. Sistemas debe asignar responsables y resolver el método de certificación antes de comprometer el alcance operativo.
+
+**Calendario.** Cierre técnico el 26 de diciembre de 2026. Sin trabajo del 28 de diciembre al 3 de enero inclusive. Reanudación el 4 de enero, con validación de insumos si se autoriza y están disponibles. Reservar otras 2–3 jornadas de acompañamiento hasta la entrega definitiva del 8 de enero de 2027.
+
 ## Revisión tras M8 y propuesta M4 · 14 de diciembre de 2026
 
 Sistemas aceptó M8. [Recibo del #53](https://github.com/victoryama-wq/indicadores_academia/pull/53#issuecomment-7705551604). La [protección efectiva](evidencia-m4/proteccion.json) incorpora E2E Edge junto a Validación Angular. La propuesta QA03 inferior se conserva como antecedente.

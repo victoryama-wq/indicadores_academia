@@ -6,6 +6,20 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M4 integrada y M7 en revisión · 14 de diciembre de 2026
+
+[Recibo de integración de M4](https://github.com/victoryama-wq/indicadores_academia/pull/54#issuecomment-7709123801) · [Medición de M7](CORTES-ACADEMICOS.md#m7--capacidad-y-recuperación-en-laboratorio) · [Resultados por fase](evidencia-m7/volumen.json). Se conservan las evaluaciones anteriores. Los resultados del emulador se aplican exclusivamente a las muestras descritas.
+
+| ID y ámbito | Estado al cierre o revisión | Evidencia, límite y siguiente control |
+|---|---|---|
+| PE02 · S08 · Usuarios | Cumple para la apertura medida. Cumplimiento parcial en proporcionalidad. | [M4](evidencia-m4/README.md) separa historial y cobertura. Persisten lecturas globales de fichas y claves para búsqueda y destinos. Repetir con el tamaño efectivo antes de dimensionar. |
+| FT03 · S05 · Directorio | Cumple en los recorridos evaluados. | [Búsqueda, edición y paginación](DIRECTORIO.md#lectura-por-pestaña-en-m4). Usuarios conserva búsqueda global. El dictamen no se extiende a Alumnos. |
+| FB04 · S09 · Directorio | Cumple para orden, desempate y límite de cada consulta. | [Cursores de Carreras e Historial](../preview/functions/directory.test.mjs). El recorrido de todas las páginas no fija un máximo total. [Integridad previa](VISTA-FIREBASE.md#comprobar-el-directorio-antes-de-publicar) pendiente. |
+| PE03 · S08 · Cruce y cortes | Cumple la prueba de volumen local. | [Instrumento](../scripts/medir-cortes.mjs) de 6 a 450 imparticiones y hasta 21 actividades. Preserva el último válido y el ámbito, sin releer Moodle. Solo las tareas usan el lector actual. Probar los demás lectores cuando existan. |
+| PE04 · S08 · Campo | Pendiente de verificar. | p50/p95 HTTP, RSS y concurrencia de dos perfiles locales registrados. Faltan tiempos de campo por dispositivo, memoria real por instancia y concurrencia sostenible bajo presupuesto de Sistemas. |
+| FB03 · S09 · Firestore | Pendiente de verificar. | [Fragmentación y costes ilustrativos](CORTES-ACADEMICOS.md#orden-de-magnitud-del-coste). Verificar región, índices, reglas, consumo y precio efectivos antes de operar. Las cifras del SDK no son lecturas facturadas. |
+| SE03 · S10 · Operación | Pendiente de verificar. | [Prueba de permisos históricos](../preview/functions/academic-cuts.browser.test.mjs) y rechazo de páginas obsoletas en emulación. Quedan IAM, secretos y denegación directa de clientes en colecciones y subcolecciones reales con autorización específica. |
+
 ## M8 integrada, protección verificada y M4 en revisión · 14 de diciembre de 2026
 
 Esta tabla actualiza solo las filas indicadas. Las calificaciones anteriores se conservan con su fecha. [Evidencias M4](evidencia-m4/README.md).

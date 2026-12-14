@@ -38,7 +38,8 @@ export function academicCuts(db, batches, cycle = 'p02', ensureEnabled = async (
     await guard(tx);
     const [head, batch, attempt] = await tx.getAll(root, source, attempts.doc(id));
     if (!attempt.exists || head.get('attempt') !== id ||
-        batch.get('status') !== 'complete' || batch.get('revision') !== attempt.get('revision'))
+        batch.get('status') !== 'complete' || batch.get('revision') !== attempt.get('revision') ||
+        batch.get('version') !== attempt.get('sourceVersion'))
       throw conflict();
     return attempt.data();
   }
@@ -55,8 +56,9 @@ export function academicCuts(db, batches, cycle = 'p02', ensureEnabled = async (
       tx.create(ref, { revision: state.revision, sourceVersion: batch.get('version') });
       tx.set(root, { attempt: id }, { merge: true });
     });
-    const pages = await savePayload(ref, state, guard);
-    await db.runTransaction(async tx => { await guard(tx); tx.update(ref,{pages}); });
+    // Revalidate the attempt inside each write, including pages written after a slow reader.
+    const pages = await savePayload(ref, state, tx => check(tx, id));
+    await db.runTransaction(async tx => { await check(tx, id); tx.update(ref,{pages}); });
     return { id, courses: state.courses.map(c => c.id) };
   }
 
@@ -75,7 +77,7 @@ export function academicCuts(db, batches, cycle = 'p02', ensureEnabled = async (
     if (failed) throw new BatchError(503, 'Lectura incompleta. Se conserva el último corte guardado.');
     // Retried concurrent requests write separate immutable pages; the first marker wins.
     const payload = marker.collection('respuestas').doc();
-    const pages = await savePayload(payload, tasks.map(({ course: ignored, ...task }) => task),guard);
+    const pages = await savePayload(payload, tasks.map(({ course: ignored, ...task }) => task), tx => check(tx, id));
     await db.runTransaction(async tx => {
       await check(tx, id);
       if (!(await tx.get(marker)).exists) tx.create(marker, { course, payload: payload.id, pages, tasks: tasks.length, verified: tasks.filter(t => t.evidence).length });

@@ -38,3 +38,102 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:18481 node --test preview/functions/academic-c
 ```
 
 La prueba produce capturas ficticias de las cuatro vistas en `test-results/corte-guardado/`. En CI forman parte del artefacto **playwright-edge**. [Recorrido y aserciones](../preview/functions/academic-cuts.browser.test.mjs).
+
+## M7 · Capacidad y recuperación en laboratorio
+
+14 de diciembre de 2026 · [base 11ced53](evidencia-m7/base-450.json) · [cuatro escenarios M7](evidencia-m7/volumen.json) · [instrumento](../scripts/medir-cortes.mjs). La base y la candidata usaron el mismo instrumento. La comparación 450×7 evalúa el coste del control transaccional adicional. Ningún resultado procede de producción.
+
+### Repetir la medición
+
+Desde la raíz, con las dependencias de los dos lockfiles, Node 22.23.5, Java 21 y el emulador 1.22.0 verificado con el SHA-256 de [CI](../scripts/firestore-ci.sh). Ejecutar el primer comando en otra terminal, indicando la ruta del JAR local. Detenerlo al terminar. Cada proceso crea un proyecto ficticio independiente. El instrumento rechaza un host distinto de 127.0.0.1.
+
+```bash
+java -Xmx3g -jar "$FIRESTORE_JAR" --host 127.0.0.1 --port 18507
+```
+
+```bash
+set -eo pipefail
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:18507 GCE_METADATA_HOST=127.0.0.1:9
+for caso in control media operativa ampliada; do
+  node scripts/medir-cortes.mjs "$caso"
+done | jq -s . > /tmp/m7-volumen.json
+node --test preview/functions/moodle/cycle-batch.test.mjs
+```
+
+- [Datos generados](../scripts/m7/lector.mjs) para p02 con cinco carreras, dos modalidades, 17 identificadores docentes rotativos y grupo compartido cada nueve filas. En 450 hay 144 grupos de cada tamaño 18, 35 y 60, otros 15 de 180 y tres de 510 para forzar fragmentación. Cada fila vincula un curso. Se prueba una tarea por unidad. En ampliada se agregan dos contratos ficticios por unidad etiquetados Foro y Examen, por el transporte de tarea con estado de revisión. Solo ejercitan volumen. Las 6.300 entradas adicionales no acreditan lectores ni indicadores de esos tipos.
+- Se ejecutan el cruce, el gateway HTTP, la autorización, el lector de tareas y Firestore emulado. Solo se sustituye la identidad, la clave de seudonimización y el transporte Moodle por datos generados en memoria. Se comprueban el cero del libro, los estados de entrega y la población sin acreditar. No se aporta certificación de destinatarios ni se simulan prórrogas. La cobertura técnica cuenta entradas con evidencia, sin afirmar cobertura académica.
+- Una pasada por muestra en procesos Node separados sobre el mismo emulador. El cruce inicial se mide aparte. Se replica el [flujo Angular](../src/app/core/institutional/cycle-cut-store.ts) con inicio, una petición por curso en serie y cierre. La lectura descarga manifiesto y cursos, con hasta tres solicitudes simultáneas por sesión. Dirección ve las cinco carreras y Coordinación solo DEM1 virtual. En 450 ambas obtuvieron exactamente 450 y 45 cursos respectivamente. El catálogo del cruce aprovecha la caché por versión del proceso.
+- [Métricas](../scripts/m7/metricas.mjs). Tiempo total en segundos. Percentiles por petición HTTP de cada fase, rango más próximo superior, desde envío hasta respuesta procesada. Cuerpos en bytes UTF-8 sin cabeceras. Pico HTTP de solicitudes en vuelo. RSS máximo muestreado cada 50 ms y en los extremos, en el mismo proceso de cliente, servidor, lector y SDK. Incluye resultados retenidos, excluye JVM y navegador. El JSON aporta RSS inicial, heap, desglose por etapa y método. Los máximos entre muestras pueden escapar al registro. No son percentiles de sesiones ni memoria por instancia productiva.
+- SDK cuenta invocaciones instrumentadas de lectura. Q es el subconjunto de consultas a colecciones. Docs y Aus. cuentan instantáneas existentes y ausentes, incluidas las repetidas. Escr. cuenta operaciones en transacciones, susceptibles de repetición. No equivalen a unidades facturadas. Se excluyen preparación de identidades, inspección posterior y pruebas de fallo. El almacenamiento lógico suma manifiesto, intento, marcadores y páginas según el [modelo de tamaño](https://docs.cloud.google.com/firestore/native/docs/storage-size), sin raíz compartida ni índices.
+
+**Generación completa**
+
+| Muestra | s | HTTP | p50 · p95 · máx. (ms) | Pico HTTP | B total | B máx. | RSS MiB | SDK | Q | Docs | Aus. | Escr. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base 450×7 | 12,819 | 452 | 27,15 · 37,83 · 66,24 | 1 | 1794 | 1749 | 186,9 | 4069 | 1 | 3654 | 2710 | 909 |
+| 6×1 | 0,269 | 8 | 32,53 · 48,61 · 48,61 | 1 | 114 | 69 | 125,8 | 78 | 1 | 82 | 43 | 18 |
+| 150×3 | 4,809 | 152 | 31,82 · 38,08 · 51,95 | 1 | 594 | 549 | 175,2 | 1518 | 1 | 1680 | 907 | 306 |
+| 450×7 | 13,827 | 452 | 29,16 · 39,9 · 80,66 | 1 | 1794 | 1749 | 187,1 | 4524 | 1 | 5019 | 2710 | 909 |
+| 450×21 | 13,918 | 452 | 29,6 · 40,41 · 91,13 | 1 | 1794 | 1749 | 196,4 | 4530 | 1 | 5028 | 2713 | 912 |
+
+**Recuperación por ID · Sistemas**
+
+| Muestra | s | HTTP | p50 · p95 · máx. (ms) | Pico HTTP | B total | B máx. | RSS MiB | SDK | Q | Docs | Aus. | Escr. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base 450×7 | 1,709 | 451 | 10,87 · 15,47 · 21,28 | 3 | 17041207 | 409879 | 213,5 | 1803 | 0 | 1355 | 451 | 0 |
+| 6×1 | 0,047 | 7 | 17,72 · 21,34 · 21,34 | 3 | 28564 | 7028 | 126,2 | 27 | 0 | 20 | 7 | 0 |
+| 150×3 | 0,658 | 151 | 12,67 · 16,46 · 20,83 | 3 | 2454979 | 175663 | 176,8 | 603 | 0 | 452 | 151 | 0 |
+| 450×7 | 1,786 | 451 | 11,7 · 15,72 · 21,19 | 3 | 17041207 | 409879 | 201,8 | 1803 | 0 | 1355 | 451 | 0 |
+| 450×21 | 1,966 | 451 | 12,7 · 17,83 · 29,33 | 3 | 45801211 | 1104503 | 270,3 | 1803 | 0 | 1358 | 451 | 0 |
+
+**Dirección por día y Coordinación por último corte en paralelo**
+
+| Muestra | s | HTTP | p50 · p95 · máx. (ms) | Pico HTTP | B total | B máx. | RSS MiB | SDK | Q | Docs | Aus. | Escr. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base 450×7 | 2,357 | 497 | 15,34 · 21,87 · 29,7 | 6 | 18460880 | 409879 | 262,1 | 2484 | 1 | 2487 | 497 | 0 |
+| 6×1 | 0,069 | 9 | 22,73 · 26,61 · 26,61 | 4 | 31364 | 7028 | 128,3 | 44 | 1 | 44 | 9 | 0 |
+| 150×3 | 0,89 | 167 | 17,56 · 26,21 · 31,91 | 6 | 2660087 | 175663 | 181,0 | 834 | 1 | 834 | 167 | 0 |
+| 450×7 | 2,405 | 497 | 15,87 · 23,63 · 30,98 | 6 | 18460880 | 409879 | 285,5 | 2484 | 1 | 2487 | 497 | 0 |
+| 450×21 | 2,558 | 497 | 16,86 · 24,14 · 31,89 | 6 | 49614520 | 1104503 | 339,6 | 2484 | 1 | 2490 | 497 | 0 |
+
+**Persistencia y transporte simulado**
+
+| Muestra | Docs | B lógicos | B máx. | Pág. catálogo | Pág. datos | Cursos divididos | Actividades | De contrato | REST corte | REST B con cruce | Escr. cruce |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Base 450×7 | 906 | 17327329 | 393395 | 1 | 453 | 3 | 3150 | 0 | 25650 | 218149144 | 50 |
+| 6×1 | 15 | 32779 | 7205 | 1 | 6 | 0 | 6 | 0 | 54 | 96069 | 6 |
+| 150×3 | 303 | 2550114 | 175842 | 1 | 150 | 0 | 450 | 0 | 3750 | 16157296 | 20 |
+| 450×7 | 906 | 17327329 | 393395 | 1 | 453 | 3 | 3150 | 0 | 25650 | 218149144 | 50 |
+| 450×21 | 909 | 46087870 | 393395 | 1 | 456 | 3 | 9450 | 6300 | 31950 | 224591524 | 50 |
+
+### Integridad y recuperación
+
+El control de seis cursos se incorpora a [la prueba de cruce de CI](../preview/functions/moodle/cycle-batch.test.mjs). Para reproducir el fallo previo, ejecutar el mismo instrumento con `preview/functions/moodle/academic-cuts.mjs` de [11ced53](https://github.com/victoryama-wq/indicadores_academia/blob/11ced531cd58a0a31105b5615cbcb4c9fc65226e/preview/functions/moodle/academic-cuts.mjs) en una copia aislada. El caso `control` falla en la aserción de páginas tardías con 1 en lugar de 0.
+
+| Caso | Resultado medido |
+|---|---|
+| Corte completo, lectura por ID, fecha de Cancún y último | Misma identidad de corte, tareas, filas y ámbito esperados. Cero llamadas nuevas al lector y cero escrituras durante las aperturas en los cuatro tamaños. |
+| Fallo del lector tras un curso | 503 al recopilar y 409 al finalizar incompleto. Se conserva el último válido por enlace, día y puntero. |
+| Cambio SPAI durante una lectura detenida mediante barrera | Antes y después, 409 sin marcador y último válido intacto. Antes se escribía una página tardía. M7 comprueba en cada transacción de página el intento vigente, el estado completo, la revisión y la versión del cruce. Tras el cambio, cero páginas tardías. |
+| Intento reemplazado | Cierre anterior rechazado con 409 antes y después de finalizar el nuevo. La lectura antigua sigue disponible por ID. Los fragmentos legítimos anteriores a una interrupción o a una carrera entre solicitudes del mismo curso pueden quedar almacenados. No se borran automáticamente. |
+| Cambio de carrera y baja, misma sesión | Coordinación recibe 403 al intentar crear o consultar fuera de ámbito. Tras el cambio pierde el detalle anterior y obtiene el autorizado. Tras la baja se deniegan manifiesto y detalle. Dirección conserva el detalle original. |
+| Catálogo parcial explícito | Se recuperan seis cursos y siete entradas, seis con evidencia y una con aviso y evidencia nula. El aviso sobrevive al guardado. Una lectura técnica fallida no se promueve como corte parcial. |
+
+La protección cuesta 455 operaciones adicionales de lectura agrupada en 450×7, tres documentos por operación (1.365 instantáneas más). Corresponden a 453 páginas de respuestas, una de catálogo y la actualización de su contador. Se mantienen 909 escrituras y el mismo tamaño lógico. La diferencia temporal de una pasada no estima por sí sola una penalización estable.
+
+### Límites y recomendación operativa
+
+- [Función HTTPS](../preview/functions/index.mjs) de segunda generación con 120 s y dos instancias máximas. No fija concurrencia. El [valor de referencia de 80](https://firebase.google.com/docs/functions/manage-functions) depende de CPU y configuración. Comprobarlo antes de dimensionar. El límite HTTP sin transmisión continua es [32 MB por respuesta sin comprimir](https://firebase.google.com/docs/functions/quotas). La ruta de [Hosting](../firebase.json) tiene un [máximo de 60 s por solicitud](https://firebase.google.com/docs/hosting/functions). Las 452 peticiones no comparten un solo plazo. La mayor respuesta individual de la ampliada fue 1.104.503 B, aunque el cliente completo recibió 45,8 MB.
+- [Firestore](https://firebase.google.com/docs/firestore/quotas) admite documentos de 1 MiB, campos de hasta 1 MiB menos 89 B, solicitudes de 10 MiB y transacciones de 270 s con 60 s de inactividad. [El guardado](../preview/functions/moodle/academic-cuts.mjs) divide a 384 KiB y escribe una página por transacción. El máximo lógico fue 393.395 B. Al leer se reúnen todas las páginas del curso en memoria. La consulta de cierre examina todos los marcadores. El catálogo del corte ocupó una página en todas las muestras. No se probó un catálogo multipágina ni paginación de resultados Moodle. El buscador pide todos los cursos y el lector todos los participantes.
+- En 450×7 el p95 de recopilación por curso fue 39,57 ms local. Hay una búsqueda al cruzar y 450 × (1 + 7 × 8) = 25.650 llamadas simuladas al generar. Por tarea se repiten catálogo exterior e interior, matrícula, envíos, notas, sitio, participantes y libro. [El lector](../preview/functions/moodle/reader.mjs) agrupa cuatro de ellas en paralelo y aplica 25 s por llamada. El escenario ampliado añade una consulta exterior por contrato, sin simular el coste de futuros servicios reales.
+- Sensibilidad, sin afirmar tiempos institucionales. Con cinco tandas por tarea y una inicial, 36 tandas de 200 ms darían 7,2 s por curso y 54 min en serie para 450, sin cómputo. A 1,7 s por tanda se superarían 60 s por curso. Las fechas individuales y verificaciones futuras pueden añadir llamadas. El emulador no prueba tolerancia a la latencia del sitio, límites del servicio, arranques en frío ni presión de memoria en dispositivos.
+
+**Recomendación para 27-2.** Está acreditada la recuperación local de los tamaños ensayados. No autorizar por esta evidencia una lectura masiva real. Sistemas debe fijar cupo Moodle, memoria, gasto y ventana operativa, comprobar reglas e índices, y autorizar por separado una prueba escalonada con una actualización a la vez. Propuesta inicial de parada ante fallos, discrepancias, memoria sin margen, p95 por curso superior a 30 s o máximo de 45 s o más. Priorizar reutilizar el corte válido. Antes de ampliar, evaluar reducir lecturas repetidas del catálogo y libro dentro de una misma lectura coherente, sin almacenar permisos. No se cambian límites ni se programa ningún proceso.
+
+### Orden de magnitud del coste
+
+Ejemplo en USD con [tarifa pública de Firestore Standard en Iowa](https://cloud.google.com/firestore/pricing) tomada como supuesto, sin inferir región efectiva. Un corte diario durante 30 días y diez pares de sesiones diarias como en la prueba concurrente. Treinta cortes retenidos durante 720 horas en régimen estable. Se presupone una lectura por instantánea existente o ausente para modelar el escenario, una escritura por operación registrada y almacenamiento lógico calculado. El número de llamadas SDK no entra en la fórmula.
+
+- Lecturas hipotéticas = 30 × (instantáneas de generación + 10 × instantáneas del par). Escrituras = 30 × escrituras de generación. Coste = lecturas × 0,03 / 100.000 + escrituras × 0,09 / 100.000 + GiB retenidos × 720 × 0,000205479.
+- 450×7 daría 1.127.070 lecturas, 27.270 escrituras y 0,484 GiB retenidos, unos **0,43 USD**. 450×21 daría 1.128.330, 27.360 y 1,288 GiB, unos **0,55 USD**. Las descargas de los pares sumarían 5,16 y 13,86 GiB respectivamente.
+- Solo se modelan esos tres conceptos de Firestore. No se aplican franquicias ni se incluyen cruce, autenticación externa, índices, repeticiones, intentos abandonados, copias, borrado, red, Hosting, cómputo o Moodle. La factura y el coste total siguen pendientes de comprobación con región, precios y consumo efectivos.
