@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { courseService } from '../../preview/functions/moodle/course-service.mjs';
 import { classify, moodleReader } from './reader.mjs';
 import { cotejarCurso } from './cotejar-curso.mjs';
 import { matchCourses } from './course-links.mjs';
@@ -742,4 +743,40 @@ test('un libro restringido conserva entregas y el estado ausente de la actividad
   assert.equal(students.filter(r=>r.state==='pendientes').length,19);
   assert.equal(students.find(r=>r.name==='Demo 2').state,'revisar');
   assert.ok(students.every(r=>r.bookGrade===undefined));
+});
+
+test('M10.3 · solo se comparte el mismo alcance durante una lectura vigente', async () => {
+  let n = 0, version = 1;
+  const service = async () => ++n;
+  const method = 'core_enrol_get_enrolled_users';
+  const params = { courseid: 7, 'options[0][name]': 'onlyactive', 'options[0][value]': '1' };
+  const plain = courseService(service, 7);
+  assert.notEqual(await plain.call(method, params), await plain.call(method, params));
+  const session = courseService(service, 7, () => version === 1);
+  const first = await session.call(method, params);
+  assert.equal(await session.call(method, params), first);
+  const group = () => session.call(method, { ...params, groupid: 5 });
+  assert.notEqual(await group(), await group());
+  await assert.rejects(session.call(method, { courseid: 8 }), /distinto/);
+  const individual = () => session.call('mod_assign_list_participants', { assignid: 1 });
+  assert.notEqual(await individual(), await individual());
+  version++;
+  await assert.rejects(session.call(method, params), /vigente/);
+  version--;
+  await assert.rejects(session.call(method, params), /vigente/);
+  const next = courseService(service, 7, () => true);
+  assert.notEqual(await next.call(method, params), first);
+});
+
+test('M10.3 · descarta una respuesta tardía y nunca memoriza un fallo de servicio', async () => {
+  let valid = true, fail = true;
+  const session = courseService(async () => {
+    if (fail) throw Error('Temporal');
+    valid = false;
+    return {};
+  }, 7, () => valid);
+  const read = () => session.call('core_webservice_get_site_info', {});
+  await assert.rejects(read(), /Temporal/);
+  fail = false;
+  await assert.rejects(read(), /vigente/);
 });

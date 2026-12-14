@@ -1,6 +1,11 @@
 // Ninguna solicitud sale del proceso. MoodleReader recibe exclusivamente este transporte.
 import assert from 'node:assert/strict';
-import { moodleReader } from '../../preview/functions/moodle/reader.mjs';
+import { courseService } from '../../preview/functions/moodle/course-service.mjs';
+import {
+  moodleReader,
+  moodleService,
+  readerFromService,
+} from '../../preview/functions/moodle/reader.mjs';
 
 const programs = ['DEM1', 'DEM2', 'DEM3', 'DEM4', 'DEM5'];
 export const size = (id) =>
@@ -122,46 +127,63 @@ export function sample(count, units, extended) {
         throw Error('Servicio no simulado: ' + service);
     }
   };
-  const base = moodleReader('demo', transport);
-  const reader = {
-    searchCourses: base.searchCourses,
-    async catalog(link) {
-      calls.catalog++;
-      const catalog = await base.catalog(link);
-      const id = link.courseId;
-      // Estos adaptadores adicionales miden espacio y transporte de filas, no criterios académicos.
-      if (extended)
-        for (let unit = 1; unit <= units; unit++) {
-          for (const [offset, label] of [
-            [20, 'Foro'],
-            [40, 'Examen'],
-          ]) {
-            catalog.activities.push({
-              id: id * 100 + offset + unit,
-              name: label + ' ficticio Unidad ' + unit,
-              supported: true,
-            });
-          }
+  function requestReader(coherent = false) {
+    let base = moodleReader('demo', transport);
+    let session;
+    return {
+      searchCourses: base.searchCourses,
+      async catalog(link) {
+        calls.catalog++;
+        if (coherent && !session) {
+          // Los datos del transporte ficticio son fijos durante esta petición del gateway.
+          const partial = control.partial;
+          session = courseService(
+            moodleService('demo', transport),
+            link.courseId,
+            () => control.partial === partial,
+          );
+          base = readerFromService(session.call);
         }
-      return catalog;
-    },
-    async snapshot(activity, link, ...params) {
-      calls.snapshot++;
-      if (control.fail) throw Error('Lectura ficticia interrumpida');
-      if (control.hold) await control.hold();
-      if (activity % 100 <= units) return base.snapshot(activity, link, ...params);
-      assert.ok(extended);
-      calls.synthetic++;
-      return {
-        courseId: link.courseId,
-        activity: { id: activity },
-        readAt: new Date().toISOString(),
-        students: people(link.courseId, (user) => ({
-          registration: 'TUP' + (link.courseId * 1000 + user),
-          state: 'revisar',
-        })),
-      };
-    },
-  };
-  return { rows, reader, control, calls };
+        const catalog = await base.catalog(link);
+        const id = link.courseId;
+        // Estos adaptadores adicionales miden espacio y transporte de filas, no criterios académicos.
+        if (extended)
+          for (let unit = 1; unit <= units; unit++) {
+            for (const [offset, label] of [
+              [20, 'Foro'],
+              [40, 'Examen'],
+            ]) {
+              catalog.activities.push({
+                id: id * 100 + offset + unit,
+                name: label + ' ficticio Unidad ' + unit,
+                supported: true,
+              });
+            }
+          }
+        return catalog;
+      },
+      async snapshot(activity, link, ...params) {
+        calls.snapshot++;
+        if (control.fail) throw Error('Lectura ficticia interrumpida');
+        if (control.hold) await control.hold();
+        if (activity % 100 <= units) {
+          const result = await base.snapshot(activity, link, ...params);
+          session?.check();
+          return result;
+        }
+        assert.ok(extended);
+        calls.synthetic++;
+        return {
+          courseId: link.courseId,
+          activity: { id: activity },
+          readAt: new Date().toISOString(),
+          students: people(link.courseId, (user) => ({
+            registration: 'TUP' + (link.courseId * 1000 + user),
+            state: 'revisar',
+          })),
+        };
+      },
+    };
+  }
+  return { rows, reader: requestReader(), requestReader, control, calls };
 }
