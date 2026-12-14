@@ -6,6 +6,17 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Cierre de M7 y M10.1 en revisión · 14 de diciembre de 2026
+
+| Alcance | Estado | Evidencia y límite |
+|---|---|---|
+| PE03 · S08 · M7 | Cumple para el volumen probado, aceptado por Sistemas. | [Recibo del #55](https://github.com/victoryama-wq/indicadores_academia/pull/55#issuecomment-7710470841) y [coste de integridad](CORTES-ACADEMICOS.md#integridad-y-recuperación). Con 450×7 hay 1.365 instantáneas adicionales. Las páginas anteriores a una interrupción pueden permanecer. Ni el emulador ni los tipos ficticios acreditan operación institucional. |
+| PE04, FB03 y SE03 · S08–10 · M7 | Pendiente de verificar en producción. | Se mantienen las condiciones de la evaluación anterior. Faltan rendimiento de campo, consumo, índices, reglas, IAM y secretos efectivos. |
+| AR02 · S01 · Reportes | Cumple para las tres proyecciones probadas. Cumplimiento parcial global. | [Contrato](../src/app/core/reporting/report-contract.ts). Tipos y selectores existentes. No habilita nuevas rutas, lectores ni criterios. El resumen mixto recibido del piloto conserva su unidad separada. |
+| QA01 · S11 · Compatibilidad | Cumple para los ejemplos ficticios del contrato. Pendiente la integración visual posterior. | [Simulación y operativo](../src/app/core/reporting/report-contract.spec.ts) y [piloto](../src/app/features/reports/moodle-unit-report/pilot-report.spec.ts). Comparación de compilaciones y límites de Edge en [continuidad](ESTADO-ACTUAL.md#imp-2026-12-14-006--contrato-común-de-reportes-m101--14-de-diciembre-de-2026). No se extiende el resultado a todo Insumos. |
+
+El fallo local de selección de dos mensajes de estado en Insumos está fuera de la geometría QA02. Queda registrado por separado para su evaluación. La cobertura académica, certificación de destinatarios y proveedor `readAudience` permanecen pendientes. No se reclasifican las vistas ni se cierra M10.
+
 ## M4 integrada y M7 en revisión · 14 de diciembre de 2026
 
 [Recibo de integración de M4](https://github.com/victoryama-wq/indicadores_academia/pull/54#issuecomment-7709123801) · [Medición de M7](CORTES-ACADEMICOS.md#m7--capacidad-y-recuperación-en-laboratorio) · [Resultados por fase](evidencia-m7/volumen.json). Se conservan las evaluaciones anteriores. Los resultados del emulador se aplican exclusivamente a las muestras descritas.

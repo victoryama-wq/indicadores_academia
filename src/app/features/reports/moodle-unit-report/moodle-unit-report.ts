@@ -46,7 +46,7 @@ interface Activity {
   gradeScale: { mean: number; maximum: number } | null;
   metrics: { label: string; value: number | null }[];
 }
-interface Reading {
+export interface Reading {
   courseId: number;
   offering: OfferingContext | null;
   readAt: string;
