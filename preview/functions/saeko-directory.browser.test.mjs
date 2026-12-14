@@ -127,9 +127,60 @@ for (const width of [1440, 375, 320])
     await button('Nuevo usuario').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Nuevo usuario' })).toBeFocused();
-    await page.getByLabel('Correo institucional', { exact: true }).fill(b);
-    await button('Guardar usuario').click();
+    const address = page.getByRole('textbox', { name: 'Correo institucional', exact: true });
+    const save = button('Guardar usuario');
+    const announcement = page.locator('.cdk-live-announcer-element');
+    // Observe the single live channel separately from the persistent visible result.
+    const notices = [];
+    await page.exposeFunction('recordDirectoryNotice', text => notices.push(text));
+    const observeNotices = () => announcement.evaluate(live => {
+      new MutationObserver(() => {
+        if (live.textContent) window.recordDirectoryNotice(live.textContent);
+      }).observe(live, { childList: true, subtree: true, characterData: true });
+    });
+    await observeNotices();
+    const writes = [];
+    const observeWrite = (request) => {
+      if (
+        request.method() === 'POST' &&
+        new URL(request.url()).pathname === '/api/sistemas/directorio'
+      )
+        writes.push(request.postDataJSON());
+    };
+    page.on('request', observeWrite);
+    await save.press('Enter');
+    await expect(address).toBeFocused();
+    await expect(address).toHaveAttribute('aria-invalid', 'true');
+    await expect(address).toHaveAccessibleDescription('Indica un correo institucional.');
+    await address.fill('prueba@example.org');
+    await save.press('Enter');
+    await expect(address).toHaveAccessibleDescription(
+      'Usa un correo institucional de tecplayacar.edu.mx.',
+    );
+    await accessible();
+    assert.equal(writes.length, 0);
+    await address.fill(b);
+    await expect(address).not.toHaveAttribute('aria-invalid', 'true');
+    await page.route('**/api/sistemas/directorio', (route) => route.fulfill({ status: 503 }), {
+      times: 1,
+    });
+    await save.press('Enter');
+    await expect(announcement).toContainText('No se pudo confirmar la operación');
+    await expect(save).toBeFocused();
+    await expect(address).toHaveValue(b);
+
+    const held = Promise.withResolvers();
+    await page.route('**/api/sistemas/directorio', (route) => held.resolve(route), { times: 1 });
+    await save.press('Enter');
+    const firstWrite = await held.promise;
+    await expect(save).toBeDisabled();
+    await page.keyboard.press('Enter');
+    await firstWrite.continue();
     await expect(button('Nuevo usuario')).toBeFocused();
+    await expect(announcement).toHaveText('Usuario guardado correctamente. ' + b + '.');
+    assert.equal(notices.filter(text => text.startsWith('Usuario guardado correctamente.')).length, 1);
+    assert.equal(writes.length, 2); // One rejected write and one successful retry.
+    page.off('request', observeWrite);
     await search.fill('inexistente');
     await expect(page.getByText('Sin coincidencias para esta búsqueda.')).toBeVisible();
     await search.fill('relevo');
@@ -139,6 +190,64 @@ for (const width of [1440, 375, 320])
     await expect(edit(b)).toBeFocused();
     await expect(search).toHaveValue('relevo');
     await expect(section.getByText('Coordinación', { exact: true })).toBeVisible();
+    await edit(b).press('Enter');
+    const current = (await registry.list()).users.find((user) => user.email === b);
+    await registry.change(
+      { ...current, action: 'user', role: 'direccion' },
+      'otro-sistemas-demo',
+    );
+    await page.getByLabel('Ficha activa').uncheck();
+    const conflict = page.waitForResponse(
+      (r) => r.request().method() === 'POST' && r.status() === 409,
+    );
+    await save.press('Enter');
+    await conflict;
+    await expect(announcement).toHaveText(
+      'Otra operación modificó el registro. Recarga antes de confirmar.',
+    );
+    await expect(page.getByLabel('Ficha activa')).not.toBeChecked();
+    await expect(save).toBeDisabled();
+    await expect(button('Recargar ficha')).toBeFocused();
+    const reload = button('Recargar ficha');
+    const reloadFailure = 'No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar';
+    async function failReload(confirmButton) {
+      const editor = page.locator('app-directory section.panel');
+      const values = () => editor.locator('input, select').evaluateAll(fields =>
+        fields.map(field => [field.id, field.value, field.checked ?? null]));
+      const draft = await values();
+      const noticeCount = notices.filter(text => text === reloadFailure).length;
+      const requests = [];
+      const recordMethod = req => {
+        if (new URL(req.url()).pathname === '/api/sistemas/directorio') requests.push(req.method());
+      };
+      page.on('request', recordMethod);
+      const heldRead = Promise.withResolvers();
+      await page.route('**/api/sistemas/directorio?*', route => heldRead.resolve(route), { times: 1 });
+      await reload.press('Enter');
+      const read = await heldRead.promise;
+      await expect(reload).toBeDisabled();
+      await expect(confirmButton).toBeDisabled();
+      await read.fulfill({ status: 503 });
+      await expect(reload).toBeFocused();
+      await expect(confirmButton).toBeDisabled();
+      await expect(button('Cancelar')).toBeEnabled();
+      await expect(page.locator('app-directory').getByText(reloadFailure, { exact: true })).toBeVisible();
+      await expect(page.locator('app-directory [role=status]')).toBeEmpty();
+      await expect(announcement).toHaveText(reloadFailure);
+      assert.deepEqual(await values(), draft);
+      await accessible();
+      assert.equal(notices.filter(text => text === reloadFailure).length, noticeCount + 1);
+      page.off('request', recordMethod);
+      assert.deepEqual(requests, ['GET']);
+    }
+    await failReload(save);
+    await button('Recargar ficha').press('Enter');
+    await expect(page.getByLabel('Perfil', { exact: true })).toHaveValue('direccion');
+    await expect(page.getByLabel('Ficha activa')).toBeChecked();
+    await page.getByLabel('Perfil', { exact: true }).selectOption('coordinacion');
+    await save.press('Enter');
+    await expect(edit(b)).toBeFocused();
+    await expect(search).toHaveValue('relevo');
     await search.fill('');
     async function preview() {
       await changeTab('Carreras');
@@ -199,6 +308,18 @@ for (const width of [1440, 375, 320])
     await capture('listado', section);
     await edit(a).press('Enter');
     const first = page.getByRole('group', { name: 'Asignación 1', exact: true });
+    const start = first.getByLabel('Inicio', { exact: true });
+    const end = first.getByLabel('Fin opcional', { exact: true });
+    await start.fill('');
+    await save.press('Enter');
+    await expect(start).toBeFocused();
+    await expect(start).toHaveAccessibleDescription('Indica el inicio de la vigencia.');
+    await start.fill('2027-01-04');
+    await end.fill('2027-01-03');
+    await save.press('Enter');
+    await expect(end).toBeFocused();
+    await expect(end).toHaveAccessibleDescription('El fin es anterior al inicio.');
+    await end.fill('2027-01-04');
     await first.getByLabel('Modalidad', { exact: true }).fill('Virtual');
     await button('Guardar usuario').press('Enter');
     await expect(edit(a)).toBeFocused();
@@ -240,6 +361,28 @@ for (const width of [1440, 375, 320])
         (await fetch(reportUrl + '?curso=' + outside, { headers: readerHeaders })).status,
         403,
       );
+    // Keep the receiver, grants and transfer preview when the stale editor cannot reload.
+    await page.reload();
+    await observeNotices();
+    await search.fill('coord-demo-a');
+    await edit(a).press('Enter');
+    await button('Transferir carreras').press('Enter');
+    await page.getByLabel('Persona receptora').selectOption(b);
+    await page.getByRole('checkbox', { name: 'LAF', exact: true }).check();
+    const grants = page.getByRole('list', { name: 'Asignaciones que se trasladarán' });
+    const previewGrant = 'LAF · Virtual · Todos los grupos · 2027-01-04 – 2027-01-04';
+    await expect(grants).toHaveText(previewGrant);
+    const latestReceiver = (await registry.list()).users.find(user => user.email === b);
+    await registry.change({ ...latestReceiver, action: 'user' }, 'otro-sistemas-demo');
+    const confirmTransfer = button('Confirmar transferencia');
+    await confirmTransfer.press('Enter');
+    await expect(announcement).toContainText('Otra operación modificó');
+    await failReload(confirmTransfer);
+    await expect(grants).toHaveText(previewGrant);
+    await expect(page.getByText(b + ' tendrá LAF.')).toBeVisible();
+    await button('Cancelar').press('Enter');
+    await expect(edit(a)).toBeFocused();
+    await expect(search).toHaveValue('coord-demo-a');
     // Another Sistemas tab reviews the original file before the transfer.
     const stale = await ctx.newPage();
     await stale.goto(origin + '/sistemas/usuarios');
@@ -248,6 +391,7 @@ for (const width of [1440, 375, 320])
     await stale.getByRole('button', { name: 'Revisar cambios' }).click();
     await expect(stale.getByRole('button', { name: 'Confirmar importación' })).toBeEnabled();
     await page.reload(); // New Google binding advanced the user's revision.
+    await observeNotices();
     await search.fill('coord-demo-a');
     await edit(a).click();
     await button('Transferir carreras').press('Enter');
@@ -255,6 +399,10 @@ for (const width of [1440, 375, 320])
     await page.getByRole('checkbox', { name: 'LAF', exact: true }).check();
     await expect(page.getByText(b + ' tendrá LAF.')).toBeVisible();
     await button('Confirmar transferencia').press('Enter');
+    await expect(announcement).toHaveText('Transferencia confirmada. ' + b + ' recibió LAF.');
+    assert.equal(notices.filter(text => text.startsWith('Transferencia confirmada.')).length, 1);
+    assert.equal(notices.filter(text => text.startsWith('Otra operación modificó')).length, 2);
+    assert.equal(notices.filter(text => text.startsWith('No se pudo confirmar')).length, 1);
     await expect(edit(a)).toBeFocused();
     await expect(search).toHaveValue('coord-demo-a');
     await search.fill('');

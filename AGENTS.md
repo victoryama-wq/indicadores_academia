@@ -17,6 +17,12 @@ Estas reglas locales cubren funcionalidades, correcciones, configuración y docu
 4. Actualiza las guías cuyo contrato cambió. Registra cada entrega significativa al inicio del [estado actual](docs/ESTADO-ACTUAL.md) con un ID estable `IMP-AAAA-MM-DD-NNN` (fecha de Cancún y consecutivo libre de ese día). Conserva ese ID al añadir resultados posteriores. Indica base, alcance, archivos, decisiones, comprobaciones, entorno, resultados y límites. Vincula el commit desde Git o el PR una vez que exista.
 5. Deja arriba el estado vigente y la siguiente acción con responsable, rama o PR y criterio de aceptación. Distingue lo local, integrado, comprobado en CI y publicado. Identifica lo fallido, omitido y pendiente, y usa la fecha y el SHA de la evidencia previa cuando la cites. Al pausar, identifica también lo que quedó sin guardar. Mantén datos personales y configuración privada fuera de las evidencias.
 
+## Conservar las vistas institucionales aprobadas
+
+Antes de intervenir, identifica la vista, la fuente de datos, la operación, el área que dio su visto bueno y la evidencia fechada. Conserva sus estructuras, indicadores, filtros, tablas, jerarquías de información y recorridos. La [ficha de adopción](docs/ADOPCION-ESTANDAR.md#referencias-aprobadas) delimita las aprobaciones de Coordinación Académica y Sistemas.
+
+Compara antes y después sobre la misma ruta, fuente, corte y filtros. Justifica cualquier modificación sustancial y obtén el visto bueno del área responsable. Al comparar fuentes, documenta las diferencias de cobertura. Registra las oportunidades de homologación como entregas independientes.
+
 ## Al cerrar o pausar una tarea
 
 1. Revisa el diff contra el alcance solicitado y comprueba los archivos pendientes. Ejecuta las verificaciones correspondientes al cambio. Registra qué pasó, qué falló y qué quedó pendiente, con el comando o enlace de CI del SHA comprobado.

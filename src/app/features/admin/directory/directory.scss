@@ -147,3 +147,11 @@ summary {
     font-size: 0.85rem;
   }
 }
+
+.field-error {
+  color: #8a2131;
+  margin-block: 0.25rem 0.7rem;
+}
+[aria-invalid='true'] {
+  border: 2px solid #8a2131;
+}

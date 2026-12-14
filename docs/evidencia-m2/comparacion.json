@@ -1,0 +1,208 @@
+{
+  "base": {
+    "zoomNativo": 2,
+    "casos": [
+      {
+        "caso": "vacio",
+        "visible": "Indica un correo institucional.",
+        "foco": "body",
+        "campoAX": [
+          {
+            "invalid": "false"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0
+      },
+      {
+        "caso": "invalido",
+        "visible": "Indica un correo institucional.",
+        "foco": "body",
+        "campoAX": [
+          {
+            "invalid": "false"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0
+      },
+      {
+        "caso": "servidor",
+        "visible": "Failed to execute 'json' on 'Response': Unexpected end of JSON input",
+        "foco": "body",
+        "campoAX": [
+          {
+            "invalid": "false"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0
+      },
+      {
+        "caso": "guardado",
+        "visible": "Cambio registrado.",
+        "foco": "new-user",
+        "campoAX": [],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0
+      },
+      {
+        "caso": "conflicto",
+        "visible": "Otra operación modificó el registro. Recarga antes de confirmar.",
+        "foco": "body",
+        "campoAX": [
+          {
+            "invalid": "false"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0
+      },
+      {
+        "caso": "transferencia",
+        "visible": "Transferencia confirmada. relevo-demo@tecplayacar.edu.mx recibió LAF.",
+        "foco": "edit-coord-demo-a@tecplayacar.edu.mx",
+        "campoAX": [],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0
+      }
+    ]
+  },
+  "M2": {
+    "zoomNativo": 2,
+    "casos": [
+      {
+        "caso": "vacio",
+        "visible": "Indica un correo institucional.",
+        "foco": "directory-email",
+        "campoAX": [
+          {
+            "description": "Indica un correo institucional.",
+            "invalid": "true"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0,
+        "campoAtspi": [
+          {
+            "campo": "Correo institucional",
+            "descripcion": "Indica un correo institucional.",
+            "invalido": true
+          }
+        ]
+      },
+      {
+        "caso": "invalido",
+        "visible": "Usa un correo institucional de tecplayacar.edu.mx.",
+        "foco": "directory-email",
+        "campoAX": [
+          {
+            "description": "Usa un correo institucional de tecplayacar.edu.mx.",
+            "invalid": "true"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 0,
+        "campoAtspi": [
+          {
+            "campo": "Correo institucional",
+            "descripcion": "Usa un correo institucional de tecplayacar.edu.mx.",
+            "invalido": true
+          }
+        ]
+      },
+      {
+        "caso": "servidor",
+        "visible": "No se pudo confirmar la operación. Revisa el directorio antes de reintentar.",
+        "foco": "Guardar usuario",
+        "campoAX": [
+          {
+            "invalid": "false"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 1,
+        "campoAtspi": [
+          {
+            "campo": "Correo institucional",
+            "descripcion": "",
+            "invalido": false
+          }
+        ]
+      },
+      {
+        "caso": "guardado",
+        "visible": "Usuario guardado correctamente. ficha-m2@tecplayacar.edu.mx.",
+        "foco": "new-user",
+        "campoAX": [],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 1,
+        "campoAtspi": []
+      },
+      {
+        "caso": "conflicto",
+        "visible": "Otra operación modificó el registro. Recarga antes de confirmar.",
+        "foco": "reload-person",
+        "campoAX": [
+          {
+            "invalid": "false"
+          }
+        ],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 1,
+        "campoAtspi": [
+          {
+            "campo": "Correo institucional",
+            "descripcion": "",
+            "invalido": false
+          }
+        ]
+      },
+      {
+        "caso": "transferencia",
+        "visible": "Transferencia confirmada. relevo-demo@tecplayacar.edu.mx recibió LAF.",
+        "foco": "edit-coord-demo-a@tecplayacar.edu.mx",
+        "campoAX": [],
+        "anchoVentanaDocumento": [
+          711,
+          703
+        ],
+        "salidasOrcaConMensaje": 1,
+        "campoAtspi": []
+      }
+    ]
+  }
+}
