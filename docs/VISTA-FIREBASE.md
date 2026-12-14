@@ -41,6 +41,15 @@ El XLSX se valida en el navegador. A la función llegan la huella, la fila, el c
 
 El SDK Admin de la función guarda en Firestore `academiaCrucesSpai/{ciclo}` y su subcolección `versiones`. Cada versión contiene las filas de su insumo y los resultados por fila. Las transacciones comprueban la revisión vigente antes de guardar. Al preparar la publicación, comprobar que la identidad de ejecución puede leer y escribir esta colección y que los clientes de Firestore siguen sin acceso directo. Verificar con la sesión de Sistemas la carga, la reejecución y la recuperación después de salir. Los cambios en Firebase y la prueba en el dominio se registran en el [estado de publicación](ESTADO-ACTUAL.md).
 
+## Comprobar el directorio antes de publicar
+
+Sistemas debe autorizar esta lectura privada por separado. M4 se probó con datos ficticios. Antes de publicar una versión que incluya el directorio, verificar la compatibilidad con [las reglas de ficha de la versión candidata](../preview/functions/directory.mjs#L57-L92).
+
+1. Con permisos de solo lectura, recorrer en entorno privado todas las páginas de `academiaUsuarios` ordenadas por ID de documento. Incluir documentos sin correo. Usar una instantánea consistente o repetir si hubo cambios. No usar el ingreso ni la vinculación de identidad como prueba, pues pueden escribir. No copiar fichas al repositorio ni al laboratorio.
+2. Cotejar el ID SHA-256 del correo institucional canónico, perfil de Coordinación o Dirección, estado booleano, revisión entera positiva, UID válido o nulo y UID pendiente opcional. Comparar las vinculaciones vigentes con `academiaIdentidades` y detectar colisiones. Distinguir una ficha anterior válida de una incompleta.
+3. Exigir lista de asignaciones explícita, incluso si está vacía. Revisar claves y equivalencias con el catálogo, modalidad y grupo explícitos, inicio y fin válido o nulo. El comodín debe ser intencional. Verificar ciclo ausente o `*`. Una ficha preparada sin carreras, vencida o futura no equivale a acceso vigente.
+4. Conciliar total leído con válidas e incidencias. Registrar por canal privado fecha, versión, responsable, conteos y motivos. Ante discrepancias de identidad, alcance o integridad, suspender el pase y solicitar dictamen a Sistemas. Mantener la denegación y bloquear la importación si hay fichas dañadas. Ninguna reparación, migración, alta ni baja forma parte de este control.
+
 ## Identificar la versión vigente antes de publicar
 
 Ejecutar esta consulta de solo lectura y guardar su resultado con el registro de la publicación. Repetirla inmediatamente antes de cualquier reemplazo.

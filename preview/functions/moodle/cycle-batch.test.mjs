@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { initializeApp, deleteApp } from 'firebase-admin/app';
@@ -295,4 +298,16 @@ test('cobertura por versión, confirmación vigente y lectura histórica sin res
   await store.begin('p02','v3',large,2);
   assert.equal((await db.doc('academiaCrucesSpai/p02/versiones/v3').get()).get('programCodesV1'),undefined);
   assert.deepEqual((await store.programs('p02')).programs,large.map(r=>r.carrera));
+});
+
+// Ejecutar en otro proceso para aislar la instrumentación del SDK de las demás pruebas.
+test('M7 · recuperar el corte por ámbito sin releer Moodle ni escribir páginas obsoletas', {
+  skip: !process.env.FIRESTORE_EMULATOR_HOST,
+}, async () => {
+  const script = fileURLToPath(new URL('../../../scripts/medir-cortes.mjs', import.meta.url));
+  const { stdout } = await promisify(execFile)(process.execPath, [script, 'control'], { timeout: 60000 });
+  const result = JSON.parse(stdout);
+  assert.equal(result.latePages, 0);
+  assert.equal(result.extraReaderCalls, 0);
+  assert.deepEqual(result.integrity.partial, { courses: 6, tasks: 7, verified: 6 });
 });
