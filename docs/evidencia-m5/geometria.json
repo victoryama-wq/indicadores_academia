@@ -1,0 +1,372 @@
+{
+  "base": "24de7d11e82e31340f883f7effac38b9dbaebdb9",
+  "edge": "158.0.4370.61",
+  "node": "22.23.5",
+  "path": "/reportes",
+  "source": "moodle",
+  "stage": "empty",
+  "rect": ["label", "x", "y", "width", "height"],
+  "height": 900,
+  "series": {
+    "before": {
+      "1440": {
+        "measurements": ["five", "five", "five", "five", "zero", "zero", "zero", "five", "zero", "five", "zero", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "zero", "five", "five", "five", "five", "five", "five", "five", "zero"],
+        "fontsLoaded": 30,
+        "sameFiveAfterAnimations": 30
+      },
+      "375": {
+        "measurements": ["five", "five", "zero", "five", "five", "open", "five", "zero", "five", "five", "five", "five", "five", "zero", "five", "zero", "five", "five", "five", "five", "five", "five", "zero", "zero", "five", "five", "zero", "five", "five", "five"],
+        "fontsLoaded": 30,
+        "sameFiveAfterAnimations": 30
+      },
+      "320": {
+        "measurements": ["five", "zero", "five", "open", "five", "zero", "open", "open", "five", "zero", "zero", "five", "five", "five", "five", "five", "five", "five", "five", "zero", "zero", "five", "zero", "five", "zero", "zero", "five", "open", "zero", "five"],
+        "fontsLoaded": 30,
+        "sameFiveAfterAnimations": 30
+      }
+    },
+    "after": {
+      "1440": {
+        "measurements": ["five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five"],
+        "fontsLoaded": 30,
+        "sameFiveAfterAnimations": 30
+      },
+      "375": {
+        "measurements": ["five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five"],
+        "fontsLoaded": 30,
+        "sameFiveAfterAnimations": 30
+      },
+      "320": {
+        "measurements": ["five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five", "five"],
+        "fontsLoaded": 30,
+        "sameFiveAfterAnimations": 30
+      }
+    }
+  },
+  "examples": [
+    {
+      "width": 1440,
+      "test": "before",
+      "state": "zero",
+      "first": {
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "running"],
+          ["transform", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 293, 452.0625, 209.59375, 50],
+          ["Información al…", 514.59375, 452.0625, 209.59375, 50],
+          ["Carrera", 736.1875, 452.0625, 209.609375, 50],
+          ["Modalidad", 957.796875, 452.0625, 209.59375, 50],
+          ["Grupo", 1179.390625, 452.0625, 209.609375, 50],
+          ["Docente", 0, 0, 0, 0],
+          ["Asignatura e impartición", 0, 0, 0, 0],
+          ["Tipo de actividad", 0, 0, 0, 0],
+          ["Unidad", 0, 0, 0, 0]
+        ]
+      },
+      "msClickToHidden": 12.8,
+      "afterHidden": {
+        "t": 640.1999999997206,
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "mat-ripple-element", "running"],
+          ["transform", "mat-ripple-element", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 293, 452.0625, 209.59375, 50],
+          ["Información al…", 514.59375, 452.0625, 209.59375, 50],
+          ["Carrera", 736.1875, 452.0625, 209.609375, 50],
+          ["Modalidad", 957.796875, 452.0625, 209.59375, 50],
+          ["Grupo", 1179.390625, 452.0625, 209.609375, 50]
+        ]
+      }
+    },
+    {
+      "width": 375,
+      "test": "before",
+      "state": "open",
+      "first": {
+        "open": "true",
+        "hidden": false,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "running"],
+          ["transform", "running"],
+          ["_mat-form-field-subscript-animation", "running"],
+          ["_mat-form-field-subscript-animation", "running"],
+          ["_mat-form-field-subscript-animation", "running"],
+          ["_mat-form-field-subscript-animation", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 459.625, 305, 50],
+          ["Información al…", 35, 521.625, 305, 50],
+          ["Carrera", 35, 583.625, 305, 50],
+          ["Modalidad", 35, 645.625, 305, 50],
+          ["Grupo", 35, 707.625, 305, 50],
+          ["Docente", 35, 825.625, 305, 50],
+          ["Asignatura e impartición", 35, 887.625, 305, 50],
+          ["Tipo de actividad", 35, 949.625, 305, 50],
+          ["Unidad", 35, 1011.625, 305, 50]
+        ]
+      },
+      "msClickToHidden": 12.3,
+      "afterHidden": {
+        "t": 727.5,
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "mat-ripple-element", "running"],
+          ["transform", "mat-ripple-element", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 459.625, 305, 50],
+          ["Información al…", 35, 521.625, 305, 50],
+          ["Carrera", 35, 583.625, 305, 50],
+          ["Modalidad", 35, 645.625, 305, 50],
+          ["Grupo", 35, 707.625, 305, 50]
+        ]
+      }
+    },
+    {
+      "width": 375,
+      "test": "before",
+      "state": "zero",
+      "first": {
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "running"],
+          ["transform", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 459.625, 305, 50],
+          ["Información al…", 35, 521.625, 305, 50],
+          ["Carrera", 35, 583.625, 305, 50],
+          ["Modalidad", 35, 645.625, 305, 50],
+          ["Grupo", 35, 707.625, 305, 50],
+          ["Docente", 0, 0, 0, 0],
+          ["Asignatura e impartición", 0, 0, 0, 0],
+          ["Tipo de actividad", 0, 0, 0, 0],
+          ["Unidad", 0, 0, 0, 0]
+        ]
+      },
+      "msClickToHidden": 12.9,
+      "afterHidden": {
+        "t": 854.2999999998137,
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "mat-ripple-element", "running"],
+          ["transform", "mat-ripple-element", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 459.625, 305, 50],
+          ["Información al…", 35, 521.625, 305, 50],
+          ["Carrera", 35, 583.625, 305, 50],
+          ["Modalidad", 35, 645.625, 305, 50],
+          ["Grupo", 35, 707.625, 305, 50]
+        ]
+      }
+    },
+    {
+      "width": 320,
+      "test": "before",
+      "state": "open",
+      "first": {
+        "open": "true",
+        "hidden": false,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "running"],
+          ["transform", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 515.625, 250, 50],
+          ["Información al…", 35, 577.625, 250, 50],
+          ["Carrera", 35, 639.625, 250, 50],
+          ["Modalidad", 35, 701.625, 250, 50],
+          ["Grupo", 35, 763.625, 250, 50],
+          ["Docente", 35, 881.625, 250, 50],
+          ["Asignatura e impartición", 35, 943.625, 250, 50],
+          ["Tipo de actividad", 35, 1005.625, 250, 50],
+          ["Unidad", 35, 1067.625, 250, 50]
+        ]
+      },
+      "msClickToHidden": 17.9,
+      "afterHidden": {
+        "t": 660.1000000000931,
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "mat-ripple-element", "running"],
+          ["transform", "mat-ripple-element", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 515.625, 250, 50],
+          ["Información al…", 35, 577.625, 250, 50],
+          ["Carrera", 35, 639.625, 250, 50],
+          ["Modalidad", 35, 701.625, 250, 50],
+          ["Grupo", 35, 763.625, 250, 50]
+        ]
+      }
+    },
+    {
+      "width": 320,
+      "test": "before",
+      "state": "zero",
+      "first": {
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "running"],
+          ["transform", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 515.625, 250, 50],
+          ["Información al…", 35, 577.625, 250, 50],
+          ["Carrera", 35, 639.625, 250, 50],
+          ["Modalidad", 35, 701.625, 250, 50],
+          ["Grupo", 35, 763.625, 250, 50],
+          ["Docente", 0, 0, 0, 0],
+          ["Asignatura e impartición", 0, 0, 0, 0],
+          ["Tipo de actividad", 0, 0, 0, 0],
+          ["Unidad", 0, 0, 0, 0]
+        ]
+      },
+      "msClickToHidden": 13.5,
+      "afterHidden": {
+        "t": 829.7999999998137,
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "mat-ripple-element", "running"],
+          ["transform", "mat-ripple-element", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 515.625, 250, 50],
+          ["Información al…", 35, 577.625, 250, 50],
+          ["Carrera", 35, 639.625, 250, 50],
+          ["Modalidad", 35, 701.625, 250, 50],
+          ["Grupo", 35, 763.625, 250, 50]
+        ]
+      }
+    },
+    {
+      "width": 1440,
+      "test": "after",
+      "state": "five",
+      "first": {
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["opacity", "running"],
+          ["transform", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 293, 452.0625, 209.59375, 50],
+          ["Información al…", 514.59375, 452.0625, 209.59375, 50],
+          ["Carrera", 736.1875, 452.0625, 209.609375, 50],
+          ["Modalidad", 957.796875, 452.0625, 209.59375, 50],
+          ["Grupo", 1179.390625, 452.0625, 209.609375, 50]
+        ]
+      }
+    },
+    {
+      "width": 375,
+      "test": "after",
+      "state": "five",
+      "first": {
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "running"],
+          ["transform", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 459.625, 305, 50],
+          ["Información al…", 35, 521.625, 305, 50],
+          ["Carrera", 35, 583.625, 305, 50],
+          ["Modalidad", 35, 645.625, 305, 50],
+          ["Grupo", 35, 707.625, 305, 50]
+        ]
+      }
+    },
+    {
+      "width": 320,
+      "test": "after",
+      "state": "five",
+      "first": {
+        "open": "false",
+        "hidden": true,
+        "fonts": "loaded",
+        "animations": [
+          ["transform", "running"],
+          ["transform", "running"]
+        ],
+        "rects": [
+          ["Ciclo", 35, 515.625, 250, 50],
+          ["Información al…", 35, 577.625, 250, 50],
+          ["Carrera", 35, 639.625, 250, 50],
+          ["Modalidad", 35, 701.625, 250, 50],
+          ["Grupo", 35, 763.625, 250, 50]
+        ]
+      }
+    }
+  ],
+  "negativeControl": {
+    "width": 375,
+    "offsetX": 1,
+    "expected": 1,
+    "actual": 2,
+    "rects": [
+      ["Ciclo", 35, 459.625, 305, 50],
+      ["Información al…", 36, 521.625, 305, 50],
+      ["Carrera", 35, 583.625, 305, 50],
+      ["Modalidad", 35, 645.625, 305, 50],
+      ["Grupo", 35, 707.625, 305, 50]
+    ]
+  },
+  "integrated": [
+    {
+      "run": 1,
+      "panels": 60,
+      "ready": 60,
+      "fontsLoaded": 60,
+      "withAnimations": 31,
+      "reportFields": [5],
+      "generalFields": [9]
+    },
+    {
+      "run": 2,
+      "panels": 60,
+      "ready": 60,
+      "fontsLoaded": 60,
+      "withAnimations": 31,
+      "reportFields": [5],
+      "generalFields": [9]
+    },
+    {
+      "run": 3,
+      "panels": 60,
+      "ready": 60,
+      "fontsLoaded": 60,
+      "withAnimations": 31,
+      "reportFields": [5],
+      "generalFields": [9]
+    }
+  ]
+}

@@ -1,16 +1,38 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect } from '@playwright/test';
 
 const general = ['Periodo', 'Corte', 'Carrera', 'Modalidad', 'Grupo', 'Docente', 'Asignatura e impartición', 'Tipo de actividad', 'Unidad'];
 const report = ['Ciclo', 'Información al…', 'Carrera', 'Modalidad', 'Grupo'];
 
-async function dimensions(fields) {
-  return fields.evaluateAll(elements => elements.map(el => {
-    const {top, left, height, width} = el.getBoundingClientRect();
-    return [left, top, width, height].map(Math.round);
-  }));
+async function dimensions(fields, trace, stage, phase) {
+  const sample = await fields.evaluateAll(elements => {
+    const panel = document.querySelector('app-context-filters .filter-panel');
+    return {
+      path: location.pathname,
+      source: new URLSearchParams(location.search).get('fuente'),
+      viewport: [innerWidth, innerHeight],
+      scroll: [scrollX, scrollY],
+      readyState: document.readyState,
+      fonts: document.fonts.status,
+      expanded: panel?.querySelector('[aria-controls="advanced-fields"]')?.ariaExpanded,
+      advancedHidden: panel?.querySelector('#advanced-fields')?.hidden,
+      animations: panel?.getAnimations({subtree: true}).map(a => ({
+        name: a.transitionProperty || a.animationName,
+        target: a.effect?.target?.className,
+        state: a.playState,
+      })),
+      fields: elements.map(el => ({
+        label: el.querySelector('mat-label')?.textContent.trim(),
+        rect: el.getBoundingClientRect().toJSON(),
+      })),
+    };
+  });
+  // Conservar el instante de la aserción aunque esta interrumpa el recorrido.
+  await appendFile(trace, JSON.stringify({stage, phase, ...sample}) + '\n');
+  return sample.fields.map(({rect: {left, top, width, height}}) =>
+    [left, top, width, height].map(Math.round));
 }
 
 async function capturePanel(page, panel, dir, name) {
@@ -28,6 +50,12 @@ async function capturePanel(page, panel, dir, name) {
 }
 
 export async function checkFilterPanels(page, origin, width, setStage) {
+  const trace = join('test-results', 'filtros', width + '.jsonl');
+  await mkdir('test-results/filtros', {recursive: true});
+  await writeFile(trace, JSON.stringify({
+    sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,
+    browser: page.context().browser()?.version(), width,
+  }) + '\n');
   const dir = process.env.VISTA_CAPTURAS_FILTROS;
   if (dir) await mkdir(dir, {recursive:true});
   for (const route of ['inicio', 'grupos', 'docentes', 'reportes']) {
@@ -52,19 +80,34 @@ export async function checkFilterPanels(page, origin, width, setStage) {
         await expect(program).toContainText(stage === 'empty' ? 'Pendiente de carga' : 'Todas las carreras');
         await expect(panel.getByRole('combobox',{name:names[1],exact:true})).toContainText(stage === 'empty' ? 'Pendiente de lectura' : /10:00:00.*Cancún/);
         if (stage === 'empty') {
-          if (isReport) await panel.getByRole('button',{name:'Más filtros'}).click();
+          const more = panel.getByRole('button',{name:'Más filtros'});
+          if (isReport) {
+            await more.click();
+            await expect(more).toHaveAttribute('aria-expanded', 'true');
+          }
           for (const name of general.slice(2)) {
             const selector = panel.getByRole('combobox',{name,exact:true});
             await expect(selector).toBeDisabled();
             await expect(selector).toContainText('Pendiente de carga');
           }
-          if (isReport) await panel.getByRole('button',{name:'Más filtros'}).click();
+          if (isReport) {
+            await more.click();
+            // Restablecer ya era visible con los cuatro campos avanzados abiertos.
+            try {
+              await expect(more).toHaveAttribute('aria-expanded', 'false');
+              await expect(panel.locator('#advanced-fields')).toBeHidden();
+              await expect(fields.locator('mat-label')).toHaveText(names);
+            } catch (error) {
+              await dimensions(fields, trace, stage, 'fallo-cierre');
+              throw error;
+            }
+          }
         } else {
           await expect(program).toBeEnabled();
         }
       }
       await expect(panel.getByRole('button',{name:'Restablecer filtros'})).toBeVisible();
-      const boxes = await dimensions(fields);
+      const boxes = await dimensions(fields, trace, stage, 'panel');
       assert.equal(new Set(boxes.map(b => b[0])).size, columns, route);
       if (width >= 1280) assert.equal(new Set(boxes.slice(0, columns).map(b => b[1])).size, 1);
       assert.equal(new Set(boxes.map(b => b[3])).size, 1, [stage, route, width, JSON.stringify(boxes)].join(" "));
@@ -76,7 +119,7 @@ export async function checkFilterPanels(page, origin, width, setStage) {
         await expect(date).toBeHidden();
         await panel.getByRole('button',{name:'Cambiar corte'}).click();
         await expect(date).toBeVisible();
-        const opened = await dimensions(fields);
+        const opened = await dimensions(fields, trace, stage, 'corte-abierto');
         // El editor queda después de la cuadrícula. El scroll puede cambiar al enfocar el botón.
         assert.deepEqual(opened.map(([x,y,w,h]) => [x,y-opened[0][1],w,h]),boxes.map(([x,y,w,h]) => [x,y-boxes[0][1],w,h]));
         if (isReport && stage === 'complete') await capturePanel(page,panel,dir,route+'-fecha-'+width);
