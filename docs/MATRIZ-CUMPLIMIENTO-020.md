@@ -6,6 +6,17 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M3 integrada y M8 en revisión · 14 de diciembre de 2026
+
+| ID | Clasificación vigente | Alcance y evidencia |
+|---|---|---|
+| RX02 | Cumple | Sistemas aceptó [M3](https://github.com/victoryama-wq/indicadores_academia/pull/52) en `3fa49b9`. [Regresión y límites](evidencia-m3/README.md) de lectura, actualización de catálogo y salida de Ciclos. [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49312867328). |
+| FT01 | Cumplimiento parcial | [El periodo rechazado conserva la entrada](evidencia-m3/periodo-invalido.png). M9 atenderá la asociación del mensaje al campo, su invalidez y el foco en Ciclos. |
+| AR02 | Cumple en la compatibilidad probada del directorio. Cumplimiento parcial global. | [Contrato](DIRECTORIO.md#contrato-probado-en-m8) entre [Angular](../src/app/features/admin/directory/directory.spec.ts) y [gateway con emulador](../preview/functions/directory.test.mjs). Quedan fuera la separación general de acceso a datos y la validación de cualquier JSON en ejecución. |
+| QA03 | Cumplimiento parcial | El [plan](PLAN-MEJORA-TECNICA.md#qa03--propuesta-para-sistemas) detalla la regla vigente, las ejecuciones de Edge y la propuesta. Solo Angular es obligatorio. Sistemas debe decidir y autorizar cualquier cambio antes de comprobar su aplicación. |
+
+El [análisis de M10](INVENTARIO-COMPONENTES.md#m10--reutilización-de-reportes) no modifica la clasificación funcional de Reportes.
+
 ## Cierre de M5 y revisión de M3 · 14 de diciembre de 2026
 
 | ID | Alcance vigente | Evidencia y límites |

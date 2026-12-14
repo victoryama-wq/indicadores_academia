@@ -22,14 +22,15 @@ interface Grant {
 }
 interface Person {
   email: string;
-  role: string;
+  role: 'coordinacion' | 'direccion';
   active: boolean;
   grants: Grant[];
   revision: number;
   linked: boolean;
-  pendingUid?: string;
+  pendingUid?: string | null;
 }
-interface Registry {
+type AccessSnapshot = Pick<Person, 'role' | 'active' | 'grants'>;
+export interface Registry {
   coverage?: { version: string | null; revision: number; complete: boolean };
   users: (Person & { accessStatus: string })[];
   careers: {
@@ -47,8 +48,8 @@ interface Registry {
       code?: string;
       previous?: string;
       current?: string;
-      before?: Person;
-      after?: Person;
+      before?: AccessSnapshot | null;
+      after?: AccessSnapshot;
     }[];
   }[];
 }
@@ -251,10 +252,9 @@ export class Directory {
     ].join(' · ');
   }
   private async fetchRegistry(cycle: string): Promise<Registry> {
-    const response = await fetch(
-      '/api/sistemas/directorio?periodo=' + encodeURIComponent(cycle),
-      { headers: { Accept: 'application/json' } },
-    );
+    const response = await fetch('/api/sistemas/directorio?periodo=' + encodeURIComponent(cycle), {
+      headers: { Accept: 'application/json' },
+    });
     if (!response.ok) throw Error();
     return response.json();
   }

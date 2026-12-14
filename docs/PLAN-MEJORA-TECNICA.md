@@ -2,7 +2,64 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
-## Calendario vigente y capacidad · 14 de diciembre de 2026
+## Revisión del plan tras M3 · 14 de diciembre de 2026
+
+Se mantiene el objetivo de completar todas las intervenciones. **Cierre técnico el 26 de diciembre de 2026. Sin trabajo del 28 de diciembre al 3 de enero, ambos incluidos. Reanudación el 4 y entrega definitiva el 8 de enero de 2027.** Se mantiene la decisión de adelantar la validación de archivos si las áreas certifican versiones definitivas, o reservarla para el 4 de enero y condicionar el cruce a su aceptación. El calendario detallado inferior conserva sus hitos. Los cálculos siguientes sustituyen la estimación inicial, que se conserva como antecedente.
+
+### Esfuerzo restante y secuencia
+
+El [inventario de M10 y contrato propuesto](INVENTARIO-COMPONENTES.md#m10--reutilización-de-reportes) permite separar trabajo nuevo de adaptaciones. Las cifras son estimaciones de Desarrollo con pruebas y documentación. Son intervalos de planificación, sin compromisos de disponibilidad.
+
+| Entrega de M10 | Original | Revisada | Reutilización y esfuerzo nuevo |
+|---|---:|---:|---|
+| Visual | 1–2 | 0,5–1 | Mantener ReportResults, tarjetas, tabla, filtros y estilos. Componer las filas de cada fuente y contrastar capturas. |
+| Funcional | 1–2 | 0,75–1,5 | Conservar consultas y estado de navegación. Adaptar las tres proyecciones al mismo contrato de cobertura y corte. |
+| Tareas | 1–2 | 0,5–1 | Mantener lector, intentos, libro y pruebas de cero. Adaptar la salida al desglose y comprobar parcialidad. |
+| Foros y exámenes | 2–4 | 2–3,5 | Aprovechar el piloto para validar notas y participación. Quedan descubrimiento por unidad, permisos, fallos parciales, coste y extensión de cortes. |
+| Población y destinatarios | 3–5 | 2,5–4 | Reutilizar normalización Saeko–SPAI, cruce y comprobaciones de destinatarios. Construir enlace privado versionado, resolver excepciones y demostrar cobertura al corte. |
+| Indicadores | 1–2 | 0,75–1,5 | Adaptar selectores y pruebas de pares, personas y denominadores. Acreditar resultados por tipo y ámbito. |
+| Detalles | 1–2 | 0,5–1 | Conservar detalle de tarea, enlaces y retorno de foco. Cubrir las celdas nuevas con evidencia autorizada. |
+| **Total M10** | **10–19** | **7,5–13,5** | Hipótesis de reutilización condicionada a definiciones compatibles y servicios disponibles. |
+
+**Capacidad.** Tras retirar M3, las 20–37 jornadas-persona se reducen a 17,5–31,5 incluyendo la partida de M8. Una vez aceptada M8 se proyectan **16,5–29,5** antes del cierre técnico. Son M4 (2–4), M6 (1–2), M7 (2–3), M9 (1–2), M10 (7,5–13,5), accesibilidad y continuidad (1–2), seguridad y recuperación (2–3). FT01 de Ciclos se incluye en M9 con error asociado, señal de invalidez, conservación del valor y retorno del foco. Si requiere cambiar el modelo de formularios se reestimará antes de intervenir. Se mantienen 2–3 jornadas de acompañamiento técnico en enero.
+
+**Riesgo alto.** En los ocho días de lunes a viernes del 15 al 24, dos personas aportarían como máximo 16 jornadas. El esfuerzo posterior a M8 supone de tres a cuatro personas con dedicación plena y reparto ideal. Los plazos de aprobación y las dependencias pueden alargar el calendario. Antes del 16, Sistemas debe confirmar disponibilidad de equipo, revisores, archivos y servicios. De faltar alguno, elevar el desfase a las áreas responsables sin recortar pruebas, permisos ni cobertura de forma unilateral.
+
+**Tiempo institucional separado.** Propuesta de dos ventanas de decisión de 1–2 días hábiles cada una, pendientes de confirmación. Primera, el 15–16 de diciembre para que Coordinación y Escolares acuerden definiciones, padrón y evidencia de destinatarios. Segunda, el 22–23 para revisar el resultado con muestras comparables si ya está disponible. Son 2–4 días de calendario hábil para revisión, solapables con trabajo independiente. El acceso efectivo a los servicios y la entrega de insumos oficiales no tienen plazo confirmado. La validación institucional del 4 al 8 de enero con datos autorizados es adicional. No se anticipa una aprobación por silencio.
+
+**Secuencia recomendada, sujeta a autorización.** Integrar M8 solo después de la revisión. Para M4 medir primero las consultas de Usuarios, Carreras e Historial con 6 y 450 imparticiones. Usar el contrato de M8 como referencia para separar lecturas por pestaña y paginar historial. Preservar búsqueda global, revisión de ambas fichas, cobertura por ciclo, acceso efectivo y movimientos únicos. Una modificación del contrato debe mantener al consumidor anterior hasta migrarlo y probarlo. Repetir las regresiones de M2, M5 y M8. Diferir cambios comunes de tablas hasta M9.
+
+M6 puede perfilar la carga sin editar Reportes y M7 preparar un banco de volumen reutilizable por M4 y M10. Mantener un único responsable del contrato de corte. En M10 los lectores, la conciliación y la presentación pueden avanzar por separado tras acordar el contrato. Unificar después selectores y detalles y volver a medir sobre la candidata integrada. Reutilizar las pruebas de revocación y recuperación para el cierre técnico, sin contar como aprobados los nuevos tipos de actividad por haber probado tareas.
+
+### QA03 · Propuesta para Sistemas
+
+La consulta de solo lectura del 14 de diciembre de 2026 encontró el [ruleset 26983172](https://github.com/victoryama-wq/indicadores_academia/rules/26983172) activo para `refs/heads/main`. La consulta de reglas efectivas confirmó un único control obligatorio, Validación Angular. La API de protección clásica devolvió 404. La protección efectiva proviene del ruleset. El [workflow](../.github/workflows/ci.yml) ejecuta ambos trabajos en PR a main, push a main y ejecución manual. GitHub Actions publica ambos con la integración 15368.
+
+| Muestra desde M5 | E2E Edge en el primer intento |
+|---|---|
+| [#51 · a61f282](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49303255755/job/151700895365) | Aprobado en 7 min 23 s |
+| [main · a596417](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49306209875/job/151711242919) | Aprobado en 7 min 43 s |
+| [#52 · 3fa49b9](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49307954250/job/151717414613) | Aprobado en 7 min 17 s |
+| [main · 6a5884e](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49312867328/job/151734842534) | Aprobado en 7 min 43 s |
+
+**Recomendación pendiente de autorización.** Añadir E2E Edge al mismo control de estados obligatorios, manteniendo la política de actualización de base, la integración emisora, el ámbito y las excepciones actuales. Fragmento propuesto solo para los parámetros de `required_status_checks` en ese ruleset.
+
+```json
+{
+  "strict_required_status_checks_policy": false,
+  "do_not_enforce_on_create": false,
+  "required_status_checks": [
+    { "context": "Validación Angular", "integration_id": 15368 },
+    { "context": "E2E Edge", "integration_id": 15368 }
+  ]
+}
+```
+
+El control formalizaría la revisión manual que ya espera los dos resultados. No agrega un tercer trabajo. El tiempo de integración queda condicionado por Edge y por la disponibilidad del runner, el navegador y el emulador. Un cambio de nombre o un workflow sin ejecución puede bloquear incluso un PR documental. Con la política actual, comprobar expresamente la base y el SHA antes de integrar. Las cuatro ejecuciones son evidencia favorable de dos entregas, no una garantía de estabilidad. Se conservan los [límites históricos de QA02](evidencia-m5/README.md).
+
+Si Sistemas lo autoriza, guardar la configuración anterior, comprobar los contextos en un PR y revisar las reglas efectivas tras el cambio. Verificar que un Edge pendiente o fallido impide integrar y que ambos controles verdes satisfacen la regla en la misma revisión. Ante un fallo, conservar el primer artefacto y diagnosticarlo antes de repetir. Si la configuración impide emitir el contexto, Sistemas puede autorizar restaurar la lista anterior y verificarla. No se aplicó ninguna modificación.
+
+## Calendario de referencia y estimación inicial · 14 de diciembre de 2026
 
 **Entrega definitiva el viernes 8 de enero de 2027. Riesgo alto.** Sistemas fijó el cierre técnico previo a producción para el 26 de diciembre, el descanso del 28 de diciembre al 3 de enero inclusive y la reanudación el 4 de enero. Se retira la operación del 30 de diciembre. Las menciones anteriores en el historial y en la auditoría de preparación son antecedentes. Esta planificación no autoriza otras implementaciones, acceso a datos reales ni publicaciones.
 
@@ -45,7 +102,7 @@ Entre el 14 y el 25 de diciembre hay como máximo diez días de lunes a viernes,
 | 7 ene | Decisión de salida por Sistemas y Coordinación. Para cualquier publicación autorizada identificar primero revisión, versión de Hosting, configuración compatible y copia recuperable. Validar sesión, roles y cifras. Ante divergencias, detener la salida, recuperar las versiones y el último corte válido y verificar de nuevo. |
 | 8 ene | Entrega definitiva con acta de aceptación, alcance, matriz, versiones, CI, evidencia institucional por canal privado y responsable de soporte. Si falta cobertura crítica, autorización o conciliación, informar incumplimiento y elevar la decisión. |
 
-### M10 · Estimación independiente
+### M10 · Estimación inicial antes del inventario
 
 | Parte | Jornadas | Condición para aceptar |
 |---|---:|---|
@@ -61,7 +118,7 @@ Coordinación debe aprobar las definiciones y la comparación antes y después. 
 
 **Cierre de M5.** Sistemas aprobó QA02 en el alcance medido y el [#51 se integró con CI aprobada](https://github.com/victoryama-wq/indicadores_academia/pull/51#issuecomment-7702111894).
 
-**Avance de M3.** Desde el merge de M5 en `a596417`, la corrección se limita a RX02 en Ciclos y a su lectura del catálogo. [Resultados antes y después](evidencia-m3/README.md). FT01 sigue parcial. La asociación del motivo de rechazo del periodo, el foco y la validación se proponen para evaluación independiente. Las demás entregas requieren autorización.
+**Antecedente de M3 antes del cierre.** Desde el merge de M5 en `a596417`, la corrección se limita a RX02 en Ciclos y a su lectura del catálogo. [Resultados antes y después](evidencia-m3/README.md). FT01 sigue parcial. La asociación del motivo de rechazo del periodo, el foco y la validación se proponen para evaluación independiente. Las demás entregas requieren autorización.
 
 ## Antecedentes y estimaciones de la auditoría
 
