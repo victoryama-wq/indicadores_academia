@@ -6,6 +6,16 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M10.2 integrada y M10.3 en revisión · 14 de diciembre de 2026
+
+| Alcance | Estado | Evidencia y límite |
+|---|---|---|
+| NV03, AX03 · S03 y S06 · Reportes | Cumple para los recorridos revisados en M10.2. | [Aceptación #57](https://github.com/victoryama-wq/indicadores_academia/pull/57#issuecomment-7713720383). Las 60 salidas privadas de M10.3 coinciden con la referencia. No se amplía la aceptación a criterios académicos ni a WCAG integral. |
+| AR02 · S01 · Lectores | Cumple para el contrato de laboratorio. Cumplimiento parcial global. | [Identidad por curso, módulo e instancia](MOODLE-LECTURA-PILOTO.md#m103--lectores-por-curso-en-laboratorio). Pendientes las definiciones institucionales de población y resumen mixto. |
+| QA01 · S11 · Integridad | Cumple para los casos ficticios probados. | [Pruebas](../preview/functions/moodle/unit-activities.test.mjs) de paginación, grupos, restricciones, calificaciones, intentos, duplicados y cobertura. El proveedor de revisión manual es ficticio. M9 conserva la incidencia de Insumos. |
+| PE03 · S08 · Capacidad | Cumple en la comparación de tareas de laboratorio. Cumplimiento parcial para la lectura mixta. | [Mediciones](CORTES-ACADEMICOS.md#m103--comparación-de-lectores). Mismo contenido con menos solicitudes. La carga de exámenes por usuario requiere evaluación separada antes de conectar datos reales. |
+| PE04, FB03 y SE03 · S08–10 | Pendiente de verificar en producción. | La recuperación emulada sin tráfico Moodle y el rechazo por ámbito o revisión no acreditan cuotas, permisos efectivos, latencia ni facturación en el dominio. |
+
 ## M10.1 integrada y M10.2 en revisión · 14 de diciembre de 2026
 
 | Requisito y alcance | Estado | Evidencia y límite |

@@ -137,3 +137,48 @@ Ejemplo en USD con [tarifa pública de Firestore Standard en Iowa](https://cloud
 - Lecturas hipotéticas = 30 × (instantáneas de generación + 10 × instantáneas del par). Escrituras = 30 × escrituras de generación. Coste = lecturas × 0,03 / 100.000 + escrituras × 0,09 / 100.000 + GiB retenidos × 720 × 0,000205479.
 - 450×7 daría 1.127.070 lecturas, 27.270 escrituras y 0,484 GiB retenidos, unos **0,43 USD**. 450×21 daría 1.128.330, 27.360 y 1,288 GiB, unos **0,55 USD**. Las descargas de los pares sumarían 5,16 y 13,86 GiB respectivamente.
 - Solo se modelan esos tres conceptos de Firestore. No se aplican franquicias ni se incluyen cruce, autenticación externa, índices, repeticiones, intentos abandonados, copias, borrado, red, Hosting, cómputo o Moodle. La factura y el coste total siguen pendientes de comprobación con región, precios y consumo efectivos.
+
+## M10.3 · Comparación de lectores
+
+14 de diciembre de 2026. [Resultados agregados y huellas](evidencia-m7/m10-3.json). En la base `13b88c0` se reprodujo M7 con 450 cursos y siete tareas por curso en 16,43 s. Para comparar las modalidades sin confundir su efecto con la carga del equipo, se alternó el orden en procesos independientes sobre el mismo código, datos e instrumentación. El transporte ficticio entrega JSON en memoria. El gateway y el almacenamiento utilizan HTTP local y Firestore emulado.
+
+| Método simulado | Antes | Con vigencia acreditada |
+|---|---:|---:|
+| `mod_assign_get_assignments` | 6.750 | 450 |
+| `core_enrol_get_enrolled_users` | 3.150 | 450 |
+| `core_webservice_get_site_info` | 3.150 | 450 |
+| `gradereport_user_get_grade_items` | 3.150 | 450 |
+| `mod_assign_get_submissions` | 3.150 | 3.150 |
+| `mod_assign_get_grades` | 3.150 | 3.150 |
+| `mod_assign_list_participants` | 3.150 | 3.150 |
+| **Generación** | **25.650** | **11.250** |
+| Búsqueda inicial independiente, `core_course_search_courses` | 1 | 1 |
+| Bytes de respuestas simuladas incluida la búsqueda | 218.149.144 | 49.914.826 |
+
+| Orden | Generación (s) | Recopilación por curso p50 / p95 (ms) | Pico RSS de generación (MiB) | Reapertura por ID (s) |
+|---|---:|---:|---:|---:|
+| Antes 1 | 13,46 | 28,74 / 37,28 | 184,6 | 1,91 |
+| Coherente 1 | 12,65 | 27,15 / 35,08 | 201,0 | 2,01 |
+| Coherente 2 | 12,59 | 26,99 / 35,20 | 178,0 | 2,01 |
+| Antes 2 | 13,32 | 28,31 / 37,76 | 189,1 | 1,96 |
+
+**Equivalencia.** 56,1 % menos llamadas de generación y 77,1 % menos bytes del transporte. Las dos muestras por modalidad no permiten afirmar una reducción de memoria ni predecir latencia institucional. Las cuatro huellas SHA-256 coinciden. El [instrumento](../scripts/medir-cortes.mjs) valida cada alias HMAC contra la matrícula ficticia antes de normalizarlo y excluye la hora de lectura. Compara metadatos, población, filas y notas. En las 3.150 tareas verificadas hay 143.514 pares, 71.253 calificados y 72.261 pendientes, con 3.150 ceros del libro. Las [pruebas de avisos](../preview/functions/moodle/unit-activities.test.mjs) comparan también un catálogo parcial en ambas modalidades.
+
+**Persistencia.** El formato se conserva. Se midieron 906 documentos, 17.327.329 B lógicos, 453 páginas de respuesta y tres cursos divididos. Al generar se observaron 4.524 llamadas instrumentadas al SDK y 909 escrituras en transacciones. No representan facturación. Abrir por ID devolvió 17.041.207 B acumulados y en todas las reaperturas hubo cero llamadas al lector. En otro proyecto emulado, el código de `13b88c0` escribió seis cursos de siete tareas con un aviso de catálogo parcial. Se compararon el manifiesto por ID, día de Cancún y último válido, y los seis detalles con ambos servidores. Coincidieron íntegramente. Coordinación sin ámbito recibió seis denegaciones. En el control de M7 se conservaron el corte válido tras el fallo 503, el rechazo 409 por revisión SPAI, actualización incompleta o sustituida, y el 403 ante modificación o revocación del ámbito.
+
+**Lectura mixta aislada.** A diferencia de las filas de relleno de la ampliada de M7, [mixta](../scripts/m7/mixta.mjs) ejecuta los [lectores por tipo](MOODLE-LECTURA-PILOTO.md#m103--lectores-por-curso-en-laboratorio) sin guardar resultados. En 450 cursos con siete unidades y tres tipos por unidad, 9.450 actividades y 20.502 inscripciones ficticias, se midieron 162.414 solicitudes simuladas, 148.577.333 B, 2,85 s locales, p50/p95 por curso de 4,95/12,55 ms y RSS muestreado máximo de 311,1 MiB. Las 287.028 comprobaciones de evaluación manual fueron locales y ficticias. No se dispone de un proveedor institucional acreditado.
+
+**Límite operativo.** Solo `mod_quiz_get_user_attempts` requirió 143.514 llamadas. En el curso de 510 inscripciones, siete exámenes con lotes de cuatro implican 896 tandas. Con 100 ms hipotéticos por tanda serían 89,6 s solo en intentos, por encima de los [60 s de Hosting por solicitud](https://firebase.google.com/docs/hosting/functions). Evitar una solicitud mixta por curso hasta evaluar lotes reanudables y tiempos autorizados. Sin aumentar concurrencia ni cambiar límites.
+
+**Reproducción.** Usar Node 22.23.5, dependencias bloqueadas de Functions y un emulador exclusivo ya iniciado en loopback. Ajustar el puerto al del emulador. Comparar `evidence`, `reader`, `stored` y `extraReaderCalls` en los cuatro resultados de operativa.
+
+```bash
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:18537
+export GCE_METADATA_HOST=127.0.0.1:9
+node scripts/medir-cortes.mjs control --coherente
+node scripts/medir-cortes.mjs operativa
+node scripts/medir-cortes.mjs operativa --coherente
+node scripts/medir-cortes.mjs operativa --coherente
+node scripts/medir-cortes.mjs operativa
+node scripts/m7/mixta.mjs
+```
