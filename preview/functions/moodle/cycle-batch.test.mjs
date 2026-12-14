@@ -267,3 +267,32 @@ test('tres perfiles ven solo sus imparticiones y sus entregas en el cruce emulad
   assignments.coord.active = false;
   assert.equal((await call('coord', api)).status, 403);
 });
+
+
+test('cobertura por versión, confirmación vigente y lectura histórica sin resumen', async (t) => {
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^127\.0\.0\.1:\d+$/);
+  const app = initializeApp({ projectId: 'demo-oferta-' + randomUUID().slice(0, 8) });
+  t.after(() => deleteApp(app));
+  const db = getFirestore(app);
+  const store = firestoreBatchStore(db);
+  const input = ['COMPUB','CONPUB','LAF'].map(carrera => ({carrera}));
+  await store.begin('p02','v1',input,0);
+  const original = {programs:['CONPUB','LAF'],version:'v1',revision:1,complete:false};
+  assert.deepEqual(await store.programs('p02'), original);
+  await store.confirmOffer('p02','v1',1,'sistemas-demo');
+  assert.deepEqual(await store.programs('p02'), {...original,complete:true});
+  await store.begin('p02','v2',[{carrera:'ARQ'}],1);
+  assert.deepEqual(await store.programs('p02'), {programs:['ARQ'],version:'v2',revision:2,complete:false});
+  await assert.rejects(store.confirmOffer('p02','v1',1,'sistemas-demo'),{status:409});
+  // Reproduce the schema of an old upload, without modifying an existing input.
+  const legacy = db.doc('academiaCrucesSpai/p01/versiones/v1');
+  await db.doc('academiaCrucesSpai/p01').set({version:'v1',revision:1});
+  await legacy.set({serial:1,pages:1});
+  await legacy.collection('insumo').doc('0').set({payload:Buffer.from(JSON.stringify(input))});
+  assert.deepEqual(await store.programs('p01'), original);
+  assert.deepEqual((await legacy.get()).data(),{serial:1,pages:1});
+  const large = Array.from({length:100},(_,i)=>({carrera:'A'.repeat(400)+i}));
+  await store.begin('p02','v3',large,2);
+  assert.equal((await db.doc('academiaCrucesSpai/p02/versiones/v3').get()).get('programCodesV1'),undefined);
+  assert.deepEqual((await store.programs('p02')).programs,large.map(r=>r.carrera));
+});

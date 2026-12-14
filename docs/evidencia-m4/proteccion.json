@@ -1,0 +1,53 @@
+{
+  "updated_at": "2026-12-14T11:02:38.995-05:00",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": [
+        "refs/heads/main"
+      ]
+    }
+  },
+  "enforcement": "active",
+  "bypass_count": 0,
+  "antes": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "Validación Angular",
+            "integration_id": 15368
+          }
+        ]
+      },
+      "ruleset_source_type": "Repository",
+      "ruleset_source": "victoryama-wq/indicadores_academia",
+      "ruleset_id": 26983172
+    }
+  ],
+  "despues": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "Validación Angular",
+            "integration_id": 15368
+          },
+          {
+            "context": "E2E Edge",
+            "integration_id": 15368
+          }
+        ]
+      },
+      "ruleset_source_type": "Repository",
+      "ruleset_source": "victoryama-wq/indicadores_academia",
+      "ruleset_id": 26983172
+    }
+  ]
+}

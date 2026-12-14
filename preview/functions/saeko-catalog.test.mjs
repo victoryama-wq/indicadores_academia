@@ -114,6 +114,7 @@ test('importación atómica, directorio heredado, recarga y transferencia con vi
     { status: 400 },
   );
   const initial = await review();
+  assert.deepEqual(initial.accounts, [b.email]);
   assert.deepEqual(
     (await directory.list()).careers.map((c) => c.code),
     ['LEG'],

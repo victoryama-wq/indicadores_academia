@@ -29,7 +29,7 @@
       <p>Fila {{ issue.line }} · {{ issue.code }} · {{ issue.reason }}</p>
     }
     <datalist id="cuentas-coordinacion">
-      @for (email of accounts(); track email) {
+      @for (email of result.accounts; track email) {
         <option [value]="email"></option>
       }
     </datalist>

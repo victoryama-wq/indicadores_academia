@@ -138,7 +138,11 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
   });
   app.get('/api/sistemas/directorio', async (req,res) => {
     try {
-      const data = await registry.list();
+      const {vista, cursor} = req.query;
+      if (vista !== undefined && !['usuarios','carreras','historial'].includes(vista)) return res.sendStatus(400);
+      if (cursor !== undefined && !['historial','carreras'].includes(vista)) return res.sendStatus(400);
+      const data = await registry.list(vista, cursor);
+      if (vista === 'usuarios' || vista === 'historial') return res.json(data);
       const options = await enabled();
       const cycle = req.query.periodo || options[0]?.id;
       if (!cycle) return res.json({...data, careers:data.careers.map(c => ({...c,state:'Sin ciclo habilitado'}))});
@@ -148,7 +152,7 @@ export function previewGateway({ auth, origin, systemsUid, registry, cycles, cut
       res.json({...data, coverage, careers:data.careers.map(c => ({...c, state:
         offered.has(canonical(c.code)) ? 'Vinculada con SPAI' :
         coverage.complete ? 'Sin oferta en este ciclo' : 'Pendiente de vincular con SPAI'}))});
-    } catch { res.sendStatus(503); }
+    } catch (e) { res.sendStatus(e instanceof BatchError ? e.status : 503); }
   });
   app.post('/api/sistemas/directorio', express.json({limit:'512kb'}), async (req,res) => {
     try {

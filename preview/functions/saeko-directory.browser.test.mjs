@@ -439,4 +439,38 @@ for (const width of [1440, 375, 320])
     await movement.locator('summary').press('Enter');
     await expect(movement).toContainText('Responsable sistemas-demo');
     await expect(movement).toContainText(b);
+
+    // Same timestamp for every movement. Load a second page, including a search outside the first.
+    for (let i=0;i<21;i++) {
+      await registry.change({
+        action:'user',email:email('zzz-'+i),active:true,revision:0,role:'coordinacion',
+        grants:i===9?[{program:'FIC20',group:'*',modality:'*',start:'2027-01-01',end:null}]:[]
+      },'sistemas-demo');
+    }
+    await db.doc('academiaUsuarios/incompleta-demo').set({active:true});
+    await changeTab('Usuarios');
+    await expect(page.getByRole('alert')).toContainText('Listado parcial');
+    await search.fill('');
+    await expect(section.locator('tbody tr')).toHaveCount(20);
+    await expect(edit(email('zzz-9'))).toHaveCount(0);
+    await button('Página siguiente').press('Enter');
+    await expect(page.getByText('Usuarios · Página 2')).toBeFocused();
+    await edit(email('zzz-9')).press('Enter');
+    await button('Cancelar').press('Enter');
+    await expect(edit(email('zzz-9'))).toBeFocused();
+    await search.fill('zzz-1');
+    await expect(edit(email('zzz-1'))).toBeVisible();
+    await search.fill('');
+    await expect(edit(email('zzz-9'))).toHaveCount(0);
+    await search.fill('Programa ficticio FIC20');
+    await expect(edit(email('zzz-9'))).toBeVisible();
+    await accessible();
+    await capture('parcial',section);
+    await changeTab('Historial');
+    await expect(page.locator('details')).toHaveCount(20);
+    await button('Página siguiente').press('Enter');
+    await expect(page.getByText('Historial · Página 2')).toBeFocused();
+    await button('Página anterior').press('Enter');
+    await expect(page.getByText('Historial · Página 1')).toBeFocused();
+    await accessible();
   });

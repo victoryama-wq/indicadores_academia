@@ -1,3 +1,4 @@
+import { FieldPath } from 'firebase-admin/firestore';
 import { createHash } from 'node:crypto';
 import { BatchError } from './moodle/cycle-batch.mjs';
 import { catalogPreview, excludedProgram } from './saeko-catalog.mjs';
@@ -52,6 +53,83 @@ function validateGrant(g) {
     end: g.end || null,
   };
 }
+// Persisted data must already be canonical. Never normalize missing restrictions into broader access.
+function issue(doc) {
+  const person = doc.data();
+  const identity = (value) =>
+    value === null || (typeof value === 'string' && value.trim().length > 0 && value.length <= 128);
+  try {
+    if (
+      emailKey(person.email) !== person.email ||
+      key(person.email) !== doc.id ||
+      !identity(person.uid) ||
+      !identity(person.pendingUid ?? null)
+    )
+      return 'Identidad incompleta';
+    if (
+      !Number.isSafeInteger(person.revision) ||
+      person.revision < 1 ||
+      typeof person.active !== 'boolean' ||
+      !['coordinacion', 'direccion'].includes(person.role)
+    )
+      return 'Revisión, estado o perfil inválido';
+    if (!Array.isArray(person.grants)) return 'Faltan las asignaciones';
+    for (const grant of person.grants) {
+      if (typeof grant?.start !== 'string' || (grant.end !== null && typeof grant.end !== 'string'))
+        return 'Vigencia incompleta';
+      const validated = validateGrant(grant);
+      if (
+        Object.keys(validated).some((field) => grant[field] !== validated[field]) ||
+        (grant.cycle !== undefined && grant.cycle !== '*')
+      )
+        return 'Asignación incompleta';
+    }
+  } catch (error) {
+    if (error instanceof BatchError) return error.message;
+    throw error;
+  }
+  return null;
+}
+
+function checked(doc) {
+  if (doc.exists && issue(doc))
+    throw new BatchError(
+      409,
+      'Ficha inválida. Solicita la revisión de Sistemas antes de continuar.',
+    );
+  return doc.data();
+}
+
+// Order by document key so a missing email never makes a damaged record disappear.
+const id = FieldPath.documentId();
+async function scan(tx, collection) {
+  const query = collection.orderBy(id).limit(64);
+  const docs = [];
+  let page;
+  do {
+    page = await tx.get(docs.length ? query.startAfter(docs.at(-1)) : query);
+    docs.push(...page.docs);
+  } while (page.size === 64);
+  return docs;
+}
+
+async function historyPage(log, cursor) {
+  const query = log.orderBy('at', 'desc').orderBy(id, 'desc').limit(21);
+  let start = query;
+  if (cursor !== undefined) {
+    if (
+      typeof cursor !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\|[a-zA-Z0-9_-]{1,128}$/.test(cursor)
+    )
+      invalid('Cursor de historial inválido.');
+    start = query.startAfter(...cursor.split('|'));
+  }
+  const { docs } = await start.get();
+  const result = { users: [], careers: [], history: docs.slice(0, 20).map((doc) => doc.data()) };
+  if (docs.length > 20) result.next = docs[19].get('at') + '|' + docs[19].id;
+  return result;
+}
+
 function checkRevision(record, revision) {
   if ((record?.revision ?? 0) !== revision)
     throw new BatchError(409, 'Otra operación modificó el registro. Recarga antes de confirmar.');
@@ -62,7 +140,6 @@ export function accessDirectory(db, now = () => new Date()) {
   const bindings = db.collection('academiaIdentidades'),
     log = db.collection('academiaHistorial');
   const userRef = (email) => users.doc(key(emailKey(email)));
-  const values = async (query) => (await query.get()).docs.map((d) => d.data());
   const audit = (tx, actor, action, changes) =>
     tx.create(log.doc(), { actor, action, at: now().toISOString(), changes });
   async function resolve(claims, bind) {
@@ -72,7 +149,7 @@ export function accessDirectory(db, now = () => new Date()) {
     return db.runTransaction(async (tx) => {
       const [person, linked] = await tx.getAll(ref, uid);
       if (linked.exists && linked.get('email') !== email) return null;
-      if (!person.exists) return null;
+      if (!person.exists || issue(person)) return null;
       const u = person.data();
       if (!u.active || (!u.uid && !bind)) return null;
       if (u.uid && u.uid !== claims.uid) {
@@ -96,10 +173,15 @@ export function accessDirectory(db, now = () => new Date()) {
     });
   }
   async function importCatalog(tx, body, actor) {
-    const snapshots = await Promise.all([tx.get(careers), tx.get(users)]);
-    const [catalog, people] = snapshots.map((query) => query.docs.map((doc) => doc.data()));
+    const catalog = (await scan(tx, careers)).map((doc) => doc.data());
+    // Preview needs the entire ownership set, including future and inactive assignments.
+    const people = (await scan(tx, users)).map(checked);
     const preview = catalogPreview(body.csv, catalog, people, day.format(now()));
-    if (body.action === 'previewCatalog') return preview;
+    if (body.action === 'previewCatalog')
+      return {
+        ...preview,
+        accounts: people.filter((p) => p.active && p.role === 'coordinacion').map((p) => p.email),
+      };
     if (preview.issues.length) invalid('Corrige las incidencias del archivo.');
     if (body.version !== preview.version)
       throw new BatchError(409, 'Cambió el catálogo o el directorio. Revisa de nuevo el archivo.');
@@ -168,7 +250,7 @@ export function accessDirectory(db, now = () => new Date()) {
         invalid('Importa el catálogo de Saeko para registrar carreras.');
       const email = emailKey(body.email),
         ref = userRef(email);
-      const before = (await tx.get(ref)).data();
+      const before = checked(await tx.get(ref));
       checkRevision(before, body.revision);
       if (body.action === 'approveIdentity') {
         if (!before?.active || !before.pendingUid || body.pendingUid !== before.pendingUid)
@@ -231,7 +313,7 @@ export function accessDirectory(db, now = () => new Date()) {
         )
           invalid('Revisa el origen y las carreras.');
         const dest = userRef(target),
-          other = (await tx.get(dest)).data();
+          other = checked(await tx.get(dest));
         checkRevision(other, body.targetRevision);
         if (!other?.active) invalid('La persona receptora debe estar activa.');
         const selected = new Set(body.programs);
@@ -256,22 +338,60 @@ export function accessDirectory(db, now = () => new Date()) {
   return {
     resolve,
     change,
-    async list() {
-      const [people, programs, history] = await Promise.all([
-        values(users),
-        values(careers),
-        values(log.orderBy('at', 'desc').limit(100)),
-      ]);
+    async list(view, cursor) {
+      if (view === 'historial') return historyPage(log, cursor);
+      if (view === 'carreras') {
+        const query = careers.orderBy(id).limit(41);
+        if (
+          cursor !== undefined &&
+          (typeof cursor !== 'string' || !cursor || cursor.includes('/') || cursor.length > 1500)
+        )
+          invalid('Cursor de catálogo inválido.');
+        const { docs } = await (cursor ? query.startAfter(cursor) : query).get();
+        const result = {
+          users: [],
+          careers: docs.slice(0, 40).map((doc) => doc.data()),
+          history: [],
+        };
+        if (docs.length > 40) result.next = docs[39].id;
+        return result;
+      }
+      const [people, programs, history] = await db.runTransaction(
+        async (tx) => {
+          const catalog = view === 'usuarios' ? careers.select('code', 'name') : careers;
+          return Promise.all([
+            scan(tx, users),
+            scan(tx, catalog),
+            view ? [] : tx.get(log.orderBy('at', 'desc').limit(100)).then((page) => page.docs),
+          ]);
+        },
+        { readOnly: true },
+      );
       const today = day.format(now());
-      return {
-        users: people.map(({ uid, ...u }) => ({
-          ...u,
-          linked: Boolean(uid),
-          accessStatus: accessStatus(u, today),
-        })),
-        careers: programs,
-        history,
+      const result = {
+        users: [],
+        careers: programs.map((doc) => doc.data()),
+        history: history.map((doc) => doc.data()),
       };
+      for (const doc of people) {
+        const reason = issue(doc);
+        if (reason) {
+          (result.issues ??= []).push({ reference: key(doc.id).slice(0, 12), reason });
+          continue;
+        }
+        const { email, uid, pendingUid, active, role, revision, grants } = doc.data();
+        result.users.push({
+          email,
+          active,
+          role,
+          revision,
+          grants,
+          linked: Boolean(uid),
+          ...(pendingUid !== undefined ? { pendingUid } : {}),
+          accessStatus: accessStatus(doc.data(), today),
+        });
+      }
+      return result;
     },
   };
 }

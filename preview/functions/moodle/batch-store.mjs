@@ -26,6 +26,16 @@ async function readPages(tx, ref, name, count) {
   );
 }
 
+function programCodes(rows) {
+  return [...new Set(rows.map((row) => canonical(row.carrera)))];
+}
+
+// Only immutable input contributes to the summary. Confirmation and revision are read live.
+function programSummary(rows) {
+  const payload = Buffer.from(JSON.stringify(programCodes(rows)));
+  return payload.length <= 32768 ? { programCodesV1: payload } : {};
+}
+
 export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
   const root = (cycle) => db.collection('academiaCrucesSpai').doc(cycle);
   let cachedOffering;
@@ -39,9 +49,13 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         if (!version) return {programs:[],revision:0,complete:false,version:null};
         const ref = head.collection('versiones').doc(version);
         const input = await tx.get(ref);
-        const rows = await readPages(tx,ref,'insumo',input.get('pages'));
-        return {programs:[...new Set(rows.map(r => canonical(r.carrera)))],revision:status.get('revision'),
-          version,complete:input.get('fullOffer') === true};
+        const saved = input.get('programCodesV1');
+        const programs = saved === undefined
+          ? programCodes(await readPages(tx, ref, 'insumo', input.get('pages')))
+          : JSON.parse(saved.toString('utf8'));
+        if (!Array.isArray(programs) || !programs.length || programs.some(code => typeof code !== 'string' || !code))
+          throw new BatchError(503, 'No se pudo verificar la cobertura de la oferta.');
+        return { programs, revision: status.get('revision'), version, complete: input.get('fullOffer') === true };
       },{readOnly:true});
     },
     confirmOffer(cycle,version,revision,actor) {
@@ -143,7 +157,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         let serial = current.serial ?? 0;
         if (!input.exists) {
           serial++;
-          tx.set(ref, { serial, pages: writePages(tx, ref, 'insumo', rows) });
+          tx.set(ref, { serial, pages: writePages(tx, ref, 'insumo', rows), ...programSummary(rows) });
         }
         const revision = expected + 1;
         tx.set(

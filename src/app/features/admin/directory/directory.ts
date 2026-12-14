@@ -31,12 +31,14 @@ interface Person {
 }
 type AccessSnapshot = Pick<Person, 'role' | 'active' | 'grants'>;
 export interface Registry {
+  issues?: { reference: string; reason: string }[];
+  next?: string;
   coverage?: { version: string | null; revision: number; complete: boolean };
   users: (Person & { accessStatus: string })[];
   careers: {
     code: string;
     name: string;
-    state: string;
+    state?: string;
     saeko?: { plan: string; status: string; abbreviationStatus: string; present: boolean };
   }[];
   history: {
@@ -79,11 +81,6 @@ export class Directory {
   readonly search = signal('');
   readonly ready = computed(() => this.read().status === 'ready');
   readonly failed = computed(() => this.read().status === 'error');
-  readonly coordinators = computed(() =>
-    this.data()
-      .users.filter((u) => u.active && u.role === 'coordinacion')
-      .map((u) => u.email),
-  );
   readonly filtered = computed(() => {
     const query = this.search().trim().toLocaleLowerCase('es');
     const careers = new Map(this.data().careers.map((c) => [c.code, c.name]));
@@ -95,6 +92,43 @@ export class Directory {
       )
       .sort((a, b) => a.email.localeCompare(b.email));
   });
+  private readonly pageSize = 20;
+  private readonly userPage = signal(0);
+  private readonly cursors = signal<string[]>([]);
+  readonly page = computed(() =>
+    this.tab() === 'Usuarios'
+      ? Math.min(
+          this.userPage(),
+          Math.max(0, Math.ceil(this.filtered().length / this.pageSize) - 1),
+        )
+      : this.cursors().length,
+  );
+  readonly visibleUsers = computed(() => {
+    const start = this.page() * this.pageSize;
+    return this.filtered().slice(start, start + this.pageSize);
+  });
+  readonly hasNext = computed(() =>
+    this.tab() === 'Usuarios'
+      ? this.filtered().length > (this.page() + 1) * this.pageSize
+      : !!this.data().next,
+  );
+
+  filter(value: string) {
+    this.search.set(value);
+    this.userPage.set(0);
+  }
+  async turnPage(delta: 1 | -1) {
+    if (!this.ready() || (delta === 1 ? !this.hasNext() : !this.page())) return;
+    if (this.tab() === 'Usuarios') {
+      this.userPage.set(this.page() + delta);
+    } else {
+      const next = this.data().next;
+      const cursors = delta === 1 && next ? [...this.cursors(), next] : this.cursors().slice(0, -1);
+      if (!(await this.load(this.cycle(), cursors))) return;
+    }
+    if (this.ready()) this.focus('page-position');
+    else if (this.failed()) this.focus('retry-directory');
+  }
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly announcer = inject(LiveAnnouncer);
@@ -123,13 +157,11 @@ export class Directory {
     this.focus(this.failed() ? 'retry-directory' : this.originId);
   }
   setTab(label: string) {
-    if (this.conflict()) {
-      this.conflict.set(false);
-      void this.load();
-    }
+    this.conflict.set(false);
     this.mode.set('list');
     this.saveMessage.set('');
     this.tab.set(label);
+    return this.load();
   }
 
   readonly catalog = inject(CycleCatalog);
@@ -251,24 +283,30 @@ export class Directory {
       g.start + ' – ' + (g.end || 'sin fecha de fin'),
     ].join(' · ');
   }
-  private async fetchRegistry(cycle: string): Promise<Registry> {
-    const response = await fetch('/api/sistemas/directorio?periodo=' + encodeURIComponent(cycle), {
+  private async fetchRegistry(cycle: string, cursor?: string): Promise<Registry> {
+    const params = new URLSearchParams({ vista: this.tab().toLowerCase(), periodo: cycle });
+    if (cursor) params.set('cursor', cursor);
+    const response = await fetch('/api/sistemas/directorio?' + params, {
       headers: { Accept: 'application/json' },
     });
     if (!response.ok) throw Error();
     return response.json();
   }
 
-  async load(cycle = this.cycle()) {
+  async load(cycle = this.cycle(), cursors: string[] = []) {
+    this.cursors.set(cursors);
     if (cycle !== this.cycle()) this.saveMessage.set('');
     const pending = { status: 'loading', cycle } as const;
     this.read.set(pending);
     try {
-      const registry = await this.fetchRegistry(cycle);
-      if (this.read() === pending) this.read.set({ status: 'ready', cycle, registry });
+      const registry = await this.fetchRegistry(cycle, cursors.at(-1));
+      if (this.read() !== pending) return false;
+      this.read.set({ status: 'ready', cycle, registry });
     } catch {
-      if (this.read() === pending) this.read.set({ status: 'error', cycle });
+      if (this.read() !== pending) return false;
+      this.read.set({ status: 'error', cycle });
     }
+    return true;
   }
   savePerson() {
     this.submitted.set(true);
@@ -294,6 +332,8 @@ export class Directory {
     let registry: Registry;
     try {
       registry = await this.fetchRegistry(cycle);
+      if (registry.issues?.length && !registry.users.some((user) => user.email === email))
+        throw Error();
     } catch {
       const message =
         'No se pudo recargar la ficha. Tu edición se conserva. Puedes intentar recargar nuevamente o cancelar';
@@ -344,6 +384,8 @@ export class Directory {
         result = success;
         this.mode.set('list');
         await this.load();
+        const index = this.filtered().findIndex((u) => 'edit-' + u.email === this.originId);
+        if (index >= 0) this.userPage.set(Math.floor(index / this.pageSize));
       }
     } catch {
       result =

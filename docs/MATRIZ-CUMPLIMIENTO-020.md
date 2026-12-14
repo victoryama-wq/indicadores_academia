@@ -6,6 +6,20 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M8 integrada, protección verificada y M4 en revisión · 14 de diciembre de 2026
+
+Esta tabla actualiza solo las filas indicadas. Las calificaciones anteriores se conservan con su fecha. [Evidencias M4](evidencia-m4/README.md).
+
+| ID | Clasificación | Evidencia, límite y aceptación |
+|---|---|---|
+| AR02 | Cumple para el contrato acreditado. Parcial global. | [M8 integrada](https://github.com/victoryama-wq/indicadores_academia/pull/53#issuecomment-7705551604). M4 conserva el GET completo para consumidores anteriores y las escrituras válidas. Se añade el aislamiento explícito de datos dañados. |
+| QA03 | Cumple | La [regla efectiva](evidencia-m4/proteccion.json) exige ambos controles en main desde el 14 de diciembre. La verificación del PR se sigue en GitHub. |
+| PE02 | Cumple para la apertura medida de Usuarios. Parcial para coste proporcional a la página. | [Antes](evidencia-m4/antes.json) y [después](evidencia-m4/despues.json). Sin historial ni cobertura. Con 450 imparticiones baja de 161 a 86 documentos y de 31 376 a 11 681 bytes. La búsqueda global conserva lectura completa de fichas y nombres. Volver a medir si crece ese universo. |
+| FT03 | Cumple en los recorridos del directorio medidos. Sin reclasificar Alumnos. | [Edge](../preview/functions/saeko-directory.browser.test.mjs) y [Angular](../src/app/features/admin/directory/directory.spec.ts). Búsqueda fuera de página, vuelta al inicio, foco, error parcial, historial y tarjetas a 320 px. Se conserva el orden de correo. |
+| FB04 | Cumple para límites por consulta, orden y desempate. | [Pruebas en emulador](../preview/functions/directory.test.mjs) con 105 usuarios, carreras y movimientos a igual hora. Cursor de catálogo e historial. Escaneo ordenado por ID en bloques de 64 para la búsqueda global. El límite por consulta no fija un máximo de lecturas totales. No se verificaron índices ni capacidad en producción. |
+
+FT01 sigue parcial en Ciclos para M9. La [investigación de M10](INVENTARIO-COMPONENTES.md#m10--destinatarios-efectivos-y-propuesta-para-readaudience) no habilita nuevos indicadores ni reclasifica Reportes.
+
 ## M3 integrada y M8 en revisión · 14 de diciembre de 2026
 
 | ID | Clasificación vigente | Alcance y evidencia |
