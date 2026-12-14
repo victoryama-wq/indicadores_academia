@@ -6,6 +6,14 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Cierre de M5 y revisión de M3 · 14 de diciembre de 2026
+
+| ID | Alcance vigente | Evidencia y límites |
+|---|---|---|
+| QA02 | Cumple en las cuatro vistas, tres anchos y tres muestras medidos. Sistemas aceptó el [#51](https://github.com/victoryama-wq/indicadores_academia/pull/51) en `a61f282`. | [60 muestras de CI](https://github.com/victoryama-wq/indicadores_academia/pull/51#issuecomment-7701706900) y [diagnóstico](evidencia-m5/README.md). El merge `a596417` conserva el árbol. Los registros de #45 y #49 no permiten determinar el instante de medición en aquellos intentos. |
+| RX02 | Cumple en los casos locales de Ciclos. Revisión de Sistemas pendiente. | [Regresión](../src/app/features/admin/cycles/cycles.spec.ts) y [comparación en Edge](evidencia-m3/README.md). Se descartan resultados y errores obsoletos de lista y catálogo. Al salir no se publica el resultado pendiente. Una lectura vigente fallida conserva las filas válidas y muestra su aviso hasta recuperar. |
+| FT01 | Cumplimiento parcial en Ciclos y global. Evaluación sin cambios de formulario. | [Periodo inválido en el emulador](evidencia-m3/periodo-invalido.png). Se conserva la entrada pero falta vincular el aviso con el campo y dirigir el foco. Pendiente de autorización separada. |
+
 ## Cierre funcional de M2 y evaluación de M5 · 14 de diciembre de 2026
 
 | ID | Clasificación vigente | Evidencia y límites |

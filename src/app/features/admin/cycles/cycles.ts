@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { KeyValuePipe } from '@angular/common';
 import { CycleCatalog } from '../../../core/institutional/cycle-catalog';
@@ -31,12 +38,13 @@ export class Cycles {
   private readonly catalog = inject(CycleCatalog);
   private readonly destroyRef = inject(DestroyRef);
   private deadlineTimer?: number;
-  private loadVersion = 0;
+  private currentLoad?: AbortController;
   readonly rows = signal<(Cycle & { deadline: number })[]>([]);
   readonly sampledAt = signal(0);
   readonly proposal = signal<(Preview & { id: string }) | null>(null);
   readonly busy = signal(false);
-  readonly message = signal('');
+  private readonly feedback = signal<{ source: 'load' | 'action'; text: string } | null>(null);
+  readonly message = computed(() => this.feedback()?.text ?? '');
   name = '';
   readonly labels: Record<string, string> = {
     prepared: 'Preparado',
@@ -55,7 +63,10 @@ export class Cycles {
     return this.time.format(new Date(iso));
   }
   constructor() {
-    this.destroyRef.onDestroy(() => window.clearTimeout(this.deadlineTimer));
+    this.destroyRef.onDestroy(() => {
+      this.currentLoad?.abort();
+      window.clearTimeout(this.deadlineTimer);
+    });
     void this.load();
   }
   onVisibilityChange() {
@@ -78,18 +89,29 @@ export class Cycles {
     }
   }
   async load() {
-    const version = ++this.loadVersion;
+    this.currentLoad?.abort();
+    this.currentLoad = new AbortController();
+    const { signal } = this.currentLoad;
     const requestedAt = performance.now();
     try {
-      const r = await fetch('/api/sistemas/ciclos', { headers: { Accept: 'application/json' } });
+      const r = await fetch('/api/sistemas/ciclos', {
+        headers: { Accept: 'application/json' },
+        signal,
+      });
       if (!r.ok) throw Error();
       const cycles: Cycle[] = await r.json();
-      if (this.destroyRef.destroyed || version !== this.loadVersion) return;
+      if (signal.aborted) return;
       this.rows.set(cycles.map((c) => ({ ...c, deadline: requestedAt + c.reopenForMs })));
       this.updateDeadline();
-      await this.catalog.refresh();
+      await this.catalog.refresh(signal);
+      if (!signal.aborted && this.feedback()?.source === 'load') this.feedback.set(null);
     } catch {
-      this.message.set('No se pudo recuperar el estado de los ciclos.');
+      if (!signal.aborted) {
+        this.feedback.set({
+          source: 'load',
+          text: 'No se pudo recuperar el estado de los ciclos.',
+        });
+      }
     }
   }
   async preview(id: string) {
@@ -100,11 +122,14 @@ export class Cycles {
         headers: { Accept: 'application/json' },
       });
       if (!r.ok) throw Error();
-      this.proposal.set({ ...(await r.json()), id });
+      const preview: Preview = await r.json();
+      if (!this.destroyRef.destroyed) this.proposal.set({ ...preview, id });
     } catch {
-      this.message.set('Vista previa no disponible.');
+      if (!this.destroyRef.destroyed) {
+        this.feedback.set({ source: 'action', text: 'Vista previa no disponible.' });
+      }
     } finally {
-      this.busy.set(false);
+      if (!this.destroyRef.destroyed) this.busy.set(false);
     }
   }
   async change(action: string, id: string, revision: number, closedAt?: string) {
@@ -121,14 +146,22 @@ export class Cycles {
         body: JSON.stringify({ action, id, revision, closedAt }),
       });
       if (!r.ok) throw Error((await r.json()).error);
+      if (this.destroyRef.destroyed) return;
       this.name = '';
-      this.message.set('Cambio de ciclo registrado.');
+      this.feedback.set({ source: 'action', text: 'Cambio de ciclo registrado.' });
     } catch (e) {
-      this.message.set(e instanceof Error ? e.message : 'Cambio pendiente.');
+      if (!this.destroyRef.destroyed) {
+        this.feedback.set({
+          source: 'action',
+          text: e instanceof Error ? e.message : 'Cambio pendiente.',
+        });
+      }
     } finally {
-      this.proposal.set(null);
-      await this.load();
-      this.busy.set(false);
+      if (!this.destroyRef.destroyed) {
+        this.proposal.set(null);
+        await this.load();
+        if (!this.destroyRef.destroyed) this.busy.set(false);
+      }
     }
   }
 }
