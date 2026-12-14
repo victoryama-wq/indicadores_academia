@@ -79,7 +79,7 @@
     } @else {
       @if (data.savedAt && data.id) {
         <p>Corte guardado el {{ time(data.savedAt) }} · Cancún ·
-          <a [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
+          <a class="cut-link" [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
         </p>
       }
       @if (stamp(); as at) {
@@ -287,42 +287,54 @@
         [query]="query()"
         [metrics]="section() === 'inicio' ? [] : metrics()"
         [title]="showTaskCategory() ? 'Desglose por tipo de actividad' : 'Desglose por actividad'"
-        description="Tareas con lectura al corte de la selección."
-        [columns]="['Actividad', 'Asignatura e impartición', 'Calificadas', 'Pendientes']"
-        [body]="activityRows"
-        [empty]="!breakdown().length"
+        [description]="showTaskCategory() ? 'Total de las actividades del desglose. El lector operativo solo cubre tareas.' : 'Tareas con lectura al corte de la selección.'"
+        [columns]="showTaskCategory() ? deliveryColumns : activityColumns"
+        [body]="showTaskCategory() ? categoryRows : activityRows"
+        [empty]="!breakdown().length || (showTaskCategory() && !categories().length)"
         (metricSelected)="change({ estado: 'pendiente' })"
       >
         <p emptyResults class="p-4">
           {{
-            data.status === 'complete'
+            groupPending() ? 'Por confirmar. Faltan destinatarios acreditados por grupo.' : data.status === 'complete'
               ? 'Sin actividades para esta selección.'
               : 'Corte de Moodle pendiente.'
           }}
         </p>
       </app-report-results>
-      <ng-template #activityRows>
-        @if (showTaskCategory()) {
+      <ng-template #categoryRows>
+        @for (row of categories(); track row.kind) {
           <tr>
-            <th scope="row">{{ taskCategoryLabel }}</th>
-            <td data-label="Asignatura">Total de las actividades del desglose</td>
-            <td data-label="Calificadas">{{ categoryCounts().graded ?? 'Por confirmar' }}</td>
-            <td data-label="Pendientes">
-              @let pending = categoryCounts().pending;
-              @if (pending) {
-                <button mat-button id="pendientes-tipo-tarea" (click)="openCategory()"
-                  [attr.aria-expanded]="categoryOpen()"
-                  [attr.aria-label]="pending + (pending === 1 ? ' entrega pendiente de ' : ' entregas pendientes de ') + taskCategoryLabel">
-                  {{ pending }}
-                </button>
-              } @else { {{ pending ?? 'Por confirmar' }} }
-            </td>
+            <th scope="row">{{ row.label }}</th>
+            @for (cell of row.cells; track cell.key) {
+              <td [attr.data-label]="cell.label" [attr.title]="cell.reason">
+                @if (cell.detail) {
+                  @let graded = cell.key === 'calificada';
+                  <button mat-button [id]="graded ? 'calificadas-tipo-tarea' : 'pendientes-tipo-tarea'"
+                    (click)="openCategory(graded)"
+                    [attr.aria-expanded]="categoryOpen() && (categoryState() === 'calificadas') === graded"
+                    [attr.aria-label]="categoryAction(cell.value, graded)">{{ cell.value }}</button>
+                } @else { {{ cell.value }} }
+              </td>
+            }
           </tr>
         }
+      </ng-template>
+      @if (showTaskCategory() && categories().length && breakdown().length) {
+        <section class="panel breakdown mt-4">
+          <div class="panel-heading"><h2>Actividades de la selección</h2></div>
+          <table class="report-table selected-activities" aria-label="Actividades de la selección">
+            <thead><tr>
+              @for (column of activityColumns; track column) { <th scope="col">{{ column }}</th> }
+            </tr></thead>
+            <tbody><ng-container *ngTemplateOutlet="activityRows" /></tbody>
+          </table>
+        </section>
+      }
+      <ng-template #activityRows>
         @for (row of breakdown(); track row.task.course.id + ':' + row.task.id) {
           <tr>
             <th scope="row">
-              @if (row.task.evidence || (section() === 'asignaturas' && row.task.id)) {
+              @if ((row.task.evidence && (!report() || !groupPending())) || (section() === 'asignaturas' && row.task.id)) {
                 <button
                   mat-button
                   [id]="'act-' + row.task.id"
@@ -364,20 +376,20 @@
         }
       </ng-template>
       @if (categoryOpen()) {
-        <section id="detalle-ciclo" class="panel p-4" tabindex="-1" aria-label="Entregas pendientes por actividad">
-          <h2>Entregas pendientes · {{ taskCategoryLabel }}</h2>
+        <section id="detalle-ciclo" class="panel p-4" tabindex="-1" [attr.aria-label]="categoryTitle() + ' por actividad'" >
+          <h2>{{ categoryTitle() }} · {{ taskCategoryLabel }}</h2>
           @if (data.savedAt && data.id) {
         <p>Corte guardado el {{ time(data.savedAt) }} · Cancún ·
-          <a [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
+          <a class="cut-link" [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
         </p>
       }
       @if (stamp(); as at) { <p>Corte del reporte: <time [attr.datetime]="at">{{ time(at) }}</time> · Cancún</p> }
           @for (row of breakdown(); track row.task.course.id + ':' + row.task.id) {
-            @if (row.counts.pending) {
+            @if (categoryState() === 'pendientes' ? row.counts.pending : row.counts.graded) {
               <h3>{{ row.task.name }} · {{ row.task.course.materia }}</h3>
               <ul>
                 @for (pair of row.task.evidence?.rows; track pair.student) {
-                  @if (pair.state === 'pendientes') { <li>{{ aliases().get(pair.student) }} · Estado en la actividad: Pendiente de calificar · Calificación en el libro: {{ bookGradeLabel(pair.bookGrade) }}</li> }
+                  @if (pair.state === categoryState()) { <li>{{ aliases().get(pair.student) }} · Estado en la actividad: {{ labels[pair.state] }} · Calificación en el libro: {{ bookGradeLabel(pair.bookGrade) }}</li> }
                 }
               </ul>
             }
@@ -396,7 +408,7 @@
           <p>{{ t.course.materia }} · ID de actividad en Moodle: {{ t.id }}</p>
           @if (data.savedAt && data.id) {
         <p>Corte guardado el {{ time(data.savedAt) }} · Cancún ·
-          <a [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
+          <a class="cut-link" [routerLink]="path()" [queryParams]="context({ corteId: data.id })">Enlace a este corte</a>
         </p>
       }
       @if (stamp(); as at) {

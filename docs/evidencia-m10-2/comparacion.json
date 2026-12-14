@@ -1,0 +1,970 @@
+{
+  "descripcion": "Datos ficticios. Las filas y cabeceras de 1440 px se comprobaron iguales en los demás anchos de cada versión. Las consultas adicionales miden desbordamiento y axe en la candidata a 375 px.",
+  "galeria": [
+    {
+      "antes": {
+        "key": "simulada",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "headers": [
+          "Tipo de actividad",
+          "Calificadas",
+          "Pendientes",
+          "Sin entrega",
+          "Sin evidencia"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea)",
+            "46",
+            "16",
+            "No calculable",
+            "0"
+          ],
+          [
+            "Foro",
+            "1",
+            "1",
+            "No calculable",
+            "0"
+          ],
+          [
+            "Examen",
+            "2",
+            "2",
+            "No calculable",
+            "0"
+          ]
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "simulada",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "headers": [
+          "Tipo de actividad",
+          "Calificadas",
+          "Pendientes",
+          "Sin entrega",
+          "Sin evidencia"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea)",
+            "46",
+            "16",
+            "No calculable",
+            "0"
+          ],
+          [
+            "Foro",
+            "1",
+            "1",
+            "No calculable",
+            "0"
+          ],
+          [
+            "Examen",
+            "2",
+            "2",
+            "No calculable",
+            "0"
+          ]
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "simulada",
+        "width": 1024,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "simulada",
+        "width": 1024,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "simulada",
+        "width": 768,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "simulada",
+        "width": 768,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "simulada",
+        "width": 375,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "simulada",
+        "width": 375,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "simulada",
+        "width": 320,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "simulada",
+        "width": 320,
+        "route": "/reportes?reporte=entregas&fuente=simulada&periodo=p01&corte=c01&carrera=todas&modalidad=todas&grupo=todos&asignatura=todas&docente=todos&tipo=todos&unidad=todas",
+        "cards": [
+          "62",
+          "49",
+          "19",
+          "72%"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "piloto",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "headers": [
+          "Tipo de actividad",
+          "Calificadas",
+          "Pendientes",
+          "Sin entrega"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea) Actividad Integradora",
+            "0",
+            "20",
+            "Por confirmar"
+          ],
+          [
+            "Foro Foro de Participación",
+            "20",
+            "Por confirmar",
+            "Por confirmar"
+          ],
+          [
+            "Examen Examen",
+            "20",
+            "Por confirmar",
+            "Por confirmar"
+          ]
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "piloto",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "headers": [
+          "Tipo de actividad",
+          "Calificadas",
+          "Pendientes",
+          "Sin entrega",
+          "Sin evidencia"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea) Actividad Integradora",
+            "0",
+            "20",
+            "Por confirmar",
+            "Por confirmar"
+          ],
+          [
+            "Foro Foro de Participación",
+            "20",
+            "Por confirmar",
+            "Por confirmar",
+            "Por confirmar"
+          ],
+          [
+            "Examen Examen",
+            "20",
+            "Por confirmar",
+            "Por confirmar",
+            "Por confirmar"
+          ]
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "piloto",
+        "width": 1024,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "piloto",
+        "width": 1024,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "piloto",
+        "width": 768,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "piloto",
+        "width": 768,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "piloto",
+        "width": 375,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "piloto",
+        "width": 375,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "piloto",
+        "width": 320,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      },
+      "despues": {
+        "key": "piloto",
+        "width": 320,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01",
+        "cards": [
+          "20",
+          "40",
+          "20",
+          "67 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "operativa",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "headers": [
+          "Actividad",
+          "Asignatura e impartición",
+          "Calificadas",
+          "Pendientes"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea)",
+            "Total de las actividades del desglose",
+            "1",
+            "2"
+          ],
+          [
+            "Actividad integradora Unidad 1",
+            "1 · Materia ficticia 27-2 DEMO A · Docente Demo",
+            "1",
+            "2"
+          ],
+          [
+            "Actividad integradora de planeación y seguimiento de proyectos interdisciplinarios con revisión por pares · Entrega final Sin cobertura para esta selección",
+            "1 · Materia ficticia 27-2 DEMO A · Docente Demo",
+            "Por confirmar",
+            "Por confirmar"
+          ],
+          [
+            "Actividad integradora Unidad 2",
+            "1 · Materia ficticia 27-2 DEMO A · Docente Demo",
+            "0",
+            "0"
+          ]
+        ],
+        "overflow": 0,
+        "violations": [
+          [
+            "link-in-text-block",
+            [
+              [
+                "p:nth-child(4) > a"
+              ]
+            ]
+          ]
+        ]
+      },
+      "despues": {
+        "key": "operativa",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "headers": [
+          "Tipo de actividad",
+          "Calificadas",
+          "Pendientes",
+          "Sin entrega",
+          "Sin evidencia"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea)",
+            "1",
+            "2",
+            "Por confirmar",
+            "Por confirmar"
+          ],
+          [
+            "Foro",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura"
+          ],
+          [
+            "Examen",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura"
+          ]
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "operativa",
+        "width": 1024,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": [
+          [
+            "link-in-text-block",
+            [
+              [
+                "p:nth-child(4) > a"
+              ]
+            ]
+          ]
+        ]
+      },
+      "despues": {
+        "key": "operativa",
+        "width": 1024,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "operativa",
+        "width": 768,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": [
+          [
+            "link-in-text-block",
+            [
+              [
+                "p:nth-child(4) > a"
+              ]
+            ]
+          ]
+        ]
+      },
+      "despues": {
+        "key": "operativa",
+        "width": 768,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "operativa",
+        "width": 375,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": [
+          [
+            "link-in-text-block",
+            [
+              [
+                "p:nth-child(4) > a"
+              ]
+            ]
+          ]
+        ]
+      },
+      "despues": {
+        "key": "operativa",
+        "width": 375,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "operativa",
+        "width": 320,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": [
+          [
+            "link-in-text-block",
+            [
+              [
+                "p:nth-child(4) > a"
+              ]
+            ]
+          ]
+        ]
+      },
+      "despues": {
+        "key": "operativa",
+        "width": 320,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+        "cards": [
+          "3",
+          "1",
+          "2",
+          "33 %"
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    },
+    {
+      "antes": {
+        "key": "posterior",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=27-3&corteId=4035e7b9-6643-4b50-bec9-8ad557609b94",
+        "cards": [
+          "2",
+          "1",
+          "1",
+          "50 %"
+        ],
+        "headers": [
+          "Actividad",
+          "Asignatura e impartición",
+          "Calificadas",
+          "Pendientes"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea)",
+            "Total de las actividades del desglose",
+            "1",
+            "1"
+          ],
+          [
+            "Actividad integradora Unidad 1",
+            "1 · Materia ficticia 27-3 DEMO A · Docente Demo",
+            "1",
+            "1"
+          ],
+          [
+            "Actividad integradora de planeación y seguimiento de proyectos interdisciplinarios con revisión por pares · Entrega final Sin cobertura para esta selección",
+            "1 · Materia ficticia 27-3 DEMO A · Docente Demo",
+            "Por confirmar",
+            "Por confirmar"
+          ],
+          [
+            "Actividad integradora Unidad 2",
+            "1 · Materia ficticia 27-3 DEMO A · Docente Demo",
+            "0",
+            "0"
+          ]
+        ],
+        "overflow": 0,
+        "violations": [
+          [
+            "link-in-text-block",
+            [
+              [
+                "p:nth-child(4) > a"
+              ]
+            ]
+          ]
+        ]
+      },
+      "despues": {
+        "key": "posterior",
+        "width": 1440,
+        "route": "/reportes?reporte=entregas&fuente=moodle&periodo=27-3&corteId=4035e7b9-6643-4b50-bec9-8ad557609b94",
+        "cards": [
+          "2",
+          "1",
+          "1",
+          "50 %"
+        ],
+        "headers": [
+          "Tipo de actividad",
+          "Calificadas",
+          "Pendientes",
+          "Sin entrega",
+          "Sin evidencia"
+        ],
+        "rows": [
+          [
+            "Actividad integradora (Tarea)",
+            "1",
+            "1",
+            "Por confirmar",
+            "Por confirmar"
+          ],
+          [
+            "Foro",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura"
+          ],
+          [
+            "Examen",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura",
+            "Sin cobertura"
+          ]
+        ],
+        "overflow": 0,
+        "violations": []
+      }
+    }
+  ],
+  "consultas": [
+    {
+      "key": "estudiantes demo",
+      "route": "/reportes?reporte=estudiantes&fuente=simulada&periodo=p01&corte=c01",
+      "antes": [
+        "42",
+        "46"
+      ],
+      "despues": [
+        "42",
+        "46"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "docentes demo",
+      "route": "/reportes?reporte=docentes&fuente=simulada&periodo=p01&corte=c01",
+      "antes": [
+        "4",
+        "47",
+        "19"
+      ],
+      "despues": [
+        "4",
+        "47",
+        "19"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "estudiantes operativo",
+      "route": "/reportes?reporte=estudiantes&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+      "antes": [
+        "1",
+        "1"
+      ],
+      "despues": [
+        "1",
+        "1"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "docentes operativo",
+      "route": "/reportes?reporte=docentes&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b",
+      "antes": [
+        "1",
+        "3",
+        "1",
+        "2"
+      ],
+      "despues": [
+        "1",
+        "3",
+        "1",
+        "2"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "tarea piloto",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01&tipo=tarea",
+      "antes": [
+        "20",
+        "0",
+        "20",
+        "0 %"
+      ],
+      "despues": [
+        "20",
+        "0",
+        "20",
+        "0 %"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "foro piloto",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01&tipo=foro",
+      "antes": [
+        "20",
+        "20",
+        "Por confirmar",
+        "100 %"
+      ],
+      "despues": [
+        "20",
+        "20",
+        "Por confirmar",
+        "100 %"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "examen piloto",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p01&tipo=examen",
+      "antes": [
+        "20",
+        "20",
+        "Por confirmar",
+        "100 %"
+      ],
+      "despues": [
+        "20",
+        "20",
+        "Por confirmar",
+        "100 %"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "tarea vacía",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b&tareaReal=72",
+      "antes": [
+        "0",
+        "0",
+        "0",
+        "Sin entregas"
+      ],
+      "despues": [
+        "0",
+        "0",
+        "0",
+        "Sin entregas"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "título largo sin lectura",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b&tareaReal=71",
+      "antes": [
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar"
+      ],
+      "despues": [
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "estado pendiente",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b&estado=pendiente",
+      "antes": [
+        "3",
+        "1",
+        "2",
+        "33 %"
+      ],
+      "despues": [
+        "3",
+        "1",
+        "2",
+        "33 %"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "grupo por conciliar",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=66945c79-e364-4eab-9184-196d16582d3b&grupo=27-2%20DEMO%20A",
+      "antes": [
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar"
+      ],
+      "despues": [
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar",
+        "Por confirmar"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "enlace a pendientes de 27-3",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=27-3&corteId=4035e7b9-6643-4b50-bec9-8ad557609b94&detalleId=tipo-tarea&estadoDetalle=pendientes",
+      "antes": [
+        "2",
+        "1",
+        "1",
+        "50 %"
+      ],
+      "despues": [
+        "2",
+        "1",
+        "1",
+        "50 %"
+      ],
+      "overflow": 0,
+      "axe": []
+    },
+    {
+      "key": "corte ausente",
+      "route": "/reportes?reporte=entregas&fuente=moodle&periodo=p02&corteId=4035e7b9-6643-4b50-bec9-8ad557609b94",
+      "antes": [],
+      "despues": [],
+      "overflow": 0,
+      "axe": []
+    }
+  ],
+  "imagenesIdenticas": [
+    "simulada-1440.jpg",
+    "simulada-1024.jpg",
+    "simulada-768.jpg",
+    "simulada-375.jpg",
+    "simulada-320.jpg"
+  ]
+}

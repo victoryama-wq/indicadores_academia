@@ -107,6 +107,9 @@ export class NavigationContext {
 
   readonly cycles = inject(CycleCatalog);
   readonly cycle = computed<string>(() => this.params()['periodo'] ?? (this.params()['fuente'] === 'moodle' ? 'p01' : this.cycles.current()));
+  readonly enabledCycle = computed(() =>
+    this.cycles.enabled().find((option) => option.id === this.cycle())?.id ?? null,
+  );
   readonly operatingCycle = computed(() => this.institutionalReports() && !!this.cycle() && this.cycle() !== 'p01');
 
   query(extra: Params = {}): Params {

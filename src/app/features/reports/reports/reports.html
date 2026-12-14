@@ -36,7 +36,9 @@
   </mat-select></mat-form-field
 >
 @if (real()) {
-  @if (nav.operatingCycle()) {
+  @if (!nav.enabledCycle()) {
+    <p role="status">No hay un ciclo habilitado para esta selección.</p>
+  } @else if (nav.operatingCycle()) {
     <app-cycle-academics />
   } @else if (view() === 'entregas') {
     <app-moodle-unit-report />
@@ -127,6 +129,9 @@
           archivos.
         </p>
       </div>
+    } @else if (!report().needsLinking && report().calendar.length && !projection().summary.length) {
+      @let coverage = projection().coverage;
+      @if (coverage.state !== 'disponible') { <p role="status">{{ coverage.reason }}</p> }
     } @else if (!report().needsLinking) {
       <app-report-results [query]="view()" [metrics]="metrics()" [title]="tableName()"
         [description]="description()" [columns]="columnLabels()" [body]="resultBody"
@@ -167,13 +172,13 @@
               }
             </th>
             @for (key of headers[view()]; track key) {
-              @let value = count(row.records, key);
+              @let value = cell(row, key);
               <td
                 [attr.data-label]="
                   view() === 'estudiantes' ? 'Tareas calificadas' : titles[key]
                 "
               >
-                @if (key === 'sin-entrega' && uncertain(row)) {
+                @if (value === null) {
                   <span title="Población de la actividad por confirmar">No calculable</span>
                 } @else if (value) {
                   <button
