@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core';
 
 interface Row {
   reviewReason: string;
@@ -22,6 +22,7 @@ interface Row {
   };
 }
 interface Review {
+  accounts: string[];
   version: string;
   rows: Row[];
   issues: { line: number; code: string; reason: string }[];
@@ -40,7 +41,6 @@ interface Link {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogImport {
-  readonly accounts = input.required<string[]>();
   readonly imported = output<void>();
   readonly busy = signal(false);
   readonly review = signal<Review | null>(null);

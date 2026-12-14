@@ -201,7 +201,147 @@ test('contrato HTTP del directorio anterior, alta sin carreras, rechazo y relevo
   // Una ficha dañada no equivale a un directorio vacío ni a una ficha preparada.
   const damaged = db.doc('academiaUsuarios/incompleta-demo');
   await damaged.set({ active: true, role: 'coordinacion', revision: 1 });
-  assert.equal((await send()).status, 503);
+  const partial = await read();
+  assert.equal(partial.issues.length, 1);
+  assert.match(partial.issues[0].reference, /^[a-f0-9]{12}$/);
+  assert.deepEqual(partial.users, offline.users);
+  assert.deepEqual(partial.history, offline.history);
+  assert.deepEqual((await damaged.get()).data(), {
+    active: true,
+    role: 'coordinacion',
+    revision: 1,
+  });
   await damaged.delete();
   assert.deepEqual(await read(), offline);
+});
+
+test('aislamiento de fichas incompletas al resolver, escribir, transferir e importar', async (t) => {
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^127\.0\.0\.1:\d+$/);
+  const app = initializeApp({ projectId: 'demo-fichas-' + randomUUID().slice(0, 8) });
+  t.after(() => deleteApp(app));
+  const db = getFirestore(app);
+  const registry = accessDirectory(db, () => new Date('2027-01-04T12:00Z'));
+  const change = (body) => registry.change(body, 'sistemas-demo');
+  const ref = (email) =>
+    db.doc('academiaUsuarios/' + createHash('sha256').update(email).digest('hex'));
+  await db.doc('academiaCarreras/LAF').set({ code: 'LAF', name: 'Programa demo' });
+  await change(create);
+  const grant = { program: 'LAF', modality: 'Virtual', group: 'A', start: '2027-01-04', end: null };
+  const person = {
+    email: transfer.email,
+    uid: 'anterior-demo',
+    revision: 4,
+    role: 'direccion',
+    active: true,
+    grants: [grant],
+  };
+  const source = ref(person.email);
+  const valid = ref(create.email);
+  const previous = (await valid.get()).data();
+  const incomplete = (data, field) =>
+    Object.fromEntries(Object.entries(data).filter(([key]) => key !== field));
+  for (const broken of [
+    ...Object.keys(person).map((field) => incomplete(person, field)),
+    ...Object.keys(grant).map((field) => ({
+      ...person,
+      grants: [grant, incomplete(grant, field)],
+    })),
+    { ...person, grants: [{ ...grant, cycle: 'p02' }] },
+    { ...person, grants: [null] },
+    { ...person, role: 'sistemas' },
+    { ...person, active: 'false' },
+    { ...person, email: create.email },
+    { ...person, revision: 0 },
+    { ...person, grants: [{ ...grant, end: '2026-01-01' }] },
+  ]) {
+    await source.set(broken);
+    const data = await registry.list('usuarios');
+    assert.equal(data.issues.length, 1);
+    assert.deepEqual(
+      data.users.map((u) => u.email),
+      [create.email],
+    );
+    assert.equal(await registry.resolve(person, true), null);
+    assert.equal(await registry.resolve({ ...person, uid: 'otro' }, true), null);
+    assert.deepEqual((await source.get()).data(), broken);
+  }
+  for (const body of [
+    transfer,
+    { ...transfer, email: create.email, target: person.email, revision: 1, targetRevision: 4 },
+    { ...create, email: person.email, revision: 4 },
+    { action: 'approveIdentity', email: person.email, revision: 4 },
+    { action: 'previewCatalog', csv: '' },
+    { action: 'importCatalog', csv: '' },
+  ]) {
+    await assert.rejects(change(body), { status: 409 });
+  }
+  assert.deepEqual((await valid.get()).data(), previous);
+  assert.equal((await registry.list('historial')).history.length, 1);
+  const damaged = (await source.get()).data();
+  await change({ ...create, revision: 1, grants: [grant] });
+  assert.equal((await registry.list('historial')).history.length, 2);
+  assert.equal(
+    (await registry.resolve({ uid: 'nueva-demo', email: create.email }, true)).role,
+    'coordinacion',
+  );
+  assert.deepEqual((await source.get()).data(), damaged);
+});
+
+test('límites y desempate de cursores con 105 movimientos simultáneos y catálogo extenso', async (t) => {
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^127\.0\.0\.1:\d+$/);
+  const app = initializeApp({ projectId: 'demo-paginas-' + randomUUID().slice(0, 8) });
+  t.after(() => deleteApp(app));
+  const db = getFirestore(app);
+  const registry = accessDirectory(db);
+  const batch = db.batch();
+  for (let n = 0; n < 105; n++) {
+    const code = 'D' + String(n).padStart(3, '0');
+    const email = code.toLowerCase() + '@tecplayacar.edu.mx';
+    batch.set(db.doc('academiaUsuarios/' + createHash('sha256').update(email).digest('hex')), {
+      email,
+      uid: null,
+      active: true,
+      role: 'coordinacion',
+      grants: [],
+      revision: 1,
+    });
+    batch.set(db.doc('academiaCarreras/' + code), {
+      code,
+      name: 'Demo',
+      saeko: { plan: 'Ficticio' },
+    });
+    batch.set(db.doc('academiaHistorial/' + code), {
+      actor: 'demo',
+      action: 'user',
+      at: '2027-01-04T12:00:00.000Z',
+      changes: [{ email }],
+    });
+  }
+  await batch.commit();
+  const users = await registry.list('usuarios');
+  assert.equal(new Set(users.users.map((u) => u.email)).size, 105);
+  assert.equal(users.careers.length, 105);
+  assert.ok(users.careers.every((c) => !c.saeko));
+  assert.deepEqual(users.history, []);
+  assert.equal((await registry.list()).history.length, 100);
+  for (const view of ['carreras', 'historial']) {
+    let cursor;
+    const keys = [];
+    do {
+      const page = await registry.list(view, cursor);
+      assert.deepEqual(page.users, []);
+      assert.ok(page.careers.length <= 40 && page.history.length <= 20);
+      const values =
+        view === 'carreras'
+          ? page.careers.map((c) => c.code)
+          : page.history.map((h) => h.changes[0].email);
+      keys.push(...values);
+      cursor = page.next;
+      assert.ok(keys.length <= 105);
+    } while (cursor);
+    assert.equal(keys.length, 105);
+    assert.equal(new Set(keys).size, 105);
+    assert.deepEqual(keys, view === 'carreras' ? keys.toSorted() : keys.toSorted().reverse());
+    await assert.rejects(registry.list(view, 'mal/formado'), { status: 400 });
+  }
 });

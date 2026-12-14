@@ -19,18 +19,29 @@
         </button>
       </div>
       @if (ready()) {
-        <p>{{ data().users.length }} fichas registradas</p>
+        @if (data().issues?.length) {
+          <div role="alert">
+            <strong>Listado parcial. Hay fichas inválidas sin acceso.</strong>
+            <p>Solicita la revisión de Sistemas antes de importar el catálogo o modificar esas fichas.</p>
+            @for (issue of data().issues; track issue.reference) {
+              <p>Referencia {{ issue.reference }} · {{ issue.reason }}</p>
+            }
+          </div>
+          <p>{{ data().users.length }} fichas válidas</p>
+        } @else {
+          <p>{{ data().users.length }} fichas registradas</p>
+        }
         <label
           >Buscar por correo o carrera<input
             id="directory-search"
             type="search"
-            [(ngModel)]="search"
+            [ngModel]="search()" (ngModelChange)="filter($event)"
         /></label>
-        @if (!data().users.length) {
+        @if (!data().users.length && !data().issues?.length) {
           <p>Aún no hay usuarios registrados</p>
-        } @else if (!filtered().length) {
+        } @else if (!filtered().length && data().users.length) {
           <p>Sin coincidencias para esta búsqueda.</p>
-        } @else {
+        } @else if (filtered().length) {
           <table aria-label="Directorio de accesos">
             <thead>
               <tr>
@@ -42,7 +53,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (u of filtered(); track u.email) {
+              @for (u of visibleUsers(); track u.email) {
                 <tr>
                   <td data-label="Correo institucional">{{ u.email }}</td>
                   <td data-label="Perfil">
@@ -287,7 +298,7 @@
     </section>
   }
 } @else if (tab() === 'Carreras') {
-  <app-catalog-import [accounts]="coordinators()" (imported)="load()" />
+  <app-catalog-import (imported)="load()" />
   <section class="panel">
     <h2>Catálogo institucional</h2>
     <label
@@ -361,4 +372,14 @@
       </details>
     }
   </section>
+}
+@if (mode() === 'list' && ready() && (page() || hasNext())) {
+  <nav class="toolbar" [attr.aria-label]="'Páginas de ' + tab()">
+    <button [disabled]="!page() || busy()" (click)="turnPage(-1)">Página anterior</button>
+    <span id="page-position" tabindex="-1">{{ tab() }} · Página {{ page() + 1 }}</span>
+    <button [disabled]="!hasNext() || busy()" (click)="turnPage(1)">Página siguiente</button>
+  </nav>
+}
+@if (failed() && tab() !== 'Usuarios') {
+  <button id="retry-directory" (click)="load()">Volver a intentar</button>
 }

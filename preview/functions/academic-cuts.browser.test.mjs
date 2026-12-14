@@ -251,7 +251,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
     await t.test('el directorio conserva 27-2 tras la respuesta tardía de 27-1 · HTTP ' + lateStatus, { timeout: 30000 }, async (t) => {
       const admin = await ctx.newPage();
       t.after(() => admin.close());
-      const directoryUrl = origin + '/api/sistemas/directorio?periodo=';
+      const directoryUrl = origin + '/api/sistemas/directorio?vista=carreras&periodo=';
       const registryFor = (version, revision) => ({
         careers: [{ code: 'DEMO', name: 'Carrera demo', state: version }],
         users: [], history: [], coverage: { version, revision, complete: false },

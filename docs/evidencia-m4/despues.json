@@ -1,0 +1,177 @@
+{
+  "6": {
+    "usuarios": {
+      "reads": {
+        "academiaUsuarios": {
+          "calls": 1,
+          "docs": 2
+        },
+        "academiaCarreras": {
+          "calls": 1,
+          "docs": 36
+        }
+      },
+      "bytes": 2906,
+      "median": 9.41,
+      "p95": 15.04,
+      "ms": [
+        15.04,
+        13.75,
+        10.88,
+        9.8,
+        8.89,
+        10.16,
+        10.64,
+        8.63,
+        8.96,
+        7.75,
+        8.2,
+        9.02
+      ]
+    },
+    "carreras": {
+      "reads": {
+        "academiaCarreras": {
+          "calls": 1,
+          "docs": 36
+        },
+        "academiaCrucesSpai": {
+          "calls": 2,
+          "docs": 2
+        }
+      },
+      "bytes": 9770,
+      "median": 10.18,
+      "p95": 13.1,
+      "ms": [
+        11.01,
+        10.27,
+        10.07,
+        11.31,
+        13.1,
+        11.45,
+        10.08,
+        8.61,
+        8.67,
+        10.31,
+        8.79,
+        10
+      ]
+    },
+    "historial": {
+      "reads": {
+        "academiaHistorial": {
+          "calls": 1,
+          "docs": 2
+        }
+      },
+      "bytes": 1806,
+      "median": 3.75,
+      "p95": 4.54,
+      "ms": [
+        3.79,
+        3.7,
+        4.22,
+        4.54,
+        4.06,
+        4.05,
+        4.16,
+        3.34,
+        3.26,
+        3.2,
+        3.18,
+        3.47
+      ]
+    }
+  },
+  "450": {
+    "usuarios": {
+      "reads": {
+        "academiaUsuarios": {
+          "calls": 1,
+          "docs": 50
+        },
+        "academiaCarreras": {
+          "calls": 1,
+          "docs": 36
+        }
+      },
+      "bytes": 11681,
+      "median": 8.48,
+      "p95": 11.04,
+      "ms": [
+        10.58,
+        11.04,
+        9.89,
+        8.88,
+        8.01,
+        8.28,
+        8.68,
+        7.32,
+        7.58,
+        8.29,
+        6.98,
+        8.69
+      ]
+    },
+    "carreras": {
+      "reads": {
+        "academiaCarreras": {
+          "calls": 1,
+          "docs": 36
+        },
+        "academiaCrucesSpai": {
+          "calls": 2,
+          "docs": 2
+        }
+      },
+      "bytes": 9806,
+      "median": 8.41,
+      "p95": 10.83,
+      "ms": [
+        7.62,
+        7.25,
+        7.3,
+        9.48,
+        9.53,
+        8.06,
+        8.75,
+        7.87,
+        10.83,
+        6.65,
+        9.49,
+        10.63
+      ]
+    },
+    "historial": {
+      "reads": {
+        "academiaHistorial": {
+          "calls": 1,
+          "docs": 21
+        }
+      },
+      "bytes": 4221,
+      "median": 4.4,
+      "p95": 5.21,
+      "ms": [
+        4.47,
+        4.33,
+        4.25,
+        4.82,
+        5.21,
+        4.64,
+        3.76,
+        3.7,
+        4.7,
+        3.95,
+        3.92,
+        4.53
+      ]
+    }
+  },
+  "incomplete": {
+    "status": 200,
+    "valid": 50,
+    "issues": 1
+  }
+}
