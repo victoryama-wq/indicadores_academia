@@ -6,7 +6,15 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
-## Seguimiento de M2 · 14 de diciembre de 2026
+## Cierre funcional de M2 y evaluación de M5 · 14 de diciembre de 2026
+
+| ID | Clasificación vigente | Evidencia y límites |
+|---|---|---|
+| AX02 | Cumple en la recuperación tras conflicto estudiada. Cumplimiento parcial para el conjunto de anuncios del directorio. | Sistemas aceptó funcionalmente el [#50](https://github.com/victoryama-wq/indicadores_academia/pull/50) en `6156baa`. [Cuatro recuperaciones](evidencia-m2/recarga-409.json) con foco y una emisión de Orca por fallo. La [variabilidad de los avisos](evidencia-m2/README.md) y la comprensión de cada mensaje en el puesto carecen de una nueva comprobación específica. |
+| FT01 | Cumple en los casos intervenidos en la ficha. Cumplimiento parcial global. | [Conservación del borrador, revisión bloqueada, reintento y cancelación](evidencia-m2/README.md). Las brechas de Ciclos siguen abiertas. |
+| QA02 | Cumple en el laboratorio para la medición de los filtros. Revisión de M5 pendiente. | [Experimento y límites](evidencia-m5/README.md). La prueba podía incluir cuatro campos avanzados durante el cierre. Se reprodujeron ambas firmas, se conservaron las aserciones y una desviación real de 1 px siguió fallando. La verificación de la rama se sigue en el [PR de M5](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Afix%2Festabilidad-geometria-filtros-m5). |
+
+## Seguimiento de M2 previo al visto bueno · 14 de diciembre de 2026
 
 | ID | Estado del alcance revisado | Evidencia y límite |
 |---|---|---|
