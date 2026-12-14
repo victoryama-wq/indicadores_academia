@@ -2,6 +2,31 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
+## M7 integrada y M10.1 en revisión · 14 de diciembre de 2026
+
+[Recibo del #55](https://github.com/victoryama-wq/indicadores_academia/pull/55#issuecomment-7710470841). Sistemas acepta PE03 en los volúmenes ficticios de [M7](CORTES-ACADEMICOS.md#m7--capacidad-y-recuperación-en-laboratorio). Siguen pendientes PE04, FB03 y SE03 en producción. El control de intento y versión añade 1.365 instantáneas en 450×7. Los fragmentos escritos antes de abandonar intentos pueden permanecer. No se contabilizan como un corte publicado ni se propone borrarlos automáticamente.
+
+**M10.1.** Revisar el [contrato y las tres proyecciones](INVENTARIO-COMPONENTES.md#m101--contrato-de-indicadores-y-cobertura) con datos ficticios. Exigir equivalencia con las cifras de cada origen, rechazo de contextos incompatibles y ambas comprobaciones del PR. El plan inferior conserva la estimación inicial por entrega. No se asume aprobación de M10.2–5.
+
+**Secuencia posterior.** M10.2 comparará Entregas sobre la misma fuente, ruta, corte y filtros, manteniendo tarjetas, columnas, navegación y diferencias justificadas. No inferir detalle por existir una cifra. M10.3 empezará con la tarea individual y su libro, seguirá con el foro por discusión y página y después con examen por intento y nota final. Antes de ampliar la cobertura, verificar permisos, versiones, duplicados y avisos por tipo. Conservar lecturas anteriores de cortes. La certificación de población y el proveedor `readAudience` siguen pendientes para M10.4. Las decisiones de M10.5 se revisarán con las áreas en la [ficha](INVENTARIO-COMPONENTES.md#m10--ficha-de-decisión-para-las-tres-áreas).
+
+### Comprobación de lecturas para M10.3
+
+Usar como control [450×7 de M7](evidencia-m7/volumen.json), con 25.650 llamadas ficticias al generar, más una búsqueda de cruce. El escenario de 21 entradas por curso solo modela volumen. No proyectar a partir de sus sustitutos el coste real de foros y exámenes.
+
+| Consulta repetida en 450×7 | Posible reutilización dentro de la misma lectura | Motivo para invalidar o mantener separada |
+|---|---|---|
+| Catálogo, 6.750 | Compartir en memoria el catálogo validado por curso entre descubrimiento, selección y lector de tarea. | Invalidar si cambian cuenta, visibilidad, cruce o catálogo. Mantener avisos de módulos restringidos y contraste del vínculo. |
+| Matrícula activa, 3.150 | Reutilizar por curso, grupos visibles y opciones idénticas si hay garantía de estabilidad al corte. | Movimientos, grupos o lectura parcial obligan a verificar de nuevo. No reemplaza participantes ni disponibilidad por actividad. |
+| Información del sitio, 3.150 | Una respuesta por sitio y cuenta técnica dentro de la petición, para versión y funciones anunciadas. | La lista no acredita permisos. Validar sesión y ámbito en cada petición. Nunca conservar autorizaciones entre peticiones. |
+| Libro de calificaciones, 3.150 | Compartir la respuesta íntegra del mismo curso y observador si procede del mismo instante lógico. Indexar por módulo, instancia, CMID e ítem. | Preservar ocultas, pendientes de cálculo, ausencia, cero y procedencia. No intercambiar nota global, nota final y entrega. |
+
+Mantener por actividad los participantes, entregas, estados, intentos, restricciones y excepciones. Sin garantía de coherencia, mantener la lectura independiente. Comparar llamadas por método, p95, memoria, tamaño, cobertura y pares antes y después. Exigir que un cambio de permisos o versión interrumpa la reutilización, que el resultado académico sea idéntico y que el histórico siga abriendo sin tráfico Moodle. No se ha implementado caché ni cambiado el cliente.
+
+**Esfuerzo tras aceptar M10.1.** Descontando 0,75–1,5 de 12,5–22,5 quedan **11,75–21 jornadas-persona**. M10.2–5 requieren 6,75–12, M6 y M9 suman 2–4, accesibilidad y continuidad 1–2, seguridad y recuperación 2–3. Si la certificación privada no es viable y se autoriza el servicio específico, el intervalo sube a 14,75–26 más aprobación e instalación. La evaluación de consultas está incluida en M10.3. Cualquier optimización adicional dependerá del diagnóstico y del cupo acordado. Mantener 2–4 días de dictamen separados del desarrollo y 2–3 jornadas de acompañamiento en enero. Ocho días hábiles del 15 al 24 con dos personas darían 16 jornadas. El extremo alto excede esa capacidad en cinco y requiere trabajo paralelo adicional. Los permisos, padrón y certificación aún sin acreditar impiden garantizar la cobertura real para la fecha objetivo.
+
+**Hitos vigentes.** Cierre técnico el 26 de diciembre de 2026. Sin trabajo del 28 de diciembre al 3 de enero inclusive. Reanudación el 4 y entrega definitiva el 8 de enero de 2027. Sin cargas ni comprobaciones institucionales implícitas.
+
 ## M4 integrada y propuesta M7 · 14 de diciembre de 2026
 
 [Recibo del #54](https://github.com/victoryama-wq/indicadores_academia/pull/54#issuecomment-7709123801). La [verificación previa del directorio](VISTA-FIREBASE.md#comprobar-el-directorio-antes-de-publicar) requiere autorización de lectura privada. Se mantienen los dos controles obligatorios.
