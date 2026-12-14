@@ -15,7 +15,7 @@ function rows(value) {
   if (!Array.isArray(value)) throw incomplete();
   return value;
 }
-function roster(users, technicalId, registrationOf) {
+export function roster(users, technicalId, registrationOf) {
   if (!id(technicalId)) throw incomplete();
   const ids = new Set(),
     registrations = new Set();
@@ -38,23 +38,33 @@ async function batches(items, fn) {
   }
   return result;
 }
-async function forumCounts(call, forumId, metadata, users, observe) {
-  const response = await call('mod_forum_get_forum_discussions', {
-    forumid: forumId,
-    page: -1,
-    perpage: 0,
-  });
-  const discussions = rows(response.discussions);
+export async function forumCounts(call, forumId, metadata, users, observe, perpage = 0) {
+  const discussions = [];
   const ids = new Set();
-  for (const d of discussions) {
-    if (!id(d.discussion) || !id(d.id) || ids.has(d.discussion)) throw incomplete();
-    ids.add(d.discussion);
+  // El piloto conserva su petición única. En la lectura paginada no se acepta
+  // el total hasta que coincidan el catálogo, las páginas y los mensajes.
+  for (let page = 0; ; page++) {
+    if (page >= 100) throw incomplete();
+    const response = await call('mod_forum_get_forum_discussions', {
+      forumid: forumId,
+      page: perpage ? page : -1,
+      perpage,
+    });
+    const batch = rows(response.discussions);
+    if (perpage && batch.length > perpage) throw incomplete();
+    for (const d of batch) {
+      if (!id(d.discussion) || !id(d.id) || ids.has(d.discussion)) throw incomplete();
+      ids.add(d.discussion);
+      discussions.push(d);
+    }
+    if (!perpage || batch.length < perpage) break;
   }
   if (metadata?.numdiscussions != null && metadata.numdiscussions !== discussions.length)
     throw incomplete();
   const participants = new Set(),
     posts = new Set();
-  let interventions = 0;
+  let interventions = 0,
+    replies = 0;
   await batches(discussions, async (d) => {
     const result = await call('mod_forum_get_discussion_posts', { discussionid: d.discussion });
     const records = rows(result.posts);
@@ -64,19 +74,24 @@ async function forumCounts(call, forumId, metadata, users, observe) {
       !records.some((p) => p.id === d.id && !p.parentid)
     )
       throw incomplete();
+    const messageIds = new Set(records.map((p) => p.id));
     for (const p of records) {
+      if (perpage && p.id !== d.id && (!messageIds.has(p.parentid) || p.parentid === p.id))
+        throw incomplete();
       if (!id(p.id) || p.discussionid !== d.discussion || posts.has(p.id) || !id(p.author?.id))
         throw incomplete();
       posts.add(p.id);
       if (!users.has(p.author.id)) continue;
       participants.add(p.author.id);
       interventions++;
+      if (p.parentid) replies++;
     }
   });
   observe?.(participants);
-  return { participants: participants.size, interventions };
+  const counts = { participants: participants.size, interventions };
+  return perpage ? { ...counts, discussions: discussions.length, replies } : counts;
 }
-async function quizCounts(call, quizid, users, observe) {
+export async function quizCounts(call, quizid, users, observe, finished) {
   const states = { inprogress: 0, finished: 0, overdue: 0, abandoned: 0 };
   const people = new Set(),
     attempts = new Set();
@@ -87,9 +102,16 @@ async function quizCounts(call, quizid, users, observe) {
       status: 'all',
       includepreviews: 0,
     });
+    const numbers = new Set();
     for (const a of rows(result.attempts)) {
       if (a.quiz !== quizid || a.userid !== userid || !id(a.id)) throw incomplete();
       if (a.preview === 1 || a.preview === true) continue;
+      if (finished) {
+        if (a.preview !== 0 && a.preview !== false) throw incomplete();
+        if (!id(a.attempt) || numbers.has(a.attempt)) throw incomplete();
+        numbers.add(a.attempt);
+        if (a.state === 'finished') finished.push({ userid, attempt: a.id });
+      }
       if (!Object.hasOwn(states, a.state) || attempts.has(a.id)) throw incomplete();
       people.add(userid);
       attempts.add(a.id);
@@ -99,7 +121,7 @@ async function quizCounts(call, quizid, users, observe) {
   observe?.(people);
   return { started: people.size, attempts: attempts.size, ...states };
 }
-function gradeSummary(blocks, users, spec, instance, itemnumber, observe) {
+export function gradeSummary(blocks, users, spec, instance, itemnumber, observe) {
   const seen = new Set(),
     values = [];
   const gradedUsers = [];
