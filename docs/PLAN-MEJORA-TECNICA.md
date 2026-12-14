@@ -2,9 +2,72 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
+## Calendario vigente y capacidad · 14 de diciembre de 2026
+
+**Entrega definitiva el viernes 8 de enero de 2027. Riesgo alto.** Sistemas fijó el cierre técnico previo a producción para el 26 de diciembre, el descanso del 28 de diciembre al 3 de enero inclusive y la reanudación el 4 de enero. Se retira la operación del 30 de diciembre. Las menciones anteriores en el historial y en la auditoría de preparación son antecedentes. Esta planificación no autoriza otras implementaciones, acceso a datos reales ni publicaciones.
+
+Entre el 14 y el 25 de diciembre hay como máximo diez días de lunes a viernes, contando hoy completo y el 25. Se propone congelar la candidata el 24 y reservar el 26 como límite, sin suponer disponibilidad el 25 ni en fin de semana. Del 4 al 8 hay cinco días. Las estimaciones son jornadas-persona de Desarrollo, incluyen pruebas y documentación y excluyen tiempos de espera por insumos, aprobaciones y servicios externos.
+
+| Trabajo anterior al cierre técnico | Jornadas | Dependencias y evidencia de salida |
+|---|---:|---|
+| M3 · Ciclos | 0,5–1 | Única implementación autorizada. Invertir respuestas, abandonar la vista y verificar controles y vencimiento. Sistemas revisa RX02. |
+| M8 · Contratos y controles | 1–2 | Fijar el contrato de directorio con fichas antiguas antes de M4. Separar la decisión de Sistemas sobre exigir Edge en las reglas del repositorio. |
+| M4 · Directorio | 2–4 | Sobre el contrato acordado, separar lecturas e historial y medir el coste. Validar búsqueda, operaciones concurrentes y permisos efectivos con Sistemas. |
+| M6 · Arquitectura y carga | 1–2 | Perfilar carga inicial, aislar una responsabilidad y contrastar demo y privado. Conservar navegación, foco y umbrales. |
+| M7 · Volumen y recuperación de cortes | 2–3 | Modelo de 450 o más imparticiones, varias actividades, páginas y sesiones de dos perfiles. Medir p50/p95, memoria, lecturas, escrituras, coste y fallos parciales. Demostrar recuperación del último corte y cero consultas nuevas al abrirlo. Sistemas acuerda límites de capacidad y gasto. |
+| M9 · Sistema de diseño y formularios | 1–2 | Tras M3 y M4, comparar controles, tablas, diálogos y paneles realmente compartidos. Revisar estados, teclado y reflujo con Sistemas. |
+| M10 · Reportes e integración de fuentes | 10–19 | Desglose inferior. La conciliación condiciona los indicadores y detalles. |
+| Revisión transversal de accesibilidad y continuidad | 1–2 | Repetir AX02 con persona revisora y evaluar FT01, teclado, foco, avisos, axe, zoom y regresión de vistas aprobadas. Verificar los doce estándares en la matriz con evidencia por requisito. |
+| Seguridad, preparación y ensayo de reversión | 2–3 | Revisar permisos por ámbito y vigencia, denegación directa, secretos, alertas, índices y configuración. Ensayar restauración de versión y lectura de corte en entorno aislado. Revisión independiente de Sistemas antes de producción. |
+
+**Carga preliminar.** M3, M4, M6, M7, M8 y M9 suman 7,5–14 jornadas. Con M10 y las revisiones transversales se estiman 20,5–38 antes del cierre, más 2–3 de acompañamiento técnico en enero. El rango presupone contratos disponibles y excluye correcciones imprevistas y cambios académicos. En los ocho días de lunes a viernes del 15 al 24 se necesitarían entre tres y cinco personas de Desarrollo a tiempo completo incluso con reparto ideal. No consta esa capacidad. La secuencia de aprobaciones, conciliación y pruebas puede impedir el cierre aun con ese equipo.
+
+**Decisión solicitada a Sistemas antes del 16 de diciembre.** Confirmar capacidad, revisores, disponibilidad de archivos y criterios de entrega con Coordinación y Escolares. Si faltan recursos o decisiones, escalar el desfase y acordar prioridades o una revisión formal del alcance o la fecha. Proteger primero integridad, seguridad, conciliación y recuperación. Posponer mejoras solo con aceptación explícita, dejando el alcance pendiente visible. Un alcance reducido no acredita el cierre integral del estándar.
+
+### Qué puede avanzar en paralelo una vez autorizado
+
+- Separar por ramas M3 en Ciclos, los contratos de M8 y el banco de pruebas de M7. M6 puede perfilar el paquete en paralelo. Reservar los cambios en rutas y carga compartida para una sola rama.
+- Integrar los contratos antes de modificar el directorio en M4. Dejar M9 después de M3 y M4 para evitar dos ediciones del mismo formulario. Separar la comprobación de accesibilidad de la extracción visual.
+- En M10 acordar primero un contrato único de cobertura. Con ese contrato, maquetar contra muestras y desarrollar los lectores y la conciliación en ramas separadas. Un solo responsable integra selectores, indicadores y detalle. Coordinar con M6 cualquier cambio en Reportes. Reutilizar los escenarios de M7 y repetirlos sobre la candidata integrada.
+- Ordenar los PR que compartan archivos, actualizar su base al integrarse el anterior y repetir CI sobre cada SHA. Reservar los ID al iniciar cada entrega y conciliar las entradas nuevas de estado, matriz y plan sin sustituir las históricas.
+
+### Hitos propuestos y condiciones de paso
+
+| Ventana | Responsable y resultado exigible |
+|---|---|
+| 14–16 dic | Sistemas dimensiona equipo y acceso a entornos. Coordinación define cobertura y criterios de M10. Escolares y responsables de SPAI y Saeko confirman formatos, cortes y disponibilidad. Resolver la viabilidad del calendario. |
+| 17–22 dic | Solo con autorización y capacidad confirmadas, integrar por etapas, medir volumen y cubrir contratos, accesibilidad y seguridad. El 22 revisar bloqueos, desfases y cobertura real frente a las doce áreas del estándar. |
+| 23–24 dic | Opción anticipada para archivos si las áreas certifican versión final y canal privado autorizado. Validar formato, ciclo, totales, duplicados, bajas, grupos compartidos y excepciones. Registrar versiones y fecha de corte. Si son preliminares, solo ensayar estructura y reservar validación oficial para enero. |
+| 24–26 dic | Candidata identificada por SHA, dos controles verdes, comparativas, límites de carga aceptados, revisión de seguridad y prueba de recuperación. Sistemas revisa el expediente. Si faltan controles, registrar el bloqueo antes del descanso. |
+| 28 dic–3 ene | Periodo no laborable. Sin operaciones institucionales, cargas, publicaciones ni revisiones programadas. |
+| 4 ene | Reanudación. Opción base para recepción y validación oficial si no pudo adelantarse. Revalidar versiones anticipadas y movimientos posteriores. Solo con insumos aceptados, autorización y entorno preparado, ejecutar el cruce 27-2 y reservar su primer corte institucional. |
+| 5–6 ene | Sistemas y Escolares concilian padrón, matrícula activa, destinatarios y entregas. Coordinación contrasta cifras, filtros, evidencia y detalles al mismo corte. Repetir las pruebas afectadas por incidencias. |
+| 7 ene | Decisión de salida por Sistemas y Coordinación. Para cualquier publicación autorizada identificar primero revisión, versión de Hosting, configuración compatible y copia recuperable. Validar sesión, roles y cifras. Ante divergencias, detener la salida, recuperar las versiones y el último corte válido y verificar de nuevo. |
+| 8 ene | Entrega definitiva con acta de aceptación, alcance, matriz, versiones, CI, evidencia institucional por canal privado y responsable de soporte. Si falta cobertura crítica, autorización o conciliación, informar incumplimiento y elevar la decisión. |
+
+### M10 · Estimación independiente
+
+| Parte | Jornadas | Condición para aceptar |
+|---|---:|---|
+| Homologación visual | 1–2 | Comparar las tres fuentes con la referencia aprobada, cuatro tarjetas, filas por tipo y cuatro columnas, conservando filtros y anchos. |
+| Homologación funcional | 1–2 | Contrato común por fuente, corte y ámbito. Distinguir ausencia, cero, falta de cobertura y datos por confirmar. |
+| Tareas | 1–2 | Probar todas las unidades y actividades sin fechas. Diferenciar calificación de la actividad y nota directa del libro, incluido cero, sin duplicar entregas. |
+| Foros y exámenes | 2–4 | Acreditar participación, intentos y calificación con evidencia suficiente. Coordinación decide qué cuenta como pendiente, qué intento prevalece y cómo tratar notas globales. |
+| Población y destinatarios | 3–5 | Conciliar Saeko, SPAI, matrícula activa y asignaciones de actividad por identidad. Resolver excepciones, grupos compartidos, suspendidos y cuentas sin identificar. Escolares valida el denominador antes de calcular Sin entrega. |
+| Indicadores | 1–2 | Acordar con Coordinación unidades de conteo, denominadores, Sin evidencia y cobertura parcial. Conciliar totales y subtotales por carrera, ciclo y actividad con la misma población. |
+| Navegación a detalle | 1–2 | Cifras respaldadas, ámbito verificado en servidor, regreso con filtros, corte y foco. Validar enlaces directos y navegación por teclado. |
+
+Coordinación debe aprobar las definiciones y la comparación antes y después. Sistemas acredita fuentes, permisos y recuperabilidad. Si el servicio no aporta evidencia suficiente de participación o destinatarios, la ampliación queda bloqueada hasta acordar fuente y alcance. El rango de 10–19 jornadas no incluye ampliar permisos externos ni obtener nuevas fuentes.
+
+**Cierre de M5.** Sistemas aprobó QA02 en el alcance medido y el [#51 se integró con CI aprobada](https://github.com/victoryama-wq/indicadores_academia/pull/51#issuecomment-7702111894).
+
+**Avance de M3.** Desde el merge de M5 en `a596417`, la corrección se limita a RX02 en Ciclos y a su lectura del catálogo. [Resultados antes y después](evidencia-m3/README.md). FT01 sigue parcial. La asociación del motivo de rechazo del periodo, el foco y la validación se proponen para evaluación independiente. Las demás entregas requieren autorización.
+
+## Antecedentes y estimaciones de la auditoría
+
 **Estado al 14 de diciembre de 2026.** Sistemas aceptó funcionalmente M2 en `6156baa`. El [#50](https://github.com/victoryama-wq/indicadores_academia/pull/50) se integró en `24de7d1`. AX02 conserva los límites del [muestreo con lector](evidencia-m2/README.md) y FT01 sigue parcial por Ciclos.
 
-**M5 · QA02 en revisión.** Se adelantó exclusivamente el diagnóstico de geometría. En Reportes con insumos pendientes se podía medir la selección anterior al cierre de «Más filtros». La [prueba](../scripts/vista-filtros.mjs) comprueba el cierre y las cinco etiquetas antes de tomar los rectángulos. Conserva las comparaciones y deja evidencia en el artefacto de Edge. [Experimento, tres series completas y control negativo](evidencia-m5/README.md). Sistemas revisará la comparación, el primer artefacto y los dos controles del SHA propuesto antes de decidir su integración. La tabla conserva los problemas de partida.
+**M5 · QA02 antes del visto bueno.** Se adelantó exclusivamente el diagnóstico de geometría. En Reportes con insumos pendientes se podía medir la selección anterior al cierre de «Más filtros». La [prueba](../scripts/vista-filtros.mjs) comprueba el cierre y las cinco etiquetas antes de tomar los rectángulos. Conserva las comparaciones y deja evidencia en el artefacto de Edge. [Experimento, tres series completas y control negativo](evidencia-m5/README.md). Sistemas revisará la comparación, el primer artefacto y los dos controles del SHA propuesto antes de decidir su integración. La tabla conserva los problemas de partida.
 
 **Cierre de M1 · 12 de diciembre de 2026.** Sistemas aceptó NV03 y AX03 y la comparación de Reportes por fuente y de Grupos y asignaturas. El [PR #48](https://github.com/victoryama-wq/indicadores_academia/pull/48) integró la corrección en `8a2bda6`. [Medidas y regresiones con datos ficticios](evidencia-m1/README.md).
 
@@ -24,7 +87,7 @@ Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENT
 
 ## M10 · Homologación funcional y visual de Reportes entre fuentes de datos
 
-**Estado:** propuesta independiente. Sistemas y Coordinación Académica decidirán el alcance tras revisar qué evidencia respalda cada celda. El esfuerzo de M10 se estimará después de separar los cambios de presentación de las ampliaciones de lectura o conciliación.
+**Estado:** propuesta independiente. Sistemas y Coordinación Académica decidirán el alcance tras revisar qué evidencia respalda cada celda. El desglose vigente figura en la planificación del 14 de diciembre.
 
 La referencia es **Datos simulados → Entregas calificadas y pendientes**. La secuencia es filtros institucionales, resumen con cuatro tarjetas (estudiantes únicos, entregas calificadas, entregas pendientes y avance de calificación) y desglose por Actividad integradora (Tarea), Foro y Examen. La tabla presenta Calificadas, Pendientes, Sin entrega y Sin evidencia. Las cifras con detalle acreditado permiten consultarlo y volver con los filtros, el corte y el foco de origen. [Referencia a 1440 px](evidencia-reportes-27-2/aprobada-simulada-1440.png) · [Referencia a 375 px](evidencia-reportes-27-2/aprobada-simulada-375.png) · [Paneles de filtros por vista](evidencia-filtros-institucionales/README.md).
 
@@ -41,4 +104,4 @@ Tras una intervención aceptada, Desarrollo puede proponer al rector tres ejempl
 
 **Antecedente del 12 de diciembre, antes del cierre de M2.** Sistemas revisa M2 con la persona usuaria del lector de pantalla. Se propone adelantar a continuación el diagnóstico de M5 (QA02). El PR #49 reprodujo el fallo en Reportes a 375 px, con dos posiciones horizontales frente a una. El mismo SHA aprobó al reintentar. Se conservan la medición original y las aserciones; la causa sigue pendiente. [Fallo en Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49017713394/job/150771673238) · [Reintento](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49017713394/job/150774066875).
 
-M10 permanece como propuesta independiente, pendiente de definición funcional con Sistemas y Coordinación Académica. La carga y validación del 30 de diciembre de 2026 y el cruce, verificación institucional y puesta en operación del 4 de enero de 2027 conservan sus fechas.
+M10 permanece como propuesta independiente, pendiente de definición funcional con Sistemas y Coordinación Académica. El calendario anterior preveía carga el 30 de diciembre y puesta en operación el 4 de enero. Queda sustituido por el calendario vigente de este documento.

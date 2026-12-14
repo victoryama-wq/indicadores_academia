@@ -17,13 +17,15 @@ export class CycleCatalog {
   name(id: string) {
     return this.enabled().find((c) => c.id === id)?.name ?? id;
   }
-  async refresh() {
+  async refresh(signal: AbortSignal) {
     const response = await fetch('/api/perfil', {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
+      signal,
     });
     if (!response.ok) throw Error('No se pudieron recuperar los ciclos.');
-    this.enabled.set((await response.json()).cycles);
+    const profile: { cycles: CycleOption[] } = await response.json();
+    if (!signal.aborted) this.enabled.set(profile.cycles);
   }
 }
 
