@@ -1,3 +1,5 @@
+import { pilotReport } from './pilot-report';
+import { deliveryCells, deliveryColumns, reportCards } from '../report-results/report-presentation';
 import { academicFetch } from '../../../core/institutional/cycle-catalog';
 import { NavigationContext } from '../../../core/navigation-context';
 import { bookGradeLabel, DeliveryGrade, pendingBookHint } from '../../../core/institutional/assignment-book';
@@ -18,7 +20,6 @@ import {
 } from '@angular/core';
 import { ContextFilters, ReportFilterField } from '../../../shared/context-filters/context-filters';
 import {
-  deliveryLabels,
   ReportResults,
   MetricKey,
   ReportMetric,
@@ -156,44 +157,39 @@ export class MoodleUnitReport {
     this.operating() ? this.operation.isLoading() : this.store.busy(),
   );
   readonly titles = titles;
-  readonly statusColumns = [
-    { key: 'graded', label: 'Calificadas' },
-    { key: 'pending', label: 'Pendientes' },
-  ] as const;
+  readonly deliveryColumns = deliveryColumns;
+  readonly projection = computed(() => {
+    const reading = this.reading();
+    if (!reading) return null;
+    return pilotReport(reading, this.nav.params(), 'entregas', {
+      profile: this.nav.profile(),
+      courses: [String(reading.courseId)],
+      detail: !!this.nav.privateProfile,
+    });
+  });
+  readonly breakdown = computed(() =>
+    this.rows().map((row) => {
+      const category = this.projection()?.rows.find((r) => r.kind === row.kind);
+      return {
+        row,
+        cells: category ? deliveryCells(category) : [],
+        canOpen: category?.canOpen === true,
+      };
+    }),
+  );
   readonly types = TYPE_LABELS;
   private origin = '';
   readonly metrics = computed<ReportMetric[]>(() => {
-    const summary = this.summary();
-    if (!summary && !this.operating()) return [];
-    const metric = (
-      key: keyof typeof deliveryLabels,
-      value: number | null,
-      hint: string,
-    ): ReportMetric => ({
-      key,
-      label: deliveryLabels[key],
-      value: value ?? 'Por confirmar',
-      hint,
-      enabled: value !== null && value > 0,
+    const report = this.projection();
+    if (!report) return [];
+    const task = this.rows().find((row) => row.kind === 'tarea');
+    const pending = report.summary.find((item) => item.key === 'pendiente')?.value ?? null;
+    return reportCards(report, {
+      bookHint: pendingBookHint(task?.deliveries ?? [], pending),
+      emptyTask:
+        this.rows().length === 1 &&
+        task?.metrics.find((m) => m.label === 'Por revisar')?.value === 0,
     });
-    return [
-      metric('personas', summary?.students ?? null, 'Personas distintas'),
-      metric('calificada', summary?.graded ?? null, 'Pares estudiante–actividad'),
-      {
-        ...metric('pendiente', summary?.pending ?? null, ''),
-        bookHint: pendingBookHint(this.rows().find(row => row.kind === 'tarea')?.deliveries ?? [], summary?.pending ?? null),
-      },
-      {
-        key: 'recibida',
-        label: deliveryLabels.recibida,
-        value: summary ? this.percentage(summary) : 'Por confirmar',
-        hint:
-          summary && summary.determined !== null && summary.graded !== null
-            ? summary.graded + ' de ' + summary.determined + ' pares acreditados'
-            : 'Estado de calificación por confirmar',
-        enabled: !!summary?.determined,
-      },
-    ];
   });
   exploreMetric(key: MetricKey) {
     const rows = this.rows();
@@ -213,6 +209,7 @@ export class MoodleUnitReport {
     const cut = this.params().get('lectura');
     if (
       !data ||
+      this.params().has('corteId') ||
       (cut && cut !== data.readAt) ||
       (this.date() && this.date() !== day.format(new Date(data.readAt)))
     )
@@ -248,36 +245,20 @@ export class MoodleUnitReport {
         ) ?? [])
       : [],
   );
-  readonly summary = computed(() =>
-    this.rows().length
-      ? this.scope().type === 'todos'
-        ? this.reading()?.summary
-        : this.rows()[0].summary
-      : null,
-  );
-  readonly detail = computed(() =>
-    this.rows().find((a) => a.kind === reportType(this.params().get('detalleReal'))),
+  readonly detail = computed(
+    () =>
+      this.breakdown().find(
+        (item) => item.canOpen && item.row.kind === reportType(this.params().get('detalleReal')),
+      )?.row,
   );
   readonly time = (at: string) => cancun.format(new Date(at));
-  percentage(summary: Summary) {
-    if (
-      summary.determined === 0 &&
-      this.rows().length === 1 &&
-      this.rows()[0].kind === 'tarea' &&
-      this.rows()[0].metrics.find((m) => m.label === 'Por revisar')?.value === 0
-    )
-      return 'Sin entregas';
-    return summary.determined && summary.graded !== null
-      ? Math.round((100 * summary.graded) / summary.determined) + ' %'
-      : 'Por confirmar';
-  }
   constructor() {
     effect(() => {
       if (
         !this.operating() &&
         this.cycle() === 'p01' &&
         !this.date() &&
-        !this.params().has('lectura')
+        !this.params().has('corteId') && !this.params().has('lectura')
       ) {
         untracked(() => {
           if (!this.store.latest()) void this.store.refresh();
@@ -350,7 +331,7 @@ export class MoodleUnitReport {
   }
   async refresh() {
     this.draftDate.set('');
-    await this.change({ fechaReal: null, corte: null, lectura: null, detalleReal: null });
+    await this.change({ fechaReal: null, corte: null, corteId: null, lectura: null, detalleReal: null });
     if (this.operating()) this.operation.reload();
     else await this.store.refresh();
   }

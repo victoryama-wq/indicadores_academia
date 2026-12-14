@@ -1,3 +1,5 @@
+import { simulatedReport } from '../../../core/reporting/simulated-report';
+import { reportCards } from '../report-results/report-presentation';
 import { CycleAcademics } from '../../institutional/cycle-academics';
 import {
   ChangeDetectionStrategy,
@@ -10,7 +12,6 @@ import {
 } from '@angular/core';
 import { MoodleUnitReport } from '../moodle-unit-report/moodle-unit-report';
 import {
-  deliveryLabels,
   MetricKey,
   ReportMetric,
   ReportResults,
@@ -143,13 +144,6 @@ export class Reports {
         : 'Una entrega por estudiante y actividad.',
   );
   readonly headers = columns;
-  readonly summaryKeys = computed<(keyof typeof deliveryLabels)[]>(() =>
-    this.view() === 'docentes'
-      ? ['calificada', 'pendiente']
-      : this.view() === 'estudiantes'
-        ? ['personas', 'calificada']
-        : ['personas', 'calificada', 'pendiente'],
-  );
   readonly tableName = computed(() =>
     this.view() === 'estudiantes'
       ? 'Estudiantes con tarea calificada'
@@ -157,14 +151,20 @@ export class Reports {
         ? 'Docentes con pendientes'
         : 'Desglose por tipo de actividad',
   );
-  uncertain(row: ResultRow) {
-    return this.consultable().some(
-      (a) =>
-        !a.confirmed &&
-        row.records.some(
-          (r) => r.calendar.cursoId === a.cursoId && r.calendar.actividadId === a.actividadId,
-        ),
-    );
+  readonly projection = computed(() =>
+    simulatedReport(
+      this.versions().flatMap((v) => (v.version ? [v.version] : [])),
+      this.nav.context(),
+      this.view(),
+      { profile: this.nav.profile(), courses: this.courses().map((c) => c.cursoId), detail: true },
+      this.late(),
+      { report: this.report(), rows: this.rows() },
+    ),
+  );
+  cell(row: ResultRow, key: Indicator) {
+    if (this.view() !== 'entregas') return this.count(row.records, key);
+    const category = this.projection().rows.find((item) => 'tipo-' + item.kind === row.id);
+    return category?.measures.find((m) => m.key === key)?.value ?? null;
   }
   openCalendar(a: CalendarRow) {
     void this.nav.updateReportDetail(
@@ -182,55 +182,23 @@ export class Reports {
     records:
       this.view() === 'entregas' ? this.report().records : this.rows().flatMap((r) => r.records),
   }));
-  readonly totals = computed(() => {
-    const records = this.global().records;
-    const graded = indicatorCount(records, 'calificada'),
-      pending = indicatorCount(records, 'pendiente');
-    return {
-      graded,
-      pending,
-      progress: graded + pending ? Math.round((100 * graded) / (graded + pending)) : null,
-    };
-  });
-  readonly metrics = computed(() => {
-    const cards: ReportMetric[] = [];
-    if (this.view() === 'docentes')
-      cards.push({
-        key: 'docentes',
-        label: 'Docentes con pendientes',
-        value: this.rows().length,
-        hint: 'Docentes distintos en la selección',
-        enabled: true,
-      });
-    for (const key of this.summaryKeys()) {
-      const value = this.count(this.global().records, key);
-      cards.push({
-        key,
-        value,
-        enabled: value > 0,
-        label: deliveryLabels[key],
-        testId:
-          key === 'personas'
-            ? 'report-people'
-            : key === 'calificada'
-              ? 'report-graded'
-              : 'report-pending',
-        hint: key === 'personas' ? 'Personas distintas' : 'Pares estudiante–actividad',
-        expanded: this.selection()?.row?.id === 'resumen' && this.selection()?.key === key,
-      });
-    }
-    if (this.view() === 'entregas') {
-      const { graded, pending, progress } = this.totals();
-      cards.push({
-        key: 'recibida',
-        label: deliveryLabels.recibida,
-        value: progress === null ? 'No aplica' : progress + '%',
-        hint: graded + ' de ' + (graded + pending) + ' recibidas',
-        enabled: graded + pending > 0,
-      });
-    }
-    return cards;
-  });
+  readonly metrics = computed<ReportMetric[]>(() =>
+    reportCards(this.projection()).map((card) => ({
+      ...card,
+      testId:
+        card.key === 'personas'
+          ? 'report-people'
+          : card.key === 'calificada'
+            ? 'report-graded'
+            : card.key === 'pendiente'
+              ? 'report-pending'
+              : undefined,
+      expanded:
+        card.key === 'recibida' || card.key === 'docentes'
+          ? undefined
+          : this.selection()?.row?.id === 'resumen' && this.selection()?.key === card.key,
+    })),
+  );
   openMetric(key: MetricKey) {
     if (key === 'docentes') this.focusBreakdown();
     else this.explore(this.global(), key);
@@ -241,6 +209,7 @@ export class Reports {
     const course =
       params['cursoDetalle'] ??
       (this.nav.context().asignatura === 'todas' ? null : this.nav.context().asignatura);
+    if (!this.projection().summary.length) return null;
     const matchesActivity = (a: CalendarRow) =>
       a.actividadId === params['actividadDetalle'] && (!course || a.cursoId === course);
     if (!requested) {
@@ -258,6 +227,7 @@ export class Reports {
     const key: Indicator = Object.hasOwn(indicators, params['indicador'])
       ? params['indicador']
       : 'personas';
+    if (this.view() === 'entregas' && row.id !== 'resumen' && key === 'sin-entrega' && this.cell(row,key) === null) return null;
     const items = contributions(this.consultable(), row, key);
     if (!items.length) return null;
     const chosen = items.filter((i) => matchesActivity(i.activity));

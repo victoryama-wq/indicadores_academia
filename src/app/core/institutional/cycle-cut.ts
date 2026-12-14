@@ -30,6 +30,7 @@ export interface Task {
   notice?: string;
 }
 export interface CycleCut {
+  cycle: string;
   id?: string;
   savedAt?: string;
   day?: string;

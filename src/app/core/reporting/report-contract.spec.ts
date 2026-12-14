@@ -48,6 +48,7 @@ const task: Task = {
   },
 };
 const cut: CycleCut = {
+  cycle: 'p02',
   status: 'complete',
   id: 'corte-demo',
   readAt: at,
@@ -57,7 +58,8 @@ const cut: CycleCut = {
   tasks: [task],
 };
 const value = (list: readonly Measure[], key: Measure['key']) => list.find((m) => m.key === key)!;
-const project = (tasks: Task[]) => operationalReport({ ...cut, tasks }, {}, 'entregas', scope);
+const project = (tasks: Task[]) =>
+  operationalReport('p02', { ...cut, tasks }, {}, 'entregas', scope);
 
 describe('M10.1 · simulación', () => {
   it('preserva el corte, las cuatro tarjetas, columnas, tipos y nota cero de la actividad', () => {
@@ -151,7 +153,7 @@ describe('M10.1 · operativo por corte', () => {
       unidad: '1',
       tareaReal: '51',
     };
-    const view = operationalReport(cut, selection, 'entregas', scope);
+    const view = operationalReport('p02', cut, selection, 'entregas', scope);
     expect(view).toMatchObject({
       filters: selection,
       cutId: cut.id,
@@ -175,7 +177,7 @@ describe('M10.1 · operativo por corte', () => {
     const second = { ...task, course: { ...course, id: 8 }, id: 52 };
     const shared = { ...cut, courses: [course, second.course], tasks: [task, second] };
     const expected = indicators(shared.tasks);
-    const projections = queries.map((q) => operationalReport(shared, {}, q.id, scope));
+    const projections = queries.map((q) => operationalReport('p02', shared, {}, q.id, scope));
     expect(projections.map((p) => p.summary.map((m) => m.value))).toEqual([
       [1, 2],
       [2, 2, 2, 50],
@@ -183,7 +185,7 @@ describe('M10.1 · operativo por corte', () => {
     ]);
     expect(projections[1].summary[0].value).toBe(expected.students);
     expect(projections[1].summary[1].value).toBe(expected.graded);
-    const restricted = operationalReport(shared, { grupo: 'G1' }, 'entregas', scope);
+    const restricted = operationalReport('p02', shared, { grupo: 'G1' }, 'entregas', scope);
     expect(restricted).toMatchObject({ coverage: { state: 'desconocido' }, rows: [], summary: [] });
   });
 
@@ -231,6 +233,57 @@ describe('M10.1 · operativo por corte', () => {
     expect(value(unknown.summary, 'pendiente').value).toBe(1);
   });
 
+  it('vincula la selección al ciclo habilitado y conserva el ID histórico frente al instante de otra sesión', () => {
+    const later = { ...cut, cycle: '27-3' };
+    const historical = { periodo: '27-3', corteId: cut.id, lectura: 'instante-anterior' };
+    expect(operationalReport('27-3', later, historical, 'entregas', scope)).toMatchObject({
+      cycle: '27-3',
+      cutId: cut.id,
+      summary: project(cut.tasks).summary,
+    });
+    for (const enabled of [null, '', 'p01', 'p02'])
+      expect(operationalReport(enabled, later, historical, 'entregas', scope)).toMatchObject({
+        coverage: { state: 'fuera-de-cobertura' },
+        summary: [],
+        rows: [],
+      });
+    expect(operationalReport('27-3', cut, {}, 'entregas', scope).summary).toEqual([]);
+    expect(
+      operationalReport('p02', { ...cut, id: undefined }, { lectura: 'otra' }, 'entregas', scope)
+        .summary,
+    ).toEqual([]);
+  });
+
+  it('el estado filtra el desglose, preserva el resumen y no inventa cobertura de otros tipos', () => {
+    const extra = {
+      ...task,
+      id: 99,
+      evidence: {
+        readAt: at,
+        expected: null,
+        rows: [{ student: 'tres', state: 'calificadas' as const }],
+      },
+    };
+    const result = operationalReport(
+      'p02',
+      { ...cut, tasks: [task, extra] },
+      { estado: 'pendiente' },
+      'entregas',
+      scope,
+    );
+    expect(result.summary.map((m) => m.value)).toEqual([3, 2, 1, 67]);
+    expect(result.categories?.map((c) => c.measures.map((m) => m.value))).toEqual([
+      [1, 1, null, null],
+      [null, null, null, null],
+      [null, null, null, null],
+    ]);
+    expect(
+      result.categories?.[1].measures.every(
+        (m) => !m.detail && m.coverage.state === 'fuera-de-cobertura',
+      ),
+    ).toBe(true);
+  });
+
   it('rechaza ámbito ajeno, corte distinto y tipos sin lector, aun con enlace directo', () => {
     for (const f of [
       { tipo: 'foro' },
@@ -238,25 +291,28 @@ describe('M10.1 · operativo por corte', () => {
       { periodo: 'p01' },
       { corteId: 'otro' },
       { lectura: 'otra' },
+      { fechaReal: '2027-01-03' },
     ])
-      expect(operationalReport(cut, f, 'entregas', scope).summary).toEqual([]);
+      expect(operationalReport('p02', cut, f, 'entregas', scope).summary).toEqual([]);
     expect(
-      operationalReport(cut, { detalleId: '51' }, 'entregas', { ...scope, courses: [] }),
+      operationalReport('p02', cut, { detalleId: '51' }, 'entregas', { ...scope, courses: [] }),
     ).toMatchObject({
       coverage: { state: 'fuera-de-cobertura' },
       summary: [],
       rows: [],
     });
-    const restricted = operationalReport(cut, { detalleId: '51' }, 'entregas', {
+    const restricted = operationalReport('p02', cut, { detalleId: '51' }, 'entregas', {
       ...scope,
       detail: false,
     });
     expect(restricted.rows[0].activity).toBeUndefined();
+    expect(restricted.categories?.every((row) => row.measures.every((m) => !m.detail))).toBe(true);
     expect([...restricted.summary, ...restricted.rows[0].measures].some((m) => m.detail)).toBe(
       false,
     );
     expect(
-      operationalReport({ ...cut, status: 'prepared' }, {}, 'entregas', scope).coverage.state,
+      operationalReport('p02', { ...cut, status: 'prepared' }, {}, 'entregas', scope).coverage
+        .state,
     ).toBe('insumo-pendiente');
   });
 });

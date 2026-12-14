@@ -14,6 +14,13 @@ h3 {
 p {
   margin: 0.4rem 0;
 }
+.selected-activities :is(th, td):nth-last-child(-n + 2) {
+  overflow-wrap: normal;
+}
+.cut-link {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
 .controls {
   display: flex;
   flex-wrap: wrap;

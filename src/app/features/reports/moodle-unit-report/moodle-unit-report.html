@@ -31,7 +31,7 @@
           type="button"
           [disabled]="!draftDate() || busy()"
           (click)="
-            change({ fechaReal: draftDate(), corte: null, lectura: null, detalleReal: null })
+            change({ fechaReal: draftDate(), corte: null, corteId: null, lectura: null, detalleReal: null })
           "
         >
           Consultar el corte seleccionado
@@ -120,8 +120,8 @@
         query="entregas"
         [metrics]="metrics()"
         title="Desglose por tipo de actividad"
-        description="Una entrega por estudiante y actividad con estado acreditado."
-        [columns]="['Tipo de actividad', 'Calificadas', 'Pendientes', 'Sin entrega']"
+        description="Resultados de la Unidad 1 según la evidencia de cada actividad."
+        [columns]="deliveryColumns"
         [body]="activityRows"
         (metricSelected)="exploreMetric($event)"
       >
@@ -132,14 +132,15 @@
               El foro aporta notas globales y el examen, notas finales.
             }
           </p>
-
         </div>
       </app-report-results>
       <ng-template #activityRows>
-        @for (row of rows(); track row.kind) {
+        @for (itemRow of breakdown(); track itemRow.row.kind) {
+          @let row = itemRow.row;
           <tr>
             <th scope="row">
               {{ types[row.kind] }}
+              @if (itemRow.canOpen) {
               <button
                 mat-button
                 type="button"
@@ -150,12 +151,15 @@
               >
                 {{ row.title ?? titles[row.kind] }}
               </button>
+              } @else {
+                <small>{{ row.title ?? titles[row.kind] }}</small>
+              }
             </th>
-            @for (col of statusColumns; track col.key) {
-              @let count = row.summary[col.key];
+            @for (col of itemRow.cells; track col.key) {
+              @let count = col.value;
               @let id = 'resultado-' + row.kind + '-' + col.key;
-              <td [attr.data-label]="col.label">
-                @if (count) {
+              <td [attr.data-label]="col.label" [attr.title]="col.reason">
+                @if (col.detail) {
                   <button
                     type="button"
                     mat-button
@@ -169,16 +173,15 @@
                     {{ count }}
                   </button>
                 } @else {
-                  {{ count ?? 'Por confirmar' }}
+                  {{ count }}
                 }
               </td>
             }
-            <td data-label="Sin entrega">Por confirmar</td>
           </tr>
           @if (detail()?.kind === row.kind) {
             @let item = row;
             <tr>
-              <td colspan="4">
+              <td colspan="5">
                 <section class="detail" aria-labelledby="detalle-real">
                   <h3 id="detalle-real" tabindex="-1">
                     Detalle de la actividad · {{ item.title ?? titles[item.kind] }}

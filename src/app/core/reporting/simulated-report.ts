@@ -19,6 +19,7 @@ export function simulatedReport(
   query: Query,
   scope: ReadScope,
   late = 'todas',
+  selection?: { report: ReturnType<typeof selectReport>; rows: ReturnType<typeof resultRows> },
 ): Projection {
   const sources = inputs.filter((input) => input.batch.ciclo === filters.periodo);
   const context: ReportContext = {
@@ -42,11 +43,13 @@ export function simulatedReport(
       return unavailable(context, 'desconocido', 'Actividad sin tipo inequívoco en el libro');
     kinds.set(key, kind);
   }
-  const report = selectReport(
-    sources.map((input) => input.batch),
-    filters,
-    late,
-  );
+  const report =
+    selection?.report ??
+    selectReport(
+      sources.map((input) => input.batch),
+      filters,
+      late,
+    );
   if (report.missingSources.length || report.needsLinking)
     return unavailable(context, 'insumo-pendiente', 'Faltan insumos o vínculos del calendario');
   if (report.calendar.some((row) => !scope.courses.includes(row.cursoId)))
@@ -58,7 +61,7 @@ export function simulatedReport(
       ? available
       : { state: 'parcial', reason: 'Población o registros de actividad sin confirmar' };
   const measure = measures(scope, coverage, 'simulación');
-  const rows = resultRows(report, query);
+  const rows = selection?.rows ?? resultRows(report, query);
   const records = query === 'entregas' ? report.records : rows.flatMap((row) => row.records);
   const graded = indicatorCount(records, 'calificada');
   const pending = indicatorCount(records, 'pendiente');

@@ -6,6 +6,7 @@ import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { CycleCut, Evidence, Offering, Task } from './cycle-cut';
 
 interface Result {
+  cycle: string;
   unresolved?: Record<string, number>;
   status: string;
   revision?: number;
@@ -28,35 +29,58 @@ export class CycleCutStore {
   private readonly selectedId = computed(() => String(this.nav.params()['corteId'] ?? ''));
   private readonly selectedDay = computed(() => String(this.nav.params()['fechaReal'] ?? ''));
   readonly cut = resource({
-    params: () => this.nav.operatingCycle() ? ({
-      cycle:this.nav.cycle(), revision: cycleRevision(),
-      id: this.selectedId(),
-      day: this.selectedDay(),
-    }) : undefined,
+    params: () =>
+      this.nav.operatingCycle() && this.nav.enabledCycle()
+        ? {
+            cycle: this.nav.cycle(),
+            revision: cycleRevision(),
+            id: this.selectedId(),
+            day: this.selectedDay(),
+          }
+        : undefined,
     loader: async ({ params, abortSignal }) => {
       const cycle = params.cycle;
       const selector = new URLSearchParams();
       if (params.id) selector.set('id', params.id);
       else if (params.day) selector.set('day', params.day);
-      const get = async <T>(params: URLSearchParams): Promise<T> => {
-        const response = await academicFetch(cycle,'/api/cortes/'+encodeURIComponent(cycle)+'?' + params, {
-          headers: { Accept: 'application/json' }, cache: 'no-store', signal: abortSignal,
-        });
+      const get = async <T,>(params: URLSearchParams): Promise<T> => {
+        const response = await academicFetch(
+          cycle,
+          '/api/cortes/' + encodeURIComponent(cycle) + '?' + params,
+          {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            signal: abortSignal,
+          },
+        );
         if (!response.ok) throw Error('No se pudo recuperar el corte');
         return response.json();
       };
       const saved = await get<CycleCut | null>(selector);
+      if (
+        saved &&
+        (saved.cycle !== cycle ||
+          (params.id && saved.id !== params.id) ||
+          (!params.id && params.day && saved.day !== params.day))
+      ) {
+        throw Error('El corte no corresponde a la selección');
+      }
       if (saved?.id) {
         const id = saved.id;
-        saved.tasks = (await this.perCourse(saved.courses, async course => {
-          const rows = await get<Omit<Task, 'course'>[]>(new URLSearchParams({ id, course: String(course.id) }));
-          return rows.map(row => ({ ...row, course }));
-        })).flat();
+        saved.tasks = (
+          await this.perCourse(saved.courses, async (course) => {
+            const rows = await get<Omit<Task, 'course'>[]>(
+              new URLSearchParams({ id, course: String(course.id) }),
+            );
+            return rows.map((row) => ({ ...row, course }));
+          })
+        ).flat();
         saved.readAt = this.lastReading(saved.tasks);
         return saved;
       }
-      if (params.id || params.day) return { status: 'unavailable', courses: [], tasks: [], readAt: null };
-      return this.read(cycle,abortSignal);
+      if (params.id || params.day)
+        return { cycle, status: 'unavailable', courses: [], tasks: [], readAt: null };
+      return this.read(cycle, abortSignal);
     },
   });
   refresh() {
@@ -121,11 +145,14 @@ export class CycleCutStore {
         signal,
       });
       if (!res.ok) throw Error('Lectura no disponible');
-      return res.json();
+      const result: Result = await res.json();
+      if (result.cycle !== cycle) throw Error('El ciclo de la lectura cambió');
+      return result;
     };
     const base = await query();
     const courses = base.courses ?? [];
     const cut: CycleCut = {
+      cycle,
       status: base.status,
       at: base.at,
       serial: base.serial,

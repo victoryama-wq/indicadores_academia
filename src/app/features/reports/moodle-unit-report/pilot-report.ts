@@ -23,7 +23,7 @@ function activityMeasures(
   kind: Kind | undefined,
   coverage: Coverage,
   scope: ReadScope,
-  hasDeliveries: boolean,
+  hasDetail: boolean,
 ) {
   const unit =
     kind === 'foro'
@@ -39,18 +39,18 @@ function activityMeasures(
     kind === 'tarea' ? 'actividad' : (kind ?? 'resumen-piloto'),
   );
   return [
-    measure('personas', summary.students, 'persona'),
-    measure('calificada', summary.graded, unit, hasDeliveries),
+    measure('personas', summary.students, 'persona', hasDetail),
+    measure('calificada', summary.graded, unit, hasDetail),
     measure(
       'pendiente',
       summary.pending,
       'par',
-      hasDeliveries,
+      hasDetail,
       kind && kind !== 'tarea'
         ? { state: 'fuera-de-cobertura', reason: 'Solo la tarea acredita pendientes' }
         : coverage,
     ),
-    progress(measure, summary.graded, summary.determined, hasDeliveries),
+    progress(measure, summary.graded, summary.determined, hasDetail),
   ];
 }
 
@@ -92,16 +92,27 @@ export function pilotReport(
   );
   if (!activities.length)
     return unavailable(context, 'desconocido', 'Sin lectura para esta selección');
+  const hasDetail = (activity: Reading['activities'][number]) =>
+    activity.instance !== null &&
+    !!activity.readAt &&
+    (!!activity.deliveries?.length || activity.metrics.some((metric) => metric.value !== null));
   const rows = activities.map((a): Breakdown => {
     const status: Coverage =
       a.issues.length || !a.readAt || a.summary.students === null
         ? { state: 'parcial', reason: a.issues.join(' · ') || 'Lectura incompleta' }
         : available;
-    const values = activityMeasures(a.summary, a.kind, status, scope, !!a.deliveries?.length);
+    const values = activityMeasures(a.summary, a.kind, status, scope, hasDetail(a));
     if (a.kind === 'tarea')
       values.push(pendingWithGrade(scope, status, a.summary.pending, a.deliveries ?? []));
+    const missing = measures(
+      scope,
+      { state: 'desconocido', reason: 'Población pendiente de conciliación' },
+      a.kind === 'tarea' ? 'actividad' : a.kind,
+    );
+    values.push(missing('sin-entrega', null, 'par'), missing('sin-datos', null, 'persona'));
     return {
       kind: a.kind,
+      canOpen: scope.detail && hasDetail(a),
       unit: 'u01',
       activity:
         scope.detail && a.instance !== null && a.readAt
@@ -122,6 +133,12 @@ export function pilotReport(
     ...context,
     coverage,
     rows,
-    summary: activityMeasures(summary, single?.kind, coverage, scope, !!single?.deliveries?.length),
+    summary: activityMeasures(
+      summary,
+      single?.kind,
+      coverage,
+      scope,
+      single ? hasDetail(single) : false,
+    ),
   };
 }

@@ -140,7 +140,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
     const category = tab.getByRole('row').filter({
       has: tab.getByRole('rowheader', { name: 'Actividad integradora (Tarea)', exact: true }),
     });
-    const cell = category.getByRole('cell').last();
+    const cell = category.locator('td[data-label="Pendientes"]');
     for (const [count, text] of [[2, '2 entregas pendientes'], [1, '1 entrega pendiente'], [0, '0']]) {
       pending = count;
       await tab.goto(origin + '/reportes?fuente=moodle&periodo=p02');
@@ -239,6 +239,28 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   await expect(page).toHaveURL(new RegExp(newer));
   await page.goto(origin + '/reportes?fuente=moodle&periodo=p02&corteId=' + id);
   await check(page, '/reportes');
+  await t.test('M10.2 · el enlace al desglose conserva el corte anterior y descarta ámbitos sin acreditar', async t => {
+    const tab = await ctx.newPage();
+    t.after(() => tab.close());
+    const link = origin + '/reportes?fuente=moodle&periodo=p02&reporte=entregas&corteId=' + id;
+    const target = '&detalleId=tipo-tarea&estadoDetalle=pendientes';
+    await tab.goto(link + '&estado=pendiente' + target);
+    const detail = tab.getByRole('region', { name: 'Entregas pendientes por actividad' });
+    await expect(detail).toBeFocused();
+    await expect(detail.getByRole('listitem')).toHaveCount(2);
+    await detail.getByRole('button', { name: 'Volver al resumen' }).press('Enter');
+    await expect(tab.locator('#pendientes-tipo-tarea')).toBeFocused();
+    const params = new URL(tab.url()).searchParams;
+    assert.equal(params.get('estado'), 'pendiente');
+    assert.equal(params.get('corteId'), id);
+    await check(tab, '/reportes');
+    await tab.goto(link + '&grupo=' + encodeURIComponent(row.grupo) + target);
+    await expect(tab.locator('.metrics strong')).toHaveText(Array(4).fill('Por confirmar'));
+    await expect(detail).toHaveCount(0);
+    await tab.goto(link.replace(id, randomUUID()) + target);
+    await expect(tab.getByText('Sin datos para este corte', { exact: true })).toBeVisible();
+    await expect(detail).toHaveCount(0);
+  });
   assert.equal(calls, after);
 
   await edit.click();

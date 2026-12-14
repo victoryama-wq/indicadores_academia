@@ -38,7 +38,7 @@ const tasks: Task[] = [
     },
   },
 ];
-const cut: CycleCut = { status: 'complete', courses: [a, b], tasks, readAt: at };
+const cut: CycleCut = { cycle: 'p02', status: 'complete', courses: [a, b], tasks, readAt: at };
 describe('Corte académico común', () => {
   it('cuenta una vez cada pendiente con nota y conserva la incertidumbre del libro y del grupo', () => {
     const task = { ...tasks[0], evidence: { expected: null, readAt: at, rows: [

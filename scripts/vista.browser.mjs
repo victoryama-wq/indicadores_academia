@@ -245,8 +245,23 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await expect(cards).toHaveText(['2','2','1','67 %']);
             await expect(panel).toContainText('Cobertura parcial');
             const category = panel.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Actividad integradora (Tarea)',exact:true})});
-            await expect(category.getByRole('cell')).toHaveText(['Total de las actividades del desglose','2','1']);
-            const unifiedPending = category.getByRole('button');
+            await expect(panel).toContainText('Total de las actividades del desglose');
+            const types = panel.getByRole('table',{name:'Desglose por tipo de actividad'});
+            await expect(types.locator('thead th')).toHaveText(['Tipo de actividad','Calificadas','Pendientes','Sin entrega','Sin evidencia']);
+            await expect(category.getByRole('cell')).toHaveText(['2','1','Por confirmar','Por confirmar']);
+            for (const kind of ['Foro','Examen']) {
+              const row = types.getByRole('row').filter({has:page.getByRole('rowheader',{name:kind,exact:true})});
+              await expect(row.getByRole('cell')).toHaveText(Array(4).fill('Sin cobertura'));
+              await expect(row.getByRole('button')).toHaveCount(0);
+            }
+            const graded = category.getByRole('button',{name:'2 entregas calificadas de Actividad integradora (Tarea)',exact:true});
+            await graded.press('Enter');
+            const gradedDetail = panel.getByRole('region',{name:'Entregas calificadas por actividad'});
+            await expect(gradedDetail).toBeFocused();
+            await expect(gradedDetail.getByRole('listitem')).toHaveCount(2);
+            await gradedDetail.getByRole('button',{name:'Volver al resumen'}).press('Enter');
+            await expect(graded).toBeFocused();
+            const unifiedPending = category.getByRole('button',{name:'1 entrega pendiente de Actividad integradora (Tarea)',exact:true});
             await unifiedPending.click();
             const unifiedDetail = panel.getByRole('region',{name:'Entregas pendientes por actividad'});
             await expect(unifiedDetail.getByRole('listitem')).toHaveText(['Estudiante 1 · Estado en la actividad: Pendiente de calificar · Calificación en el libro: Nota registrada: 0']);
@@ -355,6 +370,8 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             const panel = page.getByRole('region', {name:'Reporte de Moodle'});
             const breakdown = panel.getByRole('table',{name:'Desglose por tipo de actividad'});
             await expect(breakdown).toBeVisible();
+            await expect(breakdown.locator('thead th')).toHaveText(['Tipo de actividad','Calificadas','Pendientes','Sin entrega','Sin evidencia']);
+            await expect(breakdown.locator('td[data-label="Sin entrega"],td[data-label="Sin evidencia"]')).toHaveText(Array(6).fill('Por confirmar'));
             if (width < 640) {
               const cell = breakdown.getByRole('cell').first();
               await expect(cell).toHaveCSS('display','block');

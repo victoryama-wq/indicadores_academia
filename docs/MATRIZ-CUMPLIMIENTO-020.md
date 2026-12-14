@@ -6,6 +6,17 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M10.1 integrada y M10.2 en revisión · 14 de diciembre de 2026
+
+| Requisito y alcance | Estado | Evidencia y límite |
+|---|---|---|
+| AR02 · S01 · Reportes | Cumple en las tres proyecciones conectadas. Parcial global. | [Recibo #56](https://github.com/victoryama-wq/indicadores_academia/pull/56#issuecomment-7712782108) y [contrato visual](INVENTARIO-COMPONENTES.md#m102--presentación-de-las-tres-fuentes). Se conserva la unidad de cada fuente. La equivalencia académica sigue pendiente. |
+| NV03 y AX03 · S03 y S06 · Reportes | Cumple en los recorridos locales evaluados. | [Galería](evidencia-m10-2/README.md) y [regresión de corte y foco](../preview/functions/academic-cuts.browser.test.mjs). Cinco anchos sin desbordamiento en las tres fuentes. El nombre del control incluye cantidad y categoría. El enlace al corte se distingue también por subrayado. Sin dictamen integral de accesibilidad. |
+| QA01 y QA02 · S11 · Reportes | Cumple en la muestra local de compatibilidad y geometría. | [Comparaciones](evidencia-m10-2/comparacion.json), [recorridos de filtros y detalles](../scripts/vista.browser.mjs) y [recuperación M7](../preview/functions/moodle/cycle-batch.test.mjs). Conserva el histórico y la restricción de ámbito. No acredita capacidad productiva ni nuevos lectores. |
+| FT01 · S05 · Insumos y Ciclos | Cumplimiento parcial. | [Archivo vacío](../e2e/reports.spec.ts#L383) con dos estados simultáneos. [Acción M9](PLAN-MEJORA-TECNICA.md#m101-integrada-y-m102-en-revisión--14-de-diciembre-de-2026). Permanecen las brechas de Ciclos. |
+
+La aceptación de la presentación por Sistemas y Coordinación y la verificación en producción quedan pendientes. Se conservan los resultados históricos de la auditoría.
+
 ## Cierre de M7 y M10.1 en revisión · 14 de diciembre de 2026
 
 | Alcance | Estado | Evidencia y límite |

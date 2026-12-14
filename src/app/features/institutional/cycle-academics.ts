@@ -1,5 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { operationalReport, matchesCut, matchesState } from '../../core/reporting/operational-report';
+import type { Query } from '../../core/reporting/report-breakdown';
+import { deliveryCells, deliveryColumns, reportCards } from '../reports/report-results/report-presentation';
 import { bookGradeLabel } from '../../core/institutional/assignment-book';
-import { TASK_LABEL, reportType } from '../../core/reporting/report-models';
+import { TASK_LABEL, TYPE_LABELS, reportType } from '../../core/reporting/report-models';
 import { Metrics, ScopeMetric } from '../../shared/metrics/metrics';
 import {
   afterRenderEffect,
@@ -18,21 +22,11 @@ import { NavigationContext } from '../../core/navigation-context';
 import { CycleCutStore } from '../../core/institutional/cycle-cut-store';
 import { indicators, selectCourses, selectTasks, Task } from '../../core/institutional/cycle-cut';
 import { ContextFilters, ReportFilterField } from '../../shared/context-filters/context-filters';
-import {
-  deliveryLabels,
-  ReportMetric,
-  ReportResults,
-} from '../reports/report-results/report-results';
+import { deliveryLabels, ReportResults } from '../reports/report-results/report-results';
 
 const fmt = new Intl.DateTimeFormat('es-MX', {
   dateStyle: 'medium',
   timeStyle: 'medium',
-  timeZone: 'America/Cancun',
-});
-const day = new Intl.DateTimeFormat('en-CA', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
   timeZone: 'America/Cancun',
 });
 const unknown = 'Por confirmar';
@@ -40,7 +34,7 @@ const all = (value?: string) => !value || value === 'todos' || value === 'todas'
 
 @Component({
   selector: 'app-cycle-academics',
-  imports: [Metrics, RouterLink, MatButtonModule, ContextFilters, ReportResults],
+  imports: [NgTemplateOutlet, Metrics, RouterLink, MatButtonModule, ContextFilters, ReportResults],
   templateUrl: './cycle-academics.html',
   styleUrl: '../reports/moodle-unit-report/moodle-unit-report.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -92,9 +86,10 @@ export class CycleAcademics {
     );
   });
   readonly report = computed(() => this.section() === 'reportes');
-  readonly query = computed(() =>
-    this.report() ? (this.filters()['reporte'] ?? 'entregas') : 'entregas',
-  );
+  readonly query = computed<Query>(() => {
+    const query = this.filters()['reporte'];
+    return this.report() && (query === 'estudiantes' || query === 'docentes') ? query : 'entregas';
+  });
   readonly courses = computed(() => selectCourses(this.cut()?.courses ?? [], this.filters()));
   readonly tasks = computed(() => this.cut() ? selectTasks(this.cut()!, this.filters()) : []);
   readonly unlinked = computed(() => {
@@ -113,14 +108,8 @@ export class CycleAcademics {
   );
   readonly stamp = computed(() => this.cut()?.readAt ?? null);
   readonly historical = computed(() => {
-    const f = this.filters(),
-      at = this.stamp();
-    if (this.cut()?.status === 'unavailable') return true;
-    if (this.cut()?.id) return false;
-    return !!(
-      (f['lectura'] && f['lectura'] !== at) ||
-      (f['fechaReal'] && f['fechaReal'] !== (this.cut()?.day ?? (at && day.format(new Date(at)))))
-    );
+    const cut = this.cut();
+    return !!cut && !matchesCut(cut, this.filters());
   });
   readonly summary = computed(() =>
     indicators(this.historical() ? [] : this.tasks(), this.filters()['grupo']),
@@ -140,21 +129,54 @@ export class CycleAcademics {
         !this.teachers().some((t) => t.id === task.course.teacherId && t.counts.pending !== 0)
       )
         return false;
-      const state = this.filters()['estado'];
-      return state === 'pendiente'
-        ? !!counts.pending
-        : state === 'calificada'
-          ? !!counts.graded
-          : true;
+      return matchesState(counts, this.filters()['estado']);
     }),
   );
   readonly showTaskCategory = computed(() => this.report() && this.query() === 'entregas');
   readonly taskCategoryLabel = TASK_LABEL;
-  readonly categoryCounts = computed(() =>
-    indicators(this.breakdown().map(row => row.task), this.filters()['grupo']),
+  readonly deliveryColumns = deliveryColumns;
+  readonly activityColumns = ['Actividad', 'Asignatura e impartición', 'Calificadas', 'Pendientes'];
+  readonly projection = computed(() => {
+    const cut = this.cut();
+    if (!cut || !this.report()) return null;
+    return operationalReport(this.nav.enabledCycle(), cut, this.filters(), this.query(), {
+      profile: this.nav.profile(),
+      courses: cut.courses.map((course) => String(course.id)),
+      detail: !!this.nav.privateProfile,
+    });
+  });
+  readonly categories = computed(
+    () =>
+      this.projection()?.categories?.map((row) => ({
+        kind: row.kind,
+        label: TYPE_LABELS[row.kind],
+        cells: deliveryCells(row),
+      })) ?? [],
   );
-  readonly categoryOpen = computed(() => this.showTaskCategory() &&
-    this.filters()['detalleId'] === 'tipo-tarea' && !!this.categoryCounts().pending);
+  readonly categoryState = computed(() =>
+    this.filters()['estadoDetalle'] === 'calificadas' ? 'calificadas' : 'pendientes',
+  );
+  readonly categoryOpen = computed(() => {
+    const key = this.categoryState() === 'calificadas' ? 'calificada' : 'pendiente';
+    return (
+      this.showTaskCategory() &&
+      this.filters()['detalleId'] === 'tipo-tarea' &&
+      this.categories().some((row) => row.cells.some((cell) => cell.key === key && cell.detail))
+    );
+  });
+  readonly categoryTitle = computed(() =>
+    this.categoryState() === 'pendientes' ? 'Entregas pendientes' : 'Entregas calificadas',
+  );
+  categoryAction(value: number | string, graded: boolean) {
+    const adjective = graded
+      ? value === 1
+        ? 'calificada'
+        : 'calificadas'
+      : value === 1
+        ? 'pendiente'
+        : 'pendientes';
+    return value + (value === 1 ? ' entrega ' : ' entregas ') + adjective + ' de ' + TASK_LABEL;
+  }
   readonly choices = computed(() =>
     this.cut()
       ? selectTasks(this.cut()!, { ...this.filters(), tareaReal: undefined }).filter(
@@ -162,15 +184,20 @@ export class CycleAcademics {
         )
       : [],
   );
-  readonly detail = computed(() =>
-    this.sourceTasks().find(
-      (t) =>
-        t.id !== null &&
-        String(t.id) ===
-          (this.filters()['detalleId'] ||
-            (this.section() === 'actividades' ? this.filters()['tareaReal'] : null)),
-    ),
-  );
+  readonly detail = computed(() => {
+    const id =
+      this.filters()['detalleId'] ||
+      (this.section() === 'actividades' ? this.filters()['tareaReal'] : null);
+    if (!id) return undefined;
+    if (this.report()) {
+      const view = this.projection();
+      if (!view?.scope.detail || !view.summary.length) return undefined;
+      return this.breakdown().find(
+        ({ task }) => task.evidence && task.id !== null && String(task.id) === id,
+      )?.task;
+    }
+    return this.sourceTasks().find((task) => task.id !== null && String(task.id) === id);
+  });
   readonly detailRows = computed(() => {
     if (this.groupPending()) return [];
     const state = this.filters()['estadoDetalle'];
@@ -315,81 +342,42 @@ export class CycleAcademics {
       item('Sin entrega al corte', s.missing, 'Requiere destinatarios acreditados', 'sin-entrega'),
     ];
   });
-  readonly metrics = computed<ReportMetric[]>(() => {
+  readonly metrics = computed(() => {
+    const projection = this.projection();
+    if (projection) return reportCards(projection, { bookHint: this.summary().pendingBook });
+    // Las vistas distintas a Reportes conservan su resumen operativo.
     const s = this.summary();
-    const metric = (
-      key: ReportMetric['key'],
-      label: string,
-      value: number | string | null,
-      hint: string,
-    ): ReportMetric => ({
-      key,
-      label,
-      value: value ?? unknown,
-      hint,
-      enabled: key === 'pendiente' && !!s.pending,
-    });
-    if (this.query() === 'estudiantes')
-      return [
-        metric(
-          'personas',
-          'Estudiantes con tarea calificada',
-          s.gradedStudents,
-          'Personas distintas',
-        ),
-        metric('calificada', 'Entregas calificadas', s.graded, 'Pares estudiante–actividad'),
-      ];
-    if (this.query() === 'docentes') {
-      const ids = new Set(
-        this.teachers()
-          .filter((t) => t.counts.pending !== 0)
-          .map((t) => t.id),
-      );
-      const attributed = this.tasks().filter(
-        (t) => t.course.teacherId && ids.has(t.course.teacherId),
-      );
-      const allKnown =
-        this.tasks().length > 0 && this.tasks().every((t) => t.course.teacherId && t.evidence);
-      const counts = indicators(attributed, this.filters()['grupo']);
-      const empty = allKnown && !this.groupPending() && !this.historical() && !ids.size;
-      if (empty) {
-        counts.students = 0;
-        counts.graded = 0;
-        counts.pending = 0;
-      }
-      return [
-        metric(
-          'docentes',
-          'Docentes con pendientes',
-          counts.pending === null ? null : this.teachers().filter((t) => t.counts.pending).length,
-          'Responsable confirmado en SPAI',
-        ),
-        metric(
-          'personas',
-          'Estudiantes únicos',
-          counts.students,
-          'En imparticiones con responsable',
-        ),
-        metric('calificada', 'Entregas calificadas', counts.graded, 'Pares estudiante–actividad'),
-        metric(
-          'pendiente',
-          'Entregas pendientes',
-          counts.pending,
-          'En imparticiones con responsable',
-        ),
-      ];
-    }
     return [
-      metric('personas', deliveryLabels.personas, s.students, 'Personas distintas'),
-      metric('calificada', deliveryLabels.calificada, s.graded, 'Pares estudiante–actividad'),
-      { ...metric('pendiente', deliveryLabels.pendiente, s.pending, ''), bookHint: s.pendingBook },
-      metric(
-        'recibida',
-        deliveryLabels.recibida,
-        s.advance !== null ? s.advance + ' %' : s.received === 0 ? 'Sin entregas' : null,
-        'Sobre las entregas con estado determinado',
-      ),
-    ];
+      {
+        key: 'personas',
+        label: deliveryLabels.personas,
+        value: s.students ?? unknown,
+        hint: 'Personas distintas',
+        enabled: false,
+      },
+      {
+        key: 'calificada',
+        label: deliveryLabels.calificada,
+        value: s.graded ?? unknown,
+        hint: 'Pares estudiante–actividad',
+        enabled: false,
+      },
+      {
+        key: 'pendiente',
+        label: deliveryLabels.pendiente,
+        value: s.pending ?? unknown,
+        hint: '',
+        bookHint: s.pendingBook,
+        enabled: !!s.pending,
+      },
+      {
+        key: 'recibida',
+        label: deliveryLabels.recibida,
+        value: s.advance !== null ? s.advance + ' %' : s.received === 0 ? 'Sin entregas' : unknown,
+        hint: 'Sobre las entregas con estado determinado',
+        enabled: false,
+      },
+    ] as const;
   });
   readonly dateInput = signal('');
   readonly simulatedPath = computed(() =>
@@ -464,12 +452,14 @@ export class CycleAcademics {
     this.origin = origin;
     void this.change({ detalleId: String(task.id), estadoDetalle: state });
   }
-  openCategory() {
-    this.origin = 'pendientes-tipo-tarea';
-    void this.change({ detalleId: 'tipo-tarea', estadoDetalle: 'pendientes' });
+  openCategory(graded: boolean) {
+    const state = graded ? 'calificadas' : 'pendientes';
+    this.origin = state + '-tipo-tarea';
+    void this.change({ detalleId: 'tipo-tarea', estadoDetalle: state });
   }
   close() {
-    if (this.categoryOpen()) this.origin = 'pendientes-tipo-tarea';
+    if (this.categoryOpen()) this.origin = this.categoryState() + '-tipo-tarea';
+    else if (!this.origin && this.detail()) this.origin = 'act-' + this.detail()!.id;
     if (this.section() === 'actividades') {
       void this.change({ tareaReal: null }, '/reportes');
       return;
@@ -482,7 +472,7 @@ export class CycleAcademics {
       this.nav.operatingReadAt.set(this.stamp());
       const saved = this.cut()?.id;
       this.nav.operatingCutId.set(saved ?? null);
-      if (saved && !this.filters()['corteId'] && this.nav.operatingCycle()) {
+      if (saved && !this.historical() && !this.filters()['corteId'] && this.nav.operatingCycle()) {
         void this.router.navigate([], { queryParams: { fuente: 'moodle', periodo: this.nav.cycle(), corteId: saved },
           queryParamsHandling: 'merge', replaceUrl: true, scroll: 'manual' });
       }
@@ -493,6 +483,7 @@ export class CycleAcademics {
       else if (this.restore) {
         this.restore = false;
         this.host.nativeElement.querySelector<HTMLElement>('#' + this.origin)?.focus();
+        this.origin = '';
       }
     });
   }

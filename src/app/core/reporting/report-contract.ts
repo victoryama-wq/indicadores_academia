@@ -53,6 +53,7 @@ export interface Breakdown {
   readonly kind: Kind;
   readonly unit: string | null;
   // La instancia por sí sola no identifica una actividad entre módulos Moodle.
+  readonly canOpen?: boolean;
   readonly activity?: { course: string; kind: Kind; instance: string };
   readonly measures: readonly Measure[];
 }
@@ -61,6 +62,7 @@ export interface Projection extends ReportContext {
   readonly coverage: Coverage;
   readonly summary: readonly Measure[];
   readonly rows: readonly Breakdown[];
+  readonly categories?: readonly Breakdown[];
 }
 
 export const available: Coverage = { state: 'disponible' };

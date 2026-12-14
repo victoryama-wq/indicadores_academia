@@ -63,12 +63,27 @@ describe('M10.1 · piloto de Unidad 1', () => {
     );
     expect(view.rows).toHaveLength(1);
     expect(view.summary.map((m) => m.value)).toEqual([2, 1, 1, 50]);
-    expect(view.rows[0].measures.at(-1)).toMatchObject({
+    expect(view.rows[0].measures.find((m) => m.key === 'pendiente-con-nota')).toMatchObject({
       key: 'pendiente-con-nota',
       value: 1,
       evidence: 'libro',
     });
   });
+  it('solo abre un agregado comprobado y conserva las notas globales sin deducir identidades', () => {
+    const reading = structuredClone(pilot);
+    reading.activities[1].metrics = [{ label: 'Notas globales', value: 1 }];
+    const project = (detail: boolean) => pilotReport(reading, {}, 'entregas', { ...scope, detail });
+    const view = project(true);
+    expect(view.rows.map((row) => row.canOpen)).toEqual([true, true, false]);
+    expect(view.rows[1].measures[1]).toMatchObject({ unit: 'nota-global', value: 1, detail: true });
+    expect(view.rows[1].measures[2]).toMatchObject({ value: null, detail: false });
+    expect(
+      project(false).rows.every((row) => !row.canOpen && row.measures.every((m) => !m.detail)),
+    ).toBe(true);
+    reading.activities[1].readAt = null;
+    expect(project(true).rows[1].canOpen).toBe(false);
+  });
+
   it('expone el motivo de cobertura parcial del foro sin inferir pendientes', () => {
     const partial = structuredClone(pilot);
     partial.activities[1].issues = ['Participación incompleta'];
