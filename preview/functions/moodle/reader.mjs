@@ -13,7 +13,11 @@ function list(value) {
 }
 
 export function moodleReader(token, request = fetch, readAudience) {
-  async function read(fn, params, emptyWarning) {
+  return readerFromService(moodleService(token, request), readAudience);
+}
+
+export function moodleService(token, request) {
+  return async function read(fn, params, emptyWarning) {
     let result;
     try {
       const response = await request(endpoint, {
@@ -75,8 +79,10 @@ export function moodleReader(token, request = fetch, readAudience) {
       );
     }
     return result;
-  }
+  };
+}
 
+export function readerFromService(read, readAudience) {
   async function siteInfo() {
     const site = await read('core_webservice_get_site_info', {});
     if (!Number.isSafeInteger(site.userid) || site.userid < 1) throw invalid();
@@ -392,7 +398,7 @@ function verifiedAudience(rows, submissions, site, activity, evidence, activeUse
   return { kind: 'restricted', userIds: [...expectedIds] };
 }
 
-function registrationOf(user) {
+export function registrationOf(user) {
   const email = /^(tup\d+)@tecplayacar\.edu\.mx$/i
     .exec(user.email?.trim() ?? '')?.[1]
     ?.toUpperCase();

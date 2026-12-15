@@ -1,6 +1,6 @@
 // Node 22, Firestore en loopback. Solo datos generados. Ejecutar en proceso independiente.
 import assert from 'node:assert/strict';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,8 @@ const scenarios = {
   operativa: [450, 7, false],
   ampliada: [450, 7, true],
 };
-const selected = process.argv.slice(2);
+const coherent = process.argv.includes('--coherente');
+const selected = process.argv.slice(2).filter((arg) => arg !== '--coherente');
 instrument();
 
 async function run([count, units, extended]) {
@@ -34,7 +35,7 @@ async function run([count, units, extended]) {
   const batches = firestoreBatchStore(db, cycles.ensure);
   const cuts = academicCuts(db, batches, 'p02', cycles.ensure);
   const registry = accessDirectory(db, () => new Date('2027-01-04T12:00Z'));
-  const { rows, reader, control, calls } = sample(count, units, extended);
+  const { rows, reader, requestReader, control, calls } = sample(count, units, extended);
   const claims = (uid) => ({
     uid,
     email: uid + '@tecplayacar.edu.mx',
@@ -50,7 +51,7 @@ async function run([count, units, extended]) {
     cycles,
     batchStore: batches,
     cutStore: cuts,
-    catalogReader: () => reader,
+    catalogReader: () => requestReader(coherent),
     identifyStudent: (id, value) =>
       createHmac('sha256', key)
         .update(id + ':' + value)
@@ -60,6 +61,7 @@ async function run([count, units, extended]) {
   await once(server, 'listening');
   const origin = 'http://127.0.0.1:' + server.address().port;
   const stats = {
+    coherent,
     courses: count,
     units,
     syntheticPerCourse: extended ? units * 2 : 0,
@@ -158,11 +160,42 @@ async function run([count, units, extended]) {
     assert.equal(calls.catalog, count + tasks);
     const services = () => Object.values(calls.services).reduce((sum, n) => sum + n, 0);
     const initialCalls = services();
-    assert.equal(initialCalls, 1 + count + 8 * count * units + calls.synthetic);
+    if (coherent) {
+      assert.equal(initialCalls, 1 + count * (4 + 3 * units));
+      for (const name of [
+        'mod_assign_get_submissions',
+        'mod_assign_get_grades',
+        'mod_assign_list_participants',
+      ])
+        assert.equal(calls.services[name], count * units);
+    } else assert.equal(initialCalls, 1 + count + 8 * count * units + calls.synthetic);
     stats.reader = structuredClone(calls);
     stats.stored = await storage(db, id);
     assert.deepEqual(stats.stored.coverage, { courses: count, tasks, verified: tasks });
     if (count === 450) assert.ok(stats.stored.splitCourses > 0);
+    const hashes = new Map();
+    const evidence = { pairs: 0, graded: 0, pending: 0, bookZero: 0 };
+    function fingerprint(list, course) {
+      const hash = createHash('sha256');
+      for (const task of list) {
+        const { readAt, rows, ...population } = task.evidence;
+        const { evidence: ignored, ...info } = task;
+        hash.update(JSON.stringify([info, population]));
+        for (const [index, pair] of rows.entries()) {
+          const uid = course * 1000 + index + 1;
+          const expected = createHmac('sha256', key)
+            .update(id + ':TUP' + uid)
+            .digest('hex');
+          assert.equal(pair.student, expected);
+          hash.update(JSON.stringify({ ...pair, student: uid }));
+          evidence.pairs++;
+          if (pair.state === 'calificadas') evidence.graded++;
+          if (pair.state === 'pendientes') evidence.pending++;
+          if (pair.bookGrade === 0) evidence.bookZero++;
+        }
+      }
+      hashes.set(course, hash.digest('hex'));
+    }
     async function open(uid, params, request) {
       const saved = await request(() => send(params, uid));
       assert.equal(saved.id, id);
@@ -183,6 +216,7 @@ async function run([count, units, extended]) {
           const course = saved.courses[next++].id;
           const list = await request(() => send({ id, course }, uid));
           verifyRows(list, course);
+          if (uid === 'sis') fingerprint(list, course);
           results.push(list);
         }
       }
@@ -194,6 +228,13 @@ async function run([count, units, extended]) {
     stats.byId = await measure(async (request) => {
       day = await open('sis', { id }, request);
     });
+    assert.equal(hashes.size, count);
+    stats.evidence = {
+      ...evidence,
+      sha256: createHash('sha256')
+        .update(JSON.stringify([...hashes].sort(([a], [b]) => a - b)))
+        .digest('hex'),
+    };
     assert.match(day, /^\d{4}-\d{2}-\d{2}$/);
     stats.concurrent = await measure(async (request) => {
       await Promise.all([open('dir', { day }, request), open('coord', {}, request)]);

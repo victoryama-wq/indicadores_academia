@@ -145,6 +145,10 @@ Los resúmenes de Estudiantes y Docentes conservan sus cifras. El contrato de M1
 
 **Ciclo y detalle.** [NavigationContext](../src/app/core/navigation-context.ts) coteja la selección con el catálogo habilitado. [CycleCutStore](../src/app/core/institutional/cycle-cut-store.ts) contrasta el ciclo devuelto con el solicitado y confirma el ID o la fecha de Cancún. El [adaptador operativo](../src/app/core/reporting/operational-report.ts) recibe ese contexto, incluido un ciclo posterior. El ID histórico explícito tiene prioridad sobre el instante auxiliar. Sin ID se contrasta la lectura o el día solicitado. Ante un corte ausente, no se usa la lectura más reciente como sustituto. Los enlaces se vuelven a abrir por el gateway, que determina perfil y ámbito. Un cambio en la URL no concede permisos. Al regresar del detalle se conservan filtros, corte y foco.
 
+### M10.3 · Lectura de módulos en laboratorio
+
+La [guía del lector](MOODLE-LECTURA-PILOTO.md#m103--lectores-por-curso-en-laboratorio) identifica el contrato, las fuentes y los límites. Se separa el transporte del [lector de tareas](../preview/functions/moodle/reader.mjs) y se comparten las validaciones del [piloto](../preview/functions/moodle/unit-activities.mjs) con la [lectura por curso](../preview/functions/moodle/course-evidence.mjs). Sus únicos consumidores son pruebas y mediciones ficticias. Permanecen las rutas, los componentes y el formato de cortes de M10.2.
+
 ### Decisiones previas a M10
 
 - **Coordinación Académica** debe delimitar consultas y tipos por ciclo y unidad, equivalencias de actividad y títulos sin unidad, restricciones y actividades sin fecha. Definir qué aportan foro, respuestas, valoraciones y nota global, intentos en curso, terminados o repetidos y nota final del examen. Acordar cuándo existe un pendiente, qué intento cuenta y qué combinaciones admiten avance. Preservar la separación entre nota directa y calificación de tarea, incluyendo cero.
