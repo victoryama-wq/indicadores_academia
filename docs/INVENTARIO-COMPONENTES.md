@@ -157,7 +157,7 @@ Sistemas debe acreditar los servicios y la validez temporal de cada fragmento. E
 
 ### M10.4a · Laboratorio de conciliación por actividad
 
-15 de diciembre de 2026 · IMP-2026-12-15-003 · [Plan y límites](PLAN-MEJORA-TECNICA.md#m104a--resultado-y-siguiente-decisión) · [Siete ejemplos ficticios](evidencia-m10-4a/conciliacion.json).
+15 de diciembre de 2026 · IMP-2026-12-15-003 · [Plan y límites](PLAN-MEJORA-TECNICA.md#m104a--resultado-y-siguiente-decisión) · [Nueve ejemplos y cinco cortes ficticios](evidencia-m10-4a/conciliacion.json).
 
 **Uso.** Solo pruebas. [reconcile](../scripts/moodle/audience/reconcile.ts) recibe una [muestra tipada](../scripts/moodle/audience/contract.ts) en memoria y devuelve un diagnóstico por actividad. Ningún componente, gateway ni función operativa lo invoca. No lee archivos oficiales, no verifica firmas, no concede acceso y no suministra `readAudience`. Los identificadores del ejemplo son sintéticos.
 
@@ -166,10 +166,14 @@ Sistemas debe acreditar los servicios y la validez temporal de cada fragmento. E
 | Saeko y movimientos | [school](../scripts/moodle/audience/school.ts) llama a [validateInput](../src/app/core/reporting/input-validation.ts), que deriva en [validatePopulation](../src/app/core/reporting/population-import.ts) para las filas del contrato ya utilizado por el importador. Valida el padrón inicial y su proyección. Mantiene hoja, fila, matrícula textual, plan, grupo, exclusión e historial. La fecha de corte opcional solo contrasta el día de inicio en Cancún. Por sí sola no acredita el instante. |
 | SPAI | [crossPopulation](../src/app/core/reporting/population.ts) resuelve grupo base, compartidos, C.A. y matrículas explícitas, incluidas las reglas de precisión y ceros. Se exporta el predicado existente `excludedStudent` sin cambiarlo. El [vínculo por curso](../preview/functions/moodle/course-match.mjs) debe ser único. Se comprueban hoja, fila, carrera, grupo y modalidad. Se conservan las vías de pertenencia y los avisos, incluso los de otras filas. |
 | Moodle | El [módulo de pruebas](../scripts/moodle/audience/moodle.mjs) reexporta las funciones reales `matchCourses`, `registrationOf` y `roster` sin crear un cliente. Cruce exacto matrícula–ID dentro del sitio. Servicio, personal, suspendidos y retirados quedan diferenciados. Se rechazan identificadores ambiguos. |
-| Destinatarios | Se distinguen activos identificados, participantes visibles, personas con envío observado y destinatarios. Se compara el certificado independiente con las decisiones por persona sobre sección, grupos permitidos, excepción individual y ventana. La entrada simula el agrupamiento ya resuelto y las decisiones dinámicas ya evaluadas. No reproduce el motor de Moodle. |
-| Resultado | `differences` conserva intersección y diferencias de SPAI frente a Moodle, y del certificado frente a la tabla visible y a las restricciones. `outside` identifica envíos ajenos. `findings` recoge conflictos y `population.warnings` conserva incidencias del cruce. `coverage` reutiliza [Coverage](../src/app/core/reporting/report-contract.ts). Solo con cobertura disponible se emiten `certified` y `expected`. Ningún cálculo de pendientes, ausencias ni denominadores. |
+| Destinatarios | `obligation`, sección, grupos y excepción individual documentan el alcance académico por persona. `availableNow` describe el acceso actual. La ventana `delivery` no altera por sí sola la obligación. La observación simula decisiones ya resueltas, sin reproducir el motor de Moodle. |
+| Resultado | `differences.membership` mantiene el cruce SPAI–Moodle original. `assignment.links` reúne las vías sin duplicar y conserva referencias de las directas. `unresolved` muestra diferencias restantes. `outside` identifica envíos ajenos al certificado. Solo la cobertura disponible permite emitir `certified` y `expected`. Sin indicadores ni denominadores. |
 
-**Tiempo y procedencia.** Se fija ciclo, sitio, observador, impartición, curso, tipo, instancia y CMID. Padrón, movimientos, oferta, Moodle y visibilidad llevan origen, versión, revisión e intervalo. El contexto de la observación y del certificado debe coincidir con el solicitado. Se retienen emisor y referencia del aval. El laboratorio supone inicio incluido y vencimiento excluido. Un alta, baja, suspensión o transferencia de grupo rige desde su instante efectivo. Dos cambios simultáneos para una identidad quedan sin aplicar. El criterio temporal necesita ratificación de Escolares. Los metadatos y decisiones son entradas de prueba, sin garantía distribuida ni autenticación de origen.
+**Tiempo y procedencia.** Se fija ciclo, sitio, observador, impartición, curso, tipo, instancia y CMID. Padrón, movimientos, oferta, Moodle y visibilidad llevan origen, versión, revisión e intervalo. El contexto de la observación y del certificado debe coincidir con el solicitado. Se retienen emisor y referencia del aval. El laboratorio supone inicio incluido y vencimiento excluido. Un alta, baja, suspensión o transferencia de grupo rige desde su instante efectivo. Dos cambios simultáneos para una identidad quedan sin aplicar. Sistemas confirmó el efecto desde el movimiento acreditado. Escolares debe certificar los instantes reales y resolver ambigüedades. Los metadatos y decisiones son entradas de prueba, sin garantía distribuida ni autenticación de origen.
+
+**Vía directa.** La observación de Moodle debe pertenecer al mismo contexto y declarar ID de cuenta, curso, referencia e intervalo vigente. Se exige identidad estudiantil activa y única, padrón Saeko completo y persona vigente sin exclusión. No se necesita coincidencia de grupo, turno, modalidad o cuatrimestre ni matrícula explícita SPAI. Los avisos de `population.warnings` describen el cruce escolar previo. Una directa puede explicar una diferencia individual, pero no subsana una oferta ambigua ni un grupo declarado sin coincidencias. Una cuenta sin respaldo en Saeko queda en discrepancias y bloquea la certificación. Si falta integridad del padrón, no inferir ausencia. No generar movimientos ni alterar historia.
+
+**Tiempo y tablas.** El corte, las fuentes versionadas, `assignmentReference` y la ventana de entrega deben coincidir con el aval independiente. Antes de abrir, durante la ventana, al cierre y después, la obligación exige evidencia propia. La tabla de destinatarios (`assignment`) se coteja con el certificado. La de acceso (`access`) se coteja con el acceso actual observado, incluso si está vacía. En ambos casos el aval debe coincidir con las decisiones académicas por identidad. Una restricción académica desconocida, una tabla de alcance indeterminado o un aval de otro corte impiden confirmar. Para reconstruir un corte se requiere su evidencia histórica. No se proyecta la foto actual hacia atrás.
 
 **Lectura de la evidencia.** En el ejemplo del 15 de diciembre de 2026 a las 12:00 de Cancún (17:00 UTC), el curso ficticio 701 tiene siete filas Saeko, una excluida y cuatro vínculos SPAI. TUP0006 sigue pendiente de asignación por C.A. en el padrón. No se incorpora automáticamente al curso. La discrepancia de una fila correspondiente a la impartición evaluada sí impide confirmar el conjunto.
 
@@ -179,13 +183,46 @@ Sistemas debe acreditar los servicios y la validez temporal de cada fragmento. E
 | Grupos 1 y 5 con un envío observado | 4 | 2 | 2 |
 | Otra identidad en la tabla visible | 4 | 2 | Desconocidos |
 | TUP1 en lugar de TUP0001 | 4 | 4 | Desconocidos |
-| Ninguna ventana aplicable y certificado vacío | 4 | 0 | 0 |
+| Exclusión académica acreditada de todos y certificado vacío | 4 | 0 | 0 |
 | Misma observación sin certificado | 4 | 0 | Desconocidos |
 | Falta una página | 4 | 3 | Cobertura parcial |
+| Directas regular y C.A. sin asignación explícita SPAI | 4 | 4 | 4, dos por vía directa |
+| Una directa ausente del padrón completo | 4 | 4 | Desconocidos, sin inferir movimiento |
 
-**Reproducción.** Ejecutar `npm test -- --include=src/app/core/reporting/audience-lab.spec.ts` con Node 24.14.1. Los [casos](../src/app/core/reporting/audience-lab.spec.ts) parten de [populationSample](../src/app/core/reporting/population-fixtures.ts) con la matrícula ficticia sin coincidencia 999 retirada del control positivo. Los ejemplos del JSON son observaciones alternativas del mismo escenario sintético, sin persistencia. Se compararon las siete salidas con el mismo código empaquetado temporalmente para Node 22.23.5 y 24.14.1. La ejecución de Vitest importa directamente las reglas usadas por ambos entornos. No se ha probado un proveedor institucional.
+En `timeline` se varían el instante y la tabla de acceso del mismo ejemplo. Hay cuatro destinatarios en los cinco cortes, con cero visibles antes de abrir y a partir del cierre. Un certificado vacío por cierre temporal se rechaza.
+
+**Reproducción.** Ejecutar `npm test -- --include=src/app/core/reporting/audience-lab.spec.ts` con Node 24.14.1. Los [casos](../src/app/core/reporting/audience-lab.spec.ts) parten de [populationSample](../src/app/core/reporting/population-fixtures.ts) con la matrícula ficticia sin coincidencia 999 retirada del control positivo. Los ejemplos del JSON son observaciones alternativas del mismo escenario sintético, sin persistencia. Se regeneraron las nueve salidas y cinco cortes con las funciones de muestra de la prueba y el conciliador empaquetados temporalmente con esbuild. Los JSON producidos por Node 22.23.5 y 24.14.1 coinciden. La ejecución de Vitest importa directamente las reglas usadas por ambos entornos. No se ha probado un proveedor institucional.
+
+### Acuerdos institucionales de M10.4a
+
+**Fuente de decisión.** Confirmaciones de Sistemas en «Indicadores Academia 2.0» sobre población, interpretación de evidencias e insumos y encargo de revisión final del [PR #61](https://github.com/victoryama-wq/indicadores_academia/pull/61) sobre `80551e5`. Estas reglas actualizan las preguntas de la [ficha anterior](#m10--ficha-de-decisión-para-las-tres-áreas). La disponibilidad fue declarada por Sistemas. No se abrieron los documentos, se importaron padrones ni se consultaron cuentas institucionales en esta revisión.
+
+| Referencia de 27-2 | Decisión y disponibilidad comunicadas | Falta acreditar técnicamente |
+|---|---|---|
+| Saeko · padrón disponible | Fuente oficial de estudiantes activos. Matrícula textual, grupo base y cohorte. Aplicar bajas y suspensiones desde el movimiento efectivo acreditado | Integridad, versión, fecha y hora, altas, traslados, vigencias y exclusiones por corte |
+| SPAI · exportación disponible | Fuente de oferta, identificador de asignatura, grupos, modalidades y coordinación responsable. Grupo base, compartidos y matrículas explícitas | Unicidad de vínculos, ámbitos y responsables. Una cohorte no agota las vías de asignación |
+| Moodle · cursos disponibles | Fuente automática prevista de asignaturas efectivas, matrículas, actividades, participantes, entregas, participaciones, intentos y calificaciones mediante servicios web. Admite directas de regulares y C.A. fuera de grupo, cuatrimestre, modalidad o turno | Permisos efectivos, identidad, origen de matrícula, cobertura de grupos, paginación, restricciones y validez histórica por actividad. La cuenta activa por sí sola no acredita una directa |
+| Calendario Operativo Moodle 27-2 · hoja referida por Sistemas | Fuente de aperturas, entregas, cierres, periodos de calificación docente y columna **PONDERACIÓN**. Consultar la fila de nivel y modalidad aplicable, sin asumir uniformidad | Versión, zona, correspondencia con actividad, prórrogas, excepciones y discrepancias con configuración Moodle |
+| Desarrollo Instruccional · catálogo identificado por Sistemas | Quinta fuente propuesta para las asignaturas desarrolladas y por desarrollar que deben reflejarse en el programa | Llave, versiones, estados, alcance y conciliación con oferta y cursos reales. Una asignatura catalogada no acredita impartición ni matrícula |
+
+Las dos referencias de hojas corresponden a los enlaces facilitados por Sistemas en la respuesta sobre los criterios de clasificación, puntos 3–5 y anexo de Desarrollo Instruccional. Conservar los enlaces y las versiones privadas bajo su custodia. Saeko, SPAI, calendario y catálogo se prevén como insumos de conciliación. La lectura automática de Moodle no implica autorización de programación. La recuperación de cortes debe seguir usando el corte almacenado y los permisos vigentes sin releer Moodle.
+
+#### Interpretación académica aprobada por Sistemas
+
+La regla general cubre las actividades de aprendizaje, foros y exámenes que correspondan a cada estudiante vigente y asignado. Antes de abrir, distinguir la asignación futura. En plazo, distinguir lo pendiente. El vencimiento conserva la obligación documentada. Toda ausencia requiere cobertura suficiente y destinatario acreditado.
+
+| Ámbito | Interpretación aprobada para trabajo posterior |
+|---|---|
+| Actividad de aprendizaje | Sin envío definitivo, pendiente en plazo y sin entrega al vencer. Un borrador sigue pendiente y no cuenta como envío. Distinguir entrega extemporánea. Una nueva entrega evaluable sin revisión vuelve a quedar pendiente. Distinguir nota directa sin envío de una entrega calificada |
+| Foro | Distinguir publicación inicial y respuestas. Un mensaje no prueba por sí solo todos los requisitos. Sin participación, pendiente en plazo y sin participación al vencer. Señalar la participación extemporánea. Una participación evaluable sin nota queda pendiente de calificar |
+| Examen | Sin iniciar, pendiente mientras esté disponible y sin realizar al vencer. Intento iniciado e inconcluso, en curso. Resultado automático definitivo, calificado. Preguntas que requieran revisión manual sin resolver, pendientes. Ante varios intentos usar el resultado definitivo según la configuración Moodle |
+| Seguimiento docente | Solo una evidencia que requiere evaluación y sigue sin calificar genera pendiente. Cero es calificación válida. No generan pendiente la falta de entrega, una actividad ajena, un borrador ni un resultado automático definitivo. Separar pendientes en plazo y vencidos según el periodo docente del calendario |
+
+Mantener separados cumplimiento del estudiante y avance de calificación docente. Quedan por certificar la evidencia concreta por tipo, la suficiencia de respuestas, el vínculo entre reentrega y nota vigente, conflictos entre libro y actividad y las excepciones. Las reglas se documentan sin implementar indicadores, ponderaciones ni denominadores de M10.5.
 
 ### Decisiones previas a M10
+
+Antecedente del diseño inicial. Para las decisiones ya confirmadas y los puntos que aún requieren certificación prevalecen los [acuerdos de M10.4a](#acuerdos-institucionales-de-m104a).
 
 - **Coordinación Académica** debe delimitar consultas y tipos por ciclo y unidad, equivalencias de actividad y títulos sin unidad, restricciones y actividades sin fecha. Definir qué aportan foro, respuestas, valoraciones y nota global, intentos en curso, terminados o repetidos y nota final del examen. Acordar cuándo existe un pendiente, qué intento cuenta y qué combinaciones admiten avance. Preservar la separación entre nota directa y calificación de tarea, incluyendo cero.
 - **Coordinación Académica** valida la unidad de cada tarjeta y columna, el tratamiento de borradores, extemporáneas, ausencia de evidencia y cobertura parcial, denominador, redondeo y detalle permitido. Debe resolver el tratamiento de estudiantes únicos entre tipos, docentes compartidos o ausentes y asignación de pendientes a docentes. Aprobar comparación por fuente y recorrido antes de cambiar las vistas.
@@ -237,7 +274,7 @@ En una revisión autorizada, contrastar la documentación generada por el sitio 
 
 ### M10 · Ficha de decisión para las tres áreas
 
-Preparación del 14 de diciembre de 2026. **Pendiente de dictamen.** Resolver los [casos A–G](#casos-para-dictamen-académico-y-de-escolares) contra el [contrato propuesto](#propuesta-de-contrato-común-pendiente-de-aprobación). Registrar en el dictamen de cada área responsable, fecha, alcance por ciclo y tipo, opción acordada, excepciones y vigencia de la decisión. Conservar las referencias de los insumos en canal privado.
+Preparación histórica del 14 de diciembre de 2026. Los [acuerdos posteriores](#acuerdos-institucionales-de-m104a) precisan qué falta certificar. Resolver los [casos A–G](#casos-para-dictamen-académico-y-de-escolares) contra el [contrato propuesto](#propuesta-de-contrato-común-pendiente-de-aprobación). Registrar en el dictamen de cada área responsable, fecha, alcance por ciclo y tipo, opción acordada, excepciones y vigencia de la decisión. Conservar las referencias de los insumos en canal privado.
 
 | Responsable | Decisión que desbloquea la entrega | Prueba de aceptación |
 |---|---|---|
@@ -249,7 +286,7 @@ Preparación del 14 de diciembre de 2026. **Pendiente de dictamen.** Resolver lo
 
 #### M10.4 · Ficha para dictamen
 
-**15 de diciembre de 2026 · Sin autorización de consulta.** [Etapas y aceptación](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen técnico del #59 cubre solo el laboratorio. Esta ficha se completa y firma en el canal privado designado por Sistemas. Mantener en Git únicamente el modelo y la conclusión agregada que se autorice.
+**15 de diciembre de 2026 · Sin autorización de consulta.** El ejemplo 27-1 queda como referencia histórica. Para 27-2 usar la [solicitud acotada](PLAN-MEJORA-TECNICA.md#resumen-operativo-de-los-dictámenes) y los controles de esta ficha. [Etapas y aceptación](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen técnico del #59 cubre solo el laboratorio. Esta ficha se completa y firma en el canal privado designado por Sistemas. Mantener en Git únicamente el modelo y la conclusión agregada que se autorice.
 
 **Decisión solicitada.** Determinar si se puede verificar en modo de lectura la población de una tarea concreta y qué evidencia se aceptará como certificado de destinatarios. Distinguir el permiso previo para comprobar de la certificación posterior. Sin una respuesta explícita en cada casilla aplicable, la operación queda pendiente.
 

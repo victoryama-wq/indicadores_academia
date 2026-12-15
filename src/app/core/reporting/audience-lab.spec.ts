@@ -26,6 +26,8 @@ function sample(time = at) {
   const context: Context = {
     cycle,
     at: time,
+    assignmentReference: 'acta-ficticia-de-asignación',
+    delivery: { from: before, until: after },
     site: 'demo.invalid',
     serviceId: 99,
     activity: { ...activity },
@@ -48,12 +50,15 @@ function sample(time = at) {
   return {
     context,
     saeko,
+    saekoComplete: true,
     spai: { ...spai, imparticiones: spai.imparticiones },
     movements: [] as Movement[],
     courses: [{ id: 701, fullname: '101. Seminario ficticio 27-2' }],
     modules: [{ ...activity }, { ...activity, kind: 'foro', cmid: 202 }] as Sample['modules'],
     observation: {
       context: structuredClone(context),
+      direct: [],
+      participantScope: 'assignment',
       accounts: ids.map((n) => ({
         id: n,
         username: 'tup000' + n,
@@ -68,7 +73,8 @@ function sample(time = at) {
         groups: [id],
         section: true,
         individual: true,
-        window: true,
+        obligation: true,
+        availableNow: true,
       })),
       coverage: { state: 'disponible' },
     } as Sample['observation'],
@@ -123,6 +129,197 @@ function restrict(x: Fixture, ids: number[]) {
   x.observation.participants = [...ids];
   x.observation.submissions = [];
 }
+
+function direct(id: number) {
+  return {
+    id,
+    courseId: activity.courseId,
+    reference: 'directa-' + id,
+    from: before,
+    until: after,
+  };
+}
+
+function directSample() {
+  const x = sample();
+  // 3 es regular (MBA), 5 es C.A. (PED). Ninguno pertenece a los grupos de la oferta.
+  x.spai.imparticiones[0].matriculas = '0001';
+  x.observation.direct = [direct(3), direct(5)];
+  return x;
+}
+
+describe('M10.4a · Matrículas efectivas fuera del grupo base', () => {
+  it('concilia regular y C.A. sin matrícula explícita SPAI y preserva la diferencia original', () => {
+    const x = directSample();
+    const r = reconcile(x);
+    expect(r.differences.membership?.onlyRight).toEqual(['TUP0003', 'TUP0005']);
+    expect(r.assignment?.unresolved.onlyRight).toEqual([]);
+    expect(r.assignment?.links.slice(2)).toEqual(
+      [3, 5].map((n) => ({
+        registration: 'TUP000' + n,
+        via: ['Matrícula directa Moodle'],
+        direct: ['directa-' + n],
+      })),
+    );
+    expect(r.certified).toEqual([1, 2, 3, 5]);
+    expect(r.population?.history).toEqual([]);
+    expect(r.population?.saeko[2].group).toContain('MBA 24');
+    expect(r.population?.saeko[4].group).toContain('C.A');
+  });
+  it('acumula procedencias sin duplicar una persona o alterar la entrada', () => {
+    const x = sample();
+    x.observation.direct = [direct(1), direct(1), direct(5)];
+    const r = reconcile(x);
+    expect(r.assignment?.links[0]).toEqual({
+      registration: 'TUP0001',
+      via: ['Grupo base', 'Matrícula explícita', 'Matrícula directa Moodle'],
+      direct: ['directa-1'],
+    });
+    expect(r.assignment?.links[3].via).toEqual(['Matrícula explícita', 'Matrícula directa Moodle']);
+    expect(r.expected).toBe(4);
+    x.observation.direct.reverse();
+    expect(reconcile(x)).toEqual(r);
+  });
+  it('no acredita la procedencia directa con una lectura de otro ciclo', () => {
+    const x = directSample();
+    x.observation.context.cycle = 'p01';
+    expect(unknown(x).assignment).toBeNull();
+  });
+  it('preserva la matrícula directa vigente tras el cierre y separa una baja posterior', () => {
+    const x = timedSample(after, false);
+    x.spai.imparticiones[0].matriculas = '0001';
+    x.observation.direct = [3, 5].map((id) => ({
+      ...direct(id),
+      until: x.context.sources.moodle.until,
+    }));
+    x.movements = [
+      {
+        kind: 'baja',
+        cycle,
+        id: 'posterior',
+        registration: 'TUP0005',
+        at: '2026-12-16T00:00:00-05:00',
+      },
+    ];
+    expect(reconcile(x)).toMatchObject({
+      expected: 4,
+      delivery: 'cerrada',
+      population: { history: [{ applied: false }] },
+    });
+    x.movements[0].at = after;
+    expect(unknown(x).assignment?.unresolved.onlyRight).toEqual(['TUP0005']);
+  });
+  it('una cuenta activa sin constancia no prueba matrícula directa', () => {
+    const x = directSample();
+    x.observation.direct.pop();
+    expect(unknown(x).assignment?.unresolved.onlyRight).toEqual(['TUP0005']);
+  });
+  it.each([{ courseId: 702 }, { from: after }, { until: at }, { reference: ' ' }, { id: 99 }])(
+    'rechaza una vía directa incompatible %o',
+    (override) => {
+      const x = directSample();
+      Object.assign(x.observation.direct[0], override);
+      expect(unknown(x).findings.join()).toContain('directa sin acreditar');
+    },
+  );
+  it('no incorpora un ausente de Saeko ni infiere movimientos al corte', () => {
+    const x = directSample();
+    x.saeko.filas.splice(4, 1);
+    const r = unknown(x);
+    expect(r.assignment?.discrepancies).toEqual([{ id: 5, registration: 'TUP0005' }]);
+    expect(r.assignment?.links.map((a) => a.registration)).not.toContain('TUP0005');
+    expect(r.findings.join()).toContain('ausente del padrón activo');
+    expect(r.population?.history).toEqual([]);
+    expect(unknown({ ...x, saekoComplete: false }).findings.join()).not.toContain(
+      'ausente del padrón activo',
+    );
+  });
+  it('una directa no anula exclusiones, suspensiones ni falta de integridad del padrón', () => {
+    const x = directSample();
+    unknown({ ...x, saekoComplete: false });
+    x.observation.accounts[2].state = 'suspended';
+    unknown(x);
+    x.observation.accounts[2].state = 'active';
+    x.saeko.filas[2].plan = 'ING';
+    expect(unknown(x).assignment?.links.map((a) => a.registration)).not.toContain('TUP0003');
+  });
+});
+
+const timeCases = [
+  ['2026-12-15T11:59:58-05:00', 'antes', false],
+  [before, 'abierta', true],
+  [at, 'abierta', true],
+  [after, 'cerrada', false],
+  ['2026-12-16T12:00:00-05:00', 'cerrada', false],
+] as const;
+
+function timedSample(time: string, open: boolean) {
+  const x = sample(time);
+  x.certificate.verifiedAt = x.context.sources.visibility.from;
+  x.observation.participantScope = 'access';
+  for (const r of x.observation.restrictions) r.availableNow = open;
+  if (!open) x.observation.participants = [];
+  if (Date.parse(time) < Date.parse(before)) x.observation.submissions = [];
+  return x;
+}
+describe('M10.4a · Obligación acreditada y acceso temporal', () => {
+  it.each(timeCases)('mantiene la asignación al corte %s (%s)', (time, phase, open) => {
+    const x = timedSample(time, open);
+    const r = reconcile(x);
+    expect(r).toMatchObject({
+      delivery: phase,
+      certified: [1, 2, 3, 5],
+      expected: 4,
+      visible: open ? [1, 2, 3, 5] : [],
+      submitted: x.observation.submissions,
+    });
+    expect(r.decisions.every((d) => d.availableNow === open)).toBe(true);
+    restrict(x, []);
+    unknown(x);
+  });
+  it('conserva restricciones por grupo y acceso excepcional después del cierre', () => {
+    const x = timedSample(after, false);
+    x.observation.allowedGroups = [1, 3];
+    restrict(x, [1, 3]);
+    x.observation.participants = [1];
+    x.observation.restrictions[0].availableNow = true;
+    expect(reconcile(x)).toMatchObject({ delivery: 'cerrada', certified: [1, 3] });
+    x.observation.restrictions[2].obligation = null;
+    unknown(x);
+  });
+  it('un corte histórico no se sustituye por una observación o aval de otro momento', () => {
+    const x = timedSample(after, false);
+    const past = timedSample(at, true);
+    unknown({ ...x, observation: past.observation });
+    unknown({ ...x, certificate: past.certificate });
+    x.certificate.context.assignmentReference = 'otra';
+    unknown(x);
+    x.certificate.context = structuredClone(x.context);
+    x.certificate.context.delivery = { from: before, until: at };
+    unknown(x);
+    expect(reconcile(past).certified).toEqual([1, 2, 3, 5]);
+  });
+  it('no admite una ventana contradictoria aunque coincidan todas las fuentes', () => {
+    const x = sample();
+    for (const c of [x.context, x.observation.context, x.certificate.context])
+      c.delivery = { from: before, until: before };
+    expect(unknown(x).delivery).toBeNull();
+    for (const c of [x.context, x.observation.context, x.certificate.context]) c.delivery = null;
+    expect(unknown(x).delivery).toBeNull();
+  });
+  it('exige evidencia de asignación y de la tabla que se contrasta', () => {
+    const x = timedSample(after, false);
+    x.observation.restrictions[0].availableNow = null;
+    unknown(x);
+    x.observation.participantScope = 'assignment';
+    unknown(x);
+    x.observation.participants = [1, 2, 3, 5];
+    expect(reconcile(x).expected).toBe(4);
+    for (const c of [x.context, x.observation.context, x.certificate.context])
+      c.assignmentReference = '';
+    unknown(x);
+  });
+});
 
 describe('M10.4a · Padrón, vigencias e impartición', () => {
   it('distingue Saeko, SPAI, cuentas y exclusiones con claves equivalentes y C.A.', () => {
@@ -203,7 +400,8 @@ describe('M10.4a · Padrón, vigencias e impartición', () => {
       id: 23,
       groups: [1],
       section: true,
-      window: true,
+      obligation: true,
+      availableNow: true,
       individual: true,
     });
     x.observation.participants.push(23);
@@ -331,7 +529,10 @@ describe('M10.4a · Integridad y alcance', () => {
     ['certificado con duplicados', (x) => x.certificate.userIds.push(1)],
     ['participantes duplicados', (x) => x.observation.participants.push(2)],
     ['destinatario sin restricciones comprobadas', (x) => x.observation.restrictions.pop()],
-    ['restricción dinámica indeterminada', (x) => (x.observation.restrictions[0].window = null)],
+    [
+      'restricción dinámica indeterminada',
+      (x) => (x.observation.restrictions[0].obligation = null),
+    ],
     [
       'grupo indeterminado',
       (x) => {
@@ -370,7 +571,9 @@ describe('M10.4a · Integridad y alcance', () => {
     const x = sample();
     restrict(x, []);
     unknown(x);
-    for (const r of x.observation.restrictions) r.window = false;
+    for (const r of x.observation.restrictions) r.availableNow = false;
+    unknown(x);
+    for (const r of x.observation.restrictions) r.obligation = false;
     expect(reconcile(x)).toMatchObject({
       expected: 0,
       certified: [],

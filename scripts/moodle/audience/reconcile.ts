@@ -18,9 +18,26 @@ const effective = (at: string, from: string, until: string) =>
 const sameActivity = (a: Activity, b: Activity) =>
   a.courseId === b.courseId && a.kind === b.kind && a.instance === b.instance && a.cmid === b.cmid;
 
+function deliveryPhase({ at, delivery }: Context) {
+  if (!delivery) return null;
+  const { from, until } = delivery;
+  if (
+    !validDate(at) ||
+    !validDate(from) ||
+    !validDate(until) ||
+    Date.parse(from) >= Date.parse(until)
+  )
+    return null;
+  if (Date.parse(at) < Date.parse(from)) return 'antes';
+  return Date.parse(at) < Date.parse(until) ? 'abierta' : 'cerrada';
+}
+
 function sameContext(a: Context, b: Context) {
   return (
     a.at === b.at &&
+    a.assignmentReference === b.assignmentReference &&
+    a.delivery?.from === b.delivery?.from &&
+    a.delivery?.until === b.delivery?.until &&
     a.cycle === b.cycle &&
     a.site === b.site &&
     a.serviceId === b.serviceId &&
@@ -104,6 +121,64 @@ function accountsOf({ observation, context }: Sample, issues: Set<string>) {
   };
 }
 
+// Se conserva la comparación original con SPAI incluso si la vía directa explica la diferencia.
+function assignmentsOf(
+  { context, observation, saekoComplete }: Sample,
+  population: NonNullable<ReturnType<typeof school>>,
+  active: ReturnType<typeof accountsOf>['active'],
+  issues: Set<string>,
+) {
+  const enrolled = new Map(active.map((a) => [a.id, a.registration]));
+  const schoolRows = new Map(population.saeko.map((row) => [row.registration, row]));
+  const links = new Map(population.spai.map((row) => [row.registration, [...row.via]]));
+  const references = new Map<string, Set<string>>();
+  const discrepancies = active.filter(({ registration }) => {
+    const row = schoolRows.get(registration);
+    return !row || row.excluded;
+  });
+  if (!saekoComplete) issues.add('Integridad del padrón Saeko sin acreditar');
+  for (const { registration } of discrepancies) {
+    if (schoolRows.has(registration)) issues.add('Estudiante excluido del ámbito: ' + registration);
+    else if (saekoComplete) issues.add('Cuenta ausente del padrón activo: ' + registration);
+  }
+  for (const record of observation.direct) {
+    const key = enrolled.get(record.id);
+    const row = key && schoolRows.get(key);
+    if (
+      !key ||
+      !row ||
+      row.excluded ||
+      !saekoComplete ||
+      !population.course ||
+      population.course.excluded ||
+      record.courseId !== context.activity.courseId ||
+      !record.reference.trim() ||
+      !effective(context.at, record.from, record.until)
+    ) {
+      issues.add('Matrícula directa sin acreditar: ' + record.id);
+      continue;
+    }
+    const refs = references.get(key) ?? new Set<string>();
+    refs.add(record.reference);
+    references.set(key, refs);
+    if (!links.has(key)) links.set(key, []);
+  }
+  const assignments = [...links]
+    .map(([registration, via]) => {
+      const direct = [...(references.get(registration) ?? [])].sort();
+      if (direct.length) via.push('Matrícula directa Moodle');
+      return { registration, via, direct };
+    })
+    .sort((a, b) => a.registration.localeCompare(b.registration));
+  const unresolved = compare(
+    assignments.map((a) => a.registration),
+    [...enrolled.values()].sort(),
+  );
+  if (unresolved.onlyLeft.length || unresolved.onlyRight.length)
+    issues.add('Diferencia entre impartición y matrícula Moodle');
+  return { links: assignments, discrepancies, unresolved };
+}
+
 // Se contrastan restricciones observadas y certificado independiente. Nunca se
 // fabrica el certificado con la tabla de participantes o a partir de los envíos.
 function restrictionsOf({ observation }: Sample, active: number[], issues: Set<string>) {
@@ -112,7 +187,7 @@ function restrictionsOf({ observation }: Sample, active: number[], issues: Set<s
   const repeated = duplicates(ids);
   const students = new Set(active);
   if (!validIds(ids) || ids.length !== active.length || ids.some((n) => !students.has(n)))
-    issues.add('Falta una decisión única de disponibilidad por cuenta');
+    issues.add('Falta una decisión académica única por cuenta');
   if (allowedGroups !== 'all' && !validIds(allowedGroups)) issues.add('Agrupamiento inválido');
   const decisions = restrictions
     .filter((r) => !repeated.has(r.id))
@@ -120,7 +195,7 @@ function restrictionsOf({ observation }: Sample, active: number[], issues: Set<s
       const groups = r.groups === null ? null : ordered(r.groups);
       const group =
         allowedGroups === 'all' ? true : (groups?.some((g) => allowedGroups.includes(g)) ?? null);
-      const checks = [group, r.individual, r.section, r.window];
+      const checks = [group, r.individual, r.section, r.obligation];
       if (checks.some((v) => typeof v !== 'boolean') || groups?.some((g) => !id(g)))
         issues.add('Restricción sin verificar: ' + r.id);
       return { ...r, groups, group };
@@ -129,7 +204,9 @@ function restrictionsOf({ observation }: Sample, active: number[], issues: Set<s
   return {
     decisions,
     eligible: ordered(
-      decisions.filter((r) => r.group && r.individual && r.section && r.window).map((r) => r.id),
+      decisions
+        .filter((r) => r.group && r.individual && r.section && r.obligation)
+        .map((r) => r.id),
     ),
   };
 }
@@ -147,6 +224,7 @@ function coverageOf(sample: Sample, missing: boolean, issues: string[]): Coverag
 export function reconcile(sample: Sample) {
   const { context, observation, certificate, modules } = sample;
   const { activity, at, serviceId } = context;
+  const sameObservation = sameContext(context, observation.context);
   const issues = new Set<string>();
   let missing = !sample.saeko || !sample.spai?.imparticiones;
   for (const key of sources) {
@@ -174,7 +252,7 @@ export function reconcile(sample: Sample) {
     !context.site.trim() ||
     candidates.length !== 1 ||
     !sameActivity(activity, candidates[0]) ||
-    !sameContext(context, observation.context)
+    !sameObservation
   )
     issues.add('Actividad o lectura incompatible');
 
@@ -188,15 +266,24 @@ export function reconcile(sample: Sample) {
       population.spai.map((p) => p.registration),
       active.map((a) => a.registration).sort(),
     );
-  if (membership && (membership.onlyLeft.length || membership.onlyRight.length))
-    issues.add('Diferencia entre impartición y matrícula Moodle');
+  const assignment =
+    population && sameObservation ? assignmentsOf(sample, population, active, issues) : null;
+  const delivery = deliveryPhase(context);
+  if (!delivery || !context.assignmentReference.trim())
+    issues.add('Falta evidencia temporal o de asignación académica');
   const { decisions, eligible } = restrictionsOf(sample, activeIds, issues);
   if (!validIds(observation.participants) || observation.submissions.some((n) => !id(n)))
     issues.add('Participantes o envíos inválidos');
   const visible = ordered(observation.participants);
   const submitted = ordered(observation.submissions);
   const proposed = certificate ? ordered(certificate.userIds) : null;
-  const participants = proposed && compare(proposed, visible);
+  const available = decisions.filter((r) => r.availableNow === true).map((r) => r.id);
+  const accessOnly = observation.participantScope === 'access';
+  if (accessOnly && decisions.some((r) => typeof r.availableNow !== 'boolean'))
+    issues.add('Acceso actual sin verificar para la tabla de acceso');
+  if (!accessOnly && observation.participantScope !== 'assignment')
+    issues.add('Alcance de participantes desconocido');
+  const participants = proposed && compare(accessOnly ? available : proposed, visible);
   const restrictions = proposed && compare(proposed, eligible);
   const outside = proposed && compare(submitted, proposed).onlyLeft;
   if (
@@ -211,7 +298,11 @@ export function reconcile(sample: Sample) {
   )
     issues.add('Certificado ausente, inválido o sin vigencia');
   if (participants && (participants.onlyLeft.length || participants.onlyRight.length))
-    issues.add('Participantes visibles distintos del certificado');
+    issues.add(
+      accessOnly
+        ? 'Tabla visible distinta del acceso observado'
+        : 'Participantes visibles distintos del certificado',
+    );
   if (restrictions && (restrictions.onlyLeft.length || restrictions.onlyRight.length))
     issues.add('Certificado incompatible con restricciones');
   if (certificate?.scope === 'course' && eligible.length !== activeIds.length)
@@ -227,6 +318,10 @@ export function reconcile(sample: Sample) {
     allowedGroups: observation.allowedGroups === 'all' ? 'all' : ordered(observation.allowedGroups),
     utc: validDate(at) ? new Date(at).toISOString() : null,
     population,
+    assignment,
+    saekoComplete: sample.saekoComplete,
+    participantScope: observation.participantScope,
+    delivery,
     active,
     exceptions,
     visible,

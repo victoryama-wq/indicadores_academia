@@ -25,6 +25,9 @@ export interface Context {
   site: string;
   serviceId: number;
   activity: Activity;
+  assignmentReference: string;
+  // Ventana de entrega, independiente de la vigencia del certificado.
+  delivery: { from: string; until: string } | null;
   offering: { sheet: string; row: number; program: string; group: string; mode: string };
   sources: Record<'saeko' | 'movements' | 'spai' | 'moodle' | 'visibility', Source>;
 }
@@ -43,13 +46,23 @@ export interface Account {
   role: 'student' | 'staff' | 'service';
 }
 
-// Valores ya observados en el instante del corte. null no equivale a una exclusión.
+export interface DirectEnrolment {
+  id: number;
+  courseId: number;
+  reference: string;
+  from: string;
+  until: string;
+}
+
+// Grupo, sección y excepción se refieren a la asignación académica documentada.
+// El acceso actual puede cambiar sin modificar esa asignación.
 export interface Restriction {
   id: number;
   groups: number[] | null;
   section: boolean | null;
   individual: boolean | null;
-  window: boolean | null;
+  obligation: boolean | null;
+  availableNow: boolean | null;
 }
 
 export interface Certificate {
@@ -67,12 +80,16 @@ export interface Sample {
   context: Context;
   saeko: Extract<InputBatch, { tipo: 'saeko' }> | null;
   spai: Extract<InputBatch, { tipo: 'spai' }> | null;
+  saekoComplete: boolean;
   movements: Movement[];
   courses: { id: number; fullname: string }[];
   modules: Activity[];
   observation: {
     context: Context;
     accounts: Account[];
+    direct: DirectEnrolment[];
+    // La tabla puede describir destinatarios o solo quienes tienen acceso ahora.
+    participantScope: 'assignment' | 'access';
     participants: number[];
     submissions: number[];
     // Agrupamiento resuelto a grupos. 'all' exige una declaración explícita.
