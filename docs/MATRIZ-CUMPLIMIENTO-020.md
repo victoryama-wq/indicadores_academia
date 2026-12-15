@@ -6,6 +6,20 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Cierre de M10.3c y preparación de M10.4
+
+15 de diciembre de 2026 · [Recibo del #59](https://github.com/victoryama-wq/indicadores_academia/pull/59#issuecomment-7744401577) · [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49605482004) · [Plan](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen favorable de Sistemas se limita al laboratorio. Se conservan los resultados de la auditoría original y las mediciones de cada entrega.
+
+| Requisito y entorno | Estado | Evidencia y condición pendiente |
+|---|---|---|
+| QA01 · S11 · M10.3c, emulador | Cumple | [Vigencia](evidencia-m7/m10-3c-vigencia.json) y [regresiones](../preview/functions/moodle/mixed-cuts.cases.mjs). Rechazo del intento inválido, último corte conservado y recuperación de los dos formatos sin tráfico adicional. La CI comprueba el árbol integrado. |
+| FB02 · S09 · Recuperación de formatos ensayados | Cumple | Formatos históricos conservados. El [lector mixto](../preview/functions/moodle/course-evidence.mjs) todavía no recibe destinatarios certificados. La compatibilidad de un proveedor nuevo requiere M10.4a y 4c. |
+| PE03, PE04, FB03 · S08 y S09 · Operación institucional | Pendiente de verificar | [Volumen ficticio](evidencia-m7/m10-3c.json). Se mantiene el resultado de laboratorio, sin medición real de latencia, coste, ventana total ni retención. |
+| SE03 · S10 · Autorización y vigencia | Cumplimiento parcial | [Garantía local](CORTES-ACADEMICOS.md#vigencia-al-consolidar-m103c). Pendientes acreditación de permisos efectivos, continuidad externa, invalidación y revocación de certificados. |
+| AR02, QA01, SE03 · S01, S11 y S10 · M10.4a–c | Pendiente de verificar | [Ficha sin emitir](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen). Exigir por separado paridad con los casos de conciliación, acta por actividad y prueba del adaptador con revocación. Ninguna fase implementada ni autorización institucional inferida. |
+
+La planificación no cambia las evaluaciones de M6 ni M9. FT01 permanece parcial en Insumos y Ciclos. Las vistas de M10.2 y las decisiones pendientes de M10.5 mantienen su alcance previo.
+
 ## Revisión de vigencia M10.3c · 15 de diciembre de 2026
 
 | Alcance | Estado | Evidencia y límite |
