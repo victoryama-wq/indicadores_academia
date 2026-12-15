@@ -155,6 +155,36 @@ La [guía del lector](MOODLE-LECTURA-PILOTO.md#m103--lectores-por-curso-en-labor
 
 Sistemas debe acreditar los servicios y la validez temporal de cada fragmento. Escolares debe certificar identidades, movimientos y grupos compartidos. Coordinación Académica debe dictaminar pendientes, equivalencia, denominadores y detalle del futuro resumen mixto. Se conservan la [ficha de decisiones](#m10--ficha-de-decisión-para-las-tres-áreas) y el [procedimiento de consulta](#comprobación-de-solo-lectura-para-readaudience). Sin ejecución institucional ni integración de `readAudience`.
 
+### M10.4a · Laboratorio de conciliación por actividad
+
+15 de diciembre de 2026 · IMP-2026-12-15-003 · [Plan y límites](PLAN-MEJORA-TECNICA.md#m104a--resultado-y-siguiente-decisión) · [Siete ejemplos ficticios](evidencia-m10-4a/conciliacion.json).
+
+**Uso.** Solo pruebas. [reconcile](../scripts/moodle/audience/reconcile.ts) recibe una [muestra tipada](../scripts/moodle/audience/contract.ts) en memoria y devuelve un diagnóstico por actividad. Ningún componente, gateway ni función operativa lo invoca. No lee archivos oficiales, no verifica firmas, no concede acceso y no suministra `readAudience`. Los identificadores del ejemplo son sintéticos.
+
+| Capa | Reutilización y resultado |
+|---|---|
+| Saeko y movimientos | [school](../scripts/moodle/audience/school.ts) llama a [validateInput](../src/app/core/reporting/input-validation.ts), que deriva en [validatePopulation](../src/app/core/reporting/population-import.ts) para las filas del contrato ya utilizado por el importador. Valida el padrón inicial y su proyección. Mantiene hoja, fila, matrícula textual, plan, grupo, exclusión e historial. La fecha de corte opcional solo contrasta el día de inicio en Cancún. Por sí sola no acredita el instante. |
+| SPAI | [crossPopulation](../src/app/core/reporting/population.ts) resuelve grupo base, compartidos, C.A. y matrículas explícitas, incluidas las reglas de precisión y ceros. Se exporta el predicado existente `excludedStudent` sin cambiarlo. El [vínculo por curso](../preview/functions/moodle/course-match.mjs) debe ser único. Se comprueban hoja, fila, carrera, grupo y modalidad. Se conservan las vías de pertenencia y los avisos, incluso los de otras filas. |
+| Moodle | El [módulo de pruebas](../scripts/moodle/audience/moodle.mjs) reexporta las funciones reales `matchCourses`, `registrationOf` y `roster` sin crear un cliente. Cruce exacto matrícula–ID dentro del sitio. Servicio, personal, suspendidos y retirados quedan diferenciados. Se rechazan identificadores ambiguos. |
+| Destinatarios | Se distinguen activos identificados, participantes visibles, personas con envío observado y destinatarios. Se compara el certificado independiente con las decisiones por persona sobre sección, grupos permitidos, excepción individual y ventana. La entrada simula el agrupamiento ya resuelto y las decisiones dinámicas ya evaluadas. No reproduce el motor de Moodle. |
+| Resultado | `differences` conserva intersección y diferencias de SPAI frente a Moodle, y del certificado frente a la tabla visible y a las restricciones. `outside` identifica envíos ajenos. `findings` recoge conflictos y `population.warnings` conserva incidencias del cruce. `coverage` reutiliza [Coverage](../src/app/core/reporting/report-contract.ts). Solo con cobertura disponible se emiten `certified` y `expected`. Ningún cálculo de pendientes, ausencias ni denominadores. |
+
+**Tiempo y procedencia.** Se fija ciclo, sitio, observador, impartición, curso, tipo, instancia y CMID. Padrón, movimientos, oferta, Moodle y visibilidad llevan origen, versión, revisión e intervalo. El contexto de la observación y del certificado debe coincidir con el solicitado. Se retienen emisor y referencia del aval. El laboratorio supone inicio incluido y vencimiento excluido. Un alta, baja, suspensión o transferencia de grupo rige desde su instante efectivo. Dos cambios simultáneos para una identidad quedan sin aplicar. El criterio temporal necesita ratificación de Escolares. Los metadatos y decisiones son entradas de prueba, sin garantía distribuida ni autenticación de origen.
+
+**Lectura de la evidencia.** En el ejemplo del 15 de diciembre de 2026 a las 12:00 de Cancún (17:00 UTC), el curso ficticio 701 tiene siete filas Saeko, una excluida y cuatro vínculos SPAI. TUP0006 sigue pendiente de asignación por C.A. en el padrón. No se incorpora automáticamente al curso. La discrepancia de una fila correspondiente a la impartición evaluada sí impide confirmar el conjunto.
+
+| Caso | Activos identificados | Visibles | Destinatarios confirmados en la muestra |
+|---|---:|---:|---|
+| Curso completo | 4 | 4 | 4 |
+| Grupos 1 y 5 con un envío observado | 4 | 2 | 2 |
+| Otra identidad en la tabla visible | 4 | 2 | Desconocidos |
+| TUP1 en lugar de TUP0001 | 4 | 4 | Desconocidos |
+| Ninguna ventana aplicable y certificado vacío | 4 | 0 | 0 |
+| Misma observación sin certificado | 4 | 0 | Desconocidos |
+| Falta una página | 4 | 3 | Cobertura parcial |
+
+**Reproducción.** Ejecutar `npm test -- --include=src/app/core/reporting/audience-lab.spec.ts` con Node 24.14.1. Los [casos](../src/app/core/reporting/audience-lab.spec.ts) parten de [populationSample](../src/app/core/reporting/population-fixtures.ts) con la matrícula ficticia sin coincidencia 999 retirada del control positivo. Los ejemplos del JSON son observaciones alternativas del mismo escenario sintético, sin persistencia. Se compararon las siete salidas con el mismo código empaquetado temporalmente para Node 22.23.5 y 24.14.1. La ejecución de Vitest importa directamente las reglas usadas por ambos entornos. No se ha probado un proveedor institucional.
+
 ### Decisiones previas a M10
 
 - **Coordinación Académica** debe delimitar consultas y tipos por ciclo y unidad, equivalencias de actividad y títulos sin unidad, restricciones y actividades sin fecha. Definir qué aportan foro, respuestas, valoraciones y nota global, intentos en curso, terminados o repetidos y nota final del examen. Acordar cuándo existe un pendiente, qué intento cuenta y qué combinaciones admiten avance. Preservar la separación entre nota directa y calificación de tarea, incluyendo cero.

@@ -2,11 +2,33 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
+## M10.4a · Resultado y siguiente decisión
+
+15 de diciembre de 2026 · [Cierre documental del #60](https://github.com/victoryama-wq/indicadores_academia/pull/60#issuecomment-7746878759) · [Contrato y pruebas del laboratorio](INVENTARIO-COMPONENTES.md#m104a--laboratorio-de-conciliación-por-actividad) · [Matriz](MATRIZ-CUMPLIMIENTO-020.md#m104a--conciliación-ficticia).
+
+**Estado vigente.** Plan integrado. M10.4a se presenta para revisión de Sistemas. Las reglas compartidas y los 61 casos de prueba distinguen el padrón vigente, la pertenencia SPAI, la cuenta Moodle, la tabla visible y el certificado. Se conserva el hallazgo de grupo base sin coincidencia. Una matrícula explícita puede seguir vinculada tras el traslado y, aun así, quedar por confirmar el total del curso. M10.4b, M10.4c y M10.5 permanecen sin iniciar. No activar filtros por grupo ni inferir ausencias.
+
+### Resumen operativo de los dictámenes
+
+Usar la [ficha de decisión del #60](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen) y su lista de servicios, límites y controles. Esta propuesta no autoriza consultas ni entregas de datos. La muestra sugerida sigue siendo únicamente la tarea del ensayo 27-1, curso 4377, instancia 21491, CMID 51941. Foro y examen requieren decisiones específicas adicionales. No extender el dictamen a 27-2.
+
+| Área | Qué debe decidir y aportar por canal privado una vez autorizado |
+|---|---|
+| Escolares y responsable SPAI | Identificar versiones y corte común, llave textual, altas y bajas, suspensiones, traslados, C.A., exclusiones y grupos compartidos. Ratificar desde qué instante rige cada movimiento y cómo resolver un grupo sin coincidencia o una matrícula explícita contradictoria. Certificar las diferencias por identidad. |
+| Coordinación Académica | Ratificar destinatarios por actividad, restricciones de grupo y sección, excepciones y ventanas temporales. Resolver la diferencia entre acceso en el instante y obligación académica. Reservar el tratamiento de pendientes y denominadores para M10.5. |
+| Sistemas | Revisar 4a. Si procede, autorizar por escrito 4b con operador, función, cuenta, permisos efectivos ya existentes, grupos, ventana, cuota, minimización, custodia y eliminación. Fijar emisor y revocación. Detener el cotejo ante limitaciones o contradicciones. |
+
+**Condición de paso.** Con los tres dictámenes y permiso de lectura limitado, cotejar por identidad al mismo corte y registrar un acta por actividad. Si faltan pruebas, devolver la muestra o rechazarla conforme a la ficha. Un acta incompleta no habilita el proveedor. M10.4c requiere certificado favorable, control de caducidad y revocación y autorización propia.
+
+**Capacidad tras aceptar 4a.** Restar 1–1,5 jornadas al rango anterior. Restarían 7,75–14 jornadas-persona, desglosadas en 4b (0,5–1), 4c (1–1,5), M10.5 (1,25–2,5), M6 y M9 (2–4 en conjunto) y controles transversales (3–5). El máximo consume las 14 jornadas teóricas disponibles del 16 al 24 de diciembre con dos personas. No hay margen en ese supuesto. El dictamen de 2–4 días puede solaparse con otras tareas, pero bloquea la secuencia 4b → 4c → M10.5. Revisar el alcance con Sistemas el 21 si sigue pendiente. Un nuevo servicio de destinatarios añadiría 3–5 jornadas y autorizaciones independientes. No se incluyen la adaptación productiva, servicios Firebase ni limpieza automática.
+
+**Alternativas en paralelo, pendientes de autorización.** M6 puede perfilar paquetes demo y privado, importaciones y latencia a Inicio y Reportes sin cambiar umbrales. M9 puede reproducir el doble estado de Insumos y la asociación de error y foco del periodo rechazado en Ciclos. Conservar ambas ramas separadas de los contratos de población. Cierre técnico del 26 de diciembre de 2026. Descanso del 28 de diciembre al 3 de enero. Reanudación el 4, con 2–3 jornadas de acompañamiento y entrega prevista el 8 de enero de 2027.
+
 ## M10.4 · Propuesta de conciliación por etapas
 
 15 de diciembre de 2026 · Base [`19f6ecd`](https://github.com/victoryama-wq/indicadores_academia/commit/19f6ecd84ffd3e500bdef671439ef024e4e22417) · [Ficha para dictamen](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen) · [Matriz](MATRIZ-CUMPLIMIENTO-020.md#cierre-de-m103c-y-preparación-de-m104).
 
-**Decisión vigente.** Sistemas aceptó M10.3c del [PR #59](https://github.com/victoryama-wq/indicadores_academia/pull/59) exclusivamente en laboratorio. M10.4a–c y M10.5 están sin iniciar. Cada etapa requiere autorización propia. El resultado propuesto para M10.4 es saber de quién se puede acreditar la pertenencia a una actividad a un corte determinado. La certificación no otorga permisos de consulta. Se conservan las vistas y los criterios de calificación.
+**Propuesta previa a M10.4a.** Sistemas aceptó M10.3c del [PR #59](https://github.com/victoryama-wq/indicadores_academia/pull/59) exclusivamente en laboratorio. M10.4a–c y M10.5 están sin iniciar. Cada etapa requiere autorización propia. El resultado propuesto para M10.4 es saber de quién se puede acreditar la pertenencia a una actividad a un corte determinado. La certificación no otorga permisos de consulta. Se conservan las vistas y los criterios de calificación.
 
 ### M10.4a · Contrato y conciliación ficticia
 

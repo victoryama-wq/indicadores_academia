@@ -6,6 +6,18 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M10.4a · Conciliación ficticia
+
+15 de diciembre de 2026 · IMP-2026-12-15-003 · [Planificación aceptada en el #60](https://github.com/victoryama-wq/indicadores_academia/pull/60#issuecomment-7746878759) · [Casos y alcance](INVENTARIO-COMPONENTES.md#m104a--laboratorio-de-conciliación-por-actividad). No se recalculan los resultados de la auditoría histórica.
+
+| Requisito y alcance | Estado | Evidencia y límite |
+|---|---|---|
+| AR02 · S01 · Contrato de laboratorio | Cumple | [Entrada tipada](../scripts/moodle/audience/contract.ts) y [conciliación](../scripts/moodle/audience/reconcile.ts). Comparte el contrato de cobertura, el cruce de Angular y las funciones puras del servidor. La importación de archivos y el proveedor operativo no cambiaron. |
+| QA01 · S11 · Identidad y vigencia | Cumple | [61 regresiones](../src/app/core/reporting/audience-lab.spec.ts) y [siete escenarios](evidencia-m10-4a/conciliacion.json). Traslado al límite, grupos, identidades sustituidas, exclusiones, restricciones, revocación simulada, permutaciones, cero acreditado y nulo. La hora efectiva y el origen de la certificación siguen sujetos a dictamen. |
+| FB02 y SE01 · S09–10 · Regresiones de cortes y ámbito | Cumple | En los recorridos ficticios de [cortes](../preview/functions/academic-cuts.browser.test.mjs) y [vigencia](../preview/functions/moodle/mixed-cuts.cases.mjs) se reevalúa el permiso actual y se conserva el último válido sin nuevas consultas al reabrir. Sin conexión de la conciliación a esos recorridos. |
+| SE03 · S10 · Verificación institucional | Pendiente de verificar | [Ficha de decisión](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen) sin ejecutar. Queda pendiente validar identidad, servicios, origen, garantías de integridad y revocación en los ámbitos reales. Se conserva el cumplimiento parcial de laboratorio de M10.3c. |
+| AR02 y QA01 · M10.4b–c | Pendiente de verificar | Acta por actividad y prueba de integración de `readAudience` sujetas a autorizaciones independientes. No extrapolar a M10.5, filtros ni ausencias por grupo. |
+
 ## Cierre de M10.3c y preparación de M10.4
 
 15 de diciembre de 2026 · [Recibo del #59](https://github.com/victoryama-wq/indicadores_academia/pull/59#issuecomment-7744401577) · [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49605482004) · [Plan](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen favorable de Sistemas se limita al laboratorio. Se conservan los resultados de la auditoría original y las mediciones de cada entrega.

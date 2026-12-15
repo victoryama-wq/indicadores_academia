@@ -1,0 +1,469 @@
+{
+  "id": "IMP-2026-12-15-003",
+  "environment": "Laboratorio local, datos ficticios",
+  "context": {
+    "cycle": "p02",
+    "at": "2026-12-15T12:00:00-05:00",
+    "site": "demo.invalid",
+    "serviceId": 99,
+    "activity": {
+      "courseId": 701,
+      "kind": "tarea",
+      "instance": 11,
+      "cmid": 201
+    },
+    "offering": {
+      "sheet": "Asignaciones ficticias",
+      "row": 7,
+      "program": "CONPUB",
+      "group": "27-2 CONPUB 11 04A",
+      "mode": "Escolarizada"
+    },
+    "sources": {
+      "saeko": {
+        "origin": "padrón",
+        "cycle": "p02",
+        "version": "v1",
+        "revision": 1,
+        "from": "2026-12-01T00:00:00-05:00",
+        "until": "2027-01-01T00:00:00-05:00"
+      },
+      "spai": {
+        "origin": "oferta",
+        "cycle": "p02",
+        "version": "v1",
+        "revision": 1,
+        "from": "2026-12-01T00:00:00-05:00",
+        "until": "2027-01-01T00:00:00-05:00"
+      },
+      "movements": {
+        "origin": "acta",
+        "cycle": "p02",
+        "version": "v1",
+        "revision": 1,
+        "from": "2026-12-01T00:00:00-05:00",
+        "until": "2027-01-01T00:00:00-05:00"
+      },
+      "moodle": {
+        "origin": "sitio",
+        "cycle": "p02",
+        "version": "v1",
+        "revision": 1,
+        "from": "2026-12-01T00:00:00-05:00",
+        "until": "2027-01-01T00:00:00-05:00"
+      },
+      "visibility": {
+        "origin": "restricciones",
+        "cycle": "p02",
+        "version": "v1",
+        "revision": 1,
+        "from": "2026-12-01T00:00:00-05:00",
+        "until": "2027-01-01T00:00:00-05:00"
+      }
+    }
+  },
+  "cases": [
+    {
+      "label": "Curso completo",
+      "saeko": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0004",
+        "TUP0005",
+        "TUP0006",
+        "TUP0007"
+      ],
+      "excluded": [
+        "TUP0007"
+      ],
+      "spai": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0005"
+      ],
+      "active": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "submitted": [
+        1,
+        3
+      ],
+      "certified": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "expected": 4,
+      "coverage": {
+        "state": "disponible"
+      },
+      "findings": [],
+      "schoolWarnings": [
+        "Padrón ficticio · 7 · TUP0006 · 27-2 PED 11 04C.A: Asignación por confirmar (C.A requiere matrícula explícita)."
+      ]
+    },
+    {
+      "label": "Grupos 1 y 5",
+      "saeko": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0004",
+        "TUP0005",
+        "TUP0006",
+        "TUP0007"
+      ],
+      "excluded": [
+        "TUP0007"
+      ],
+      "spai": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0005"
+      ],
+      "active": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "visible": [
+        1,
+        5
+      ],
+      "submitted": [
+        1
+      ],
+      "certified": [
+        1,
+        5
+      ],
+      "expected": 2,
+      "coverage": {
+        "state": "disponible"
+      },
+      "findings": [],
+      "schoolWarnings": [
+        "Padrón ficticio · 7 · TUP0006 · 27-2 PED 11 04C.A: Asignación por confirmar (C.A requiere matrícula explícita)."
+      ]
+    },
+    {
+      "label": "Tabla visible con sustitución",
+      "saeko": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0004",
+        "TUP0005",
+        "TUP0006",
+        "TUP0007"
+      ],
+      "excluded": [
+        "TUP0007"
+      ],
+      "spai": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0005"
+      ],
+      "active": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "visible": [
+        1,
+        2
+      ],
+      "submitted": [
+        1
+      ],
+      "certified": null,
+      "expected": null,
+      "coverage": {
+        "state": "desconocido",
+        "reason": "Participantes visibles distintos del certificado"
+      },
+      "findings": [
+        "Participantes visibles distintos del certificado"
+      ],
+      "schoolWarnings": [
+        "Padrón ficticio · 7 · TUP0006 · 27-2 PED 11 04C.A: Asignación por confirmar (C.A requiere matrícula explícita)."
+      ],
+      "differences": {
+        "membership": {
+          "common": [
+            "TUP0001",
+            "TUP0002",
+            "TUP0003",
+            "TUP0005"
+          ],
+          "onlyLeft": [],
+          "onlyRight": []
+        },
+        "participants": {
+          "common": [
+            1
+          ],
+          "onlyLeft": [
+            5
+          ],
+          "onlyRight": [
+            2
+          ]
+        },
+        "restrictions": {
+          "common": [
+            1,
+            5
+          ],
+          "onlyLeft": [],
+          "onlyRight": []
+        },
+        "outside": []
+      }
+    },
+    {
+      "label": "Igual total con otra matrícula",
+      "saeko": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0004",
+        "TUP0005",
+        "TUP0006",
+        "TUP0007"
+      ],
+      "excluded": [
+        "TUP0007"
+      ],
+      "spai": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0005"
+      ],
+      "active": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "submitted": [
+        1,
+        3
+      ],
+      "certified": null,
+      "expected": null,
+      "coverage": {
+        "state": "desconocido",
+        "reason": "Diferencia entre impartición y matrícula Moodle"
+      },
+      "findings": [
+        "Diferencia entre impartición y matrícula Moodle"
+      ],
+      "schoolWarnings": [
+        "Padrón ficticio · 7 · TUP0006 · 27-2 PED 11 04C.A: Asignación por confirmar (C.A requiere matrícula explícita)."
+      ],
+      "differences": {
+        "membership": {
+          "common": [
+            "TUP0002",
+            "TUP0003",
+            "TUP0005"
+          ],
+          "onlyLeft": [
+            "TUP0001"
+          ],
+          "onlyRight": [
+            "TUP1"
+          ]
+        },
+        "participants": {
+          "common": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "onlyLeft": [],
+          "onlyRight": []
+        },
+        "restrictions": {
+          "common": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "onlyLeft": [],
+          "onlyRight": []
+        },
+        "outside": []
+      }
+    },
+    {
+      "label": "Vacío acreditado",
+      "saeko": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0004",
+        "TUP0005",
+        "TUP0006",
+        "TUP0007"
+      ],
+      "excluded": [
+        "TUP0007"
+      ],
+      "spai": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0005"
+      ],
+      "active": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "visible": [],
+      "submitted": [],
+      "certified": [],
+      "expected": 0,
+      "coverage": {
+        "state": "disponible"
+      },
+      "findings": [],
+      "schoolWarnings": [
+        "Padrón ficticio · 7 · TUP0006 · 27-2 PED 11 04C.A: Asignación por confirmar (C.A requiere matrícula explícita)."
+      ]
+    },
+    {
+      "label": "Mismo vacío sin certificado",
+      "saeko": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0004",
+        "TUP0005",
+        "TUP0006",
+        "TUP0007"
+      ],
+      "excluded": [
+        "TUP0007"
+      ],
+      "spai": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0005"
+      ],
+      "active": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "visible": [],
+      "submitted": [],
+      "certified": null,
+      "expected": null,
+      "coverage": {
+        "state": "desconocido",
+        "reason": "Certificado ausente, inválido o sin vigencia"
+      },
+      "findings": [
+        "Certificado ausente, inválido o sin vigencia"
+      ],
+      "schoolWarnings": [
+        "Padrón ficticio · 7 · TUP0006 · 27-2 PED 11 04C.A: Asignación por confirmar (C.A requiere matrícula explícita)."
+      ],
+      "differences": {
+        "membership": {
+          "common": [
+            "TUP0001",
+            "TUP0002",
+            "TUP0003",
+            "TUP0005"
+          ],
+          "onlyLeft": [],
+          "onlyRight": []
+        },
+        "participants": null,
+        "restrictions": null,
+        "outside": null
+      }
+    },
+    {
+      "label": "Paginación incompleta",
+      "saeko": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0004",
+        "TUP0005",
+        "TUP0006",
+        "TUP0007"
+      ],
+      "excluded": [
+        "TUP0007"
+      ],
+      "spai": [
+        "TUP0001",
+        "TUP0002",
+        "TUP0003",
+        "TUP0005"
+      ],
+      "active": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "visible": [
+        1,
+        2,
+        3
+      ],
+      "submitted": [
+        1,
+        3
+      ],
+      "certified": null,
+      "expected": null,
+      "coverage": {
+        "state": "parcial",
+        "reason": "Falta una página"
+      },
+      "findings": [
+        "Participantes visibles distintos del certificado"
+      ],
+      "schoolWarnings": [
+        "Padrón ficticio · 7 · TUP0006 · 27-2 PED 11 04C.A: Asignación por confirmar (C.A requiere matrícula explícita)."
+      ]
+    }
+  ]
+}
