@@ -18,6 +18,13 @@ const courseKey = (id) => {
   if (!Number.isSafeInteger(id) || id <= 0) conflict();
   return String(id);
 };
+function current(source, courseId) {
+  try {
+    return source.courseId === courseId && source.isCurrent() === true;
+  } catch {
+    return false;
+  }
+}
 const count = (activities) => {
   const coverage = { tarea: 0, foro: 0, examen: 0 };
   for (const a of activities) {
@@ -83,7 +90,7 @@ export function mixedCuts({
       batch.get('lastValid') !== batch.get('version') ||
       !batch.get('version') ||
       !Number.isSafeInteger(batch.get('revision')) ||
-      ![inputs.moodle, inputs.roster, inputs.visibility].every(
+      ![inputs.moodle, inputs.roster, inputs.visibility, proof?.generation].every(
         (v) => typeof v === 'string' && v.trim(),
       )
     )
@@ -94,6 +101,8 @@ export function mixedCuts({
       cycleRevision: record.revision,
       revision: batch.get('revision'),
       sourceVersion: batch.get('version'),
+      // La generación cambia al perderse la garantía, incluso si los datos no cambian.
+      generation: proof.generation,
       inputs,
       operator: sessionScope(actor.uid, actor.access, [cycle, actor.revision]),
     };
@@ -181,16 +190,10 @@ export function mixedCuts({
         (cursor && prev.digest !== hash(data))
       )
         conflict();
-      const source = sourceFor(courseId, attempt.ctx.inputs);
+      const source = sourceFor(courseId, attempt.ctx.inputs, attempt.ctx.generation);
       function check() {
         assertTime(attempt.ctx.inputs.expires);
-        let current = false;
-        try {
-          current = source.courseId === courseId && source.isCurrent() === true;
-        } catch {
-          /* La ausencia de certificación invalida toda la lectura. */
-        }
-        if (!current) {
+        if (!current(source, courseId)) {
           invalidated = true;
           conflict();
         }
@@ -255,14 +258,21 @@ export function mixedCuts({
       // Libera solo la reserva propia. Una revocación o sustitución prohíbe incluso esta escritura.
       await db
         .runTransaction(async (tx) => {
+          if (invalidated) {
+            // La pérdida de coherencia afecta al intento, no al plazo de una reserva.
+            // guard impide tocar un sucesor. Si la generación cambió, ya no es reanudable.
+            await guard(tx, session, id);
+            if (!(await tx.get(manifest.doc(id))).exists) tx.update(root, { attempt: null });
+            return;
+          }
           await valid(tx);
-          if (invalidated) tx.update(root, { attempt: null });
           if (cursor === 0) tx.delete(marker);
           else tx.update(marker, { until: 0, owner: null });
         })
         .catch(() => {
           /* reserva con vencimiento */
         });
+      if (invalidated) conflict();
       throw error;
     }
   }
@@ -274,7 +284,7 @@ export function mixedCuts({
     if (!attempt.pages) conflict();
     const state = await loadPayload(ref, attempt.pages);
     if (hash(state) !== attempt.catalog) conflict();
-    return db.runTransaction(async (tx) => {
+    const result = await db.runTransaction(async (tx) => {
       await guard(tx, session, id);
       const saved = await tx.get(manifest.doc(id));
       if (saved.exists) return { id, coverage: saved.get('coverage') };
@@ -294,7 +304,16 @@ export function mixedCuts({
           conflict();
         for (const type of ['tarea', 'foro', 'examen']) coverage[type] += m.coverage[type];
       }
-      assertTime(attempt.ctx.inputs.expires);
+      // Tras la última lectura asíncrona, comprobar también la garantía local
+      // de cada curso. Confirmar la invalidación antes de devolver el conflicto.
+      const { inputs, generation } = attempt.ctx;
+      for (const { id: courseId } of state.courses) {
+        if (!current(sourceFor(courseId, inputs, generation), courseId)) {
+          tx.update(root, { attempt: null });
+          return null;
+        }
+      }
+      assertTime(inputs.expires);
       const at = new Date(now());
       tx.create(manifest.doc(id), {
         ...attempt,
@@ -305,6 +324,7 @@ export function mixedCuts({
       tx.update(root, { latest: id });
       return { id, coverage };
     });
+    return result ?? conflict();
   }
 
   async function find(session, { id, day, courseId } = {}) {

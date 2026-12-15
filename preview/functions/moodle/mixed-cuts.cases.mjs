@@ -36,6 +36,8 @@ scenario(
     await legacy.collect(old.id, 1, reader, (_, r) => 'demo-' + r.slice(3));
     await legacy.finish(old.id);
     const admin = { role: 'sistemas' };
+    const previous = structuredClone(lab.legacyCalls);
+    const firstManifest = await legacy.find(admin, { id: old.id });
     const original = await legacy.find(admin, { courseId: 1 });
     const { id } = await cuts.begin('sis');
     const request = { id, courseId: 1, cursor: 0 };
@@ -64,7 +66,9 @@ scenario(
     assert.ok(!JSON.stringify(rows).includes('username'));
     assert.deepEqual(calls, frozen);
     assert.deepEqual(await legacy.find(admin, { courseId: 1 }), original);
-    assert.equal((await legacy.find(admin, {})).id, old.id);
+    for (const filter of [{}, { id: old.id }, { day: firstManifest.day }])
+      assert.deepEqual(await legacy.find(admin, filter), firstManifest);
+    assert.deepEqual(lab.legacyCalls, previous);
   },
 );
 
@@ -308,3 +312,117 @@ scenario('cobertura parcial y módulo ambiguo no alcanzan la publicación', asyn
   await assert.rejects(lab.cuts.finish('sis', id), status(409));
   assert.equal(await lab.cuts.find('sis'), null);
 });
+
+scenario(
+  'vigencia final · la pérdida tras el último paso conserva el histórico sin releer',
+  async (setup) => {
+    const lab = await setup({ courses: 2 });
+    const { cuts, db, control, calls } = lab;
+    const old = await cuts.begin('sis');
+    for (const courseId of old.courses) await complete(lab, old.id, courseId);
+    await cuts.finish('sis', old.id);
+    const before = await cuts.find('sis');
+    const detail = await cuts.find('coord', { id: old.id, courseId: 1 });
+    const { id, courses } = await cuts.begin('sis');
+    for (const courseId of courses) await complete(lab, id, courseId);
+    const frozen = structuredClone(calls);
+    control.current = false;
+    await assert.rejects(lab.open().finish('sis', id), status(409));
+    assert.equal((await db.doc(root + '/guardados/' + id).get()).exists, false);
+    for (const query of [{}, { id: old.id }, { day: before.day }])
+      assert.deepEqual(await cuts.find('sis', query), before);
+    assert.deepEqual(await cuts.find('coord', { id: old.id, courseId: 1 }), detail);
+    await assert.rejects(cuts.find('coord', { id: old.id, courseId: 2 }), status(403));
+    control.current = true;
+    await assert.rejects(cuts.finish('sis', id), status(409));
+    assert.deepEqual(calls, frozen);
+  },
+);
+
+scenario(
+  'vigencia final · una interrupción entre solicitudes exige otro intento',
+  async (setup) => {
+    const lab = await setup();
+    const { cuts, control } = lab;
+    const { id } = await cuts.begin('sis');
+    await complete(lab, id);
+    control.current = false;
+    control.current = true;
+    await assert.rejects(lab.open().finish('sis', id), status(409));
+    assert.equal(await cuts.find('sis'), null);
+    const fresh = await cuts.begin('sis');
+    await complete(lab, fresh.id);
+    await cuts.finish('sis', fresh.id);
+    assert.equal((await cuts.find('sis')).id, fresh.id);
+  },
+);
+
+scenario('vigencia final · reserva vencida exactamente al perderse la garantía', async (setup) => {
+  let now = Date.now();
+  const lab = await setup({ now: () => now, policy: { students: 5 } });
+  const { cuts, control, calls } = lab;
+  const { id } = await cuts.begin('sis');
+  const first = await cuts.step('sis', { id, courseId: 1, cursor: 0 });
+  const req = { id, courseId: 1, cursor: first.cursor };
+  control.before = () => {
+    control.before = null;
+    now += 30000;
+    control.current = false;
+  };
+  await assert.rejects(cuts.step('sis', req), status(409));
+  const frozen = structuredClone(calls);
+  control.current = true;
+  await assert.rejects(lab.open().step('sis', req), status(409));
+  await assert.rejects(cuts.finish('sis', id), status(409));
+  assert.equal(await cuts.find('sis'), null);
+  assert.deepEqual(calls, frozen);
+});
+
+scenario('vigencia final · una garantía ausente impide consolidar', async (setup) => {
+  const lab = await setup();
+  const { id } = await lab.cuts.begin('sis');
+  await complete(lab, id);
+  lab.control.current = undefined;
+  await assert.rejects(lab.cuts.finish('sis', id), status(409));
+  assert.equal(await lab.cuts.find('sis'), null);
+});
+
+scenario('vigencia final · un solo curso sin aval impide publicar el conjunto', async (setup) => {
+  const lab = await setup({ courses: 2 });
+  const { cuts, control, calls, db } = lab;
+  const { id, courses } = await cuts.begin('sis');
+  for (const courseId of courses) await complete(lab, id, courseId);
+  const frozen = structuredClone(calls);
+  const checked = new Set();
+  control.verify = (courseId) => {
+    checked.add(courseId);
+    if (courseId === courses.at(-1)) throw Error('Certificado de curso no disponible');
+    return true;
+  };
+  await assert.rejects(cuts.finish('sis', id), status(409));
+  assert.deepEqual([...checked], courses);
+  assert.equal((await db.doc(root + '/guardados/' + id).get()).exists, false);
+  delete control.verify;
+  await assert.rejects(cuts.finish('sis', id), status(409));
+  assert.deepEqual(frozen, calls);
+});
+
+scenario(
+  'vigencia final · invalidar un curso no depende de que su reserva siga activa',
+  async (setup) => {
+    let now = Date.now();
+    const lab = await setup({ now: () => now });
+    const { cuts, control } = lab;
+    const { id } = await cuts.begin('sis');
+    const request = { id, courseId: 1, cursor: 0 };
+    control.before = () => {
+      control.before = null;
+      now += 30000;
+      control.verify = () => false;
+    };
+    await assert.rejects(cuts.step('sis', request), status(409));
+    delete control.verify;
+    await assert.rejects(lab.open().step('sis', request), status(409));
+    assert.equal(await cuts.find('sis'), null);
+  },
+);

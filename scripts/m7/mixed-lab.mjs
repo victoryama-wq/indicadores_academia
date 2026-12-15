@@ -27,7 +27,7 @@ export async function laboratory({
   const db = getFirestore(app);
   const cycles = cycleCatalog(db, now);
   const batches = firestoreBatchStore(db, cycles.ensure);
-  const { rows, reader } = sample(courses, units, false);
+  const { rows, reader, calls: legacyCalls } = sample(courses, units, false);
   const upload = (revision = 0) =>
     runBatch(batches, reader, 'p02', {
       revision,
@@ -55,7 +55,17 @@ export async function laboratory({
     dir: person('d1', 'direccion', '*'),
   };
   const calls = { methods: {}, bytes: 0, reviews: 0 };
-  const control = { current: true };
+  // Cada intervalo continuo usa una identidad irrepetible. Reabrir el almacén
+  // conserva el proveedor; reemplazarlo no permite continuar una lectura anterior.
+  let generation = randomUUID();
+  const control = {
+    get current() {
+      return generation !== null;
+    },
+    set current(value) {
+      generation = value === true ? (generation ?? randomUUID()) : null;
+    },
+  };
   const fixture = (courseId) => {
     const f = courseFixture({ courseId, units, students: students(courseId), threads });
     if (quizOnly)
@@ -64,9 +74,16 @@ export async function laboratory({
     f.options.identify = (r) => 'alias-' + courseId + '-' + r.slice(3);
     return f;
   };
-  function sourceFor(courseId) {
-    const f = fixture(courseId);
-    control.configure?.(f);
+  function sourceFor(courseId, inputs, expectedGeneration) {
+    // Verificar vigencia al consolidar no materializa alumnos ni llama al lector.
+    let data;
+    function transport() {
+      if (!data) {
+        data = fixture(courseId);
+        control.configure?.(data);
+      }
+      return data;
+    }
     async function invoke(method, params, signal, request) {
       signal.throwIfAborted();
       calls.methods[method] = (calls.methods[method] ?? 0) + 1;
@@ -77,22 +94,26 @@ export async function laboratory({
       return result;
     }
     return {
-      ...f.options,
+      courseId,
+      identify: (registration) => transport().options.identify(registration),
       read: (method, params, warning, signal) =>
-        invoke(method, params, signal, () => f.options.read(method, params, warning)),
+        invoke(method, params, signal, () => transport().options.read(method, params, warning)),
       postPage: (range, signal) =>
         invoke('mod_forum_get_discussion_posts', range, signal, async () => {
           const { discussionid, page, limit } = range;
           // Paginación ofrecida por el proveedor ficticio, no por un servicio Moodle certificado.
-          const { posts } = f.service.mod_forum_get_discussion_posts({ discussionid });
+          const { posts } = transport().service.mod_forum_get_discussion_posts({ discussionid });
           return { posts: posts.slice(page * limit, (page + 1) * limit) };
         }),
       review: (key, signal) => {
         signal.throwIfAborted();
         calls.reviews++;
-        return f.options.review(key);
+        return transport().options.review(key);
       },
-      isCurrent: () => control.current,
+      isCurrent: () =>
+        generation !== null &&
+        generation === expectedGeneration &&
+        (!control.verify || control.verify(courseId, inputs) === true),
     };
   }
   const open = () =>
@@ -108,7 +129,7 @@ export async function laboratory({
         const roles = (await tx.get(actors)).data();
         return typeof key === 'string' && Object.hasOwn(roles, key) ? roles[key] : null;
       },
-      versions: async (tx) => (await tx.get(inputs)).data(),
+      versions: async (tx) => ({ ...(await tx.get(inputs)).data(), generation }),
     });
   const close = () => deleteApp(app);
   try {
@@ -129,6 +150,7 @@ export async function laboratory({
       close,
       batches,
       reader,
+      legacyCalls,
       cycles,
     };
   } catch (e) {
