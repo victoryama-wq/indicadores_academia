@@ -2,6 +2,26 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
+## Revisión final de M10.3c · 15 de diciembre de 2026
+
+**Decisión vigente.** [PR #59](https://github.com/victoryama-wq/indicadores_academia/pull/59) en borrador. Sistemas valoró favorablemente la candidata `2d155d0` en laboratorio. La [corrección de vigencia](CORTES-ACADEMICOS.md#vigencia-al-consolidar-m103c) requiere revisión final. Completar los controles y revisar los conflictos al consolidar y al recuperar reservas. No habilitar procesamiento institucional con el identificador de continuidad local.
+
+**Calendario.** La corrección y la revisión de esta entrega se estiman en 0,5–1 jornada dentro del 15 de diciembre. Tras aceptar el laboratorio, el saldo del alcance anterior continúa en 8,75–15,5 jornadas-persona, incluidas 2,5–4 para M10.4 y 1,25–2,5 para M10.5. Del 16 al 24 hay 14 jornadas teóricas para dos personas, con riesgo de hasta 1,5 jornadas de desfase. En paralelo se requieren 2–4 días de dictamen. Reservar 2–3 jornadas de acompañamiento en enero. No se garantiza el alcance completo si se retrasa el padrón o la certificación.
+
+**Esfuerzo adicional condicional.** Para una futura prueba institucional acotada, estimar 1–2 jornadas para evidencia durable de continuidad si el proveedor ya la ofrece, 1–2 para ejecución supervisada y cancelación, 1–2 para minimizar el diario y ensayar recuperación y limpieza en seco, y 0,5–1 para medir costes y ventana. Total preliminar de 3,5–7 adicionales. Incluirlo antes del cierre elevaría el saldo a 12,25–22,5 y el riesgo máximo a 8,5 jornadas. No está autorizado ni incluido en el compromiso de laboratorio. Faltan datos para dimensionar colas, integración productiva, ventanas reales y garantías entre sistemas. El eventual servicio de destinatarios (3–5 jornadas más aprobación e instalación) sería independiente. [Opciones, exclusiones y métricas](CORTES-ACADEMICOS.md#operación-institucional-futura-pendiente-de-autorización).
+
+### Comprobaciones previas a M10.4 y M10.5
+
+Solo planificación. La [ficha de decisiones](INVENTARIO-COMPONENTES.md#m10--ficha-de-decisión-para-las-tres-áreas) conserva los casos y el [procedimiento de consulta](INVENTARIO-COMPONENTES.md#comprobación-de-solo-lectura-para-readaudience). Ninguna casilla implica permiso concedido.
+
+- [ ] **Sistemas** debe autorizar por separado el curso y las actividades de muestra, operador, ventana, funciones de lectura, cuota y tratamiento privado de resultados. Comprobar la visibilidad efectiva por grupo y restricciones con los permisos existentes. Cualquier ampliación requiere otro dictamen.
+- [ ] **Escolares y responsable de SPAI** deben acreditar padrón, fecha de corte y versión de oferta. Conciliar por identidad textual única con Moodle. Revisar bajas, suspendidos, altas, duplicados, grupos compartidos, excepciones y cuentas técnicas. Ensayar el reemplazo de una identidad sin variar el total.
+- [ ] **Sistemas con Escolares** debe contrastar activos, participantes visibles y destinatarios por separado. Acreditar curso, módulo, instancia, CMID, grupos y agrupamientos, disponibilidad, excepciones, versión del sitio, observador, instante y caducidad. Resolver discrepancias o declarar cobertura desconocida. Validar revocación durante la generación y recuperación con el ámbito actual.
+- [ ] **Sistemas** debe aprobar la fuente de certificación y su capacidad de demostrar continuidad. Conservar la [entrada y salida de readAudience](INVENTARIO-COMPONENTES.md#integración-propuesta-sin-activar) y sus verificaciones. Ninguna ausencia se deriva de un agregado, de una fuente parcial o de una certificación de otro módulo. Autorizar expresamente M10.4 antes de conectar el proveedor.
+- [ ] **Coordinación Académica** debe dictaminar reentregas, nota directa y cero, participación en foro, intento válido, revisión manual, plazos, denominadores, pendientes, «Sin entrega» y «Sin evidencia». Exigir conciliación de cifras y detalle y comparar la presentación con M10.2. M10.5 requiere esas decisiones, cobertura acreditada y autorización propia.
+
+Cierre técnico el 26 de diciembre de 2026, descanso del 28 de diciembre al 3 de enero, reanudación el 4 y entrega definitiva prevista el 8 de enero de 2027. Si falta evidencia, conservar la cobertura conocida y el último corte válido.
+
 ## M10.3a–b integradas y M10.3c en revisión · 15 de diciembre de 2026
 
 **Alcance y esfuerzo.** [Recibo #58](https://github.com/victoryama-wq/indicadores_academia/pull/58#issuecomment-7737980636). Sistemas aprobó solo las capacidades acreditadas en laboratorio. Antes de iniciar M10.3c se estimaron 2–3,5 jornadas adicionales por reserva transaccional y reanudación (1–1,5), pruebas de interrupción e integridad (0,5–1) y mediciones y continuidad (0,5–1). Se reutilizan las páginas de M7, el control de cruce y ámbito, y los lectores aprobados. Sin nuevo servicio o cambio de infraestructura.

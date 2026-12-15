@@ -6,6 +6,15 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Revisión de vigencia M10.3c · 15 de diciembre de 2026
+
+| Alcance | Estado | Evidencia y límite |
+|---|---|---|
+| QA01 · S11 · Consolidación y reservas | Cumple en los casos de laboratorio. | La [comparación](evidencia-m7/m10-3c-vigencia.json) reproduce el reemplazo indebido del corte de `2d155d0`. Ahora se rechazan la garantía ausente, la interrupción entre pasos, el aval fallido de un curso y la invalidación al vencer la reserva. Vencer solo la reserva sí permite relevo. |
+| AR02 y FB03 · S01 y S09 · Recuperación | Cumple en los dos formatos ensayados. Cumplimiento parcial global. | [Regresiones](../preview/functions/moodle/mixed-cuts.cases.mjs) por identificador, día y último válido, autorización actual y cero llamadas adicionales. Los manifiestos publicados no requieren que la fuente original siga activa. |
+| SE03 · S10 · Vigencia | Cumplimiento parcial. | [Garantía sintética compartida](CORTES-ACADEMICOS.md#vigencia-al-consolidar-m103c) comprobada antes de publicar. Faltan certificación institucional y continuidad entre procesos y fuentes reales. |
+| PE03, PE04 · S08 · Ventana y coste | Pendiente de verificar en producción. | [Evaluación operativa](CORTES-ACADEMICOS.md#operación-institucional-futura-pendiente-de-autorización) sobre mediciones anteriores. Sin nueva prueba de carga ni facturación verificada. |
+
 ## M10.3c · 15 de diciembre de 2026
 
 Sistemas aceptó M10.3a–b en laboratorio en el [#58](https://github.com/victoryama-wq/indicadores_academia/pull/58#issuecomment-7737980636). Evaluación posterior de M10.3c en la rama de revisión. Se conserva la línea base siguiente.

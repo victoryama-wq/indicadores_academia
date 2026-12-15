@@ -1,0 +1,91 @@
+{
+  "id": "IMP-2026-12-15-001",
+  "date": "2026-12-15",
+  "base": "5aa524bfaecd2d0e03efcb8de646d9b7847c3f8d",
+  "beforeCode": "2d155d0cb47b9238c2c8aab8fcdfefba5cac02d2",
+  "afterCode": "fad9b146c9cdad542a529244a5f1524f408323cd",
+  "environment": {
+    "node": "22.23.5",
+    "firestore": "1.22.0 en loopback",
+    "moodle": "ficticio"
+  },
+  "method": "Publicar un corte, completar o interrumpir su sucesor y comprobar el manifiesto, el puntero, el histórico y el contador. Prueba directa en proceso. 200 significa resolución de finish y 409 es el estado del error de conflicto. Sin HTTP institucional.",
+  "scenarios": {
+    "afterLast": "Pérdida después del último fragmento",
+    "lease": "Pérdida al vencer la reserva a 30000 ms y reintento con la señal restablecida",
+    "gap": "Pérdida y retorno entre el último paso y finish"
+  },
+  "before": [
+    {
+      "scenario": "afterLast",
+      "attempt": "completo",
+      "finish": 200,
+      "published": true,
+      "kept": false,
+      "history": true,
+      "noNewCalls": true
+    },
+    {
+      "scenario": "lease",
+      "attempt": 409,
+      "retry": "completo",
+      "finish": 200,
+      "published": true,
+      "kept": false,
+      "history": true,
+      "noNewCalls": true
+    },
+    {
+      "scenario": "gap",
+      "attempt": "completo",
+      "finish": 200,
+      "published": true,
+      "kept": false,
+      "history": true,
+      "noNewCalls": true
+    }
+  ],
+  "after": [
+    {
+      "scenario": "afterLast",
+      "attempt": "completo",
+      "finish": 409,
+      "published": false,
+      "kept": true,
+      "history": true,
+      "noNewCalls": true
+    },
+    {
+      "scenario": "lease",
+      "attempt": 409,
+      "retry": 409,
+      "finish": 409,
+      "published": false,
+      "kept": true,
+      "history": true,
+      "noNewCalls": true
+    },
+    {
+      "scenario": "gap",
+      "attempt": "completo",
+      "finish": 409,
+      "published": false,
+      "kept": true,
+      "history": true,
+      "noNewCalls": true
+    }
+  ],
+  "tests": {
+    "cycle": 23,
+    "new": 6,
+    "readersAndGateway": 58,
+    "angular": 96,
+    "legacyAndMixedExtraCalls": 0
+  },
+  "privateBuild": {
+    "reference": "803af3a",
+    "files": 60,
+    "sha256": "8fe26bce9e08be1d52937fcc56ecd98a03b270505abe8cf79de5cb09e4c71c83",
+    "budgetWarningKB": 14.76
+  }
+}
