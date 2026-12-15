@@ -7,7 +7,7 @@ const catalogs = new Set([
 ]);
 
 // Lista cerrada. Una variante por grupo, usuario, filtro u opción sigue su propio camino.
-function reusable(method, params) {
+export function reusable(method, params) {
   const size = Object.keys(params).length;
   if (catalogs.has(method)) return size === 1 && Object.hasOwn(params, 'courseids[0]');
   if (method === 'core_webservice_get_site_info') return size === 0;
