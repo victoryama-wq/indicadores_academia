@@ -182,3 +182,104 @@ node scripts/medir-cortes.mjs operativa --coherente
 node scripts/medir-cortes.mjs operativa
 node scripts/m7/mixta.mjs
 ```
+
+## M10.3c · Cortes mixtos reanudables en laboratorio
+
+15 de diciembre de 2026 · [procesamiento](../preview/functions/moodle/mixed-fragments.mjs) · [persistencia](../preview/functions/moodle/mixed-cuts.mjs) · [pruebas de fallos](../preview/functions/moodle/mixed-cuts.cases.mjs) · [resultados agregados](evidencia-m7/m10-3c.json).
+
+**Alcance.** Solo Firestore emulado en `127.0.0.1`, proyecto `demo-*`, ciclo ficticio `p02` y [proveedor de laboratorio](../scripts/m7/mixed-lab.mjs). La aplicación sigue leyendo sus cortes de tareas. No se expone un endpoint de cortes mixtos, no se conecta el proveedor a Moodle institucional y no hay trabajador. «Publicado» en los ensayos significa que el manifiesto pasó a ser consultable en el proyecto ficticio. No equivale a un despliegue ni a un indicador académico aprobado.
+
+### Avance y recuperación
+
+| Operación de servidor | Control y resultado |
+|---|---|
+| `begin` | Solo Sistemas. Obtiene del servidor la oferta del cruce completo. Fija intento, operador y revisión de acceso, ciclo y revisión, versión y revisión SPAI, versiones sintéticas de Moodle, padrón y visibilidad, vencimiento y huella del catálogo. Iniciar otro intento sustituye al anterior sin mover el último válido. |
+| `step` | Recibe intento, curso y número de paso, inicialmente 0. Reserva ese paso en transacción. Solo admite cursos del catálogo. La pertenencia del módulo se comprueba por curso, tipo, instancia y CMID. Los parámetros de cada consulta identifican la página, discusión, persona o intento. El cliente no suministra resultados, versiones ni permisos. |
+| Reanudación | El recibo devuelve el siguiente cursor, avance, siguiente módulo y motivo de pausa. Si se pierde la respuesta se repite el cursor enviado. Un paso confirmado devuelve su recibo sin releer Moodle. Si sigue reservado, se rechaza la solicitud simultánea. Vencida la reserva, un sucesor puede retomarlo. Un propietario anterior no puede escribir aunque vuelva a responder. |
+| `finish` | Verifica nuevamente contexto, huella y marcadores de **todos** los cursos. Solo se aceptan actividades con evidencia disponible. Datos parciales, módulos ambiguos, errores o falta de cobertura impiden consolidar. Manifiesto y puntero cambian en una transacción. Repetir la consolidación válida no duplica el corte. |
+| `find` | Recupera por ID, día de Cancún o último válido. Aplica el ámbito actual al listado y comprueba de nuevo el permiso antes de devolver el detalle. Verifica las huellas sin usar el transporte. La caducidad del certificado de generación no impide consultar un histórico autorizado. |
+
+La fragmentación **lógica** limita por solicitud las actividades (3), las consultas de intentos por estudiante (64) y las páginas de foro (12). Una página de discusiones contiene hasta 50 entradas. El proveedor ficticio divide también los mensajes en páginas de 50. Esto no acredita paginación nativa de mensajes en Moodle. Se conserva el máximo de cuatro consultas simultáneas del piloto por tanda. Los intentos manuales tienen evidencia sintética independiente. Una nota final no identifica un intento evaluado. Foro y Examen mantienen `pending: null`.
+
+El presupuesto configurable de laboratorio es 30 s por paso. Se reservan 3 s para guardar y se exige margen para el tiempo máximo completo del transporte (5 s) antes de cada nueva consulta. La cancelación y el vencimiento se propagan con una señal. Se esperan las consultas pendientes del lote, se conserva lo válido y se devuelve el motivo de interrupción. El límite de la reserva impide confirmar un paso vencido. No existe una garantía de duración de una transacción Firestore o de la red. Los resultados locales tampoco acreditan el plazo de 60 s de Hosting en producción.
+
+La fragmentación **física** reutiliza las páginas de M7 de 384 KiB y la comprobación transaccional antes de crear cada página. El formato 2 vive bajo `academiaCortes/p02/laboratorio/v2`, con su propio puntero, intentos, recibos y manifiestos. El diario intermedio comprimido conserva las respuestas ficticias comunes y de la actividad aún abierta. Para reanudar se verifican la identidad, el contexto versionado y el resumen SHA-256. El lector reproduce localmente el trabajo ya confirmado sin solicitar de nuevo esos fragmentos. Las actividades completas solo se agregan una vez. Un fallo abrupto antes del recibo puede exigir repetir trabajo todavía sin confirmar.
+
+El resultado final contiene evidencia de tareas por alias, agregados de foro y de examen y sus claves. El diario nunca se devuelve a lectores. Los pasos anteriores y posibles páginas huérfanas permanecen en el emulador. Antes de considerar datos reales se requiere diseñar y autorizar minimización, resguardo y retención, además de acreditar la coherencia temporal del proveedor. No se autoriza trasladar el diario sintético a producción.
+
+### Reproducción
+
+Usar la preparación local de M7, Java 21 y el JAR verificado del emulador 1.22.0. En esta ejecución se usó un emulador local exclusivo con 4 GiB máximos de heap, fuera de Firebase productivo. Desde la raíz con Node 22.23.5 y las dependencias bloqueadas, ajustar el puerto al emulador ya iniciado.
+
+```bash
+export FIRESTORE_EMULATOR_HOST=127.0.0.1:18539
+export GCE_METADATA_HOST=127.0.0.1:9
+node --test preview/functions/moodle/cycle-batch.test.mjs
+node scripts/medir-cortes.mjs operativa --coherente
+for caso in mixed 100 500 1800; do
+  node scripts/m7/medir-mixtos.mjs "$caso"
+done
+```
+
+El [instrumento](../scripts/m7/medir-mixtos.mjs) separa las mediciones de generación y recuperación de la referencia independiente. Se comparan las llamadas por método y la huella de cada curso, omitiendo solo la hora de lectura. El contador de transporte se congela antes de abrir los históricos. Las latencias añadidas son virtuales y por tanda simultánea. `requestsMs` incluye inicio, pasos y consolidación. `batchesMs` solo incluye pasos. Ambas suman la demora virtual al tiempo local. `inProcess` registra el tiempo local y los bytes JSON sin envoltura HTTP. El control de tareas usa el gateway HTTP de M7. El RSS es del proceso Node y se muestrea durante la ejecución. Los contadores del SDK no son lecturas facturadas.
+
+### Comparación del 15 de diciembre
+
+| Muestra | Solicitudes | Pasos | p50 / p95 / máximo por solicitud (ms) | p50 / p95 / máximo por paso (ms) | Llamadas simuladas |
+|---|---:|---:|---:|---:|---:|
+| M7 · 450 × 7 tareas | 452 | 450 | 27,29 / 34,57 / 63,76 | 27,20 / 34,23 / 48,34 | 11.250 + 1 búsqueda |
+| 450 × 7 × 3 tipos | 3.509 | 3.507 | 50,31 / 76,12 / 172,43 | 50,31 / 76,06 / 154,02 | 162.414 |
+| 510 × 7 exámenes · 100 ms | 58 | 56 | 1.701,12 / 1.813,99 / 2.095,11 | 1.712,88 / 1.813,99 / 2.095,11 | 3.575 |
+| 510 × 7 exámenes · 500 ms | 58 | 56 | 8.099,96 / 8.618,17 / 10.085,00 | 8.102,51 / 8.618,17 / 10.085,00 | 3.575 |
+| 510 × 7 exámenes · 1.800 ms | 72 | 70 | 23.483,68 / 23.494,41 / 23.502,63 | 23.483,88 / 23.494,41 / 23.502,63 | 3.575 |
+
+| Muestra | Tiempo local de generación (s) | Pico RSS (MiB) | Documentos | Escrituras SDK | Bytes simulados de Moodle | Mayor respuesta al recuperar (B) |
+|---|---:|---:|---:|---:|---:|---:|
+| Tareas | 12,52 | 177,4 | 906 | 909 | 49.914.826 | 409.879 |
+| Mixta | 185,21 | 263,7 | 7.468 | 14.034 | 148.577.333 | 298.740 |
+| Exámenes · 100 ms | 5,24 | 208,0 | 117 | 230 | 3.170.707 | 2.493 |
+| Exámenes · 500 ms | 4,92 | 246,9 | 117 | 230 | 3.170.707 | 2.493 |
+| Exámenes · 1.800 ms | 5,94 | 192,1 | 145 | 286 | 3.170.707 | 2.493 |
+
+**Interpretación.** El control conservó la [huella anterior](evidencia-m7/m10-3.json) de 143.514 pares, 71.253 calificados, 72.261 pendientes y 3.150 ceros en libro. En la muestra mixta hay 3.150 actividades de cada tipo. Sus 143.514 pares de tarea incluyen borradores y reentregas. Se comparan con su propio lector de M10.3b. Coincidieron las huellas de cada curso, las llamadas por método y las 287.028 revisiones manuales sintéticas. Recuperar todos los detalles, el ID, el día y el último válido no añadió llamadas en ningún escenario.
+
+Los tres ensayos de 510 inscripciones conservaron idéntica huella y 3.570 solicitudes de intentos más cinco de preparación. Con 1.800 ms por tanda el control de tiempo interrumpió el procesamiento antes de alcanzar el tope de estudiantes. La suma de demoras virtuales de cada ejecución se registra en `virtualMs`. Se acota el tiempo por petición, pero sigue siendo necesario dimensionar la ventana completa y el coste del diario. Las cifras de documentos incluyen páginas, recibos, marcadores, intento y manifiesto. Los dos formatos y poblaciones tienen contenidos distintos. No se debe extrapolar el coste del emulador ni presentar esta prueba como capacidad operativa acreditada.
+
+**Integridad.** En Firestore emulado, las interrupciones y los fallos transitorios permitieron retomar el cursor. Se rechazaron el acceso directo fuera de ámbito, los cambios de operador, cruce, insumos o ciclo, la respuesta obsoleta tras perder la reserva y el fragmento sin vigencia. La consolidación incompleta o interrumpida mantuvo el puntero anterior. Un corte de seis cursos con siete tareas y aviso parcial creado con `5aa524b` se recuperó íntegro por las tres rutas del formato original, con seis detalles denegados a Coordinación sin ámbito y cero consultas nuevas.
+
+### Vigencia al consolidar M10.3c
+
+Revisión del 15 de diciembre de 2026 · [comparación sobre la candidata y la corrección](evidencia-m7/m10-3c-vigencia.json) · [regresiones](../preview/functions/moodle/mixed-cuts.cases.mjs).
+
+En `2d155d0`, `step` comprobaba la señal local de la fuente, pero `finish` solo contrastaba la huella de versiones y la fecha de caducidad. Completar todas las actividades y perder vigencia antes de consolidar permitía mover el puntero. Además, la invalidación dependía de que la reserva todavía fuese válida. Al vencer simultáneamente, el intento podía reutilizarse al recuperarse la señal.
+
+La corrección separa la garantía de la fuente del plazo de la reserva.
+
+1. El [proveedor ficticio](../scripts/m7/mixed-lab.mjs) asigna un identificador a cada periodo continuo de vigencia. Una interrupción lo retira. Al volver se genera otro, aunque los archivos mantengan sus versiones. `versions(tx)` incorpora esa generación al leer los insumos. [context y guard](../preview/functions/moodle/mixed-cuts.mjs) exigen que exista y que coincida con la huella del intento. Una generación ausente o distinta produce conflicto 409.
+2. Una reserva vencida puede sustituirse si la fuente sigue vigente. Una pérdida de coherencia del curso invalida el intento independientemente de la reserva. Se comprueban operador e intento antes de retirar el puntero de trabajo. El último publicado se conserva.
+3. Dentro de la transacción de `finish`, después de leer los marcadores y antes de escribir, cada curso debe responder afirmativamente a `source.isCurrent()` para esa generación. La comprobación es local y síncrona. No carga personas ni llama a Moodle. Un aval fallido o indeterminado impide crear el manifiesto y el conflicto se devuelve después de confirmar la invalidación. La lectura de un histórico exige autorización actual, sin volver a exigir vigencia de la fuente de generación.
+4. Para repetir los casos con el emulador de la sección anterior, ejecutar `node --test --test-name-pattern='vigencia final' preview/functions/moodle/cycle-batch.test.mjs`. La suite completa añade la recuperación del formato original y la sustitución legítima de una reserva. Los intentos anteriores sin generación deben reiniciarse. No hay migración de históricos.
+
+**Límite de la prueba.** En el laboratorio la generación reside en el proveedor del proceso. Volver a abrir el almacén con el mismo proveedor conserva esa identidad. Recrearlo no permite acreditar continuidad. La señal local no forma parte del conjunto de documentos bloqueados por Firestore. La prueba no acredita atomicidad entre sistemas externos y el commit, ni certifica destinatarios.
+
+### Operación institucional futura, pendiente de autorización
+
+**Ventana completa.** Separar el plazo de una llamada del tiempo entre inicio y manifiesto visible. El [límite de Hosting](https://firebase.google.com/docs/hosting/functions) es de 60 s por solicitud. El laboratorio reserva 30 s por paso, incluidos 3 s de margen. En la [línea base de 2d155d0](evidencia-m7/m10-3c.json), 450 cursos mixtos tardaron 185,21 s locales en 3.509 solicitudes, con máximo individual de 172,43 ms. Con 510 inscripciones y 1.800 ms virtuales por tanda, el máximo fue 23,50 s y la ventana serial modelada fue de 1.621,8 s añadidos más 5,94 s locales, aproximadamente 27 min 8 s. Es una simulación previa. Una previsión real debe medir inicio, cola, ruta de lotes dependientes, esperas, reintentos, consolidación y disponibilidad para consulta. No multiplicar el p95 por el número de solicitudes ni sumar tiempos paralelos.
+
+| Alternativa a evaluar | Ventaja y condición de aceptación |
+|---|---|
+| Continuación asistida por Sistemas | Mantener el cursor y reanudar a demanda. Es la referencia de menor complejidad. Sin operador no avanza. Mostrar último válido y antigüedad durante la espera. |
+| Proceso institucional supervisado, iniciado bajo demanda | Evaluar un ejecutor autorizado que solicite pasos, registre el recibo y se detenga por límite, revocación o incidencia. Requiere responsable, credencial delegada revocable, vigilancia, cancelación y prueba de reinicio. |
+| Cola administrada por lotes | Evaluar [Cloud Tasks con control de ritmo y reintentos](https://firebase.google.com/docs/functions/task-functions) si el volumen lo justifica. Mantener una clave por intento, curso y cursor, comprobar el ámbito del operador y limitar despacho, coste y reintentos. Requiere autorización separada de infraestructura, identidad, presupuesto y operación. |
+
+**Vigencia institucional.** Antes de autorizar el procesamiento en segundo plano, Sistemas debe acreditar un identificador de instantánea inmutable o una secuencia de versiones y revocaciones sin lagunas, compartida entre procesos y nunca reutilizada. Vincular al ciclo, revisión SPAI, padrón, matrícula y restricciones, contenido y libro de Moodle, ámbito, cuenta de servicio y reloj de confianza. Registrar inicio, fin, caducidad, procedencia y huellas por fragmento. El certificado debe cubrir la ventana completa hasta publicar. Exigir prueba durable y verificable en la transacción final y una garantía de la fuente sobre ese intervalo. Si una fuente no la ofrece, reiniciar o mantener el último válido. Una reconexión o la coincidencia de totales no acredita continuidad.
+
+**Diario y conservación propuesta.** Sujetar los plazos a dictamen de Sistemas y de los responsables de datos. Conservar únicamente referencias de versión, claves seudónimas, curso y módulo, cursor, cobertura, huella, estado, propietario de reserva y marcas de tiempo. Evitar cuerpos de mensajes, nombres, matrículas, notas crudas, tokens y respuestas completas. Si el procesamiento exige estado transitorio adicional, separar y cifrar el mínimo autorizado, con acceso solo del ejecutor y sin volcarlo en trazas. La compresión actual de datos ficticios no ofrece esa protección. Limitar la reanudación a la vigencia acreditada y como máximo 24 h desde el inicio. Proponer revisión de residuos 24 h después de alcanzar estado terminal, con registro agregado de la decisión durante 30 días. No son políticas activas ni afectan al plazo de resguardo de cortes.
+
+**Identificación y protección antes de una eventual limpieza.**
+
+1. Inventariar **todos** los manifiestos guardados, incluidos los históricos por fecha e ID de ambos formatos. Proteger sus catálogos, marcadores, respuestas y páginas alcanzables, además de los intentos activos y las reservas. `latest` por sí solo no delimita lo protegido.
+2. Identificar candidatos por ciclo, intento, curso, paso, propietario y ruta. Una página sin marcador confirmado puede pertenecer a una escritura en vuelo. Un intento sustituido ya no es el vigente, pero puede estar publicado. Excluir cualquier referencia ambigua, reserva viva, escritura reciente o retención administrativa.
+3. Simular con inventario de rutas y bytes, solicitar aprobación y revalidar referencias y versión inmediatamente antes de cada lote. Aislar primero los candidatos e impedir nuevas referencias concurrentes. Si hay cambios, detener. Considerar expresamente las [subcolecciones de Firestore](https://firebase.google.com/docs/firestore/manage-data/delete-data). Verificar después huellas, permisos y recuperación de todos los cortes protegidos. No se implementó limpieza.
+
+**Coste por dimensionar.** Registrar por fase y por intento los documentos leídos, faltantes y repetidos, consultas e índices recorridos, escrituras confirmadas, reintentos, operaciones fallidas, borrados, crecimiento de páginas e índices, bytes transferidos y días de conservación. Separar generación, reaperturas, consultas concurrentes y limpieza. La muestra mixta previa registró 14.034 operaciones de escritura instrumentadas, 7.468 documentos y 47.713.401 B de páginas. No equivalen a una factura. Contrastar con métricas autorizadas del proyecto y la [facturación aplicable a Firestore](https://firebase.google.com/docs/firestore/pricing). Estimar por escenario mensual con frecuencia de cortes, mezcla de consultas, reintentos, regiones, almacenamiento medio, transferencia y tarifas vigentes. Presupuestar aparte cómputo y cola. Sin esos insumos no se da una cifra monetaria.

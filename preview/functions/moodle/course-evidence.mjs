@@ -15,7 +15,7 @@ const restricted = (item) =>
   !!(item.availability || item.availabilityinfo || item.groupmode || item.groupingid);
 const unavailable = (status, reason) => ({ status, issues: [reason] });
 
-function discover(sections) {
+export function discover(sections) {
   const modules = [];
   const seen = new Set(),
     instances = new Set();
@@ -215,8 +215,8 @@ async function aggregate(call, courseid, spec, catalog, review, issues) {
 export async function readCourseEvidence({ courseId, read, identify, isCurrent, review }) {
   if (!id(courseId))
     return { ...unavailable('insumo-pendiente', 'Se requiere un curso vinculado'), activities: [] };
-  const { call, check } = courseService(read, courseId, isCurrent);
-  const reader = readerFromService(call);
+  const session = courseService(read, courseId, isCurrent);
+  const { call, check } = session;
   let modules;
   try {
     modules = discover(await call('core_course_get_contents', { courseid: courseId }));
@@ -228,6 +228,12 @@ export async function readCourseEvidence({ courseId, read, identify, isCurrent, 
       activities: [],
     };
   }
+  return readDiscovered({ courseId, modules, session, identify, review });
+}
+
+export async function readDiscovered({ courseId, modules, session, identify, review }) {
+  const { call, check } = session;
+  const reader = readerFromService(call);
   const guardedReview =
     review &&
     (async (key) => {

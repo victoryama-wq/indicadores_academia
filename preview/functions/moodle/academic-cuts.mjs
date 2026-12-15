@@ -7,11 +7,11 @@ import { permitsCourse, scopeCycle } from '../access.mjs';
 const conflict = () => new BatchError(409, 'Cambió el cruce o hay una actualización posterior.');
 const unknown = () => new BatchError(404, 'Corte no disponible.');
 const zone = 'America/Cancun';
-const cancunDay = new Intl.DateTimeFormat('en-CA', {
+export const cancunDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
 });
 const chunkBytes = 384 * 1024;
-async function savePayload(ref, value, guard) {
+export async function savePayload(ref, value, guard) {
   const bytes = Buffer.from(JSON.stringify(value));
   const pages = Math.ceil(bytes.length / chunkBytes);
   for (let i = 0; i < pages; i++) {
@@ -22,10 +22,32 @@ async function savePayload(ref, value, guard) {
   }
   return pages;
 }
-async function loadPayload(ref, pages) {
+export async function loadPayload(ref, pages) {
   const chunks = await ref.firestore.getAll(...Array.from({ length: pages }, (_, i) =>
     ref.collection('paginas').doc(String(i))));
   return JSON.parse(Buffer.concat(chunks.map(doc => doc.get('bytes'))).toString('utf8'));
+}
+
+export async function findManifest(root, {id, day}) {
+  const published = root.collection('guardados');
+  let manifest;
+  if (id) manifest = await published.doc(id).get();
+  else if (day) {
+    // Calendar day is a half-open UTC interval in Cancún (UTC−05).
+    const start = Date.parse(day + 'T00:00:00-05:00');
+    if (!Number.isFinite(start)) throw unknown();
+    const result = await published.where('savedAt', '>=', new Date(start).toISOString())
+      .where('savedAt', '<', new Date(start + 86400000).toISOString())
+      .orderBy('savedAt', 'desc').limit(1).get();
+    manifest = result.docs[0];
+  } else {
+    const latest = (await root.get()).get('latest');
+    if (latest) {
+      manifest = await published.doc(latest).get();
+      if (!manifest.exists) throw Error('No se pudo recuperar el último corte guardado');
+    }
+  }
+  return manifest;
 }
 
 export function academicCuts(db, batches, cycle = 'p02', ensureEnabled = async () => {}) {
@@ -110,23 +132,7 @@ export function academicCuts(db, batches, cycle = 'p02', ensureEnabled = async (
   }
 
   async function find(access, { id, day, courseId }) {
-    let manifest;
-    if (id) manifest = await published.doc(id).get();
-    else if (day) {
-      // Calendar day is a half-open UTC interval in Cancún (UTC−05).
-      const start = Date.parse(day + 'T00:00:00-05:00');
-      if (!Number.isFinite(start)) throw unknown();
-      const result = await published.where('savedAt', '>=', new Date(start).toISOString())
-        .where('savedAt', '<', new Date(start + 86400000).toISOString())
-        .orderBy('savedAt', 'desc').limit(1).get();
-      manifest = result.docs[0];
-    } else {
-      const latest = (await root.get()).get('latest');
-      if (latest) {
-        manifest = await published.doc(latest).get();
-        if (!manifest.exists) throw Error('No se pudo recuperar el último corte guardado');
-      }
-    }
+    const manifest = await findManifest(root, { id, day });
     if (!manifest?.exists) return null;
     const ref = attempts.doc(manifest.id);
     if (courseId !== undefined) {

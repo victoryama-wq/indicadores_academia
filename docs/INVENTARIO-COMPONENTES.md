@@ -149,6 +149,12 @@ Los resúmenes de Estudiantes y Docentes conservan sus cifras. El contrato de M1
 
 La [guía del lector](MOODLE-LECTURA-PILOTO.md#m103--lectores-por-curso-en-laboratorio) identifica el contrato, las fuentes y los límites. Se separa el transporte del [lector de tareas](../preview/functions/moodle/reader.mjs) y se comparten las validaciones del [piloto](../preview/functions/moodle/unit-activities.mjs) con la [lectura por curso](../preview/functions/moodle/course-evidence.mjs). Sus únicos consumidores son pruebas y mediciones ficticias. Permanecen las rutas, los componentes y el formato de cortes de M10.2.
 
+### M10.3c · Punto de integración para M10.4
+
+[Procesamiento reanudable](CORTES-ACADEMICOS.md#m103c--cortes-mixtos-reanudables-en-laboratorio). La etapa de inicio debe fijar la versión del padrón Saeko que Escolares haya conciliado con SPAI. Hoy solo hay una versión sintética. Una sustitución durante el procesamiento debe invalidar el intento completo. El punto previsto para aportar destinatarios es la construcción de `readerFromService` en [readDiscovered](../preview/functions/moodle/course-evidence.mjs), antes de clasificar la tarea. El certificado debe estar ligado al curso, tipo, instancia, CMID, grupo, versión, permisos y vigencia. Nunca inferirlo del total de inscritos ni reutilizar el de una tarea para un foro o examen.
+
+Sistemas debe acreditar los servicios y la validez temporal de cada fragmento. Escolares debe certificar identidades, movimientos y grupos compartidos. Coordinación Académica debe dictaminar pendientes, equivalencia, denominadores y detalle del futuro resumen mixto. Se conservan la [ficha de decisiones](#m10--ficha-de-decisión-para-las-tres-áreas) y el [procedimiento de consulta](#comprobación-de-solo-lectura-para-readaudience). Sin ejecución institucional ni integración de `readAudience`.
+
 ### Decisiones previas a M10
 
 - **Coordinación Académica** debe delimitar consultas y tipos por ciclo y unidad, equivalencias de actividad y títulos sin unidad, restricciones y actividades sin fecha. Definir qué aportan foro, respuestas, valoraciones y nota global, intentos en curso, terminados o repetidos y nota final del examen. Acordar cuándo existe un pendiente, qué intento cuenta y qué combinaciones admiten avance. Preservar la separación entre nota directa y calificación de tarea, incluyendo cero.
