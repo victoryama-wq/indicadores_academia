@@ -6,6 +6,18 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M10.3c · 15 de diciembre de 2026
+
+Sistemas aceptó M10.3a–b en laboratorio en el [#58](https://github.com/victoryama-wq/indicadores_academia/pull/58#issuecomment-7737980636). Evaluación posterior de M10.3c en la rama de revisión. Se conserva la línea base siguiente.
+
+| Alcance | Estado | Evidencia y límite |
+|---|---|---|
+| AR02 · S01 · Formato de cortes | Cumple para la compatibilidad probada. Cumplimiento parcial global. | [Contrato de laboratorio](CORTES-ACADEMICOS.md#m103c--cortes-mixtos-reanudables-en-laboratorio). Formato 2 separado del histórico de tareas. Sin conversión automática ni integración institucional. |
+| PE03 · S08 · Tiempo por solicitud | Cumple en los escenarios ficticios. Pendiente de verificar en producción. | [Volúmenes y latencia simulada](evidencia-m7/m10-3c.json). El presupuesto de tiempo puede interrumpir antes del límite de estudiantes. No se certifican red, cuotas ni tiempos de Hosting. |
+| PE04, FB03 · S08–09 · Almacenamiento y recuperación | Cumplimiento parcial. | Páginas con control transaccional, diario comprimido y consulta sin tráfico Moodle. Faltan coste real, retención y tratamiento autorizado de las respuestas intermedias. |
+| QA01 · S11 · Integridad | Cumple en los casos ejecutados. | [Regresiones](../preview/functions/moodle/mixed-cuts.cases.mjs) de interrupción, repetición, carrera, vencimiento, publicación fallida y compatibilidad. [Instrumento](../scripts/m7/medir-mixtos.mjs) de comparación por curso. |
+| SE03 · S10 · Identidad y ámbito | Cumplimiento parcial. | Operador y revisión comprobados en los pasos de escritura. Acceso de lectura reevaluado incluso en históricos. Faltan acreditar proveedor, permisos y configuración reales. |
+
 ## M10.2 integrada y M10.3 en revisión · 14 de diciembre de 2026
 
 | Alcance | Estado | Evidencia y límite |

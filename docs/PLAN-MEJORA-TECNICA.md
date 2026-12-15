@@ -2,6 +2,16 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
+## M10.3a–b integradas y M10.3c en revisión · 15 de diciembre de 2026
+
+**Alcance y esfuerzo.** [Recibo #58](https://github.com/victoryama-wq/indicadores_academia/pull/58#issuecomment-7737980636). Sistemas aprobó solo las capacidades acreditadas en laboratorio. Antes de iniciar M10.3c se estimaron 2–3,5 jornadas adicionales por reserva transaccional y reanudación (1–1,5), pruebas de interrupción e integridad (0,5–1) y mediciones y continuidad (0,5–1). Se reutilizan las páginas de M7, el control de cruce y ámbito, y los lectores aprobados. Sin nuevo servicio o cambio de infraestructura.
+
+**Capacidad del equipo.** Sumada al saldo anterior, la previsión al iniciar era 10,75–19 jornadas frente a 16 teóricas del 15 al 24 para dos personas. Tras aceptar el laboratorio quedarían 8,75–15,5, con 14 disponibles del 16 al 24 bajo el mismo supuesto. Riesgo de hasta 1,5 jornadas de desfase incluso con certificación privada. Estas cifras no incluyen una integración institucional de los lectores, aún sin estimación fiable. Un servicio adicional de destinatarios requeriría 3–5 jornadas más aprobación e instalación. Conservar aparte 2–4 días para dictámenes y 2–3 jornadas de acompañamiento en enero.
+
+**Decisión de Sistemas.** Revisar la [capacidad e integridad](CORTES-ACADEMICOS.md#m103c--cortes-mixtos-reanudables-en-laboratorio) y el coste de conservar los pasos. Exigir igualdad de evidencia, cero consultas al recuperar, rechazo de versiones obsoletas y ambos controles de GitHub. No habilitar la lectura real mediante esta entrega. Antes de estimar su adaptación se requieren garantía verificable de vigencia, política para el diario temporal, presupuesto de Firestore y latencias y límites de Moodle autorizados. Si no se pueden acreditar, conservar el circuito vigente de tareas.
+
+**Próximas decisiones.** Tramitar en paralelo los dictámenes de la [ficha existente](INVENTARIO-COMPONENTES.md#m10--ficha-de-decisión-para-las-tres-áreas). M10.4 y M10.5 no han comenzado. Permanecen M6, M9 (incluido el doble estado de Insumos), accesibilidad, continuidad, seguridad y recuperación. Cierre técnico el 26 de diciembre de 2026, periodo no laborable del 28 de diciembre al 3 de enero, reanudación el 4 y entrega definitiva el 8 de enero de 2027. La fecha sigue siendo objetivo, condicionada por el dictamen y la capacidad restante.
+
 ## M10.2 integrada y M10.3 en revisión · 14 de diciembre de 2026
 
 **Aceptación.** [Recibo #57](https://github.com/victoryama-wq/indicadores_academia/pull/57#issuecomment-7713720383). Se conserva la [referencia visual](evidencia-m10-2/README.md) con sus diferencias de cobertura. La transición entre dos regiones de estado simultáneas al seleccionar un archivo vacío en Insumos sigue pendiente en M9, con la regresión y los criterios registrados abajo.
