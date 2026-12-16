@@ -20,7 +20,7 @@ La vista privada incorpora **Sistemas → Cruce por ciclo**. Selecciona el ciclo
 
 ## Estándar institucional
 
-La [ficha de adopción de Tecplayacar Webapp Standards 0.2.0](docs/ADOPCION-ESTANDAR.md) fija las referencias y recoge la evaluación del directorio integrado. [AGENTS.md](AGENTS.md) contiene las instrucciones de trabajo. El inicio del [estado actual](docs/ESTADO-ACTUAL.md) indica dónde retomar y sus entradas fechadas conservan el historial. Para el contrato y la evidencia de cada recorrido, sigue las guías de [Usuarios y carreras](docs/DIRECTORIO.md), [perfiles y ámbitos](docs/PERFILES-AMBITOS.md), [validación local](docs/VALIDACION-LINUX.md) y [publicación y recuperación](docs/VISTA-FIREBASE.md).
+La [ficha de Tecplayacar Webapp Standards](docs/ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva) fija la transición de 0.2.0 a 0.3.0, efectiva al integrar la propuesta documental con autorización. La auditoría 0.2.0 conserva su alcance histórico. [AGENTS.md](AGENTS.md) contiene las instrucciones de trabajo. El inicio del [estado actual](docs/ESTADO-ACTUAL.md) indica dónde retomar y sus entradas fechadas conservan el historial. Para el contrato y la evidencia de cada recorrido, sigue las guías de [Usuarios y carreras](docs/DIRECTORIO.md), [perfiles y ámbitos](docs/PERFILES-AMBITOS.md), [validación local](docs/VALIDACION-LINUX.md) y [publicación y recuperación](docs/VISTA-FIREBASE.md).
 
 ## Ejecutar en Linux con NVM
 

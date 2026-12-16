@@ -1,5 +1,11 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-16-002 · Propuesta documental de adopción 0.3.0 · 16 de diciembre de 2026
+
+**Decisión pendiente de Sistemas.** [PR de adopción](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Acodex%2Fadopcion-documental-030) desde [main 01cb44d](https://github.com/victoryama-wq/indicadores_academia/commit/01cb44dfa602bb2cbe78021d088136a596b689a0), rama `codex/adopcion-documental-030`. El [recibo del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609) confirma la evaluación previa. Este PR prepara la [referencia fija](ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva), el [procedimiento de agentes](../AGENTS.md), [README](../README.md), [matriz](MATRIZ-CUMPLIMIENTO-020.md#controles-prospectivos-de-030) y [criterios M6 y M9](PLAN-MEJORA-TECNICA.md#criterios-de-030-para-m6-y-m9). Fecha efectiva de adopción sujeta a integración autorizada. No hay aprobación visual nueva.
+
+**Comprobación.** Git local confirmó la revisión del rector `09899b0` y la diferencia de 31 archivos frente a `fe1a0f6`. Revisados alcance documental y enlaces. SHA y CI en el PR. Sin cambios en código, paquetes, datos o producción. Sistemas debe aceptar el procedimiento por vista y la conservación de la familia local. Hasta entonces sigue vigente 0.2.0. La adopción y la autorización de M10.4b se resuelven por separado.
+
 ## IMP-2026-12-16-001 · Preparación de M10.4b y evaluación documental · 16 de diciembre de 2026
 
 **Estado vigente.** Sistemas aceptó M10.4a solo para laboratorio. El [PR #61](https://github.com/victoryama-wq/indicadores_academia/pull/61) quedó integrado en [main c26e001](https://github.com/victoryama-wq/indicadores_academia/commit/c26e001c4ae41746ba566d12b751d05fe9a13d34). El [recibo de integración](https://github.com/victoryama-wq/indicadores_academia/pull/61#issuecomment-7780381161) y la [CI del merge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49862891659) cierran IMP-2026-12-15-003. Sin comprobación institucional ni publicación nueva. Última referencia documentada de producción en `64a9b55`, función `vistaacademia-00015-wal` y Hosting `5fdf6f595b340850`.

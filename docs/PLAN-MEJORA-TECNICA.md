@@ -398,6 +398,14 @@ Coordinación debe aprobar las definiciones y la comparación antes y después. 
 
 **Antecedente de M3 antes del cierre.** Desde el merge de M5 en `a596417`, la corrección se limita a RX02 en Ciclos y a su lectura del catálogo. [Resultados antes y después](evidencia-m3/README.md). FT01 sigue parcial. La asociación del motivo de rechazo del periodo, el foco y la validación se proponen para evaluación independiente. Las demás entregas requieren autorización.
 
+## Criterios de 0.3.0 para M6 y M9
+
+IMP-2026-12-16-002 · [Propuesta de adopción](ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva). Puede usarse como lente de diagnóstico antes del dictamen. El cambio de referencia solo entra en vigor con la integración autorizada. Sin alcance visual adicional automático.
+
+- **M6.** Inventariar los componentes y recursos visibles en la primera navegación, comprobar coste de iconos y carga diferida y comparar teclado, estado de menú, movimiento reducido, foco y tiempos antes y después. Mantener presupuestos, permisos y rutas. No instalar una familia para el ensayo.
+- **M9.** Iniciar por Insumos y Ciclos. Registrar carga, vacío, rechazo y éxito, verbo principal, estado accesible, objetivo táctil, ampliación y preservación de entrada. Revisar acciones por fila del directorio solo como referencia hasta recibir autorización. Exigir evidencia de lector para los anuncios y aceptación del área para cualquier cambio sustancial.
+- **Revisión.** Adjuntar evidencia por vista según la [matriz prospectiva](MATRIZ-CUMPLIMIENTO-020.md#controles-prospectivos-de-030). Si un cambio de estilo fuera transversal, proponer primero un piloto independiente con alcance, coste y comparación ficticia. Conservar las mediciones originales.
+
 ## Antecedentes y estimaciones de la auditoría
 
 **Estado al 14 de diciembre de 2026.** Sistemas aceptó funcionalmente M2 en `6156baa`. El [#50](https://github.com/victoryama-wq/indicadores_academia/pull/50) se integró en `24de7d1`. AX02 conserva los límites del [muestreo con lector](evidencia-m2/README.md) y FT01 sigue parcial por Ciclos.
