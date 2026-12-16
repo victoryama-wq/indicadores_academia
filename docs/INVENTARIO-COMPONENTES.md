@@ -224,6 +224,33 @@ La regla general cubre las actividades de aprendizaje, foros y exámenes que cor
 
 Mantener separados cumplimiento del estudiante y avance de calificación docente. Quedan por certificar la evidencia concreta por tipo, la suficiencia de respuestas, el vínculo entre reentrega y nota vigente, conflictos entre libro y actividad y las excepciones. Las reglas se documentan sin implementar indicadores, ponderaciones ni denominadores de M10.5.
 
+### Catálogo de Desarrollo Instruccional para Insumos
+
+**Propuesta del 16 de diciembre de 2026, sin carga ni implementación.** Sistemas comunicó que la [quinta fuente propuesta](#acuerdos-institucionales-de-m104a) tiene 31 pestañas con estructuras diferentes. Conservar la referencia bajo custodia de Sistemas. No se abrió el libro ni se comprobó cuántos formatos son equivalentes. Los campos siguientes son un modelo de destino, sin atribuir nombres de columnas a la fuente.
+
+**Finalidad.** Comparar lo previsto para cada plan con la oferta SPAI y los cursos Moodle ya vinculados. Una asignatura desarrollada puede carecer de oferta y una impartición puede quedar pendiente de catalogar. Ninguna diferencia crea un curso, un permiso ni una matrícula. El catálogo tampoco decide quién debe entregar una tarea. M10.4b puede prepararse sin él.
+
+| Pieza existente | Uso propuesto tras autorización | Límite |
+|---|---|---|
+| [Insumos por ciclo](../src/app/features/admin/cycle-inputs/cycle-inputs.ts) | Reutilizar selección, lectura XLSX diferida, borrador, control de lecturas obsoletas y vista previa con errores por fila | La demo limita el archivo a 2 MiB. Medir antes de decidir si se acepta el libro o un extracto. No aumentar límites. |
+| [Importación de población](../src/app/core/reporting/population-import.ts) y [calendario](../src/app/core/reporting/calendar-xlsx.ts) | Aprovechar lectura de celdas de texto, procedencia y validación por encabezado y bloque. Crear un adaptador específico por estructura confirmada | El cruce Saeko–SPAI espera una tabla reconocible. No forzar 31 hojas diferentes a ese formato ni aplicar las reglas de fechas al catálogo. |
+| [Contratos](../src/app/core/reporting/report-models.ts) y [validación](../src/app/core/reporting/input-validation.ts) | Proponer una variante de `InputBatch` con tipo propio, versión de esquema y filas normalizadas. Reutilizar `Validation`, `Rejection`, vista previa y `InputVersion`. Comprobar los consumidores exhaustivos, plantillas y restauración de versiones anteriores | El nuevo tipo no existe. No etiquetarlo como SPAI. El catálogo conserva edición y vigencia propias. Cada ciclo referencia una edición del catálogo. |
+| [CycleInputStore](../src/app/core/reporting/cycle-input-store.ts) | Ensayar validación antes de activar, sustitución explícita y conservación de la versión anterior en la pestaña | La persistencia de demo no es almacenamiento institucional. Una integración privada requiere decisión aparte sobre servidor, acceso, custodia y recuperación. |
+
+**Contrato mínimo propuesto.** Conservar edición, vigencia, hoja, fila, programa, plan y versión, clave textual vigente, claves anteriores con intervalo y acto de equivalencia, nombre de origen, nivel o periodo curricular si consta y referencia de compartición. Mantener separados estado de desarrollo (desarrollada, por desarrollar o pendiente de aclaración), clasificación (genérica, profesionalizante o pendiente) y programas que comparten. Una genérica no se presume compartida. No deducir el estado de celdas vacías, colores, títulos de pestaña o presencia en Moodle.
+
+**Identidad y diferencias.** Usar programa, plan versionado y clave vigente para la pertenencia al plan. Para materias compartidas, conservar una referencia común solo si Desarrollo Instruccional la acredita y una relación por programa. No colapsar claves iguales de programas distintos ni vincular por semejanza de nombres. Aplicar claves históricas solo con equivalencia unívoca y vigente para ese programa y plan. Conservar ceros y original. No extender automáticamente COMPUB/CONPUB de carrera a claves de asignatura. Bloquear el vínculo ambiguo y mostrar todos los orígenes. La comparación con SPAI requiere una correspondencia explícita entre clave curricular y localizador. Una misma materia puede tener varias imparticiones.
+
+**Ejemplo ficticio.** Si A y B usan la clave 007, hay dos pertenencias. Solo el acta que une ambas a la misma materia acredita una compartida. Si en A la antigua 003 conduce a dos claves vigentes, queda en revisión y no se asigna a ninguna. Conservar el resto del diagnóstico, sin considerar ausente lo que queda fuera del extracto.
+
+**Incorporación por etapas, sujeta a decisión.**
+
+1. **Mínimo de enero.** Solicitar a Desarrollo Instruccional un extracto derivado con estructura única, alcance explícito y relación de equivalencias, preservando el original. Ensayar únicamente con su réplica ficticia un flujo de selección, revisión, comparación y confirmación local. Mostrar por separado coincidencia única, ambigüedad, prevista sin oferta acreditada, oferta sin correspondencia y fuera de muestra. Solo afirmar ausencia con cobertura completa de ambos lados. Registrar cobertura por programa y hoja. Una selección parcial nunca reemplaza un catálogo integral.
+2. **Ampliación posterior.** Tras autorización para estudiar la estructura, confeccionar un mapa de las 31 pestañas con índice, título, propósito, programa y plan, fila inicial, bloques, encabezados y alias, celdas combinadas, fórmulas, unidades, campos ausentes y regla de terminación. Distinguir hojas de referencia y datos. Agrupar por firma de encabezados y estructura, documentar excepciones y validar cada perfil con ejemplos ficticios. Rechazar encabezados desconocidos o ambiguos en vez de omitirlos. No ejecutar fórmulas ni modificar el libro.
+3. **Pruebas de aceptación.** Validar claves con ceros, cambio de plan y de clave al límite, colisiones, compartidas, clasificación independiente, duplicados, archivo excesivo y hoja desconocida. Verificar cancelación, recarga idéntica sin duplicados, lectura tardía, error sin perder la versión anterior y ausencia de efectos en los conteos académicos. En la ampliación, justificar la cobertura de 31/31 pestañas incluso si alguna queda excluida por dictamen. Exigir revisión de Sistemas y del custodio del catálogo antes de cualquier uso real.
+
+[Esfuerzo y decisión de alcance](PLAN-MEJORA-TECNICA.md#capacidad-y-ruta-crítica-de-diciembre).
+
 ### Decisiones previas a M10
 
 Antecedente del diseño inicial. Para las decisiones ya confirmadas y los puntos que aún requieren certificación prevalecen los [acuerdos de M10.4a](#acuerdos-institucionales-de-m104a).
@@ -290,7 +317,7 @@ Preparación histórica del 14 de diciembre de 2026. Los [acuerdos posteriores](
 
 #### M10.4 · Ficha para dictamen
 
-**15 de diciembre de 2026 · Sin autorización de consulta.** El ejemplo 27-1 queda como referencia histórica. Para 27-2 usar la [solicitud acotada](PLAN-MEJORA-TECNICA.md#resumen-operativo-de-los-dictámenes) y los controles de esta ficha. [Etapas y aceptación](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen técnico del #59 cubre solo el laboratorio. Esta ficha se completa y firma en el canal privado designado por Sistemas. Mantener en Git únicamente el modelo y la conclusión agregada que se autorice.
+**15 de diciembre de 2026 · Sin autorización de consulta.** El ejemplo 27-1 queda como referencia histórica. Para 27-2 prevalece la [ficha operativa consolidada](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). No extender a esta muestra las consultas opcionales del antecedente. [Etapas y aceptación](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen técnico del #59 cubre solo el laboratorio. Esta ficha se completa y firma en el canal privado designado por Sistemas. Mantener en Git únicamente el modelo y la conclusión agregada que se autorice.
 
 **Decisión solicitada.** Determinar si se puede verificar en modo de lectura la población de una tarea concreta y qué evidencia se aceptará como certificado de destinatarios. Distinguir el permiso previo para comprobar de la certificación posterior. Sin una respuesta explícita en cada casilla aplicable, la operación queda pendiente.
 

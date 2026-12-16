@@ -2,11 +2,90 @@
 
 Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENTO-020.md). Los esfuerzos son jornadas de Desarrollo e incluyen regresión y documentación. La revisión con usuarios requiere una ventana adicional. Cada fila es una entrega independiente posterior a esta auditoría. P0 corresponde a riesgo crítico comprobado, P1 a impacto alto, P2 a mejoras relevantes y P3 a homologaciones progresivas. El laboratorio no acreditó un P0.
 
+## M10.4b · Ficha operativa 27-2
+
+16 de diciembre de 2026 · IMP-2026-12-16-001 · **Preparada, sin autorización ni consultas.** M10.4a quedó integrada para laboratorio en el [#61](https://github.com/victoryama-wq/indicadores_academia/pull/61). Esta ficha consolida la solicitud del 15 de diciembre. Se completa únicamente en el canal privado de Sistemas. Usar [los acuerdos vigentes](INVENTARIO-COMPONENTES.md#acuerdos-institucionales-de-m104a) y el [contrato ensayado](../scripts/moodle/audience/contract.ts). El piloto 27-1 es antecedente histórico. No reutilizar datos, IDs, cifras ni autorizaciones de ese ciclo.
+
+### Expediente que reúne Sistemas
+
+Un folio por sesión. Para cada archivo o constancia anotar emisor, ubicación privada, versión, revisión, integridad comprobable, fecha de extracción, inicio y fin de vigencia, ciclo y alcance. Registrar el corte en Cancún y UTC. Una fecha de archivo no acredita el instante efectivo. Conservar los originales bajo custodia. Los nombres efectivos de archivo y los folios se completan en privado.
+
+| Entrega privada | Contenido y responsable |
+|---|---|
+| Padrón activo Saeko 27-2 y constancia de integridad | Escolares acredita que el universo del corte permite detectar matrículas directas de otras cohortes. [Formato XLSX existente](CRUCE-SAEKO-SPAI-27-1.md#archivos-y-vigencia) con Matrícula textual con ceros, Nombre completo, Correo institucional, Plan de estudios o curso, Grupo y Ciclo. Estado de inscripción si existe. Para verificar, preferir una relación mínima de matrícula, vigencia, plan, grupo y ciclo certificada por Escolares. Evitar transferir nombres y correos cuando baste su validación en origen. No usar Carreras.csv. |
+| Movimientos y exclusiones desde el padrón hasta el corte | Escolares entrega acta o extracto con ID único, matrícula, ciclo, tipo, fecha y hora efectiva con zona, origen y destino de grupo, nuevo registro de alta o reingreso y exclusiones justificadas. Incluir bajas y suspensiones o constancia expresa de ausencia de movimientos. Identificar C.A., casos simultáneos y periodos sin cobertura. |
+| Exportación SPAI y correspondencia con Moodle | Responsable SPAI identifica XLSX, hoja, fila, metadato Ciclo, ID Moodle localizador, Materia, Carrera, Grupo base, Comparte con, Matrícula(s), modalidad, turno y responsable. Si un campo no está en el archivo, adjuntar constancia. Conservar COMPUB/CONPUB, excepciones e Inglés excluido. El localizador SPAI no sustituye al ID interno del curso. Acreditar vínculo único por impartición y revisión. |
+| Referencias de matrícula efectiva | Sistemas acredita sitio, ID de estudiante Moodle, correspondencia unívoca con matrícula, rol y estado al corte. Separar personal, servicio, suspendidos y casos ambiguos. Para cada directa exigir método u origen demostrado, cuenta, curso, referencia única, intervalo y emisor. Una lista de activos o un total coincidente no prueban la vía de inscripción. |
+| Obligación por tarea y calendario | Coordinación aporta acta independiente de asignación por identidad con referencia, emisor, cobertura del curso o subconjunto, exclusiones, condiciones de grupo, sección e individuo, historial y prórrogas. Adjuntar versión y fila del Calendario Operativo Moodle 27-2, nivel, modalidad, apertura, plazo, cierre, zona y discrepancias. Distinguir acceso actual, obligación y ventana. No se necesitan notas ni ponderaciones para este cotejo. |
+
+### Delimitación y decisión previa
+
+Completar por separado cada fila. En **oferta** indicar hoja/fila, programa, grupo base, modalidad y turno. En **actividad** consignar sitio, ID interno de curso, sección, tipo `assign`, ID de instancia de tarea y CMID distinto en significado, con sus títulos solo para contraste. En **ámbito** listar los IDs de grupos y agrupamientos, sus relaciones, excepciones, restricciones, alcance del observador y referencia del acta. Un dato desconocido no equivale a «todos».
+
+| Muestra de 27-2 | Oferta | Actividad | Ámbito y constancia | Decisión de Sistemas y firma |
+|---|---|---|---|---|
+| R · Regular, un grupo y vínculo ordinario | ___ | ___ | ___ | ☐ Autorizar ☐ Devolver ☐ Denegar |
+| G · Compartida por dos grupos, acreditar solapamientos y exclusiones | ___ | ___ | ___ | ☐ Autorizar ☐ Devolver ☐ Denegar |
+| D · Directas de regular y C.A. fuera de su grupo, al menos una sin matrícula explícita SPAI | ___ | ___ | ___ | ☐ Autorizar ☐ Devolver ☐ Denegar |
+
+Si falta una variante en D, consignar la limitación. No sustituirla por una cuarta impartición. No inferir bajas, fechas ni obligaciones. Un grupo declarado sin coincidencias sigue siendo una incidencia de oferta aunque una directa individual sea válida.
+
+- **Acta previa.** Folio ___ · fecha ___ · sitio y versión ___ · operador de Sistemas ___ · ID de cuenta técnica y servicio ___ · corte ___ · ventana de ejecución desde ___ hasta ___ · cuota aprobada ___ · funciones y alcance por fila ___ · responsable que puede revocar y canal ___.
+- **Custodia.** Responsable ___ · ubicación restringida ___ · personas autorizadas ___ · mecanismo de integridad y seudonimización ___ · caducidad y eliminación verificable ___ · tratamiento de incidencias ___. Mantener la correspondencia de identidades separada. No adjuntar secretos, enlaces privados, listados ni respuestas crudas al PR.
+- **Conformidades previas.** Escolares y SPAI ___ · Coordinación ___ · Sistemas ___. Firmar las versiones y restricciones aplicables antes de operar. Dejar sin ejecutar toda fila incompleta, no autorizada, caducada o revocada.
+
+### Lista cerrada de lecturas propuestas
+
+Una sesión de solo lectura, máximo tres cursos distintos, una tarea por curso y **30 solicitudes en total**. La siguiente distribución es un techo, no un objetivo. Sistemas debe marcar cada función permitida por fila, acreditar capacidades ya existentes en ese contexto y fijar filtros y tamaño de página. Preferir constancias suficientes, sin llamada. La [verificación de servicios](INVENTARIO-COMPONENTES.md#comprobación-de-solo-lectura-para-readaudience) es una referencia técnica más amplia. Para este expediente prevalece esta lista, sin consultas masivas ni parámetros ilimitados.
+
+| Funciones que se deben autorizar individualmente | Permiso y mínimo de respuesta | Máximo de solicitudes |
+|---|---|---:|
+| ☐ `core_webservice_get_site_info` | Uso REST y servicio habilitado para el observador. Sitio, ID técnico y funciones visibles | 1 por sesión |
+| ☐ `core_course_get_contents` · ☐ `core_course_get_course_module` | Acceso al curso y a la sección. Filtrar el módulo autorizado y obtener solo correspondencia y restricciones visibles. Segunda función solo si falta un dato | 2 × 3 = 6 |
+| ☐ `core_enrol_get_enrolled_users` | `moodle/course:viewparticipants`, `moodle/course:enrolreview` y visibilidad de identidad y rol. Solo activos, `onlyactive=1`, hasta dos páginas acotadas por curso, sin buscar inactivos | 2 × 3 = 6 |
+| ☐ `core_group_get_groupings` · ☐ `core_group_get_group_members` | Solo IDs aprobados, composición y pertenencia indispensables. Acreditar alcance entre grupos y, cuando aplique, `moodle/site:accessallgroups` y `moodle/course:managegroups` ya disponibles. Si faltan, solicitar constancia | 2 × 3 = 6 |
+| ☐ `mod_assign_get_assignments` | Solo si falta metadato autorizado y se puede limitar la respuesta a esa tarea. Requiere `mod/assign:view` y alcance efectivo | 1 × 3 = 3 |
+| ☐ `mod_assign_list_participants` | `mod/assign:view`, `mod/assign:viewgrades` o equivalente permitido, grupos y correctores acreditados. Instancia autorizada, `onlyids=1`, páginas limitadas. Confirmar previamente campos incidentales de estado. Si exceden lo permitido, sustituir por constancia | 2 × 3 = 6 |
+| **Subtotal y reserva** | 28 como máximo ordinario. Hasta dos páginas adicionales de las mismas listas, únicamente si figuran autorizadas de antemano con función, muestra y límite. Sin reasignar cuotas ni reintentar | **28 + 2 = 30** |
+
+**Modelo de autorización pendiente de firma por Sistemas.** «En el folio ___ autorizo al operador ___ a consultar únicamente las filas ___ del ciclo 27-2 en el sitio ___ durante la ventana ___, con corte ___ de Cancún. Apruebo las funciones, campos, filtros y páginas enumerados en el anexo ___ para cada fila, con máximo conjunto de ___ solicitudes, de las que ___ son reserva. Designo custodio ___ hasta ___ y limito la entrega a ___. La autorización termina al primer límite alcanzado o al revocarla por ___.» Adjuntar por función una línea con muestra, nombre exacto, campos mínimos, grupos, filtro de módulo, límite de página, máximo de páginas, motivo y constancia de permiso. Ninguna casilla vacía amplía el alcance.
+
+Registrar ordinal, función, ámbito, página, instante, resultado y cobertura incluso ante error. Verificar cuota restante antes de cada solicitud. Detener ante advertencia, fallo, ventana vencida, falta de paginación verificable, cambio de versión o permisos, exposición excesiva o cuota agotada. Sin elevaciones, instalaciones, escrituras, libro, entregas, notas, foros ni exámenes. No ejecutar el lector completo ni conectar `readAudience`.
+
+**Dictamen posterior, por tarea.** Contrastar versiones al inicio y al final. Reconciliar por identidad los cinco conjuntos del laboratorio, conservar las diferencias originales y explicar las vías sin duplicar. Aceptar solo con identidad, alcance, obligación, cobertura, vigencias, integridad y tres firmas acreditadas. Registrar emisor, verificación, vencimiento y revocación. Devolver si falta evidencia o cobertura. Rechazar ante contradicción, permiso inválido o sustitución de fuente. Conservar «desconocido» o «parcial» según proceda. Cero exige certificación positiva del vacío. Compartir únicamente agregados autorizados. Una decisión favorable sobre la muestra no certifica todo 27-2 ni habilita M10.4c o M10.5.
+
+## Capacidad y ruta crítica de diciembre
+
+**Corte de planificación del 16 de diciembre de 2026.** Sistemas no ha confirmado dotación. Usar escenarios, sin reservar personas ni asumir disponibilidad en fines de semana. El intervalo del 17 al 24 contiene seis días de lunes a viernes. No se cuenta el resto del 16 ni se presupone desarrollo el 25 o 26. El 26 sigue siendo el objetivo de cierre técnico. Descanso del 28 de diciembre al 3 de enero, reanudación el 4 y entrega prevista el 8 de enero de 2027. Reservar la previsión anterior de 2–3 jornadas de acompañamiento en enero por separado. Ningún escenario modifica las fechas ni autoriza trabajo.
+
+**Saldo base tras M10.4a.** La preparación documental no sustituye la ejecución de 4b. Se mantienen 1–2 jornadas-persona para comprobar las tres muestras tras recibir autorizaciones, 1–1,5 para 4c y 1,25–2,5 para M10.5. M6 y M9 suman 2–4. Seguridad y recuperación, accesibilidad y continuidad suman 3–5. Total **8,25–15 jornadas-persona** sin adaptaciones productivas, servicios nuevos ni catálogo.
+
+**Reestimación independiente del [catálogo](INVENTARIO-COMPONENTES.md#catálogo-de-desarrollo-instruccional-para-insumos).** La previsión histórica de 2–4 jornadas suponía un formato estable. Las 31 pestañas heterogéneas impiden aplicarla al libro completo.
+
+| Opción | Desglose en jornadas-persona | Dependencia y alcance |
+|---|---|---|
+| Mínimo para enero, solo si se aprueba | 1 para diccionario, claves y alcance + 1–2 para adaptador y contraste + 1–2 para pruebas y revisión = **3–5** | Un extracto uniforme preparado por el área, con equivalencias y alcance validados. Sin extracto, no prometer ese mínimo. No incluye la preparación del archivo por el custodio. |
+| Libro completo, adicional al mínimo | 2–4 para perfilar y cotejar 31 hojas + 0,5–1 por familia adicional de estructura + 1–2 para regresión conjunta = **3–6 más el coste por familia** | Con cuatro familias adicionales hipotéticas serían **5–10 más**, o **8–15 en total** para el catálogo. El número real de familias no se ha verificado. Reestimar con encabezados anonimizados y ejemplos autorizados. |
+| Revisión 0.3.0 | Dentro del diagnóstico de M9, inventariar sus vistas. Si se solicita un piloto visual separado, reservar provisionalmente 1–2 adicionales para una vista y sus estados | Estimación condicional, excluida de los totales. No comprende sustitución de familia ni adopción global. |
+
+| Disponibilidad hipotética hasta el 24 | Capacidad | Saldo base 8,25–15 | Con mínimo del catálogo 11,25–20 |
+|---|---:|---|---|
+| Una persona completa | 6 | Faltan 2,25–9 | Faltan 5,25–14 |
+| Dos personas al 75 % | 9 | Sobran 0,75 en el mínimo o faltan 6 en el máximo | Faltan 2,25–11 |
+| Dos personas completas | 12 | Sobran 3,75 en el mínimo o faltan 3 en el máximo | Sobran 0,75 en el mínimo o faltan 8 en el máximo |
+
+**Ruta crítica.** Obtener folio y firmas de las tres áreas → 4b por identidad y tarea → aceptación o devolución de la muestra → autorización separada de 4c → revisión y decisión académica de M10.5 → regresión, seguridad y recuperación. La secuencia técnica 4b–5 consume 3,25–6 jornadas antes de los controles transversales. La espera institucional estimada de 2–4 días no equivale a esfuerzo disponible. Más personas no eliminan las dependencias. Si una muestra no puede certificarse, mantener la cobertura desconocida y devolver el caso. No suponer servicio nuevo, adaptación productiva de cortes mixtos ni operación automática.
+
+**Decisión recomendada para el 21 de diciembre.** Sistemas debe revisar firmas, cobertura esperada y capacidad efectiva. Si faltan, presentar opciones de alcance antes de comprometer el cierre. Mantener la lectura del libro completo fuera del mínimo. Aun con dos personas al 100 % no está garantizado el extremo alto del saldo base. Mientras se esperan los dictámenes, se proponen dos trabajos independientes, cada uno sujeto a autorización.
+
+- **M6, 1–2 jornadas.** Comparar estadísticas de compilación demo y privada, importaciones iniciales y diferidas y tiempos de Inicio y Reportes. Reproducir los avisos históricos de 14,90 y 14,76 kB sin aumentar presupuestos. Mantener pruebas de filtros, foco, navegación y equivalencia con M10.2.
+- **M9, 1–2 jornadas.** Reproducir el doble estado de archivo vacío en Insumos y el periodo rechazado de Ciclos. Revisar asociación, conservación, foco y anuncio único. Inventariar controles reutilizados y excepciones con muestras ficticias según la [evaluación documental](ADOPCION-ESTANDAR.md#evaluación-documental-de-030). Separar cualquier cambio visual en una propuesta con comparativas y aprobación. Si se aprueba también el catálogo, coordinar las ediciones de Insumos para evitar trabajo simultáneo en el formulario.
+
 ## M10.4a · Resultado y siguiente decisión
 
 15 de diciembre de 2026 · [Cierre documental del #60](https://github.com/victoryama-wq/indicadores_academia/pull/60#issuecomment-7746878759) · [Contrato y pruebas del laboratorio](INVENTARIO-COMPONENTES.md#m104a--laboratorio-de-conciliación-por-actividad) · [Matriz](MATRIZ-CUMPLIMIENTO-020.md#m104a--conciliación-ficticia).
 
-**Estado vigente.** El [PR #61](https://github.com/victoryama-wq/indicadores_academia/pull/61) sigue en revisión exclusivamente de laboratorio. Al 16 de diciembre los 90 casos distinguen asignaciones SPAI y directas, identidad, acceso actual y obligación. Se mantiene la incidencia de grupo base declarado sin coincidencias. M10.4b, M10.4c y M10.5 sin iniciar. Sin cambios de vistas ni indicadores.
+**Antecedente anterior a la integración.** El [PR #61](https://github.com/victoryama-wq/indicadores_academia/pull/61) sigue en revisión exclusivamente de laboratorio. Al 16 de diciembre los 90 casos distinguen asignaciones SPAI y directas, identidad, acceso actual y obligación. Se mantiene la incidencia de grupo base declarado sin coincidencias. M10.4b, M10.4c y M10.5 sin iniciar. Sin cambios de vistas ni indicadores.
 
 ### Resumen operativo de los dictámenes
 
@@ -14,26 +93,7 @@ Sistemas confirmó las [fuentes y reglas académicas](INVENTARIO-COMPONENTES.md#
 
 #### M10.4b · Solicitud preparada sin ejecutar
 
-**Propósito.** Verificar estructura y destinatarios antes de las primeras entregas. Conservar 27-1 solo como referencia histórica de la [ficha de tres áreas](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen). No repetir esas consultas ni trasladar su resultado a 27-2. Proponer tres imparticiones de 27-2, con una tarea por curso y una combinación de modalidades o turnos cuando exista. Los identificadores reales y los grupos permitidos se consignarán en el acta privada.
-
-| Muestra | Comparación y evidencia exigida |
-|---|---|
-| R · Regular | Grupo base Saeko, vínculo único SPAI y matrículas activas Moodle. Contrastar la audiencia de la tarea por identidad |
-| G · Compartida | Dos grupos de origen, con cruce por grupo o agrupamiento. Verificar solapamiento sin duplicar, alcance del observador y alguna exclusión acreditada si existe |
-| D · Directa | Regular y C.A. fuera de su grupo, incluyendo al menos una directa sin matrícula explícita en SPAI. Requerir constancia con sitio, curso, cuenta, referencia, origen, versión e intervalo vigente. Si falta un caso, dejarlo pendiente sin ampliar la muestra |
-
-**Texto para autorización específica de Sistemas.** Decisión por R, G y D ☐ autorizar ☐ devolver ☐ denegar. Completar folio, operador, cuenta y permisos existentes, sitio, ciclo, versiones, impartición, curso, sección, instancia, CMID, grupos, corte de Cancún y UTC, inicio y fin, cuota, custodio, destinatarios del acta, caducidad, revocación y eliminación. Adjuntar conformidad de Escolares/SPAI sobre padrón completo y movimientos, de Coordinación sobre obligación y restricciones y de Sistemas sobre integridad, emisor y alcance. Sin completar y firmar, ninguna lectura queda permitida.
-
-**Lectura mínima propuesta.** Una sesión, máximo tres cursos y una tarea por curso. Proponer un límite de 30 solicitudes totales, incluidas páginas, sin reintentos automáticos. Reducirlo si el servicio o el responsable exige menos. Antes de cualquier llamada, verificar si bastan constancias privadas ya disponibles. Aprobar expresamente cada función de la [lista de control](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen).
-
-1. Confirmar una sola vez la cuenta y funciones habilitadas con `core_webservice_get_site_info`. Usar `core_course_get_contents` filtrado por módulo y, solo si falta un dato autorizado, `core_course_get_course_module`. Contrastar instancia, sección y restricciones. Preferir constancia si la respuesta excede el ámbito.
-2. Por curso, `core_enrol_get_enrolled_users` con `onlyactive=1`, campos mínimos de identidad y rol, hasta dos páginas previstas. Una lista de activos no prueba el método de inscripción. Solicitar constancia independiente de las directas y su vigencia. Si no hay prueba, registrar la diferencia.
-3. Solo para grupos que condicionen la tarea, verificar los identificadores y miembros imprescindibles mediante las funciones de grupos de la ficha. No enumerar toda la institución. Cotejar `mod_assign_get_assignments` solo si faltan metadatos autorizados y el alcance se puede limitar. Para la tarea, `mod_assign_list_participants` con `onlyids=1`, hasta dos páginas si la instalación lo admite. Distinguir tabla visible de acceso y certificado de obligación.
-4. Detenerse ante cuota, paginación incompleta, cambio de versión, permiso insuficiente, advertencia o datos fuera del alcance. No ampliar permisos ni leer inactivos, entregas, mensajes, intentos, notas o libro de calificaciones. Foro y examen requieren otra autorización. No ejecutar el lector completo, escribir en Firebase ni conservar respuestas crudas.
-
-**Condición de aceptación de la muestra D.** Sistemas debe acreditar la procedencia directa y la correspondencia de la cuenta con la matrícula validada por Escolares. Contrastar la referencia única y su intervalo en el instante autorizado. Ante versiones incompatibles, intervalos contradictorios o ausencia en el padrón completo, devolver la discrepancia sin inferir movimientos. Coordinación debe poder distinguir obligación y acceso con evidencia de asignación y excepciones del mismo corte, incluso si la tarea está cerrada. Si falta historial no reconstruirlo con una lectura actual. Estas comprobaciones se incluyen en el acta sin ampliar la cuota.
-
-**Salida por tarea.** Acta privada con fuentes, revisiones inicial y final, conjuntos y diferencias por identidad, restricciones y prórrogas vigentes e históricas, y resultado de aceptar, devolver o rechazar. Solo agregados autorizados en Git. Ante cobertura insuficiente conservar la incertidumbre. Una comprobación parcial no habilita `readAudience`. M10.4c requiere certificado favorable, control de vigencia y revocación y otra autorización.
+La [ficha operativa vigente](#m104b--ficha-operativa-27-2) reúne la muestra, los requisitos y las decisiones de esta solicitud. Conservar el [texto inicial del #61](https://github.com/victoryama-wq/indicadores_academia/blob/045a42246a136af76d5f65bc046d63c572717be2/docs/PLAN-MEJORA-TECNICA.md#m104b--solicitud-preparada-sin-ejecutar) como antecedente. Las estimaciones siguientes son históricas. Usar [los escenarios actualizados](#capacidad-y-ruta-crítica-de-diciembre) para planificar.
 
 **Capacidad tras aceptar 4a.** La estimación anterior de 7,75–14 jornadas-persona suponía una tarea histórica. Para tres muestras de 27-2 se propone 1–2 jornadas para 4b, 1–1,5 para 4c, 1,25–2,5 para M10.5, 2–4 para M6 y M9 y 3–5 para controles transversales. Saldo **8,25–15 jornadas-persona**, sin servicio nuevo, adaptación productiva ni catálogo. Frente a 14 jornadas teóricas del 16 al 24 de diciembre con dos personas, el extremo superior rebasa la capacidad en una jornada. Los dictámenes de 2–4 días pueden solaparse con otros trabajos, pero condicionan 4b → 4c → M10.5. Revisar el 21 si faltan autorizaciones. Un servicio nuevo sumaría 3–5 jornadas por separado.
 
@@ -47,7 +107,7 @@ Sistemas confirmó las [fuentes y reglas académicas](INVENTARIO-COMPONENTES.md#
 
 15 de diciembre de 2026 · Base [`19f6ecd`](https://github.com/victoryama-wq/indicadores_academia/commit/19f6ecd84ffd3e500bdef671439ef024e4e22417) · [Ficha para dictamen](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen) · [Matriz](MATRIZ-CUMPLIMIENTO-020.md#cierre-de-m103c-y-preparación-de-m104).
 
-**Propuesta histórica previa a M10.4a.** Para alcance, muestra y estimación vigentes consultar el [resumen actualizado](#resumen-operativo-de-los-dictámenes). Sistemas aceptó M10.3c del [PR #59](https://github.com/victoryama-wq/indicadores_academia/pull/59) exclusivamente en laboratorio. M10.4a–c y M10.5 están sin iniciar. Cada etapa requiere autorización propia. El resultado propuesto para M10.4 es saber de quién se puede acreditar la pertenencia a una actividad a un corte determinado. La certificación no otorga permisos de consulta. Se conservan las vistas y los criterios de calificación.
+**Propuesta histórica previa a M10.4a.** Para alcance, muestra y estimación vigentes consultar la [ficha operativa](#m104b--ficha-operativa-27-2) y [los escenarios de capacidad](#capacidad-y-ruta-crítica-de-diciembre). Sistemas aceptó M10.3c del [PR #59](https://github.com/victoryama-wq/indicadores_academia/pull/59) exclusivamente en laboratorio. M10.4a–c y M10.5 están sin iniciar. Cada etapa requiere autorización propia. El resultado propuesto para M10.4 es saber de quién se puede acreditar la pertenencia a una actividad a un corte determinado. La certificación no otorga permisos de consulta. Se conservan las vistas y los criterios de calificación.
 
 ### M10.4a · Contrato y conciliación ficticia
 
