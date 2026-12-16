@@ -3,7 +3,7 @@ import test from 'node:test';
 import { courseService } from '../../preview/functions/moodle/course-service.mjs';
 import { classify, moodleReader } from './reader.mjs';
 import { cotejarCurso } from './cotejar-curso.mjs';
-import { matchCourses } from './course-links.mjs';
+import { courseLinkRoutes, matchCourses } from './course-links.mjs';
 import { pilotServer } from './pilot.mjs';
 
 const users = Array.from({ length: 24 }, (_, i) => ({
@@ -581,6 +581,67 @@ test('Una clave académica de SPAI admite el título completo de Moodle sin ocul
   assert.equal(
     match([row], [{ ...course, fullname: '77. MAT02 - Álgebra lineal 27-1' }])[0].status,
     'missing',
+  );
+});
+
+test('M10.4b · corregir el localizador exige comprobar de nuevo materia, ciclo y unicidad', () => {
+  const original = Object.freeze({ row: 8, numero: '408.', materia: 'Seminario ficticio' });
+  const corrected = Object.freeze({ ...original, numero: '408' });
+  const current = Object.freeze({ id: 901, fullname: '408. Seminario ficticio 27-2' });
+  const duplicate = { id: 902, fullname: '408 Seminario ficticio 27-2' };
+  const other = { id: 903, fullname: '408. Otro seminario 27-2' };
+  const match = (rows, courses) => matchCourses('p02', rows, courses);
+
+  const claims = match([original, { ...corrected, row: 9 }], [current]);
+  assert.deepEqual(
+    claims.map((r) => r.status),
+    ['review', 'review'],
+  );
+  assert.ok(claims.every((r) => !Object.hasOwn(r, 'courseId')));
+  for (const courses of [
+    [current, duplicate],
+    [duplicate, current],
+  ]) {
+    const [conflict] = match([corrected], courses);
+    assert.equal(conflict.status, 'review');
+    assert.ok(!Object.hasOwn(conflict, 'courseId'));
+  }
+  for (const candidate of [other, { ...current, fullname: '408. Seminario ficticio 27-1' }]) {
+    const [mismatch] = match([corrected], [candidate]);
+    assert.equal(mismatch.status, 'missing');
+    assert.ok(!Object.hasOwn(mismatch, 'courseId'));
+  }
+  assert.equal(match([corrected], [other, current])[0].courseId, current.id);
+  assert.equal(original.numero, '408.');
+});
+
+test('M10.4b · una nueva lectura sin el curso descarta el vínculo anterior y bloquea el detalle', async () => {
+  const row = { row: 4, numero: '408', materia: 'Taller ficticio' };
+  const course = { id: 901, fullname: '408. Taller ficticio 27-2' };
+  let courses = [course];
+  const fixture = api({
+    core_course_search_courses: () => ({ total: courses.length, courses }),
+  });
+  const route = courseLinkRoutes(fixture.reader);
+  const base = '/api/moodle/vinculos/12345678-1111-4444-8888-123456789abc/p02/';
+  const json = (status, data) => ({ status, data });
+  const load = (version) => {
+    const req = Object.assign([Buffer.from(JSON.stringify([row]))], { method: 'POST' });
+    return route(req, base + version, json);
+  };
+  const detail = (version) => route({ method: 'GET' }, base + version + '/901/actividades', json);
+  const first = await load(1);
+  assert.equal(first.data[0].courseId, 901);
+  courses = [];
+  const next = await load(2);
+  assert.equal(next.data[0].status, 'missing');
+  assert.ok(!Object.hasOwn(next.data[0], 'courseId'));
+  assert.equal((await detail(1)).status, 409);
+  assert.equal((await detail(2)).status, 404);
+  assert.equal((await load(1)).status, 409);
+  assert.deepEqual(
+    fixture.calls.map(([fn]) => fn),
+    ['core_course_search_courses', 'core_course_search_courses'],
   );
 });
 
