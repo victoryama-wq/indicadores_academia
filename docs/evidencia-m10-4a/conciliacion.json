@@ -590,6 +590,22 @@
             ]
           }
         ],
+        "proofs": [
+          {
+            "id": 3,
+            "courseId": 701,
+            "reference": "directa-3",
+            "from": "2026-12-15T11:59:59-05:00",
+            "until": "2026-12-15T12:00:01-05:00"
+          },
+          {
+            "id": 5,
+            "courseId": 701,
+            "reference": "directa-5",
+            "from": "2026-12-15T11:59:59-05:00",
+            "until": "2026-12-15T12:00:01-05:00"
+          }
+        ],
         "discrepancies": [],
         "unresolved": {
           "common": [
@@ -709,6 +725,15 @@
             "direct": [
               "directa-3"
             ]
+          }
+        ],
+        "proofs": [
+          {
+            "id": 3,
+            "courseId": 701,
+            "reference": "directa-3",
+            "from": "2026-12-15T11:59:59-05:00",
+            "until": "2026-12-15T12:00:01-05:00"
           }
         ],
         "discrepancies": [
@@ -854,5 +879,179 @@
         "state": "disponible"
       }
     }
-  ]
+  ],
+  "directProofs": [
+    {
+      "id": 3,
+      "courseId": 701,
+      "reference": "directa-3",
+      "from": "2026-12-01T00:00:00-05:00",
+      "until": "2027-01-01T00:00:00-05:00"
+    },
+    {
+      "id": 5,
+      "courseId": 701,
+      "reference": "directa-5",
+      "from": "2026-12-01T00:00:00-05:00",
+      "until": "2027-01-01T00:00:00-05:00"
+    }
+  ],
+  "directTimeline": [
+    {
+      "at": "2026-12-15T11:59:58-05:00",
+      "delivery": "antes",
+      "visible": [],
+      "certified": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "expected": 4,
+      "coverage": "disponible",
+      "findings": []
+    },
+    {
+      "at": "2026-12-15T11:59:59-05:00",
+      "delivery": "abierta",
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "certified": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "expected": 4,
+      "coverage": "disponible",
+      "findings": []
+    },
+    {
+      "at": "2026-12-15T12:00:00-05:00",
+      "delivery": "abierta",
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "certified": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "expected": 4,
+      "coverage": "disponible",
+      "findings": []
+    },
+    {
+      "at": "2026-12-15T12:00:01-05:00",
+      "delivery": "cerrada",
+      "visible": [],
+      "certified": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "expected": 4,
+      "coverage": "disponible",
+      "findings": []
+    },
+    {
+      "at": "2026-12-16T12:00:00-05:00",
+      "delivery": "cerrada",
+      "visible": [],
+      "certified": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "expected": 4,
+      "coverage": "disponible",
+      "findings": []
+    }
+  ],
+  "controls": {
+    "conflict": {
+      "at": "2026-12-15T12:00:00-05:00",
+      "delivery": "abierta",
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "certified": null,
+      "expected": null,
+      "coverage": "desconocido",
+      "findings": [
+        "Constancia directa contradictoria: 3",
+        "Diferencia entre impartición y matrícula Moodle"
+      ],
+      "proofs": [
+        {
+          "id": 5,
+          "courseId": 701,
+          "reference": "directa-5",
+          "from": "2026-12-15T11:59:59-05:00",
+          "until": "2026-12-15T12:00:01-05:00"
+        }
+      ]
+    },
+    "expiredMoodle": {
+      "at": "2026-12-15T12:00:00-05:00",
+      "delivery": "abierta",
+      "visible": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "certified": null,
+      "expected": null,
+      "coverage": "desconocido",
+      "findings": [
+        "Fuente ajena al ciclo o sin vigencia: moodle"
+      ],
+      "assignment": null
+    },
+    "emptyByClosure": {
+      "at": "2026-12-15T12:00:01-05:00",
+      "delivery": "cerrada",
+      "visible": [],
+      "certified": null,
+      "expected": null,
+      "coverage": "desconocido",
+      "findings": [
+        "Certificado incompatible con restricciones"
+      ]
+    },
+    "emptyCertified": {
+      "at": "2026-12-15T12:00:01-05:00",
+      "delivery": "cerrada",
+      "visible": [],
+      "certified": [],
+      "expected": 0,
+      "coverage": "disponible",
+      "findings": []
+    },
+    "unknownObligation": {
+      "at": "2026-12-15T12:00:01-05:00",
+      "delivery": "cerrada",
+      "visible": [],
+      "certified": null,
+      "expected": null,
+      "coverage": "desconocido",
+      "findings": [
+        "Restricción sin verificar: 3"
+      ]
+    }
+  }
 }
