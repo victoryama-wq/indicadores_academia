@@ -1,4 +1,6 @@
-# Matriz de cumplimiento · Tecplayacar Webapp Standards 0.2.0
+# Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
+
+IMP-2026-12-16-004 · Referencia vigente desde el [recibo del #63](https://github.com/victoryama-wq/indicadores_academia/pull/63#issuecomment-7784703751). [Controles por vista](#controles-prospectivos-de-030). Los recuentos de la auditoría original se conservan bajo 0.2.0.
 
 Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un módulo y entorno. **Cumple** acredita el requisito descrito. **Cumplimiento parcial** identifica evidencia favorable con una brecha explícita. **No cumple** requiere una observación concreta que contradiga el requisito. **Pendiente de verificar** requiere otra medición o intervención autorizada. **No aplica** incluye el motivo. La prioridad corresponde al impacto del hallazgo. «—» en esa columna identifica controles que se conservan o requisitos inaplicables.
 
@@ -8,12 +10,12 @@ Las referencias S01–S12 corresponden, en orden, a architecture, design-system,
 
 ## Preparación local de 27-2 y diagnóstico de M6 y M9
 
-16 de diciembre de 2026 · IMP-2026-12-16-003 · [Cierre del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609). Aplican los límites de 0.2.0. Los criterios de 0.3.0 se evaluaron de forma prospectiva. Sin recalificar la auditoría previa.
+16 de diciembre de 2026 · IMP-2026-12-16-003 · [Cierre del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609). Diagnóstico inicial bajo 0.2.0. Para las siguientes intervenciones aplican los controles de 0.3.0. Sin recalificar la auditoría previa.
 
 | Requisito y alcance | Estado | Evidencia y siguiente control |
 |---|---|---|
 | AR02 y QA01 · insumos iniciales | Cumplimiento parcial | [Ficha](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). Estructura y cruce diagnóstico local, calendario validado. Falta resolver las diferencias de identidad, grupos y plan al corte. No hay activación oficial. |
-| SE03 · M10.4b | Pendiente de verificar | Solo preselección privada. Requerir permiso acotado, cobertura y constancia de vía directa. Reutilizar [reglas versionadas](PLAN-MEJORA-TECNICA.md#regla-automatizable-de-certificación) y escalar excepciones. |
+| SE03 · M10.4b | Pendiente de verificar | Clasificación local por fila y posible diferencia de nomenclatura. Sin correcciones automáticas. Requerir permiso acotado, cobertura y constancia de vía directa. Reutilizar [reglas versionadas](PLAN-MEJORA-TECNICA.md#regla-automatizable-de-certificación) y escalar excepciones. |
 | AR02 · Desarrollo Instruccional | Pendiente de verificar | [Contrato uniforme propuesto](INVENTARIO-COMPONENTES.md#extracto-uniforme-de-desarrollo-instruccional) tras perfilar la fuente. Se necesitan claves confirmadas y réplica ficticia antes de implementar. |
 | PE01 · M6 | Cumplimiento parcial | [Medición](PLAN-MEJORA-TECNICA.md#m6--carga-y-navegación--p2). Persisten los dos avisos de presupuesto. AR03 y FB05 conservan su evaluación anterior. Sin inferir latencia productiva. |
 | FT01 · M9 | Cumplimiento parcial | [Experimento de Edge](PLAN-MEJORA-TECNICA.md#m9--formularios--p1). Dos regiones de estado en Insumos y foco perdido tras rechazo en Ciclos. DS02 y DS04 siguen pendientes de homologación. No se ha verificado una corrección ni un anuncio de lector. |
@@ -28,6 +30,19 @@ Las referencias S01–S12 corresponden, en orden, a architecture, design-system,
 | SE03, AR02, QA01 · M10.4b | Pendiente de verificar | [Ficha 27-2](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) preparada. Faltan IDs reales, versiones, permisos efectivos, operador, ventana, custodia y firmas. Exigir dictamen por identidad y tarea con límites expresos. |
 | AR02 · Catálogo de Desarrollo Instruccional | Pendiente de verificar | [Propuesta para Insumos](INVENTARIO-COMPONENTES.md#catálogo-de-desarrollo-instruccional-para-insumos). Falta diccionario autorizado y determinar perfiles de las 31 hojas. Probar claves anteriores y colisiones antes de activar cualquier versión. |
 | DS02, DS04, FT01 · M9 | Cumplimiento parcial | Se mantienen las brechas de controles compartidos, estado de archivo vacío y error de periodo. [Secuencia propuesta](PLAN-MEJORA-TECNICA.md#capacidad-y-ruta-crítica-de-diciembre). Inventario visual pendiente. No se ha comprobado la aplicación contra 0.3.0. |
+
+## Controles prospectivos de 0.3.0
+
+IMP-2026-12-16-002 · Evaluar al intervenir las vistas según la [decisión de adopción](ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva). Mantener esta matriz como referencia histórica 0.2.0. Los siguientes controles no cambian sus 45 resultados ni constituyen resultados de una auditoría 0.3.0.
+
+| Alcance y referencia | Estado frente a 0.3.0 | Verificación y evidencia requeridas |
+|---|---|---|
+| M6 · PE01, AR03, FB05 · diseño, iconografía y movimiento | Pendiente de verificar | Conservar SVG locales, foco y estados del menú y medir costes iniciales y diferidos de demo y privada. Contrastar Inicio y Reportes con y sin movimiento. |
+| M9 · DS02, DS04 · navegación, tipografía, adaptación y color | Pendiente de verificar | Por vista y estado comprobar símbolo útil o excepción, verbo esencial, nombre contextual en dos filas, ayuda descartable, objetivo táctil, contraste, zoom y reflujo. Incluir acciones administrativas sensibles. |
+| M9 · FT01 · formularios y avisos | Pendiente de verificar | Reproducir rechazo de periodo y archivo vacío. Exigir asociación, recuperación, operación única y anuncio sin duplicación. Conservar FT01 parcial en la evaluación anterior. |
+| Indicadores y tablas · visualización de datos | Pendiente de verificar | Confirmar unidades, corte, cobertura, cero, dato pendiente, detalle con permiso, lectura móvil y alternativa a gráficas cuando existan. No extrapolar la prueba de un resumen a todos los perfiles. |
+
+Desarrollo registra por cada caso la versión, ruta, perfil ficticio, estado, símbolo y propósito, acción, nombre, navegador, tema, entrada, dimensiones, captura y prueba. Clasificar como cumple, pendiente, incumple o no aplica con justificación. Sistemas revisa pendientes y excepciones. Las vistas de Coordinación requieren conservar sus aprobaciones.
 
 ## M10.4a · Conciliación ficticia
 

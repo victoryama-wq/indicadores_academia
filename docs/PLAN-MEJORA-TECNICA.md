@@ -21,6 +21,8 @@ Ubicación local propuesta en Linux, fuera de Git y de carpetas sincronizadas, `
 
 **Población inicial y cambios.** El ciclo aún no inicia. Usar el padrón activo como instantánea inicial versionada, con corte aportado por Escolares. No exigir archivo de movimientos, acta de ausencia ni fechas de baja previas al arranque. Una instantánea sin hora acreditada permite diagnóstico, sin certificar instantes históricos. Al recibir otra versión, comparar conjuntos por matrícula exacta y pertenencia. Distinguir alta observada, ausencia observada, cambio de grupo y ambigüedad. Una ausencia no acredita baja o suspensión. Conservar ambas versiones. Solo un movimiento acreditado aporta tipo e instante efectivo. Recalcular lo afectado desde el instante acreditado, conservar el último corte histórico y dejar indeterminado el intervalo no respaldado.
 
+**Revisión del 16 de diciembre · IMP-2026-12-16-004.** Se acepta el diagnóstico preliminar. Mantener en privado una fila por incidencia con los grupos base y adicionales afectados, posible diferencia de nomenclatura y evidencia que falta. Comparar sufijos solo para proponer revisión. No retirar una sección por similitud. Verificar de forma separada la duplicidad de identidad, el ciclo ajeno, las cohortes C.A. y la vía directa. Las filas ambiguas quedan disponibles para revisión en la copia, sin asignarlas ni descartarlas. En las tres muestras proponer una tarea de la primera unidad solo si Sistemas confirma su identidad. Siguen pendientes instancia, CMID, permisos efectivos y ventana. Aplicar [controles de diagnóstico](../AGENTS.md#diagnósticos-de-insumos-privados).
+
 ### Regla automatizable de certificación
 
 1. **Validar la regla una vez por versión y ámbito.** Escolares valida identidad, fuente de activos, vigencia, exclusiones y tratamiento de actualizaciones. El responsable SPAI valida localizador y oferta. Coordinación define obligación, excepciones y precedencia de restricciones y ventanas. Sistemas verifica al observador, integridad, alcance y completitud de los servicios. Referenciar sus decisiones versionadas en vez de obtener una firma manual por cada tarea.
@@ -74,7 +76,7 @@ Registrar ordinal, función, ámbito, página, instante, resultado y cobertura i
 |---|---:|---|
 | M10.4b, 4c y M10.5 | 1–2 + 1–1,5 + 1,25–2,5 | Autorizar muestra → comprobar fuentes y excepciones → dictamen → autorización separada del proveedor → revisión de indicadores y aceptación. No se iniciaron 4c ni 5. |
 | Extracto curricular y contraste mínimo en Insumos | 2,5–4 | 0,5–1 para diccionario y validación del extracto, 1–1,5 para lectura y contraste, 1–1,5 para pruebas y revisión. Requiere entrega uniforme por el área en paralelo. Sin estimar adaptación productiva o nuevos servicios. |
-| M9 · errores de Insumos y Ciclos | 0,75–1,25 | Corregir solo tras aprobación. Preservar archivo y periodo, una señal por estado y foco verificable. Coordinar el formulario con el catálogo. |
+| M9 · errores de Insumos y Ciclos | 0,75–1,25 | Corrección P1 autorizada en PR independiente. Preservar archivo y periodo, una señal por estado y foco verificable. Coordinar el formulario con el catálogo. |
 | Seguridad, recuperación, accesibilidad y continuidad | 3–5 | Conservar controles transversales, pruebas negativas, acceso por ámbito, recuperación histórica y aceptación operativa. |
 | **Total** | **9,5–16,25** | Sin contar espera institucional, preparación del archivo por su custodio, publicación o infraestructura adicional. |
 
@@ -84,9 +86,11 @@ Registrar ordinal, función, ámbito, página, instante, resultado y cobertura i
 | Dos al 75 % | 9 | Déficit de 0,5 a 7,25 |
 | Dos completas | 12 | Margen de 2,5 en el mínimo o déficit de 4,25 en el máximo |
 
+**Revisión tras el #63.** M6 P2 pospuesta. [M9 P1](https://github.com/victoryama-wq/indicadores_academia/pull/65) está en revisión independiente. Si se acepta sin retrabajo, descontar únicamente 0,75–1,25 del total anterior. Quedarían 8,75–15 jornadas, sin contar tiempos de decisión. Mantener el catálogo mínimo dentro del saldo hasta que se valide e implemente en Insumos. Con seis jornadas persiste un déficit mínimo de 2,75. Con nueve o doce hay riesgo de déficit de hasta seis o tres respectivamente. Sistemas revisa capacidad real, contingencias y dictámenes el 21.
+
 **Ruta crítica.** Iniciar la gestión de dictámenes y del extracto en paralelo. La ruta 4b → 4c → M10.5 consume 3,25–6 jornadas más autorizaciones. El plazo de respuesta de las áreas sigue sin confirmar. El catálogo necesita identificación curricular y equivalencias antes de contrastar la oferta. Ambas rutas convergen en pruebas de seguridad, accesibilidad, recuperación y aceptación. El 21 de diciembre Sistemas debería revisar capacidad, firmas y extracto. Si falta evidencia, presentar el desfase y priorizar con las áreas. No convertir una muestra favorable en cobertura institucional ni retirar controles para ajustar el calendario.
 
-**Posterior, salvo cambio de prioridad autorizado.** M6, experimento de carga 0,75–1,5 jornadas. M9, homologación visual 0,5–1 adicional. El lector heterogéneo completo queda fuera del mínimo. [Diagnósticos y criterios](#diagnósticos-de-m6-y-m9). La referencia 0.3.0 se tramita en el [PR #63](https://github.com/victoryama-wq/indicadores_academia/pull/63). No se presupone su adopción.
+**Posterior, salvo cambio de prioridad autorizado.** M6, experimento de carga 0,75–1,5 jornadas. M9, homologación visual 0,5–1 adicional. El lector heterogéneo completo queda fuera del mínimo. [Diagnósticos y criterios](#diagnósticos-de-m6-y-m9). Rige 0.3.0 desde el [recibo del #63](https://github.com/victoryama-wq/indicadores_academia/pull/63#issuecomment-7784703751).
 
 **Objetivos sin cambios.** Cierre técnico el 26 de diciembre de 2026. Descanso del 28 de diciembre al 3 de enero. Reanudación el 4 de enero con la reserva previa de 2–3 jornadas de acompañamiento separadas. Entrega definitiva prevista el 8 de enero de 2027. La capacidad de enero no se cuenta dos veces ni modifica el cierre previo.
 
@@ -124,7 +128,7 @@ En ambas, Angular Core aporta 165 403 bytes, Router 91 757, Material 71 736, CDK
 
 **Ciclos.** Con el gateway real, Firestore emulado en localhost, Node 22 y perfil ficticio de Sistemas, introducir «fecha» en /sistemas/ciclos y activar Crear ciclo con Tab y Enter. En los mismos cuatro anchos se obtuvo HTTP 400 y se conservó «fecha». El foco terminó en BODY y faltaron aria-invalid, aria-describedby y aria-errormessage. La [plantilla](../src/app/features/admin/cycles/cycles.html#L1-L8) tiene un estado general fuera del campo. En ambos recorridos el ancho del documento coincidió con el del visor. Se comprobó DOM y foco, sin acreditar emisión de lector ni conformidad visual general.
 
-**Propuesta pendiente, 0,75–1,25 jornadas.** Priorizar un único estado persistente por tarjeta con contenido derivado de la fase de lectura. En Ciclos identificar el rechazo del periodo, asociarlo al control, marcar invalidez y devolver el foco conservando la edición. Distinguir errores de servidor ajenos al campo. Exigir un solo anuncio útil y bloquear doble activación. Conservar los selectores de prueba y validar con lectura controlada, cancelación, reemplazo, éxito y reintento. Revisar por rol y nombre, lector, teclado, tacto, 200 %, movimiento reducido y capturas ficticias comparables antes de aprobar. Posponer la homologación visual hasta tener visto bueno. No se han aplicado correcciones.
+**Propuesta inicial, 0,75–1,25 jornadas, anterior al #65.** Priorizar un único estado persistente por tarjeta con contenido derivado de la fase de lectura. En Ciclos identificar el rechazo del periodo, asociarlo al control, marcar invalidez y devolver el foco conservando la edición. Distinguir errores de servidor ajenos al campo. Exigir un solo anuncio útil y bloquear doble activación. Conservar los selectores de prueba y validar con lectura controlada, cancelación, reemplazo, éxito y reintento. Revisar por rol y nombre, lector, teclado, tacto, 200 %, movimiento reducido y capturas ficticias comparables antes de aprobar. Posponer la homologación visual hasta tener visto bueno. No se han aplicado correcciones.
 
 ## M10.4a · Resultado y siguiente decisión
 
@@ -442,6 +446,14 @@ Coordinación debe aprobar las definiciones y la comparación antes y después. 
 **Cierre de M5.** Sistemas aprobó QA02 en el alcance medido y el [#51 se integró con CI aprobada](https://github.com/victoryama-wq/indicadores_academia/pull/51#issuecomment-7702111894).
 
 **Antecedente de M3 antes del cierre.** Desde el merge de M5 en `a596417`, la corrección se limita a RX02 en Ciclos y a su lectura del catálogo. [Resultados antes y después](evidencia-m3/README.md). FT01 sigue parcial. La asociación del motivo de rechazo del periodo, el foco y la validación se proponen para evaluación independiente. Las demás entregas requieren autorización.
+
+## Criterios de 0.3.0 para M6 y M9
+
+IMP-2026-12-16-002 · [Adopción efectiva](ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva) desde el #63. Mantener identificados los diagnósticos anteriores. Sin alcance visual adicional automático.
+
+- **M6.** Inventariar los componentes y recursos visibles en la primera navegación, comprobar coste de iconos y carga diferida y comparar teclado, estado de menú, movimiento reducido, foco y tiempos antes y después. Mantener presupuestos, permisos y rutas. No instalar una familia para el ensayo.
+- **M9.** Iniciar por Insumos y Ciclos. Registrar carga, vacío, rechazo y éxito, verbo principal, estado accesible, objetivo táctil, ampliación y preservación de entrada. Revisar acciones por fila del directorio solo como referencia hasta recibir autorización. Exigir evidencia de lector para los anuncios y aceptación del área para cualquier cambio sustancial.
+- **Revisión.** Adjuntar evidencia por vista según la [matriz prospectiva](MATRIZ-CUMPLIMIENTO-020.md#controles-prospectivos-de-030). Si un cambio de estilo fuera transversal, proponer primero un piloto independiente con alcance, coste y comparación ficticia. Conservar las mediciones originales.
 
 ## Antecedentes y estimaciones de la auditoría
 
