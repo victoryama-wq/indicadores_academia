@@ -2,6 +2,16 @@
 
 El cruce responde a dos preguntas: cuántas personas activas tienen al menos una asignatura confirmada y cuántos vínculos estudiante–asignatura se pueden respaldar. Ninguna de las dos cifras mide entregas ni calificaciones. El cruce de población se calcula en la pestaña. En el piloto local de Sistemas, la activación de SPAI también permite vincular los cursos Moodle. [Vinculación y cotejo](MOODLE-LECTURA-PILOTO.md#vinculación-spai-y-cotejo-de-dos-asignaturas)
 
+## Límite ratificado para 27-2 · 16 de diciembre
+
+El CSV de Saeko es referencia académica inicial. Solo se admite una copia sin credenciales ya proyectada a `username` (matrícula de texto con ceros) y `cohort1` (grupo base). Identificar por separado versión, ciclo, corte y procedencia. La [proyección mínima en laboratorio](../src/app/core/reporting/saeko-reference.ts) rechaza campos adicionales antes de leer sus valores. No sustituye la plantilla histórica de demostración, no importa el CSV institucional ni concede acceso. La ausencia de una identidad entre dos versiones genera una incidencia, sin deducir una baja, fecha o motivo.
+
+El alumnado inicia sesión en Moodle mediante OAuth 2.0. Indicadores no crea cuentas estudiantiles en Moodle o Firebase Authentication. Prohibidas altas, ediciones y bajas de matrículas, cohortes, grupos, perfiles, contraseñas, actividades y calificaciones. No hay sincronización de escritura ni correcciones automáticas de Saeko, SPAI o Moodle.
+
+**Aceptación futura de lectura.** Para cada oferta SPAI acreditar curso efectivo e identidad inequívoca. Comparar las matrículas activas, incluidas las directas de regulares y C.A. fuera del grupo base, con el padrón. Separar participante visible, obligación por actividad y evidencia de entrega, participación, intento y calificación. Registrar discrepancias y cobertura por fuente sin inferir ceros. Solo comprobar servicios, campos y actividades expresamente autorizados. La [muestra acotada](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) no habilita la lectura general.
+
+**Incidencia preservada.** Sistemas confirma que el campo de contraseña expuesto anteriormente tenía contenido genérico ajeno a Indicadores. Se excluye de procesamiento, almacenamiento y diagnóstico. La evidencia queda en custodia privada. Sistemas decide vigencia e invalidación, sin reproducir el valor ni probarlo.
+
 ## Recorrido con las muestras ficticias
 
 1. Selecciona **Sistemas → Administración → Insumos por ciclo → 27-1**. En **Padrón activo de Saeko**, carga [el padrón ficticio](ejemplos-insumos/saeko-27-1-ficticio.xlsx). Si conoces la fecha de corte, indícala antes de validar. Revisa las filas y activa. En este punto falta el catálogo de imparticiones.

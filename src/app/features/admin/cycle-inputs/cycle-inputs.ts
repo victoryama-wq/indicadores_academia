@@ -10,8 +10,8 @@ import { CycleInputStore } from '../../../core/reporting/cycle-input-store';
 import {
   CYCLES,
   INPUT_LABELS,
-  INPUT_TYPES,
-  InputType,
+  CYCLE_INPUT_TYPES,
+  CycleInputType,
   Validation,
 } from '../../../core/reporting/report-models';
 import { validateInput } from '../../../core/reporting/input-validation';
@@ -73,8 +73,8 @@ export class CycleInputs {
     };
   });
   readonly cycles = CYCLES;
-  readonly types = INPUT_TYPES;
-  readonly labels = INPUT_LABELS;
+  readonly types = CYCLE_INPUT_TYPES;
+  readonly labels = { ...INPUT_LABELS, catalogo: 'Catálogo de Desarrollo Instruccional' };
   private readonly drafts = signal<Readonly<Record<string, Draft>>>({});
   private readonly reads = new Map<string, number>();
   readonly current = computed(() => this.store.population(this.nav.context().periodo));
@@ -92,13 +92,13 @@ export class CycleInputs {
       }),
     ),
   );
-  draft(type: InputType) {
+  draft(type: CycleInputType) {
     return this.drafts()[this.nav.context().periodo + ':' + type];
   }
   schedule(validation: Validation) {
     return validation.batch?.tipo === 'calendario' ? validation.batch.programacion : undefined;
   }
-  async selectFile(type: InputType, event: Event) {
+  async selectFile(type: CycleInputType, event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     const key = this.nav.context().periodo + ':' + type;
@@ -116,24 +116,33 @@ export class CycleInputs {
     this.drafts.update((v) => ({ ...v, [key]: draft }));
     if (!file) return;
     try {
+      if (type === 'catalogo' && !file.name.toLowerCase().endsWith('.xlsx'))
+        throw new Error('Usa el XLSX ficticio de Asignaturas.');
       if (file.size > 2 * 1024 * 1024) throw new Error('Límite de la demo: 2 MiB por archivo.');
       if (
         file.name.toLowerCase().endsWith('.xlsx') &&
-        (type === 'calendario' || type === 'saeko' || type === 'spai')
+        (type === 'calendario' || type === 'saeko' || type === 'spai' || type === 'catalogo')
       ) {
         let imported: Validation;
-        if (type === 'calendario') {
+        if (type === 'catalogo') {
+          const { readCurriculum } = await import('../../../core/reporting/curriculum-xlsx');
+          imported = await readCurriculum(file, cycle);
+        } else if (type === 'calendario') {
           const { readCalendarXlsx } = await import('../../../core/reporting/calendar-xlsx');
           imported = await readCalendarXlsx(file, cycle);
         } else {
           const { default: read } = await import('read-excel-file/universal');
           const { parsePopulationSheets, populationXlsxOptions } =
             await import('../../../core/reporting/population-import');
-          imported = parsePopulationSheets(
-            await read(await file.arrayBuffer(), populationXlsxOptions),
-            type,
-            cycle,
-          );
+          try {
+            imported = parsePopulationSheets(
+              await read(await file.arrayBuffer(), populationXlsxOptions),
+              type,
+              cycle,
+            );
+          } catch {
+            throw new Error('No se pudo leer la plantilla XLSX de demostración.');
+          }
         }
         if (this.reads.get(key) === token)
           this.drafts.update((v) => ({
@@ -157,6 +166,21 @@ export class CycleInputs {
       const text = await file.text();
       if (!text.trim()) throw new Error('El archivo está vacío. Se conserva la versión vigente.');
       if (this.reads.get(key) === token) {
+        // No conservar ni previsualizar el JSON original del padrón.
+        if (type === 'saeko') {
+          const imported = validateInput(text, type, cycle);
+          this.drafts.update((v) => ({
+            ...v,
+            [key]: {
+              ...draft,
+              reading: false,
+              imported,
+              text: imported.batch ? JSON.stringify(imported.batch) : '',
+              message: 'Valida el padrón ficticio para revisar las incidencias.',
+            },
+          }));
+          return;
+        }
         const validation = type === 'spai' ? validateInput(text, type, cycle) : null;
         this.drafts.update((v) => ({
           ...v,
@@ -186,7 +210,7 @@ export class CycleInputs {
       ? 'Validación rechazada. La versión vigente no cambia.'
       : 'Validación correcta. Revisa la vista previa antes de activar.';
   }
-  validate(type: InputType) {
+  validate(type: CycleInputType) {
     const d = this.draft(type);
     if (!d || d.reading) return;
     const validation = d.imported ?? validateInput(d.text, type, this.nav.context().periodo);
@@ -205,7 +229,7 @@ export class CycleInputs {
       !this.localKey().trim()
     );
   }
-  activate(type: InputType) {
+  activate(type: CycleInputType) {
     const d = this.draft(type);
     if (!d?.validation?.batch || d.reading || d.activated || this.requiresKey(d.validation.batch))
       return;
@@ -232,7 +256,8 @@ export class CycleInputs {
       message: 'Valida el padrón con su fecha de corte.',
     });
   }
-  sample(type: InputType, assignment = false) {
+  sample(type: CycleInputType, assignment = false) {
+    if (type === 'catalogo') return;
     const cycle = this.nav.context().periodo;
     const url = URL.createObjectURL(
       new Blob(
@@ -252,7 +277,7 @@ export class CycleInputs {
     a.click();
     URL.revokeObjectURL(url);
   }
-  private setDraft(type: InputType, draft: Draft) {
+  private setDraft(type: CycleInputType, draft: Draft) {
     this.drafts.update((v) => ({ ...v, [this.nav.context().periodo + ':' + type]: draft }));
   }
 }

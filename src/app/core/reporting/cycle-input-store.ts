@@ -1,9 +1,16 @@
+import { replacementIssue } from './curriculum';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import { ACADEMIC_DATA, TEACHER_CONTEXT } from '../models';
 import { NavigationContext } from '../navigation-context';
-import { CYCLES, INPUT_TYPES, InputBatch, InputType, InputVersion } from './report-models';
+import {
+  CYCLES,
+  CYCLE_INPUT_TYPES,
+  InputBatch,
+  CycleInputType,
+  InputVersion,
+} from './report-models';
 import { seedBatches } from './report-fixtures';
 import { validateInput } from './input-validation';
 import { crossPopulation } from './population';
@@ -40,7 +47,7 @@ export class CycleInputStore {
   readonly storageWarning = signal('');
   private readonly storageKey = 'academia-inputs-demo-v1';
   private readonly overrides = signal<Readonly<Record<string, InputVersion>>>(this.restore());
-  version(type: InputType, cycle: string): InputVersion | null {
+  version(type: CycleInputType, cycle: string): InputVersion | null {
     const saved = this.overrides()[cycle + ':' + type];
     if (saved) return saved;
     const batch = this.seed().batches.find((b) => b.tipo === type && b.ciclo === cycle);
@@ -54,14 +61,19 @@ export class CycleInputStore {
       : null;
   }
   /** Revalidación y reemplazo atómico del tipo/ciclo. */
-  activate(type: InputType, cycle: string, text: string, filename: string): string | null {
+  activate(type: CycleInputType, cycle: string, text: string, filename: string): string | null {
     if (this.nav.profile() !== 'sistemas')
       return 'Solo el perfil simulado de Sistemas puede activar insumos.';
     const checked = validateInput(text, type, cycle);
     if (!checked.batch) return 'Carga inválida. Se conserva la versión vigente.';
+    const current = this.version(type, cycle);
+    if (checked.batch.tipo === 'catalogo' && current?.batch.tipo === 'catalogo') {
+      const reason = replacementIssue(current.batch.filas, checked.batch.filas);
+      if (reason) return reason;
+    }
     const version: InputVersion = {
       batch: checked.batch,
-      version: (this.version(type, cycle)?.version ?? 0) + 1,
+      version: (current?.version ?? 0) + 1,
       filename,
       activatedAt: new Date().toISOString(),
     };
@@ -80,7 +92,7 @@ export class CycleInputStore {
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Formato');
       const restored: Record<string, InputVersion> = {};
       for (const cycle of CYCLES)
-        for (const type of INPUT_TYPES) {
+        for (const type of CYCLE_INPUT_TYPES) {
           const key = cycle.value + ':' + type;
           const entry: unknown = (raw as Record<string, unknown>)[key];
           if (entry === undefined) continue;

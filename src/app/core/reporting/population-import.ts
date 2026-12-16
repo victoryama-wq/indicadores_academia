@@ -19,6 +19,7 @@ const saekoFields = [
   'cicloOrigen',
   'hoja',
 ] as const;
+const rosterKeys = new Set<string>([...saekoFields, 'fila']);
 const spaiFields = [
   'numero',
   'materia',
@@ -66,6 +67,13 @@ export function validatePopulation(
   for (const [i, r] of rows.entries()) {
     if (!object(r)) {
       result.errors.push({ fila: i + 1, motivo: 'Fila inválida.' });
+      continue;
+    }
+    if (saeko && Object.keys(r).some((k) => !rosterKeys.has(k))) {
+      result.errors.push({
+        fila: i + 1,
+        motivo: 'El padrón contiene campos no admitidos. Usa la copia ficticia depurada.',
+      });
       continue;
     }
     const hoja = typeof r['hoja'] === 'string' ? r['hoja'] : 'Archivo',
@@ -214,7 +222,19 @@ export function parsePopulationSheets(sheets: Sheet[], type: Kind, cycle: string
     return result;
   }
   const [{ s, index, labels }] = matches;
-  const recognized = [...Object.values(columns), ...(saeko ? [] : ['DOCENTE', 'MODALIDAD'])];
+  const recognized = [
+    ...Object.values(columns),
+    ...(saeko
+      ? ['SEGUNDO APELLIDO', 'ESTADO DE INSCRIPCION', 'NO IMPORTAR']
+      : ['DOCENTE', 'MODALIDAD']),
+  ];
+  if (saeko && labels.some((label) => label && !recognized.includes(label))) {
+    result.errors.push({
+      fila: index + 1,
+      motivo: 'Usa el padrón de demostración sin columnas adicionales.',
+    });
+    return result;
+  }
   if (recognized.some((k) => labels.indexOf(k) !== labels.lastIndexOf(k))) {
     result.errors.push({ hoja: s.sheet, fila: index + 1, motivo: 'Encabezado duplicado.' });
     return result;

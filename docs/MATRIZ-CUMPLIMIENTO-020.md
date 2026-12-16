@@ -8,6 +8,13 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Insumos · IMP-2026-12-16-006 · 0.3.0
+
+| Requisito | Resultado acotado | Evidencia y límite |
+|---|---|---|
+| FT01 · validación local | Cumplimiento parcial | [Pruebas del contrato](../src/app/core/reporting/curriculum.spec.ts) y [Edge](../e2e/curriculum.spec.ts). Solo ensayo de valores planos, lectura, revisión, rechazo y recuperación de la edición ficticia. Sin conformidad curricular ni cruce oficial. |
+| SE03 · minimización | Cumplimiento parcial | [Límite de referencia](CRUCE-SAEKO-SPAI-27-1.md#límite-ratificado-para-27-2--16-de-diciembre). Rechazar campos adicionales sin leerlos en la proyección y evitar vistas previas del JSON bruto de Saeko. Sin comprobación de permisos productivos, consultas ni alta de identidades. |
+
 ## Preparación local de 27-2 y diagnóstico de M6 y M9
 
 16 de diciembre de 2026 · IMP-2026-12-16-003 · [Cierre del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609). Diagnóstico inicial bajo 0.2.0. Para las siguientes intervenciones aplican los controles de 0.3.0. Sin recalificar la auditoría previa.

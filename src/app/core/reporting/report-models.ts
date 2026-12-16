@@ -1,3 +1,4 @@
+import type { CurriculumRow } from './curriculum';
 import { CalendarScheduleRow } from './calendar-schedule';
 import type { RosterRow, TeachingRow } from './population';
 
@@ -7,6 +8,8 @@ export const CYCLES = [
 ] as const;
 export const INPUT_TYPES = ['calendario', 'saeko', 'spai', 'bajas', 'calificaciones'] as const;
 export type InputType = (typeof INPUT_TYPES)[number];
+export const CYCLE_INPUT_TYPES = [...INPUT_TYPES, 'catalogo'] as const;
+export type CycleInputType = (typeof CYCLE_INPUT_TYPES)[number];
 export const INPUT_LABELS: Record<InputType, string> = {
   calendario: 'Calendario Moodle',
   spai: 'Exportación SPAI',
@@ -79,6 +82,7 @@ export interface GradeRow {
   borradorEn?: string;
 }
 export interface InputRows {
+  catalogo: CurriculumRow;
   saeko: RosterRow;
   calendario: CalendarRow;
   spai: EnrollmentRow;
@@ -86,7 +90,7 @@ export interface InputRows {
   calificaciones: GradeRow;
 }
 export type InputBatch = {
-  [K in InputType]: {
+  [K in CycleInputType]: {
     schemaVersion: 1;
     tipo: K;
     ciclo: string;
@@ -98,7 +102,7 @@ export type InputBatch = {
       : K extends 'spai'
         ? { imparticiones?: TeachingRow[] }
         : object);
-}[InputType];
+}[CycleInputType];
 export interface Rejection {
   hoja?: string;
   fila: number;

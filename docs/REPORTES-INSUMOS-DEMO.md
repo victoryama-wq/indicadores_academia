@@ -1,12 +1,20 @@
 # Reportes e insumos por ciclo — demostración local
 
+## Catálogo curricular ficticio
+
+Con `npm start`, en Sistemas simulado abre `/admin/insumos?periodo=p02`. En la tarjeta de Desarrollo Instruccional descarga el ejemplo, selecciónalo y pulsa **Validar archivo**. Se esperan tres pertenencias, dos programas y dos identidades. DI-001 es común, con claves distintas. La clave 007 existe también en otro plan. Verifica **Activar simulación** con Tab e Intro y recarga la misma pestaña. La edición de prueba DEMO-1 y la versión local 1 deben persistir. No aparece en 27-1. Repetir la edición, quitar una pertenencia o sustituirla por un libro de otra estructura no debe borrar la última versión válida.
+
+Usar exclusivamente el [contrato de 17 columnas](INVENTARIO-COMPONENTES.md#extracto-uniforme-de-desarrollo-instruccional) con datos inventados, programas DEMO-… y versiones DEMO-1 a DEMO-999999999 crecientes. Archivo XLSX de valores planos, sin fórmulas ni combinaciones, hasta 2 MiB y 5000 filas. La fecha se escribe como texto. Verificar los valores planos antes de exportar. El lector puede recibir valores precalculados de fórmulas y no certifica la estructura interna del XLSX. El prefijo de prueba tampoco garantiza anonimato. No hay importación por lotes de hojas originales.
+
+La previsualización resume hasta diez pertenencias. Toda la edición se valida antes de guardarla en sessionStorage. La comprobación de cobertura evita retirar una combinación programa, plan e identidad de la simulación anterior. No garantiza exhaustividad de la primera entrega ni certifica intervalos con el área. Los campos por confirmar bloquean la simulación. La titularidad de los datos y el cruce de oferta siguen pendientes.
+
 ## Alcance y navegación
 
 La etapa `feat/reportes-demo` se integró con el PR #5 en `7054f19e2a94a557a9176c5d12b21fd4e167816a`; el PR #4 fue cerrado como sustituido. La ampliación local del lector XLSX se documenta en [IMPORTACION-CALENDARIO-27-2.md](IMPORTACION-CALENDARIO-27-2.md). Los resultados históricos de esta página corresponden a la etapa de Reportes.
 
 - `/inicio`: título **Seguimiento a plataforma Moodle**; conserva el recorrido original.
 - `/reportes`: tres consultas, filtros por ciclo, carrera, modalidad, grupo, docente, impartición, unidad, tipo y entrega extemporánea. La consulta y los filtros se conservan en la URL, también al recargar.
-- `/admin/insumos`: selección, vista previa, validación y activación simulada de cuatro insumos por ciclo. Solo el perfil simulado **Sistemas** permite abrir la ruta y activar; cambiar a otro perfil abandona Administración.
+- `/admin/insumos`: selección, vista previa, validación y activación simulada de insumos por ciclo. Solo el perfil simulado **Sistemas** permite abrir la ruta y activar; cambiar a otro perfil abandona Administración.
 
 Se reutilizan `ACADEMIC_DATA`/`AcademicDataSource`, el contexto reactivo de `QueryStore`, `NavigationContext`, filtros Material y estilos institucionales. `CycleInputStore` obtiene el conjunto original del adaptador académico y agrega fixtures exclusivos de Reportes; no modifica el conjunto que alimenta Inicio y Docentes. Los selectores de reporte son funciones puras. Las rutas nuevas se cargan de forma diferida.
 
