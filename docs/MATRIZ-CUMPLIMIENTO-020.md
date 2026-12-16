@@ -6,6 +6,17 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## Integración de M10.4a y preparación de M10.4b
+
+16 de diciembre de 2026 · IMP-2026-12-16-001 · [Recibo del #61](https://github.com/victoryama-wq/indicadores_academia/pull/61#issuecomment-7780381161) · Dictamen de Sistemas limitado al laboratorio. Se mantienen los recuentos históricos y la evaluación bajo 0.2.0. La [comparación con la propuesta 0.3.0](ADOPCION-ESTANDAR.md#evaluación-documental-de-030) no recalifica módulos.
+
+| Requisito de 0.2.0 y alcance | Estado | Evidencia y condición de avance |
+|---|---|---|
+| AR02, QA01 · M10.4a | Cumple en laboratorio | [Árbol integrado](https://github.com/victoryama-wq/indicadores_academia/commit/c26e001c4ae41746ba566d12b751d05fe9a13d34), [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49862891659) y [conciliación ficticia](evidencia-m10-4a/conciliacion.json). Acredita contratos y regresiones, sin proveedor institucional. |
+| SE03, AR02, QA01 · M10.4b | Pendiente de verificar | [Ficha 27-2](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) preparada. Faltan IDs reales, versiones, permisos efectivos, operador, ventana, custodia y firmas. Exigir dictamen por identidad y tarea con límites expresos. |
+| AR02 · Catálogo de Desarrollo Instruccional | Pendiente de verificar | [Propuesta para Insumos](INVENTARIO-COMPONENTES.md#catálogo-de-desarrollo-instruccional-para-insumos). Falta diccionario autorizado y determinar perfiles de las 31 hojas. Probar claves anteriores y colisiones antes de activar cualquier versión. |
+| DS02, DS04, FT01 · M9 | Cumplimiento parcial | Se mantienen las brechas de controles compartidos, estado de archivo vacío y error de periodo. [Secuencia propuesta](PLAN-MEJORA-TECNICA.md#capacidad-y-ruta-crítica-de-diciembre). Inventario visual pendiente. No se ha comprobado la aplicación contra 0.3.0. |
+
 ## M10.4a · Conciliación ficticia
 
 15 de diciembre de 2026 · Revisión del 16 de diciembre · IMP-2026-12-15-003 · [Planificación aceptada en el #60](https://github.com/victoryama-wq/indicadores_academia/pull/60#issuecomment-7746878759) · [Casos y alcance](INVENTARIO-COMPONENTES.md#m104a--laboratorio-de-conciliación-por-actividad). No se recalculan los resultados de la auditoría histórica.
@@ -16,7 +27,7 @@ Las referencias S01–S12 corresponden, en orden, a architecture, design-system,
 | QA01 · S11 · Identidad y vigencia | Cumple | [90 regresiones, 82 previas y 8 nuevas](../src/app/core/reporting/audience-lab.spec.ts) y [nueve escenarios, dos series de cinco cortes y cinco controles](evidencia-m10-4a/conciliacion.json). Traslado al límite, grupos, identidades sustituidas, exclusiones, restricciones, revocación simulada, permutaciones, cero acreditado y nulo. La población con dos directas se mantiene antes y después de la ventana. El movimiento rige desde su fecha efectiva acreditada. Falta certificar los instantes, restricciones y origen de los avales reales. |
 | FB02 y SE01 · S09–10 · Regresiones de cortes y ámbito | Cumple | En los recorridos ficticios de [cortes](../preview/functions/academic-cuts.browser.test.mjs) y [vigencia](../preview/functions/moodle/mixed-cuts.cases.mjs) se reevalúa el permiso actual y se conserva el último válido sin nuevas consultas al reabrir. Sin conexión de la conciliación a esos recorridos. La revisión del #61 mantiene M10.2 y comprueba controles de acceso y recuperación por ámbito. |
 | SE03 · S10 · Verificación institucional | Pendiente de verificar | [Ficha de decisión](INVENTARIO-COMPONENTES.md#m104--ficha-para-dictamen) sin ejecutar. Queda pendiente validar identidad, servicios, origen, garantías de integridad y revocación en los ámbitos reales. Se conserva el cumplimiento parcial de laboratorio de M10.3c. |
-| AR02 y QA01 · M10.4b–c | Pendiente de verificar | Los [acuerdos de Sistemas](INVENTARIO-COMPONENTES.md#acuerdos-institucionales-de-m104a) fijan las reglas. [Muestra 27-2](PLAN-MEJORA-TECNICA.md#resumen-operativo-de-los-dictámenes) sin ejecutar. Acta por actividad y prueba de integración de `readAudience` sujetas a autorizaciones independientes. No extrapolar a M10.5, filtros ni ausencias por grupo. |
+| AR02 y QA01 · M10.4b–c | Pendiente de verificar | Los [acuerdos de Sistemas](INVENTARIO-COMPONENTES.md#acuerdos-institucionales-de-m104a) fijan las reglas. [Muestra 27-2](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) sin ejecutar. Acta por actividad y prueba de integración de `readAudience` sujetas a autorizaciones independientes. No extrapolar a M10.5, filtros ni ausencias por grupo. |
 
 ## Cierre de M10.3c y preparación de M10.4
 
