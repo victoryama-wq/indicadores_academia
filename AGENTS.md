@@ -17,6 +17,12 @@ Estas reglas locales cubren funcionalidades, correcciones, configuración y docu
 4. Actualiza las guías cuyo contrato cambió. Registra cada entrega significativa al inicio del [estado actual](docs/ESTADO-ACTUAL.md) con un ID estable `IMP-AAAA-MM-DD-NNN` (fecha de Cancún y consecutivo libre de ese día). Conserva ese ID al añadir resultados posteriores. Indica base, alcance, archivos, decisiones, comprobaciones, entorno, resultados y límites. Vincula el commit desde Git o el PR una vez que exista.
 5. Deja arriba el estado vigente y la siguiente acción con responsable, rama o PR y criterio de aceptación. Distingue lo local, integrado, comprobado en CI y publicado. Identifica lo fallido, omitido y pendiente, y usa la fecha y el SHA de la evidencia previa cuando la cites. Al pausar, identifica también lo que quedó sin guardar. Mantén datos personales y configuración privada fuera de las evidencias.
 
+## Diagnósticos de insumos privados
+
+1. Examina en local solo fuentes autorizadas. Conserva originales y evidencias en custodia. Mantén directorios privados (0700) y archivos de trabajo (0600) fuera de Git y de servicios sincronizados. Verifica integridad antes y después.
+2. Antes de mostrar o registrar resultados proyecta una lista explícita de columnas por finalidad. Si la estructura no coincide, detente. No vuelques filas de ejemplo, trazas con celdas, credenciales, nombres, correos ni identificadores personales. Para comparar identidades usa claves locales y devuelve solo agregados o referencias de fila por el canal autorizado.
+3. Revisa salidas, capturas, historial afectado e índice antes de publicar. Ante exposición conserva evidencia restringida, avisa a Sistemas en privado y pide invalidación si aplica. No pruebes accesos ni alteres cuentas.
+
 ## Conservar las vistas institucionales aprobadas
 
 Antes de intervenir, identifica la vista, la fuente de datos, la operación, el área que dio su visto bueno y la evidencia fechada. Conserva sus estructuras, indicadores, filtros, tablas, jerarquías de información y recorridos. La [ficha de adopción](docs/ADOPCION-ESTANDAR.md#referencias-aprobadas) delimita las aprobaciones de Coordinación Académica y Sistemas.
@@ -25,7 +31,7 @@ Compara antes y después sobre la misma ruta, fuente, corte y filtros. Justifica
 
 ## Revisión por vista · adopción progresiva 0.3.0
 
-La [ficha de adopción](docs/ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva) fija la revisión y su entrada en vigor. Conservar el historial 0.2.0 y los controles de seguridad y entrega. En el PR de adopción estas instrucciones son propuestas. Al integrarlo con autorización de Sistemas se aplican a las intervenciones posteriores.
+La [ficha de adopción](docs/ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva) fija la revisión y su entrada en vigor. Conservar el historial 0.2.0 y los controles de seguridad y entrega. El #63 hizo efectiva la adopción el 16 de diciembre de 2026. Aplica estos criterios en cada intervención posterior.
 
 1. Delimita rutas, pestañas, estados, paneles, diálogos y perfiles afectados. Registra intención del icono, texto visible, nombre accesible, foco, pruebas y excepciones justificadas por vista en la guía o evidencia correspondiente. Si la tarea es documental, señala pendientes sin modificar pantallas.
 2. Reutiliza los SVG locales de UiIcon y la identidad aprobada. Comprueba la utilidad del símbolo visible incluso en móvil. Evita decoraciones sin propósito. Un SVG redundante queda sin foco y oculto al lector. Un control tiene semántica de botón o enlace según su acción. Conserva la página actual, el estado expandido y el retorno del foco.
