@@ -566,17 +566,33 @@ test('Insumos mantiene un único estado durante la lectura y asocia el rechazo a
   });
   await expect(card.getByText('Leyendo archivo…')).toBeVisible();
   await expect(result).toHaveCount(1);
+  await expect(result.locator('[aria-live=polite]')).toHaveText('Leyendo archivo…');
   await expect(card.getByRole('button', { name: 'Validar archivo' })).toBeDisabled();
   await page.evaluate(() => window.dispatchEvent(new Event('continuar-lectura')));
   await expect(result).toContainText('El archivo está vacío');
   await expect(file).toHaveAttribute('aria-invalid', 'true');
   await expect(file).toHaveAccessibleDescription(/El archivo está vacío/);
   await expect(file).toBeFocused();
+  await expect(result.locator('[aria-live=polite]')).toHaveCount(0);
   await expect(card).toContainText('vacio.json');
   expect(
     (await new AxeBuilder({ page }).include('[data-testid="input-calendario"]').analyze())
       .violations,
   ).toEqual([]);
+  await file.setInputFiles({
+    name: 'vacio.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(''),
+  });
+  await expect(result).toHaveText('Leyendo archivo…');
+  await page.keyboard.press('Shift+Tab');
+  const back = card.getByRole('button', { name: /Descargar ejemplo/ });
+  await expect(back).toBeFocused();
+  await page.evaluate(() => window.dispatchEvent(new Event('continuar-lectura')));
+  await expect(result.locator('[aria-live=polite]')).toContainText('El archivo está vacío');
+  await expect(back).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(file).toBeFocused();
   await file.setInputFiles('docs/ejemplos-insumos/calendario-p02-ficticio.json');
   const validate = card.getByRole('button', { name: 'Validar archivo' });
   await expect(validate).toBeEnabled();
