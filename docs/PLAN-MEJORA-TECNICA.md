@@ -406,6 +406,21 @@ IMP-2026-12-16-002 · [Propuesta de adopción](ADOPCION-ESTANDAR.md#decisión-de
 - **M9.** Iniciar por Insumos y Ciclos. Registrar carga, vacío, rechazo y éxito, verbo principal, estado accesible, objetivo táctil, ampliación y preservación de entrada. Revisar acciones por fila del directorio solo como referencia hasta recibir autorización. Exigir evidencia de lector para los anuncios y aceptación del área para cualquier cambio sustancial.
 - **Revisión.** Adjuntar evidencia por vista según la [matriz prospectiva](MATRIZ-CUMPLIMIENTO-020.md#controles-prospectivos-de-030). Si un cambio de estilo fuera transversal, proponer primero un piloto independiente con alcance, coste y comparación ficticia. Conservar las mediciones originales.
 
+### M9 · Evidencia de formularios
+
+16 de diciembre de 2026 · IMP-2026-12-16-005 · Sistemas ficticio · tema claro · Ubuntu, Edge 158.0.4370.61 sin interfaz. Comparar la base [10ecaed](https://github.com/victoryama-wq/indicadores_academia/commit/10ecaede1b965f25502127120c854521de0fa666) y la candidata con la misma ruta, fuente y datos en 320, 375, 768 y 1440 px. En ambos recorridos las nuevas aserciones fallaron antes y pasaron después. El documento conservó el ancho del visor y axe no registró infracciones en los estados de rechazo examinados, incluso en la base.
+
+| Recorrido | Antes | Candidata y recuperación |
+|---|---|---|
+| Demo /admin/insumos?periodo=p02 · Calendario Moodle | [Dos estados, uno vacío](evidencia-m9/antes-lectura-375.png) al suspender File.text de vacio.json. | [Un estado](evidencia-m9/despues-lectura-375.png) pasa de lectura a [rechazo](evidencia-m9/despues-insumos-375.png). Se mantiene la selección, ayuda y foco del selector. El rechazo queda asociado por aria-describedby y aria-invalid. Al reemplazar con el JSON ficticio se retira el error. Intro en Validar archivo conserva el foco y permite activar. La vinculación independiente con Moodle conserva sus propios mensajes. |
+| Privada /sistemas/ciclos · periodo «fecha» · Tab e Intro en Crear ciclo | [375](evidencia-m9/antes-ciclos-375.png) · [1440](evidencia-m9/antes-ciclos-1440.png). HTTP 400, mensaje general y foco en BODY. | [375](evidencia-m9/despues-ciclos-375.png) · [1440](evidencia-m9/despues-ciclos-1440.png). Se conserva el texto. El campo recibe el foco después de renderizar su descripción de error. Sin copia simultánea en el estado general. Corregir a 27-3 limpia el error y permite crear y habilitar en el emulador. HTTP 503 se comunica aparte. |
+
+El árbol de accesibilidad de Edge en 375 y 1440 expuso los nombres «Archivo de Calendario Moodle» y «Periodo institucional», la descripción del rechazo y el estado inválido. En ambos casos se preservan controles con texto y sin iconos añadidos. No cambia la navegación. Las capturas de Insumos se recortan a la tarjeta. El selector de archivo nativo usa el idioma del navegador de laboratorio.
+
+**Reproducción.** Ejecutar `npm run build`, `npm run build:vista`, `npm test -- --include=src/app/features/admin/cycles/cycles.spec.ts` (12/12), `npx playwright test calendar-import.spec.ts population.spec.ts reports.spec.ts:359 reports.spec.ts:543` (7/7) y `node --test preview/functions/cycles.browser.test.mjs` con FIRESTORE_EMULATOR_HOST de localhost (1/1). El [caso de lectura controlada](../e2e/reports.spec.ts#L543) libera la promesa mediante evento. [Ciclos](../preview/functions/cycles.browser.test.mjs#L89) usa el gateway, prueba el acceso de Sistemas y la denegación a la lectora, el resguardo y la recuperación. [Casos de concurrencia](../src/app/features/admin/cycles/cycles.spec.ts) cubren la edición posterior y un único POST. Si el contrato de error del periodo cambia, volver a verificar la asociación.
+
+**Pendiente de Sistemas.** Validar en lector de pantalla que el motivo se entiende y se comunica una sola vez. Repetir con zoom nativo al 200 %, dispositivo táctil y preferencias de movimiento. No se acredita emisión de voz, cumplimiento de todas las vistas ni aprobación humana.
+
 ## Antecedentes y estimaciones de la auditoría
 
 **Estado al 14 de diciembre de 2026.** Sistemas aceptó funcionalmente M2 en `6156baa`. El [#50](https://github.com/victoryama-wq/indicadores_academia/pull/50) se integró en `24de7d1`. AX02 conserva los límites del [muestreo con lector](evidencia-m2/README.md) y FT01 sigue parcial por Ciclos.

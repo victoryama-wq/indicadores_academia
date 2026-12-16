@@ -24,6 +24,7 @@ interface Draft {
   text: string;
   filename: string;
   reading: boolean;
+  readFailed?: boolean;
   validation: Validation | null;
   message: string;
   activated: boolean;
@@ -176,6 +177,7 @@ export class CycleInputs {
           [key]: {
             ...draft,
             reading: false,
+            readFailed: true,
             message: error instanceof Error ? error.message : 'No se pudo leer el archivo.',
           },
         }));

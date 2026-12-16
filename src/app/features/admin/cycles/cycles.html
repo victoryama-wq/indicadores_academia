@@ -1,8 +1,19 @@
 <h1>Ciclos</h1>
 <section class="panel">
   <h2>Nuevo ciclo</h2>
-  <label>Periodo institucional<input placeholder="27-3" [(ngModel)]="name" /></label>
-  <button [disabled]="busy()" (click)="change('create', name, 0)">Crear ciclo</button>
+  <label
+    >Periodo institucional<input
+      #period
+      placeholder="27-3"
+      [value]="name()"
+      (input)="editPeriod(period.value)"
+      [attr.aria-invalid]="periodError() ? 'true' : null"
+      [attr.aria-describedby]="periodError() ? 'period-error' : null"
+  /></label>
+  @if (periodError()) {
+    <p id="period-error">{{ periodError() }}</p>
+  }
+  <button [disabled]="busy()" (click)="change('create', name(), 0)">Crear ciclo</button>
   <button (click)="load()">Actualizar estados</button>
 </section>
 <p role="status">{{ message() }}</p>

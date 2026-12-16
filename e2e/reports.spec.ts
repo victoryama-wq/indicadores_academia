@@ -539,3 +539,51 @@ test('ENF-301 abre las seis entregas de la fila unificada y recupera filtro, cor
   expect(['tarea','integradora']).toContain(params.get('tipo'));
   expect(params.get('grupo')).toBe('g01');
 });
+
+test('Insumos mantiene un único estado durante la lectura y asocia el rechazo al archivo', async ({
+  page,
+}) => {
+  await page.goto('/reportes?' + context);
+  await choose(page, 'Perfil simulado', 'Sistemas');
+  await page.goto('/admin/insumos?' + nextCycle);
+  const card = page.getByTestId('input-calendario');
+  const file = card.getByLabel('Archivo de Calendario Moodle');
+  const result = card.getByRole('status');
+  await page.evaluate(() => {
+    const read = File.prototype.text;
+    File.prototype.text = function () {
+      if (this.name !== 'vacio.json') return read.call(this);
+      return new Promise<string>((resolve) => {
+        window.addEventListener('continuar-lectura', () => resolve(''), { once: true });
+      });
+    };
+  });
+  await file.focus();
+  await file.setInputFiles({
+    name: 'vacio.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(''),
+  });
+  await expect(card.getByText('Leyendo archivo…')).toBeVisible();
+  await expect(result).toHaveCount(1);
+  await expect(card.getByRole('button', { name: 'Validar archivo' })).toBeDisabled();
+  await page.evaluate(() => window.dispatchEvent(new Event('continuar-lectura')));
+  await expect(result).toContainText('El archivo está vacío');
+  await expect(file).toHaveAttribute('aria-invalid', 'true');
+  await expect(file).toHaveAccessibleDescription(/El archivo está vacío/);
+  await expect(file).toBeFocused();
+  await expect(card).toContainText('vacio.json');
+  expect(
+    (await new AxeBuilder({ page }).include('[data-testid="input-calendario"]').analyze())
+      .violations,
+  ).toEqual([]);
+  await file.setInputFiles('docs/ejemplos-insumos/calendario-p02-ficticio.json');
+  const validate = card.getByRole('button', { name: 'Validar archivo' });
+  await expect(validate).toBeEnabled();
+  await expect(file).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(file).not.toHaveAccessibleDescription(/El archivo está vacío/);
+  await validate.focus();
+  await page.keyboard.press('Enter');
+  await expect(result).toHaveText(/Validación correcta/);
+  await expect(validate).toBeFocused();
+});
