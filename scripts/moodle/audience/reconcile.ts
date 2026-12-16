@@ -1,6 +1,6 @@
 import { validDate } from '../../../src/app/core/reporting/input-validation';
 import type { Coverage } from '../../../src/app/core/reporting/report-contract';
-import type { Activity, Context, Sample } from './contract';
+import type { Activity, Context, DirectEnrolment, Sample } from './contract';
 import { registrationOf, roster } from './moodle.mjs';
 import { duplicates } from './uniqueness';
 import { school } from './school';
@@ -121,6 +121,24 @@ function accountsOf({ observation, context }: Sample, issues: Set<string>) {
   };
 }
 
+// Una referencia solo puede acreditar un intervalo por cuenta y curso en el mismo corte.
+function directRecords(records: DirectEnrolment[], issues: Set<string>) {
+  const unique = new Map<string, DirectEnrolment | null>();
+  for (const { id, courseId, reference, from, until } of records) {
+    const ref = reference.trim();
+    const key = JSON.stringify([courseId, id, ref]);
+    const prior = unique.get(key);
+    if (prior === undefined) unique.set(key, { id, courseId, reference: ref, from, until });
+    else if (prior && (prior.from !== from || prior.until !== until)) {
+      issues.add('Constancia directa contradictoria: ' + id);
+      unique.set(key, null);
+    }
+  }
+  return [...unique.values()]
+    .filter((record) => record !== null)
+    .sort((a, b) => a.id - b.id || a.reference.localeCompare(b.reference));
+}
+
 // Se conserva la comparación original con SPAI incluso si la vía directa explica la diferencia.
 function assignmentsOf(
   { context, observation, saekoComplete }: Sample,
@@ -141,7 +159,8 @@ function assignmentsOf(
     if (schoolRows.has(registration)) issues.add('Estudiante excluido del ámbito: ' + registration);
     else if (saekoComplete) issues.add('Cuenta ausente del padrón activo: ' + registration);
   }
-  for (const record of observation.direct) {
+  const proofs: DirectEnrolment[] = [];
+  for (const record of directRecords(observation.direct, issues)) {
     const key = enrolled.get(record.id);
     const row = key && schoolRows.get(key);
     if (
@@ -152,12 +171,13 @@ function assignmentsOf(
       !population.course ||
       population.course.excluded ||
       record.courseId !== context.activity.courseId ||
-      !record.reference.trim() ||
+      !record.reference ||
       !effective(context.at, record.from, record.until)
     ) {
       issues.add('Matrícula directa sin acreditar: ' + record.id);
       continue;
     }
+    proofs.push(record);
     const refs = references.get(key) ?? new Set<string>();
     refs.add(record.reference);
     references.set(key, refs);
@@ -176,7 +196,7 @@ function assignmentsOf(
   );
   if (unresolved.onlyLeft.length || unresolved.onlyRight.length)
     issues.add('Diferencia entre impartición y matrícula Moodle');
-  return { links: assignments, discrepancies, unresolved };
+  return { links: assignments, proofs, discrepancies, unresolved };
 }
 
 // Se contrastan restricciones observadas y certificado independiente. Nunca se
@@ -256,6 +276,7 @@ export function reconcile(sample: Sample) {
   )
     issues.add('Actividad o lectura incompatible');
 
+  const validContext = !missing && issues.size === 0;
   const population = missing ? null : school(sample, issues);
   if (!missing && !population) issues.add('No se pudo validar el padrón o la oferta');
   const { active, exceptions } = accountsOf(sample, issues);
@@ -267,7 +288,7 @@ export function reconcile(sample: Sample) {
       active.map((a) => a.registration).sort(),
     );
   const assignment =
-    population && sameObservation ? assignmentsOf(sample, population, active, issues) : null;
+    population && validContext ? assignmentsOf(sample, population, active, issues) : null;
   const delivery = deliveryPhase(context);
   if (!delivery || !context.assignmentReference.trim())
     issues.add('Falta evidencia temporal o de asignación académica');

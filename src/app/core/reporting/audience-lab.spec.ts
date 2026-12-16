@@ -170,6 +170,7 @@ describe('M10.4a · Matrículas efectivas fuera del grupo base', () => {
     const x = sample();
     x.observation.direct = [direct(1), direct(1), direct(5)];
     const r = reconcile(x);
+    expect(r.assignment?.proofs).toEqual([direct(1), direct(5)]);
     expect(r.assignment?.links[0]).toEqual({
       registration: 'TUP0001',
       via: ['Grupo base', 'Matrícula explícita', 'Matrícula directa Moodle'],
@@ -179,6 +180,24 @@ describe('M10.4a · Matrículas efectivas fuera del grupo base', () => {
     expect(r.expected).toBe(4);
     x.observation.direct.reverse();
     expect(reconcile(x)).toEqual(r);
+  });
+  it('descarta la constancia con intervalos contradictorios sin elegir por orden', () => {
+    const x = directSample();
+    x.observation.direct.push({ ...direct(3), from: at });
+    const r = unknown(x);
+    expect(r.findings.join()).toContain('Constancia directa contradictoria');
+    expect(r.assignment?.proofs).toEqual([direct(5)]);
+    expect(r.assignment?.unresolved.onlyRight).toEqual(['TUP0003']);
+    x.observation.direct.reverse();
+    expect(unknown(x)).toEqual(r);
+  });
+  it('al vencer la fuente conserva el contraste con SPAI sin acreditar vínculos', () => {
+    const x = directSample();
+    for (const c of [x.context, x.observation.context, x.certificate.context])
+      c.sources.moodle.until = at;
+    const r = unknown(x);
+    expect(r.differences.membership?.onlyRight).toEqual(['TUP0003', 'TUP0005']);
+    expect(r.assignment).toBeNull();
   });
   it('no acredita la procedencia directa con una lectura de otro ciclo', () => {
     const x = directSample();
@@ -262,7 +281,36 @@ function timedSample(time: string, open: boolean) {
   if (Date.parse(time) < Date.parse(before)) x.observation.submissions = [];
   return x;
 }
+
+function timedDirectSample(time: string, open: boolean) {
+  const x = timedSample(time, open);
+  x.spai.imparticiones[0].matriculas = '0001';
+  const { from, until } = x.context.sources.moodle;
+  x.observation.direct = [3, 5].map((id) => ({ ...direct(id), from, until }));
+  return x;
+}
+
 describe('M10.4a · Obligación acreditada y acceso temporal', () => {
+  it.each(timeCases)('conserva las dos vías directas al corte %s (%s)', (time, phase, open) => {
+    const x = timedDirectSample(time, open);
+    expect(reconcile(x)).toMatchObject({
+      assignment: { proofs: x.observation.direct },
+      delivery: phase,
+      expected: 4,
+      certified: [1, 2, 3, 5],
+      visible: open ? [1, 2, 3, 5] : [],
+      differences: { membership: { onlyRight: ['TUP0003', 'TUP0005'] } },
+    });
+  });
+  it('al cierre distingue un vacío acreditado de una obligación desconocida', () => {
+    const x = timedDirectSample(after, false);
+    restrict(x, []);
+    unknown(x);
+    for (const r of x.observation.restrictions) r.obligation = false;
+    expect(reconcile(x)).toMatchObject({ expected: 0, certified: [], delivery: 'cerrada' });
+    x.observation.restrictions[2].obligation = null;
+    unknown(x);
+  });
   it.each(timeCases)('mantiene la asignación al corte %s (%s)', (time, phase, open) => {
     const x = timedSample(time, open);
     const r = reconcile(x);
