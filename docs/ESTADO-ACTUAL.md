@@ -1,5 +1,13 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-16-007 · Comprobación acotada de M10.4b · 16 de diciembre de 2026
+
+**Dictamen parcial, sin certificación.** Sistemas autorizó una sesión de consulta de las muestras R, G y D. Se aplicó la [ficha de alcance](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) con copias depuradas y el cliente de lectura existente. La sesión se cerró al no acreditar una correspondencia inequívoca en G. R se localizó. D quedó sin consulta y sin sustitución. No se comprobó la población efectiva de ninguna tarea. La referencia inicial no constituye evidencia de entrega ni de incumplimiento.
+
+**Evidencia restringida.** Sistemas conserva la ficha privada MUESTRA-27-2.md con el registro horario de consultas, funciones anunciadas frente a ejecutadas, identificadores acreditados, discrepancias e integridad de insumos. Se verificó en local el contador, la parada, las huellas y el tratamiento de localizadores coincidentes con ejemplos ficticios. No se guardaron respuestas personales. Sin cambios funcionales, de configuración o de producción. Sin CI nueva para esta nota local.
+
+**Reanudación.** Rama local `codex/continuidad-m104b-local` desde `d1df15c` del [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66), sin publicación. Main sigue en `453304d`. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) y #66 continúan independientes. Sistemas debe acreditar la referencia de curso de G y decidir si la evidencia de grupos disponible basta para el alcance. Requiere autorización nueva antes de consultar. M10.4c y M10.5 siguen fuera de alcance. Incorporar esta nota en la siguiente entrega autorizada.
+
 ## IMP-2026-12-16-006 · Catálogo ficticio y límite estudiantil · 16 de diciembre de 2026
 
 **Integrado.** El [recibo de #64](https://github.com/victoryama-wq/indicadores_academia/pull/64#issuecomment-7785615095) cierra IMP-2026-12-16-004. Merge [453304d](https://github.com/victoryama-wq/indicadores_academia/commit/453304df8c33ac73ccc023803f213081a47089fd), árbol autorizado exacto y [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49901923730) aprobada. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) se actualizó por separado con evidencia de lector para dictamen de Sistemas.
