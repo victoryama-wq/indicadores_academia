@@ -1,10 +1,24 @@
-# Matriz de cumplimiento · Tecplayacar Webapp Standards 0.2.0
+# Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
+
+IMP-2026-12-16-004 · Referencia vigente desde el [recibo del #63](https://github.com/victoryama-wq/indicadores_academia/pull/63#issuecomment-7784703751). [Controles por vista](#controles-prospectivos-de-030). Los recuentos de la auditoría original se conservan bajo 0.2.0.
 
 Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un módulo y entorno. **Cumple** acredita el requisito descrito. **Cumplimiento parcial** identifica evidencia favorable con una brecha explícita. **No cumple** requiere una observación concreta que contradiga el requisito. **Pendiente de verificar** requiere otra medición o intervención autorizada. **No aplica** incluye el motivo. La prioridad corresponde al impacto del hallazgo. «—» en esa columna identifica controles que se conservan o requisitos inaplicables.
 
 **Resultado del muestreo.** 45 comprobaciones: 23 cumplen, 14 presentan cumplimiento parcial, 4 incumplen el criterio evaluado, 3 quedan pendientes de verificar y 1 no aplica. Los recuentos describen esta matriz, sin ponderar impacto ni extender la evaluación a toda la aplicación.
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
+
+## Preparación local de 27-2 y diagnóstico de M6 y M9
+
+16 de diciembre de 2026 · IMP-2026-12-16-003 · [Cierre del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609). Diagnóstico inicial bajo 0.2.0. Para las siguientes intervenciones aplican los controles de 0.3.0. Sin recalificar la auditoría previa.
+
+| Requisito y alcance | Estado | Evidencia y siguiente control |
+|---|---|---|
+| AR02 y QA01 · insumos iniciales | Cumplimiento parcial | [Ficha](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). Estructura y cruce diagnóstico local, calendario validado. Falta resolver las diferencias de identidad, grupos y plan al corte. No hay activación oficial. |
+| SE03 · M10.4b | Pendiente de verificar | Clasificación local por fila y posible diferencia de nomenclatura. Sin correcciones automáticas. Requerir permiso acotado, cobertura y constancia de vía directa. Reutilizar [reglas versionadas](PLAN-MEJORA-TECNICA.md#regla-automatizable-de-certificación) y escalar excepciones. |
+| AR02 · Desarrollo Instruccional | Pendiente de verificar | [Contrato uniforme propuesto](INVENTARIO-COMPONENTES.md#extracto-uniforme-de-desarrollo-instruccional) tras perfilar la fuente. Se necesitan claves confirmadas y réplica ficticia antes de implementar. |
+| PE01 · M6 | Cumplimiento parcial | [Medición](PLAN-MEJORA-TECNICA.md#m6--carga-y-navegación--p2). Persisten los dos avisos de presupuesto. AR03 y FB05 conservan su evaluación anterior. Sin inferir latencia productiva. |
+| FT01 · M9 | Cumplimiento parcial | [Experimento de Edge](PLAN-MEJORA-TECNICA.md#m9--formularios--p1). Dos regiones de estado en Insumos y foco perdido tras rechazo en Ciclos. DS02 y DS04 siguen pendientes de homologación. No se ha verificado una corrección ni un anuncio de lector. |
 
 ## Integración de M10.4a y preparación de M10.4b
 

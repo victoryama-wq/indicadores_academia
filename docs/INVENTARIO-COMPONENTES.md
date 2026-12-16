@@ -199,7 +199,9 @@ La [ampliación del 16 de diciembre](evidencia-m10-4a/conciliacion.json) usa la 
 
 ### Acuerdos institucionales de M10.4a
 
-**Fuente de decisión.** Confirmaciones de Sistemas en «Indicadores Academia 2.0» sobre población, interpretación de evidencias e insumos y encargo de revisión final del [PR #61](https://github.com/victoryama-wq/indicadores_academia/pull/61) sobre `80551e5`. Estas reglas actualizan las preguntas de la [ficha anterior](#m10--ficha-de-decisión-para-las-tres-áreas). La disponibilidad fue declarada por Sistemas. No se abrieron los documentos, se importaron padrones ni se consultaron cuentas institucionales en esta revisión.
+**Actualización del 16 de diciembre.** Sistemas ratifica estos acuerdos, confirma que el extracto de cuentas y cohortes procede del padrón completo Saeko y establece el catálogo como parte indispensable del alcance de enero. La [ficha vigente](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) reemplaza la exigencia previa de movimientos al arranque y de certificación manual de cada actividad. El padrón es la base inicial. El catálogo acredita currículo, SPAI oferta esperada y Moodle hechos efectivos todavía sin verificar. La disponibilidad y la lectura local de los cuatro insumos son distintas de su activación y certificación.
+
+**Fuente de decisión original.** Confirmaciones de Sistemas en «Indicadores Academia 2.0» sobre población, interpretación de evidencias e insumos y encargo de revisión final del [PR #61](https://github.com/victoryama-wq/indicadores_academia/pull/61) sobre `80551e5`. Estas reglas actualizan las preguntas de la [ficha anterior](#m10--ficha-de-decisión-para-las-tres-áreas). La disponibilidad fue declarada por Sistemas. No se abrieron los documentos, se importaron padrones ni se consultaron cuentas institucionales en esta revisión.
 
 | Referencia de 27-2 | Decisión y disponibilidad comunicadas | Falta acreditar técnicamente |
 |---|---|---|
@@ -224,9 +226,41 @@ La regla general cubre las actividades de aprendizaje, foros y exámenes que cor
 
 Mantener separados cumplimiento del estudiante y avance de calificación docente. Quedan por certificar la evidencia concreta por tipo, la suficiencia de respuestas, el vínculo entre reentrega y nota vigente, conflictos entre libro y actividad y las excepciones. Las reglas se documentan sin implementar indicadores, ponderaciones ni denominadores de M10.5.
 
+### Extracto uniforme de Desarrollo Instruccional
+
+**Requisito de enero · IMP-2026-12-16-003.** El catálogo curricular es necesario. El archivo derivado lo prepara Desarrollo Instruccional, sin sobrescribir la fuente. La inspección de solo lectura identificó una hoja resumen y 30 de contenido. Hay nueve firmas de encabezado incluyendo el resumen. En 24 hojas se reconocen dos variantes con cabecera en la fila 5, una con programas que cursan y otra con revisión curricular. Las otras seis usan la fila 1 y difieren en columnas, clasificación y medida por unidades o sesiones. Hay claves repetidas entre programas, antecedentes iguales a la clave actual, áreas sin dato y estados no informados. Una firma distinta no exige otro importador.
+
+**Actualización local · IMP-2026-12-16-004.** Se autorizó una propuesta privada de normalización. Mantener una referencia por hoja y fila. Expandir solo listas explícitas de programas identificados por la tabla de hojas de origen. Conservar las posibles duplicidades entre catálogos comunes y hojas propias, sin consolidar claves iguales. Registrar por separado referencias no curriculares, claves sin definir, antecedentes académicos, estados ubicados en columnas de recuentos y pertenencias ambiguas. Si el libro no aporta plan, identidad estable o intervalo de vigencia, devolver al custodio. Una hoja de control separada permite cotejar el número de filas fuente y las pertenencias propuestas. No sumar pertenencias como asignaturas únicas. Sin autorización de importación.
+
+**Entrega solicitada.** Un archivo `catalogo-di-27-2-v1.xlsx`, hoja única `Asignaturas`, fila 1 con estos encabezados exactos en orden. Copiar la siguiente línea separada por tabuladores en A1. Las filas de ejemplo son ficticias y deben retirarse.
+
+```text
+VERSION	VIGENTE_DESDE	VIGENTE_HASTA	PROGRAMA	PLAN	ID_MATERIA	CLAVE_VIGENTE	CLAVES_ANTERIORES	ASIGNATURA	AREA	ESTADO	COMPARTIDA	MEDIDA	TOTAL	DESARROLLADAS	HOJA_ORIGEN	FILA_ORIGEN
+DI-v1	2026-12-01T00:00:00-05:00		DEMO-A	PLAN-1	DI-001	007	003;005	Taller ficticio	GENERICA	DESARROLLADA	SI	UNIDAD	7	7	Hoja A	6
+DI-v1	2026-12-01T00:00:00-05:00		DEMO-B	PLAN-2	DI-001	G07		Taller ficticio	GENERICA	DESARROLLADA	SI	UNIDAD	7	7	Hoja B	9
+DI-v1	2026-12-01T00:00:00-05:00		DEMO-B	PLAN-2	DI-002	007		Práctica ficticia	PROFESIONALIZANTE	PENDIENTE	NO	SESION	4	0	Hoja B	10
+```
+
+| Columnas | Formato y control |
+|---|---|
+| VERSION, VIGENTE_DESDE, VIGENTE_HASTA | Una edición por archivo. Fechas ISO como texto con hora y zona. Inicio incluido, fin excluido. Fin vacío solo para vigencia abierta declarada. No usar fecha de descarga como alta. |
+| PROGRAMA, PLAN, ID_MATERIA, CLAVE_VIGENTE | Texto obligatorio, conservar ceros. Una fila por pertenencia a programa y plan. ID_MATERIA lo asigna el custodio y se conserva entre programas solo ante identidad curricular acreditada. PLAN debe identificar su versión. Clave única en el ámbito y vigencia del plan. |
+| CLAVES_ANTERIORES, ASIGNATURA | Lista opcional de claves de texto separadas por punto y coma, sin repetir la vigente, y nombre obligatorio para mostrar. Los antecedentes solo generan candidatos. Requerir equivalencia, plan y vigencia para aplicarlos. Ningún cruce por nombre. |
+| AREA | `GENERICA`, `PROFESIONALIZANTE`, `TRANSVERSAL`, `OTRA` o `POR_CONFIRMAR`. El área ratifica las equivalencias, incluida la axiológica. |
+| ESTADO | `DESARROLLADA`, `PENDIENTE`, `EN_PROCESO` o `POR_CONFIRMAR`. Desarrollo Instruccional confirma si «Finalizado» equivale a desarrollada y qué expresa cada pendiente. Un vacío o estado desconocido se remite a revisión, nunca se convierte en pendiente ni finalizado por defecto. |
+| COMPARTIDA | `SI`, `NO` o `POR_CONFIRMAR`. SI requiere repetir el ID_MATERIA en las pertenencias acreditadas. No deducir compartición por una clave repetida o por ser genérica. Distinguir este dato de que dos grupos compartan una clase en SPAI. |
+| MEDIDA, TOTAL, DESARROLLADAS | `UNIDAD`, `SESION` o `POR_CONFIRMAR`. Recuentos enteros no negativos si existen, desarrolladas ≤ total. Ausencias en blanco. No convertir sesiones a unidades ni derivar un estado de la proporción. |
+| HOJA_ORIGEN, FILA_ORIGEN | Nombre de hoja y número entero positivo, obligatorios para trazabilidad. Adjuntar versión de fuente y relación de programas y hojas incluidos, omitidos y pendientes. No copiar observaciones, personas, credenciales ni enlaces de respaldos. |
+
+Usar valores planos, sin fórmulas, combinaciones, subtotales ni filas decorativas. En ausencia de ID, plan o programa, devolver la fila a origen. Ante colisión, aislar todas las variantes sin elegir la primera. No aceptar un reemplazo integral con cobertura parcial. Los valores por confirmar no participan en emparejamientos que dependan de ellos. Aceptación mínima con revisión de cobertura por el custodio, simulación ficticia y un solo lector uniforme. No se ha implementado el importador.
+
+**Tres niveles independientes.** El ID curricular expresa qué asignatura corresponde al programa y plan. SPAI acredita la oferta esperada por ciclo e impartición con su localizador, grupos y responsable. Solo una lectura Moodle autorizada puede acreditar el curso efectivo, su ID interno, destinatarios y evidencias. La relación del catálogo con SPAI necesita un identificador común ratificado o una tabla de correspondencia autorizada por edición, programa, plan, ciclo y localizador. Sin ella, declarar vínculo pendiente y mantener visibles las diferencias. No pedir otra exportación de cursos.
+
+**Estimación.** El mínimo se reduce a 2,5–4 jornadas de desarrollo si se proporciona el extracto convenido. La preparación y decisión curricular del área no están incluidas. Para una ampliación futura, evaluar primero dos reglas de lectura para el núcleo y las hojas complementarias, sin contar el resumen. Reservar 2–3 jornadas adicionales de perfilado y regresión más 0,5–1 por excepción estructural que no pueda resolverse con mapeo. Con dos excepciones hipotéticas serían 3–5 adicionales. No encargar adaptadores mientras baste el extracto.
+
 ### Catálogo de Desarrollo Instruccional para Insumos
 
-**Propuesta del 16 de diciembre de 2026, sin carga ni implementación.** Sistemas comunicó que la [quinta fuente propuesta](#acuerdos-institucionales-de-m104a) tiene 31 pestañas con estructuras diferentes. Conservar la referencia bajo custodia de Sistemas. No se abrió el libro ni se comprobó cuántos formatos son equivalentes. Los campos siguientes son un modelo de destino, sin atribuir nombres de columnas a la fuente.
+**Antecedente del #62 previo a la inspección local.** Para la entrega de enero prevalece el [extracto uniforme](#extracto-uniforme-de-desarrollo-instruccional). Sistemas comunicó que la [quinta fuente propuesta](#acuerdos-institucionales-de-m104a) tiene 31 pestañas con estructuras diferentes. Conservar la referencia bajo custodia de Sistemas. No se abrió el libro ni se comprobó cuántos formatos son equivalentes. Los campos siguientes son un modelo de destino, sin atribuir nombres de columnas a la fuente.
 
 **Finalidad.** Comparar lo previsto para cada plan con la oferta SPAI y los cursos Moodle ya vinculados. Una asignatura desarrollada puede carecer de oferta y una impartición puede quedar pendiente de catalogar. Ninguna diferencia crea un curso, un permiso ni una matrícula. El catálogo tampoco decide quién debe entregar una tarea. M10.4b puede prepararse sin él.
 
@@ -317,7 +351,7 @@ Preparación histórica del 14 de diciembre de 2026. Los [acuerdos posteriores](
 
 #### M10.4 · Ficha para dictamen
 
-**15 de diciembre de 2026 · Sin autorización de consulta.** El ejemplo 27-1 queda como referencia histórica. Para 27-2 prevalece la [ficha operativa consolidada](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). No extender a esta muestra las consultas opcionales del antecedente. [Etapas y aceptación](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen técnico del #59 cubre solo el laboratorio. Esta ficha se completa y firma en el canal privado designado por Sistemas. Mantener en Git únicamente el modelo y la conclusión agregada que se autorice.
+**15 de diciembre de 2026 · Sin autorización de consulta.** El ejemplo 27-1 queda como referencia histórica. Para 27-2 prevalece la [ficha operativa consolidada](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). No extender a esta muestra las consultas opcionales del antecedente. [Etapas y aceptación](PLAN-MEJORA-TECNICA.md#m104--propuesta-de-conciliación-por-etapas). El dictamen técnico del #59 cubre solo el laboratorio. Conservar la tabla histórica de responsabilidades. Para la próxima sesión registrar la autorización privada de Sistemas y las referencias de políticas versionadas, sin exigir una firma académica por tarea. Mantener en Git únicamente el modelo y la conclusión agregada que se autorice.
 
 **Decisión solicitada.** Determinar si se puede verificar en modo de lectura la población de una tarea concreta y qué evidencia se aceptará como certificado de destinatarios. Distinguir el permiso previo para comprobar de la certificación posterior. Sin una respuesta explícita en cada casilla aplicable, la operación queda pendiente.
 
