@@ -17,6 +17,19 @@ Las referencias S01–S12 corresponden, en orden, a architecture, design-system,
 | AR02 · Catálogo de Desarrollo Instruccional | Pendiente de verificar | [Propuesta para Insumos](INVENTARIO-COMPONENTES.md#catálogo-de-desarrollo-instruccional-para-insumos). Falta diccionario autorizado y determinar perfiles de las 31 hojas. Probar claves anteriores y colisiones antes de activar cualquier versión. |
 | DS02, DS04, FT01 · M9 | Cumplimiento parcial | Se mantienen las brechas de controles compartidos, estado de archivo vacío y error de periodo. [Secuencia propuesta](PLAN-MEJORA-TECNICA.md#capacidad-y-ruta-crítica-de-diciembre). Inventario visual pendiente. No se ha comprobado la aplicación contra 0.3.0. |
 
+## Controles prospectivos de 0.3.0
+
+IMP-2026-12-16-002 · Evaluar al intervenir las vistas según la [decisión de adopción](ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva). Mantener esta matriz como referencia histórica 0.2.0. Los siguientes controles no cambian sus 45 resultados ni constituyen resultados de una auditoría 0.3.0.
+
+| Alcance y referencia | Estado frente a 0.3.0 | Verificación y evidencia requeridas |
+|---|---|---|
+| M6 · PE01, AR03, FB05 · diseño, iconografía y movimiento | Pendiente de verificar | Conservar SVG locales, foco y estados del menú y medir costes iniciales y diferidos de demo y privada. Contrastar Inicio y Reportes con y sin movimiento. |
+| M9 · DS02, DS04 · navegación, tipografía, adaptación y color | Pendiente de verificar | Por vista y estado comprobar símbolo útil o excepción, verbo esencial, nombre contextual en dos filas, ayuda descartable, objetivo táctil, contraste, zoom y reflujo. Incluir acciones administrativas sensibles. |
+| M9 · FT01 · formularios y avisos | Pendiente de verificar | Reproducir rechazo de periodo y archivo vacío. Exigir asociación, recuperación, operación única y anuncio sin duplicación. Conservar FT01 parcial en la evaluación anterior. |
+| Indicadores y tablas · visualización de datos | Pendiente de verificar | Confirmar unidades, corte, cobertura, cero, dato pendiente, detalle con permiso, lectura móvil y alternativa a gráficas cuando existan. No extrapolar la prueba de un resumen a todos los perfiles. |
+
+Desarrollo registra por cada caso la versión, ruta, perfil ficticio, estado, símbolo y propósito, acción, nombre, navegador, tema, entrada, dimensiones, captura y prueba. Clasificar como cumple, pendiente, incumple o no aplica con justificación. Sistemas revisa pendientes y excepciones. Las vistas de Coordinación requieren conservar sus aprobaciones.
+
 ## M10.4a · Conciliación ficticia
 
 15 de diciembre de 2026 · Revisión del 16 de diciembre · IMP-2026-12-15-003 · [Planificación aceptada en el #60](https://github.com/victoryama-wq/indicadores_academia/pull/60#issuecomment-7746878759) · [Casos y alcance](INVENTARIO-COMPONENTES.md#m104a--laboratorio-de-conciliación-por-actividad). No se recalculan los resultados de la auditoría histórica.

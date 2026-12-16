@@ -23,6 +23,16 @@ Antes de intervenir, identifica la vista, la fuente de datos, la operación, el 
 
 Compara antes y después sobre la misma ruta, fuente, corte y filtros. Justifica cualquier modificación sustancial y obtén el visto bueno del área responsable. Al comparar fuentes, documenta las diferencias de cobertura. Registra las oportunidades de homologación como entregas independientes.
 
+## Revisión por vista · adopción progresiva 0.3.0
+
+La [ficha de adopción](docs/ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva) fija la revisión y su entrada en vigor. Conservar el historial 0.2.0 y los controles de seguridad y entrega. En el PR de adopción estas instrucciones son propuestas. Al integrarlo con autorización de Sistemas se aplican a las intervenciones posteriores.
+
+1. Delimita rutas, pestañas, estados, paneles, diálogos y perfiles afectados. Registra intención del icono, texto visible, nombre accesible, foco, pruebas y excepciones justificadas por vista en la guía o evidencia correspondiente. Si la tarea es documental, señala pendientes sin modificar pantallas.
+2. Reutiliza los SVG locales de UiIcon y la identidad aprobada. Comprueba la utilidad del símbolo visible incluso en móvil. Evita decoraciones sin propósito. Un SVG redundante queda sin foco y oculto al lector. Un control tiene semántica de botón o enlace según su acción. Conserva la página actual, el estado expandido y el retorno del foco.
+3. Conserva texto y contexto en acciones principales, sensibles o ambiguas. Reserva los controles de solo icono para acciones frecuentes y reversibles con nombre por objeto, ayuda al foco y al puntero, descarte con Escape y alternativa táctil clara. No vuelvas interactivos los indicadores sin detalle. Mantén unidades, vigencia y diferencias entre cero y ausencia de evidencia.
+4. Comprueba teclado, tacto, foco, contraste, objetivos y separación, ampliación al 200 %, movimiento reducido, textos largos, errores asociados, conservación de entradas, activación doble y anuncios únicos. Incluye teléfono desde 320 px, tableta y escritorio. Repite un formulario, un listado y un diálogo representativos si el cambio es transversal. Distingue lo comprobado en DOM, árbol accesible, lector y revisión humana.
+5. Vincula capturas ficticias comparables y pruebas por rol y nombre. Registra navegador, tema, anchos, resultado, responsable y pendiente. No extrapoles una vista al resto ni sustituyas el dictamen por axe. Una dependencia o familia nueva requiere justificación, versión, licencia, coste y autorización independiente.
+
 ## Al cerrar o pausar una tarea
 
 1. Revisa el diff contra el alcance solicitado y comprueba los archivos pendientes. Ejecuta las verificaciones correspondientes al cambio. Registra qué pasó, qué falló y qué quedó pendiente, con el comando o enlace de CI del SHA comprobado.
