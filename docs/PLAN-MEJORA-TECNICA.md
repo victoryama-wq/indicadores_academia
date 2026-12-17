@@ -4,7 +4,24 @@ Propuesta para decisión de Sistemas, vinculada a la [matriz](MATRIZ-CUMPLIMIENT
 
 ## M10.4b · Ficha operativa 27-2
 
-**Vigente al 17 de diciembre · IMP-2026-12-16-007.** Tres sesiones cerradas. La siguiente tabla y el presupuesto de apertura son plantillas históricas. El saldo se consulta en el expediente privado antes de una nueva autorización, nunca se reinicia. La tercera sesión se detuvo por denegación del servicio al verificar funciones, antes de consultar G. El ID confirmado por Sistemas queda como referencia de entrada. No ampliar permisos ni usar otro observador.
+**Decisión vigente del 17 de diciembre · IMP-2026-12-17-001.** La cuarta sesión previa confirmó G como curso compartido y concilió su población a nivel de curso. El descubrimiento anterior no identificó inequívocamente la primera tarea. Sistemas confirmó una referencia privada de contraste y excluyó la asignatura del catálogo. No repetir la consulta ni utilizarla en indicadores. El [modelo de cohortes](CRUCE-SAEKO-SPAI-27-1.md#modelo-institucional-de-cohortes--imp-2026-12-17-001) sustituye las exigencias de grupos Moodle, permisos de gestión y captura manual de enlaces o IDs de actividad de las plantillas históricas. Las directas quedan cubiertas por regresiones, sin certificación institucional.
+
+**Propuesta sin ejecutar.** Sistemas debe autorizar expresamente la sustitución de muestras y el alcance acumulado. Tres ofertas de referencia, Ejecutiva, Escolarizada y Salud, en la ficha privada. Confirmar vigencia de fuentes, custodio, ventana y ámbito. Máximo dos horas y 14 solicitudes restantes, incluyendo errores y páginas. No pedir nuevos permisos.
+
+| Paso de solo lectura propuesto | Máximo |
+|---|---:|
+| Identificar sitio, observador y funciones habilitadas | 1 |
+| Localizar de forma acotada un curso inequívoco por oferta y ciclo | 3 |
+| Matrícula activa por curso, página de hasta 100 y campos mínimos de identidad y rol | 3 |
+| Estructura de módulos por curso para descubrimiento, sin contenidos de estudiantes | 3 |
+| Participantes de una tarea de U1 por curso si la identificación y la cobertura se acreditan | 3 |
+| Una página adicional en toda la sesión, solo si se autoriza expresamente | 1 |
+
+Detener al primer fallo de acceso, identidad, integridad, cobertura o cuota. Sin consulta de entregas, mensajes, intentos o calificaciones. Ni las 14 disponibles ni esta propuesta autorizan una lectura. No aceptar el vínculo curricular definitivo por clave y título. DI y SPAI deben validar programa, plan, identidad y vigencia por bloque.
+
+### Antecedentes de la ficha hasta la tercera sesión
+
+**IMP-2026-12-16-007.** Tres sesiones cerradas. La siguiente tabla y el presupuesto de apertura son plantillas históricas. El saldo se consulta en el expediente privado antes de una nueva autorización, nunca se reinicia. La tercera sesión se detuvo por denegación del servicio al verificar funciones, antes de consultar G. El ID confirmado por Sistemas queda como referencia de entrada. No ampliar permisos ni usar otro observador.
 
 1. Sistemas revisa la disponibilidad del servicio ya habilitado y confirma ventana, funciones, cuota y custodia antes de reabrir solo G. Verificar el ID, ciclo, localizador corregido y denominación frente a las dos filas recíprocas. Resolver con SPAI la diferencia de prefijo, sin quitar claves automáticamente. Contrastar ambos grupos por identidad y rol efectivo. Si faltan grupos o restricciones, pedir constancia acotada antes de certificar.
 2. R y D permanecen como evidencia de conciliación. Sistemas confirma contenidos a cargo del docente y ausencia esperada de actividades. No utilizarlas como evidencia negativa. DI y SPAI validan por bloque los vínculos de [las asignaturas admisibles](CRUCE-SAEKO-SPAI-27-1.md#alcance-de-los-indicadores-de-27-2). Sistemas decide si autoriza las alternativas de la ficha privada. No se sustituyó ni consultó ninguna.
@@ -78,7 +95,11 @@ Registrar ordinal, función, ámbito, página, instante, resultado y cobertura i
 
 ## Capacidad y ruta crítica de diciembre
 
-**Ruta revisada el 17 de diciembre.** En paralelo a la verificación de G y la ratificación curricular, proponer dos entregas de laboratorio independientes de la disponibilidad de una matrícula directa real. Pendientes de autorización, sin conexión institucional.
+**Avance de laboratorio · IMP-2026-12-17-001.** [M10.4c y M10.5](INVENTARIO-COMPONENTES.md#automatización-de-laboratorio--imp-2026-12-17-001) cuentan con un primer recorrido sintético. Próxima revisión de Sistemas por separado de la autorización de las tres muestras. En paralelo resolver correspondencia curricular y criterios de evidencia normalizada. Para la sesión institucional, dar prioridad a la comprobación por identidad en Salud después de movimientos. Ningún caso de matrícula directa real es requisito para seguir con ensayos ficticios.
+
+Para el control del 21 de diciembre mantener como referencia 5,5–10 jornadas-persona para la comprobación de muestra, contraste DI y controles transversales antes de ajustes del laboratorio. Esta suma conserva 1–2, 1,5–3 y 3–5 de las estimaciones anteriores. No acredita capacidad disponible ni descuenta automáticamente las 2,25–4 jornadas del laboratorio como aceptadas. Dimensionar con Sistemas lo pendiente de normalización por tipo, garantía de versiones, validación institucional y adaptación operativa. M6 P2 continúa aplazada. Objetivo de cierre técnico el 26 de diciembre, descanso del 28 al 3, regreso el 4 y entrega el 8 de enero de 2027.
+
+**Propuesta anterior del 17 de diciembre.** En paralelo a la verificación de G y la ratificación curricular, proponer dos entregas de laboratorio independientes de la disponibilidad de una matrícula directa real. Pendientes de autorización, sin conexión institucional.
 
 | Entrega ficticia | Reutilización y prueba de aceptación | Límite de salida |
 |---|---|---|

@@ -1,0 +1,330 @@
+import { validDate } from '../../../src/app/core/reporting/input-validation';
+import { REPORT_TYPES } from '../../../src/app/core/reporting/report-models';
+import {
+  measures,
+  progress,
+  available,
+  type ReadScope,
+  type Kind,
+} from '../../../src/app/core/reporting/report-contract';
+import { locate, type CourseInput, type Located } from './discovery';
+import { certify, provider, type CommonRule, type Reading } from './provider';
+
+// Una observación explícita por persona y módulo. La falta de una fila no acredita ausencia.
+// Nota de actividad sobre la evidencia vigente. La del libro no la reemplaza.
+export type Fact = { id: number; grade: number | null; book?: number | null } & (
+  | { kind: 'tarea'; state: 'sin-envío' | 'borrador' | 'definitiva'; at: string | null }
+  | { kind: 'foro'; initial: number; replies: number; evaluable: boolean | null; at: string | null }
+  | {
+      kind: 'examen';
+      state: 'sin-iniciar' | 'en-curso' | 'finalizado';
+      manual: boolean | null;
+      at: string | null;
+    }
+);
+export interface RecordSet {
+  reading: Reading;
+  rule: CommonRule;
+  facts: Fact[];
+  // Solo con periodo docente acreditado. Los recordatorios internos no son plazos.
+  teacherUntil: string | null;
+}
+export interface CourseEvidence {
+  input: CourseInput;
+  records: RecordSet[];
+}
+
+type State = 'futura' | 'en-plazo' | 'ausente' | 'en-curso' | 'calificada' | 'pendiente';
+interface Pair {
+  courseId: number;
+  cmid: number;
+  kind: Kind;
+  unit: string;
+  id: number;
+  cohort: string;
+  state: State;
+  late: boolean | null;
+  overdue: boolean | null;
+  draft: boolean;
+  bookOnly: boolean | null;
+}
+function status(f: Fact, slot: Located, cut: number): State | null {
+  const { apertura, corte } = slot.schedule;
+  if (
+    f.grade === undefined ||
+    f.kind !== slot.kind ||
+    [f.grade, f.book].some((n) => n != null && (!Number.isFinite(n) || n < 0))
+  )
+    return null;
+  if (f.at !== null && (!validDate(f.at) || Date.parse(f.at) > cut)) return null;
+  let received = false;
+  switch (f.kind) {
+    case 'tarea':
+      if (!['sin-envío', 'borrador', 'definitiva'].includes(f.state)) return null;
+      received = f.state === 'definitiva';
+      if ((f.state === 'sin-envío') !== (f.at === null)) return null;
+      break;
+    case 'foro': {
+      if (![f.initial, f.replies].every((n) => Number.isSafeInteger(n) && n >= 0)) return null;
+      received = f.initial + f.replies > 0;
+      if (received !== (f.at !== null) || (!received && f.evaluable)) return null;
+      if (received && f.evaluable !== true) return null;
+      break;
+    }
+    case 'examen':
+      if (!['sin-iniciar', 'en-curso', 'finalizado'].includes(f.state)) return null;
+      if ((f.state === 'sin-iniciar') !== (f.at === null)) return null;
+      if (f.state === 'en-curso') return f.grade === null ? 'en-curso' : null;
+      if (f.state === 'finalizado') {
+        if (f.manual === true) return 'pendiente';
+        return f.manual === false && f.grade !== null ? 'calificada' : null;
+      }
+  }
+  if (received) return f.grade === null ? 'pendiente' : 'calificada';
+  if (f.grade !== null) return null;
+  if (cut < Date.parse(apertura)) return 'futura';
+  return cut < Date.parse(corte) ? 'en-plazo' : 'ausente';
+}
+
+function pairsFor(
+  record: RecordSet,
+  slot: Located,
+  input: CourseInput,
+  generation: string,
+): Pair[] | null {
+  const { reading, rule, facts, teacherUntil } = record;
+  const { context: c } = reading;
+  const at = Date.parse(input.at);
+  const offer = input.offering;
+  if (
+    c.cycle !== input.cycle ||
+    c.at !== input.at ||
+    c.activity.courseId !== input.courseId ||
+    c.activity.cmid !== slot.cmid ||
+    c.activity.instance !== slot.instance ||
+    c.activity.kind !== slot.kind ||
+    c.offering.sheet !== offer.sheet ||
+    c.offering.row !== offer.row ||
+    c.offering.group !== offer.group ||
+    c.offering.mode !== offer.mode ||
+    c.offering.program !== offer.program ||
+    c.delivery?.from !== slot.schedule.apertura ||
+    c.delivery.until !== slot.schedule.corte ||
+    rule.generation !== generation ||
+    (teacherUntil !== null && !validDate(teacherUntil))
+  )
+    return null;
+  const result = certify(reading, rule);
+  const users = new Set(result.certified);
+  if (!result.certified || facts.length !== users.size) return null;
+  const pairs: Pair[] = [];
+  const cohorts = new Map(result.membership.map((m) => [m.id, m.cohort]));
+  const sent = new Set(result.submitted);
+  for (const f of facts) {
+    const state = status(f, slot, at);
+    const cohort = cohorts.get(f.id);
+    if (!state || !users.delete(f.id) || !cohort) return null;
+    const received = state === 'calificada' || state === 'pendiente';
+    if (received !== sent.delete(f.id)) return null;
+    const due = slot.schedule.entrega ?? slot.schedule.corte;
+    pairs.push({
+      courseId: slot.courseId,
+      cmid: slot.cmid,
+      kind: slot.kind,
+      unit: slot.schedule.unidad,
+      id: f.id,
+      state,
+      cohort,
+      draft: f.kind === 'tarea' && f.state === 'borrador',
+      bookOnly:
+        f.book === undefined && f.grade === null ? null : f.book != null && f.grade === null,
+      late: received && f.at ? Date.parse(f.at) > Date.parse(due) : null,
+      overdue: state === 'pendiente' && teacherUntil ? at >= Date.parse(teacherUntil) : null,
+    });
+  }
+  return sent.size ? null : pairs;
+}
+
+function totals(pairs: Pair[], scope: ReadScope) {
+  const count = (state: State) => pairs.filter((p) => p.state === state).length;
+  const graded = count('calificada'),
+    pending = count('pendiente');
+  const measure = measures(scope, available, 'simulación');
+  return {
+    expected: pairs.length,
+    graded,
+    pending,
+    absent: count('ausente'),
+    future: count('futura'),
+    inWindow: count('en-plazo'),
+    inProgress: count('en-curso'),
+    overdue: pairs.filter((p) => p.overdue === true).length,
+    onTime: pairs.filter((p) => p.overdue === false).length,
+    withoutTeacherDeadline: pairs.filter((p) => p.state === 'pendiente' && p.overdue === null)
+      .length,
+    late: pairs.filter((p) => p.late === true).length,
+    drafts: pairs.filter((p) => p.draft).length,
+    bookOnly: pairs.some((p) => p.bookOnly === null)
+      ? null
+      : pairs.filter((p) => p.bookOnly).length,
+    progress: progress(measure, graded, graded + pending, false),
+  };
+}
+
+// Alcance ya resuelto por el servidor. Si falta evidencia en el ámbito seleccionado
+// no se publican sumas parciales como si representasen el conjunto.
+export function laboratoryReport(
+  courses: CourseEvidence[],
+  scope: ReadScope,
+  generation: () => string | null,
+) {
+  const current = () => {
+    try {
+      return generation();
+    } catch {
+      return null;
+    }
+  };
+  const revision = current();
+  const pairs: Pair[] = [];
+  const slots: Located[] = [];
+  const seen = new Set<number>();
+  const issues: string[] = [];
+  let excluded = 0;
+  const cuts = new Set<string>();
+  for (const { input, records } of courses) {
+    if (!scope.courses.includes(String(input.courseId))) continue;
+    const result = locate(input);
+    if (seen.has(input.courseId)) issues.push('Curso duplicado');
+    seen.add(input.courseId);
+    if (result.state === 'excluida') {
+      excluded++;
+      continue;
+    }
+    if (result.state !== 'identificada') {
+      issues.push(...result.issues);
+      continue;
+    }
+    cuts.add(JSON.stringify([input.cycle, input.at]));
+    if (records.length !== result.activities.length)
+      issues.push('Cobertura de actividades incompleta');
+    for (const slot of result.activities) {
+      const matched = records.filter((r) => r.reading.context.activity.cmid === slot.cmid);
+      const group =
+        matched.length === 1 && revision ? pairsFor(matched[0], slot, input, revision) : null;
+      if (!group)
+        issues.push(slot.schedule.unidad + ' · ' + slot.kind + ' · evidencia no acreditada');
+      else {
+        slots.push(slot);
+        pairs.push(...group);
+      }
+    }
+  }
+  if (cuts.size > 1 || !revision || current() !== revision)
+    issues.push('Generación incompatible o revocada');
+  if (!slots.length || issues.length)
+    return {
+      summary: null,
+      issues,
+      excluded,
+      detail: null,
+      byKind: [],
+      byUnit: [],
+      byActivity: [],
+      byCourse: [],
+      byCohort: [],
+    };
+  const group = <T>(keys: T[], select: (p: Pair) => T) => {
+    const buckets = new Map<T, Pair[]>();
+    for (const key of keys) if (!buckets.has(key)) buckets.set(key, []);
+    for (const p of pairs) buckets.get(select(p))!.push(p);
+    return [...buckets].map(([key, values]) => ({ key, ...totals(values, scope) }));
+  };
+  const activityKey = (x: Pick<Pair, 'courseId' | 'cmid'>) => x.courseId + '/' + x.cmid;
+  return {
+    summary: totals(pairs, scope),
+    issues,
+    excluded,
+    detail: scope.detail ? pairs : null,
+    byCohort: group(
+      pairs.map((p) => p.cohort),
+      (p) => p.cohort,
+    ),
+    byKind: group([...REPORT_TYPES], (p) => p.kind),
+    byUnit: group(
+      slots.map((s) => s.schedule.unidad),
+      (p) => p.unit,
+    ),
+    byActivity: group(slots.map(activityKey), activityKey),
+    byCourse: group(
+      slots.map((s) => s.courseId),
+      (p) => p.courseId,
+    ),
+  };
+}
+
+// Composición de laboratorio. Solo el proveedor del servidor decide ámbito y versión.
+// No hay rutas de red ni identificadores de actividad suministrados por el cliente.
+export async function collectReport(
+  inputs: CourseInput[],
+  authorize: () => ReadScope,
+  generation: () => string | null,
+  observe: (slot: Located) => Promise<RecordSet>,
+  now = Date.now,
+) {
+  const revision = generation();
+  const authorized = structuredClone(authorize());
+  const targets = structuredClone(
+    inputs.filter((input) => authorized.courses.includes(String(input.courseId))),
+  );
+  const records: CourseEvidence[] = [];
+  const check = () => {
+    const current = authorize();
+    if (
+      !revision ||
+      generation() !== revision ||
+      current.profile !== authorized.profile ||
+      targets.some((input) => !current.courses.includes(String(input.courseId)))
+    )
+      throw Error('Lectura sin vigencia o fuera del ámbito');
+    return current;
+  };
+  const guards: (() => boolean)[] = [];
+  const ids = new Set<number>();
+  for (const input of targets) {
+    check();
+    if (ids.has(input.courseId)) throw Error('Curso duplicado');
+    ids.add(input.courseId);
+    const plan = locate(input);
+    const course: CourseEvidence = { input, records: [] };
+    records.push(course);
+    if (plan.state !== 'identificada') continue;
+    for (const slot of plan.activities) {
+      check();
+      const record = structuredClone(await observe(structuredClone(slot)));
+      check();
+      const observed = record.reading.context.activity;
+      if (
+        observed.courseId !== slot.courseId ||
+        observed.cmid !== slot.cmid ||
+        observed.instance !== slot.instance ||
+        observed.kind !== slot.kind
+      )
+        throw Error('La respuesta no corresponde al módulo solicitado');
+      const guard = provider(record.reading, record.rule, generation, now);
+      if (!guard.isCurrent()) throw Error('Certificado no vigente');
+      guards.push(guard.isCurrent);
+      course.records.push(record);
+    }
+  }
+  const current = check();
+  const report = laboratoryReport(
+    records,
+    { ...current, detail: authorized.detail && current.detail },
+    generation,
+  );
+  if (!guards.every((valid) => valid()))
+    throw Error('Pérdida de vigencia durante la consolidación');
+  if (!check().detail) report.detail = null;
+  return report;
+}

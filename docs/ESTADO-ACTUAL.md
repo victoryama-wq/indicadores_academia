@@ -1,6 +1,25 @@
 # Indicadores de Academia · Estado actual e historial
+## IMP-2026-12-17-001 · Cohortes, descubrimiento y conciliación de indicadores · 17 de diciembre de 2026
+
+**Estado vigente.** Laboratorio local en `codex/m104c-m105-laboratorio` sobre `a88a055`, continuación de la rama local de M10.4b que incluye la candidata del [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66). Main de referencia `453304d`. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) y #66 continúan independientes en borrador. Sin publicación del laboratorio, CI remota nueva, integración, despliegue ni activación. Se mantiene el estándar 0.3.0.
+
+**Cambio de alcance.** Sistemas confirmó el [modelo de cohortes](CRUCE-SAEKO-SPAI-27-1.md#modelo-institucional-de-cohortes--imp-2026-12-17-001). La matrícula por cohorte es sincronizada salvo en Salud. Grupo académico de Saeko y SPAI, obligación común salvo excepciones acreditadas. No exigir grupos de Moodle, nuevas capacidades ni enlaces manuales. La muestra compartida anterior conserva valor técnico y queda excluida de indicadores por decisión de Sistemas. La ficha privada conserva el contraste sin fijar IDs en código.
+
+**Implementación.** [Inventario de M10.4c y M10.5](INVENTARIO-COMPONENTES.md#automatización-de-laboratorio--imp-2026-12-17-001) y [matriz](MATRIZ-CUMPLIMIENTO-020.md#m104c-y-m105--imp-2026-12-17-001--030). En `scripts/moodle/audience` se reutilizan el contrato, los lectores y la conciliación de 4a. La muestra y la detección de C.A. se comparten con las pruebas anteriores. Sin cambios en vistas, rutas ni criterios visuales. El lector de Tarea se ensayó con transporte ficticio. Las evidencias individuales de foro y examen se simulan ya normalizadas. No hay proveedor operativo, certificados institucionales ni almacenamiento nuevo.
+
+**Resultados locales.** [27 casos nuevos](../src/app/core/reporting/automation-lab.spec.ts). Una prueba reveló que una fecha de corte coincide con la entrega de otra unidad. Se mantiene la ambigüedad salvo que el hito se pueda distinguir. En el ejemplo de siete unidades y tres tipos hay 84 pares, 21 calificados, 21 pendientes y 42 ausencias acreditadas. El avance docente es 21/42. Los desgloses coinciden por actividad, unidad, tipo, cohorte y curso. Dos cursos con denominadores distintos dan 42/63, redondeado a 67 %. Estos resultados son ficticios.
+
+- `npm test` 237 aprobadas, `npm run test:moodle` 35, `npm run test:dependencies` 4 y las suites Node de gateway, actividades y reporte de unidad 25.
+- `npm run build` y `npm run build:vista` aprobadas con avisos previos de 14,93 y 14,79 kB. `npm run test:e2e` 39 recorridos Edge, `npm run test:moodle:ui` aprobado y `npm run test:vista:ui` 27 pruebas aprobadas.
+- Firestore local con el JAR verificado de CI. El Java portátil no encontraba su configuración absoluta. Se corrigieron las referencias en una copia temporal. Pasaron las cuatro suites de servidor (31 pruebas) y las tres de Edge con emulador (11), incluida recuperación histórica y cambio de permiso. Son regresiones de los recorridos existentes, no demuestran persistencia de la nueva proyección de laboratorio.
+
+**Reanudación.** Sistemas revisa el laboratorio y decide por separado la [muestra y cuota de M10.4b](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). Confirmar el vínculo curricular con DI y SPAI. El expediente privado identifica las tres candidatas. No se consumieron solicitudes nuevas. La certificación de directas regulares y C.A. queda abierta sin bloquear pruebas ficticias. Revisar capacidad el 21, cierre técnico previsto el 26, descanso del 28 al 3, reanudación el 4 y objetivo de entrega el 8 de enero de 2027.
 
 ## IMP-2026-12-16-007 · M10.4b · actualización del 17 de diciembre de 2026
+
+**Cuarta sesión, anterior al laboratorio.** Tras la actualización de la credencial por Sistemas se recuperó la lectura del servicio existente. Se confirmó el curso compartido y se conciliaron las dos cohortes por identidad. Se detuvo el cotejo sin elegir una tarea por posición. La ficha privada conserva tiempos, funciones, huellas y las 16 solicitudes acumuladas de 30. Quedan 14 sin utilizar. La aclaración institucional posterior sobre cohortes y catálogo sustituye la recomendación de verificar agrupamientos. Sin nueva lectura del curso.
+
+### Antecedente · tercera sesión
 
 **Dictamen parcial.** Sistemas confirmó el ID interno de G. Antes de consultar, se cotejaron en privado la oferta SPAI, el padrón depurado y el extracto curricular preliminar. Hay dos referencias recíprocas de G con distinto prefijo de materia. La tercera sesión terminó al denegarse la comprobación de funciones del servicio. La respuesta HTTP correcta contenía una excepción de acceso. Se contabilizó el intento sin repetirlo ni consultar cursos. La denominación, ciclo, población y tarea de G siguen pendientes de verificación en Moodle.
 

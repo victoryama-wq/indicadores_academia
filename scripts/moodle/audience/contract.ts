@@ -44,6 +44,7 @@ export interface Account {
   email?: string;
   state: 'active' | 'suspended' | 'withdrawn';
   role: 'student' | 'staff' | 'service';
+  staffType?: 'docente' | 'administrativo';
 }
 
 export interface DirectEnrolment {

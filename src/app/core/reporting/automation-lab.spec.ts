@@ -1,0 +1,642 @@
+import { sample } from './audience-fixture';
+import { calendarTestSheets } from './calendar-test-fixture';
+import { parseCalendarSheets } from './calendar-xlsx';
+import type { CalendarBlock } from './calendar-schedule';
+import { locate, type CourseInput } from '../../../../scripts/moodle/audience/discovery';
+import {
+  certify,
+  provider,
+  type CommonRule,
+  type Reading,
+} from '../../../../scripts/moodle/audience/provider';
+import {
+  laboratoryReport,
+  collectReport,
+  type CourseEvidence,
+  type Fact,
+  type RecordSet,
+} from '../../../../scripts/moodle/audience/indicators';
+import { readerFromService } from '../../../../scripts/moodle/audience/moodle.mjs';
+import type { Activity } from '../../../../scripts/moodle/audience/contract';
+
+const at = '2027-02-25T12:00:00-05:00';
+const submitted = '2027-02-09T12:00:00-05:00';
+const expires = '2027-06-01T00:00:00-05:00';
+const scope = { profile: 'sistemas', courses: ['701'], detail: true } as const;
+const generation = () => 'demo-1';
+
+function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): CourseInput {
+  const calendar = parseCalendarSheets(calendarTestSheets(), 'p02').batch;
+  if (calendar?.tipo !== 'calendario') throw Error('Calendario ficticio inválido');
+  return {
+    at,
+    cycle: 'p02',
+    courseId: 701,
+    offering: { ...sample().context.offering, program: 'DEMO-A', mode },
+    link: {
+      state: 'confirmada',
+      cycle: 'p02',
+      courseId: 701,
+      plan: 'A',
+      subjectId: 'CI',
+      version: 'DEMO-1',
+      sheet: 'Asignaciones ficticias',
+      row: 7,
+      block,
+    },
+    calendar,
+    catalog: {
+      tipo: 'catalogo',
+      ciclo: 'p02',
+      schemaVersion: 1,
+      filas: [
+        {
+          VERSION: 'DEMO-1',
+          VIGENTE_DESDE: '2026-12-01T00:00:00-05:00',
+          VIGENTE_HASTA: null,
+          PROGRAMA: 'DEMO-A',
+          PLAN: 'A',
+          ID_MATERIA: 'CI',
+          CLAVE_VIGENTE: 'XYZ01',
+          CLAVES_ANTERIORES: null,
+          ASIGNATURA: 'Seminario ficticio',
+          AREA: block === 'profesionalizante' ? 'PROFESIONALIZANTE' : 'TRANSVERSAL',
+          ESTADO: 'DESARROLLADA',
+          COMPARTIDA: 'NO',
+          MEDIDA: 'UNIDAD',
+          TOTAL: 7,
+          DESARROLLADAS: 7,
+          HOJA_ORIGEN: 'Origen',
+          FILA_ORIGEN: 2,
+        },
+      ],
+    },
+    sections: [
+      'UNIDAD 01',
+      'u. 2',
+      'Unid. III',
+      'uNIDAD temática 4',
+      'U05',
+      'Semana',
+      'Parcial 3',
+    ].map((name, i) => ({
+      name,
+      modules: ['assign', 'forum', 'quiz'].map((modname, j) => ({
+        id: 100 + i * 3 + j,
+        instance: i + 1,
+        modname,
+        name:
+          (i === 6 ? 'U-07 · ' : '') +
+          ['Actividad de aprendizaje', 'FÓRO de participación', 'Cuestionario'][j],
+        description: i === 5 ? '<p>Unidad&nbsp;VI</p>' : '',
+      })),
+    })),
+  };
+}
+
+function facts(kind: Activity['kind']): Fact[] {
+  return [1, 2, 3, 5].map((id) => {
+    const present = id < 3;
+    const common = { id, book: null, grade: id === 1 ? 0 : null, at: present ? submitted : null };
+    if (kind === 'foro')
+      return {
+        ...common,
+        kind,
+        initial: present ? 1 : 0,
+        replies: present ? 2 : 0,
+        evaluable: present,
+      };
+    if (kind === 'examen')
+      return { ...common, kind, state: present ? 'finalizado' : 'sin-iniciar', manual: id === 2 };
+    return {
+      ...common,
+      kind,
+      state: present ? 'definitiva' : 'sin-envío',
+      book: id === 2 ? 0 : null,
+    };
+  });
+}
+function evidence(input = course()): CourseEvidence {
+  const slots = locate(input).activities;
+  const modules = slots.map(({ courseId, cmid, kind, instance }) => ({
+    courseId,
+    cmid,
+    kind,
+    instance,
+  }));
+  const records = slots.map((slot, i): RecordSet => {
+    const x = sample(at);
+    const ctx = x.context;
+    ctx.offering = { ...input.offering };
+    ctx.activity = modules[i];
+    ctx.delivery = { from: slot.schedule.apertura, until: slot.schedule.corte };
+    for (const ref of Object.values(ctx.sources)) ref.until = expires;
+    const offering = x.spai.imparticiones[0];
+    offering.modalidad = input.offering.mode;
+    offering.carrera = input.offering.program;
+    offering.matriculas = '';
+    const reading: Reading = {
+      context: ctx,
+      saeko: x.saeko,
+      saekoComplete: true,
+      spai: x.spai,
+      movements: [],
+      courses: x.courses,
+      modules,
+      observation: {
+        context: structuredClone(ctx),
+        accounts: x.observation.accounts,
+        participantScope: 'assignment',
+        participants: [1, 2, 3, 5],
+        submissions: [1, 2],
+        coverage: { state: 'disponible' },
+        direct: [3, 5].map((id) => ({
+          id,
+          courseId: input.courseId,
+          reference: 'demo-' + id,
+          from: ctx.sources.saeko.from,
+          until: expires,
+        })),
+      },
+    };
+    const rule: CommonRule = {
+      context: structuredClone(ctx),
+      reference: 'modelo general',
+      issuer: 'ficticio',
+      verifiedAt: at,
+      validUntil: expires,
+      revoked: false,
+      exceptions: [],
+      restrictionsChecked: true,
+      generation: generation(),
+      moodleVersion: '405',
+    };
+    return { reading, rule, facts: facts(slot.kind), teacherUntil: null };
+  });
+  return { input, records };
+}
+
+describe('M10.4c · Identificación sin captura manual', () => {
+  it.each([
+    ['escolarizada', 'Escolarizada'],
+    ['escolarizada', 'Salud'],
+    ['transversal1', 'Ejecutiva'],
+    ['transversal2', 'Virtual'],
+    ['profesionalizante', 'Posgrados'],
+  ] as const)('reconoce las 21 actividades de %s para %s', (block, mode) => {
+    const input = course(block, mode);
+    const r = locate(input);
+    expect(r.issues).toEqual([]);
+    expect(r.activities).toHaveLength(21);
+    for (const kind of ['tarea', 'foro', 'examen'])
+      expect(r.activities.filter((a) => a.kind === kind).map((a) => a.schedule.unidad)).toEqual([
+        'u01',
+        'u02',
+        'u03',
+        'u04',
+        'u05',
+        'u06',
+        'u07',
+      ]);
+    expect(r.activities.every((a) => a.schedule.bloque === block)).toBe(true);
+    expect(r.activities[0].schedule.parcial !== null).toBe(block === 'escolarizada');
+    input.sections.reverse().forEach((s) => s.modules.reverse());
+    expect(locate(input)).toEqual(r);
+  });
+  it('contrasta fechas únicas del bloque y no desambigua con una apertura común', () => {
+    const input = course();
+    const activity = input.sections[5].modules[0];
+    activity.description = 'Entrega del proyecto';
+    const row = input.calendar.programacion!.find(
+      (x) => x.bloque === 'escolarizada' && x.tipo === 'integradora' && x.unidad === 'u06',
+    )!;
+    activity.dates = [{ timestamp: Date.parse(row.apertura) / 1000 }];
+    expect(locate(input).state).toBe('revisar');
+    // El corte de la sexta coincide con la entrega de la séptima.
+    activity.dates.push({ timestamp: Date.parse(row.corte) / 1000 });
+    expect(locate(input).state).toBe('revisar');
+    activity.dates[1].field = 'corte';
+    expect(locate(input).state).toBe('identificada');
+    activity.name = 'Unidad IV';
+    expect(locate(input).state).toBe('revisar');
+  });
+  it('no promueve un foro de avisos a foro evaluable ni combina área y módulo distintos', () => {
+    const input = course('transversal1', 'Ejecutiva');
+    input.sections[0].modules[1].name = 'Foro de avisos';
+    expect(locate(input).state).toBe('revisar');
+    input.catalog.filas[0].AREA = 'PROFESIONALIZANTE';
+    expect(locate(input).activities).toHaveLength(0);
+  });
+  it('no convierte orden, sección contradictoria o módulo oculto en una asignación', () => {
+    const x = course();
+    x.sections[0].modules[0].description = 'Unidad 3';
+    x.sections[1].modules[2].visible = 0;
+    x.sections[5].modules[1].description = 'Foro 6';
+    expect(locate(x).activities).toHaveLength(18);
+    expect(locate(x).state).toBe('revisar');
+  });
+  it('conserva incidencias de dos candidatos, CMID repetido e instancia repetida por tipo', () => {
+    const x = course(),
+      m = x.sections[0].modules[0];
+    x.sections[0].modules.push({ ...m, id: 888, instance: 88 });
+    expect(locate(x).activities).toHaveLength(20);
+    expect(locate(x).issues.join()).toContain('varias instancias');
+    x.sections[0].modules[3].id = m.id;
+    expect(locate(x).activities).toEqual([]);
+    x.sections[0].modules[3] = { ...m, id: 889 };
+    expect(locate(x).activities).toEqual([]);
+  });
+  it('la actividad visible no acredita currículo ni desarrollo ni calendario propedéutico', () => {
+    const x = course();
+    x.catalog.filas[0].ESTADO = 'PENDIENTE';
+    x.catalog.filas[0].DESARROLLADAS = 0;
+    expect(locate(x)).toMatchObject({ development: 'PENDIENTE', state: 'identificada' });
+    if (x.link.state !== 'confirmada') throw Error();
+    x.link.block = null;
+    expect(locate(x).state).toBe('revisar');
+    x.link.block = 'escolarizada';
+    x.link.plan = 'otro';
+    expect(locate(x).state).toBe('revisar');
+    x.link = { state: 'fuera' };
+    expect(locate(x).state).toBe('excluida');
+    x.link = { state: 'desconocida' };
+    expect(locate(x).state).toBe('revisar');
+  });
+});
+
+describe('M10.4c · Política común sin grupos internos', () => {
+  it('concilia base, compartida, directas de regular y C.A. y separa personal y servicio', () => {
+    const { reading, rule } = evidence().records[0];
+    reading.observation.accounts.push(
+      { id: 99, role: 'service', state: 'active' },
+      { id: 98, role: 'staff', staffType: 'docente', state: 'active' },
+      { id: 97, role: 'staff', staffType: 'administrativo', state: 'active' },
+    );
+    const r = certify(reading, rule);
+    expect(r.findings).toEqual([]);
+    expect(r.certified).toEqual([1, 2, 3, 5]);
+    expect(r.decisions.every((d) => d.groups === null && d.group)).toBe(true);
+    expect(r.membership).toMatchObject([
+      { via: ['Grupo base'] },
+      { via: ['Comparte con'] },
+      { direct: true, ca: false },
+      { direct: true, ca: true },
+    ]);
+    expect(r.nonStudents).toEqual(['técnica', 'docente', 'administrativo']);
+    expect(r.synchronization).toBe('sincronización de cohorte');
+  });
+  it('Salud requiere cotejo después de un cambio, sin retirar automáticamente la cuenta', () => {
+    const { reading, rule } = evidence(course('escolarizada', 'Salud')).records[0];
+    expect(certify(reading, rule).expected).toBe(4);
+    reading.movements.push({
+      id: 'm',
+      cycle: 'p02',
+      at,
+      kind: 'grupo',
+      registration: 'TUP0002',
+      group: '27-2 MBA 24 04A',
+    });
+    const r = certify(reading, rule);
+    expect(r).toMatchObject({
+      expected: null,
+      synchronization: 'sin sincronización',
+      compareAgain: true,
+    });
+    expect(r.assignment?.unresolved.onlyRight).toContain('TUP0002');
+    expect(r.active).toHaveLength(4);
+  });
+  it('no interpreta discrepancias como bajas ni como directas', () => {
+    const { reading, rule } = evidence().records[0];
+    reading.observation.accounts[0].username = 'TUP0999';
+    const r = certify(reading, rule);
+    expect(r.expected).toBeNull();
+    expect(r.assignment?.unresolved).toMatchObject({
+      onlyLeft: ['TUP0001'],
+      onlyRight: ['TUP0999'],
+    });
+    expect(r.population?.history).toEqual([]);
+  });
+  it('exige constancia para cada excepción y cotejo de participantes', () => {
+    const { reading, rule } = evidence().records[0];
+    rule.exceptions = [{ id: 5, reference: '' }];
+    reading.observation.participants = [1, 2, 3];
+    expect(certify(reading, rule).expected).toBeNull();
+    rule.exceptions[0].reference = 'excepción A';
+    expect(certify(reading, rule).certified).toEqual([1, 2, 3]);
+    reading.observation.participants.push(5);
+    expect(certify(reading, rule).expected).toBeNull();
+  });
+  it('rechaza sustituciones con el mismo total, alcance obsoleto y vencimiento exacto', () => {
+    const { reading, rule } = evidence().records[0];
+    let revision: string | null = generation(),
+      time = Date.parse(at);
+    const make = () =>
+      provider(
+        reading,
+        rule,
+        () => revision,
+        () => time,
+      );
+    const p = make();
+    const req = {
+      courseId: 701,
+      activity: { id: 1, cmid: 100 },
+      site: { userid: 99, version: '405' },
+      activeUserIds: [5, 3, 2, 1],
+    };
+    expect(p.readAudience(req)?.userIds).toEqual([1, 2, 3, 5]);
+    expect(p.readAudience({ ...req, activeUserIds: [1, 2, 3, 4] })).toBeUndefined();
+    expect(p.readAudience({ ...req, activity: { id: 1, cmid: 101 } })).toBeUndefined();
+    expect(p.readAudience({ ...req, site: { userid: 98, version: '405' } })).toBeUndefined();
+    revision = null;
+    expect(p.isCurrent()).toBe(false);
+    revision = generation();
+    expect(p.readAudience(req)).toBeUndefined();
+    time = Date.parse(expires) - 1;
+    const p2 = make();
+    expect(p2.isCurrent()).toBe(true);
+    time++;
+    expect(p2.isCurrent()).toBe(false);
+  });
+  it('ejercita el contrato readAudience con el lector real y transporte exclusivamente ficticio', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(at));
+    try {
+      const { reading, rule } = evidence().records[0];
+      const ids = reading.observation.participants;
+      const answers: Record<string, unknown> = {
+        mod_assign_get_assignments: {
+          courses: [
+            {
+              id: 701,
+              fullname: 'Ficticio',
+              assignments: [
+                {
+                  id: 1,
+                  cmid: 100,
+                  name: 'Tarea',
+                  teamsubmission: 0,
+                  nosubmissions: 0,
+                  blindmarking: 0,
+                  grade: 10,
+                },
+              ],
+            },
+          ],
+        },
+        core_webservice_get_site_info: { userid: 99, version: '405', functions: [] },
+        core_enrol_get_enrolled_users: reading.observation.accounts,
+        mod_assign_get_submissions: {
+          assignments: [
+            {
+              assignmentid: 1,
+              submissions: ids
+                .slice(0, 2)
+                .map((userid) => ({ userid, attemptnumber: 0, status: 'submitted' })),
+            },
+          ],
+        },
+        mod_assign_get_grades: { assignments: [{ assignmentid: 1, grades: [] }] },
+        mod_assign_list_participants: ids.map((id) => ({
+          id,
+          submissionstatus: id <= 2 ? 'submitted' : 'new',
+          submitted: id <= 2,
+        })),
+      };
+      let current = true;
+      const p = provider(reading, rule, () => (current ? generation() : null));
+      const reader = readerFromService(async (method) => {
+        if (!Object.hasOwn(answers, method)) throw Error(method);
+        return answers[method];
+      }, p.readAudience);
+      const saved = await reader.snapshot(1, { courseId: 701 });
+      expect(saved.expectedCount).toBe(4);
+      current = false;
+      expect((await reader.snapshot(1, { courseId: 701 })).expectedCount).toBeNull();
+      expect(saved.expectedCount).toBe(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('M10.5 · Indicadores y desgloses ficticios', () => {
+  it('concilia pares y avance ponderado por unidad, tipo, curso, actividad y detalle', () => {
+    const x = evidence();
+    const r = laboratoryReport([x], scope, generation);
+    expect(r.issues).toEqual([]);
+    expect(r.summary).toMatchObject({
+      expected: 84,
+      graded: 21,
+      pending: 21,
+      absent: 42,
+      bookOnly: 7,
+      withoutTeacherDeadline: 21,
+      progress: { value: 50 },
+    });
+    expect(r.byKind).toHaveLength(3);
+    expect(r.byUnit).toHaveLength(7);
+    expect(r.byActivity).toHaveLength(21);
+    expect(r.detail).toHaveLength(84);
+    for (const rows of [r.byKind, r.byUnit, r.byActivity, r.byCourse, r.byCohort]) {
+      for (const k of [
+        'expected',
+        'graded',
+        'pending',
+        'absent',
+        'late',
+        'bookOnly',
+        'withoutTeacherDeadline',
+      ] as const)
+        expect(rows.reduce((n, row) => n + (row[k] ?? Number.NaN), 0)).toBe(r.summary?.[k]);
+    }
+    expect(r.detail?.filter((p) => p.state === 'pendiente')).toHaveLength(21);
+    expect(laboratoryReport([x, x], scope, generation).summary).toBeNull();
+  });
+  it('separa borrador, reentrega pendiente, foro no acreditado, examen en curso y plazo docente', () => {
+    const x = evidence();
+    const [task, forum, quiz] = x.records;
+    task.teacherUntil = at;
+    task.facts[3] = { id: 5, kind: 'tarea', state: 'borrador', grade: null, at: submitted };
+    quiz.facts[2] = {
+      id: 3,
+      kind: 'examen',
+      state: 'en-curso',
+      grade: null,
+      at: submitted,
+      manual: null,
+    };
+    task.facts[1].at = at;
+    const r = laboratoryReport([x], scope, generation);
+    expect(r.summary).toMatchObject({ absent: 41, drafts: 1, inProgress: 1, overdue: 1, late: 1 });
+    forum.facts[1] = {
+      id: 2,
+      kind: 'foro',
+      grade: null,
+      initial: 1,
+      replies: 0,
+      evaluable: null,
+      at: submitted,
+    };
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+  });
+  it('concilia modalidades con denominadores distintos, evita una media de porcentajes y separa lo excluido', () => {
+    const first = evidence(),
+      input = course('escolarizada', 'Salud');
+    input.courseId = 702;
+    if (input.link.state !== 'confirmada') throw Error();
+    input.link.courseId = 702;
+    const second = evidence(input);
+    for (const record of second.records) {
+      record.reading.courses[0].id = 702;
+      record.reading.observation.submissions = [1];
+      record.facts[1] = { ...record.facts[2], id: 2 };
+    }
+    const both = { ...scope, courses: ['701', '702'] };
+    const r = laboratoryReport([first, second], both, generation);
+    expect(r.issues).toEqual([]);
+    expect(r.byCourse.map((c) => c.progress.value)).toEqual([50, 100]);
+    expect(r.summary?.progress).toMatchObject({
+      value: 67,
+      ratio: { numerator: 42, denominator: 63 },
+    });
+    expect(
+      laboratoryReport([first, second], scope, generation).detail?.every((p) => p.courseId === 701),
+    ).toBe(true);
+    second.input.link = { state: 'fuera' };
+    expect(laboratoryReport([first, second], both, generation)).toMatchObject({
+      excluded: 1,
+      summary: { expected: 84 },
+    });
+    second.input.link = { state: 'desconocida' };
+    expect(laboratoryReport([first, second], both, generation).summary).toBeNull();
+  });
+  it('rechaza un cambio entre la lectura de envíos y el desglose de la evidencia', () => {
+    const x = evidence();
+    x.records[1].reading.observation.submissions = [1, 3];
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+  });
+  it('respeta ámbito, detalle y revocación sin divulgar cifras no acreditadas', () => {
+    const x = evidence();
+    expect(laboratoryReport([x], { ...scope, courses: [] }, generation).summary).toBeNull();
+    expect(laboratoryReport([x], { ...scope, detail: false }, generation).detail).toBeNull();
+    let calls = 0;
+    expect(
+      laboratoryReport([x], scope, () => (++calls === 1 ? generation() : null)).summary,
+    ).toBeNull();
+    x.records[2].rule.revoked = true;
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+  });
+  it('conserva un vacío certificado y rechaza ausencias de evidencia o sustitución de persona', () => {
+    const x = evidence(),
+      rec = x.records[0];
+    rec.facts = [];
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+    rec.rule.exceptions = rec.reading.observation.participants.map((id) => ({
+      id,
+      reference: 'dispensa',
+    }));
+    rec.reading.observation.participants = [];
+    rec.reading.observation.submissions = [];
+    expect(laboratoryReport([x], scope, generation).byActivity[0]).toMatchObject({
+      expected: 0,
+      progress: { value: null },
+    });
+    x.records[1].facts[3].id = 1;
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+  });
+});
+
+describe('M10.4c → M10.5 · recorrido sintético', () => {
+  it('encuentra las instancias sin pasar IDs al lanzador y omite cursos ajenos o excluidos', async () => {
+    const x = evidence(),
+      excluded = course(),
+      other = course();
+    excluded.courseId = 702;
+    excluded.link = { state: 'fuera' };
+    other.courseId = 703;
+    const calls = new Set<number>();
+    const report = await collectReport(
+      [excluded, other, x.input],
+      () => ({ ...scope, courses: ['701', '702'] }),
+      generation,
+      async (slot) => {
+        expect(slot.courseId).toBe(701);
+        calls.add(slot.cmid);
+        return x.records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
+      },
+      () => Date.parse(at),
+    );
+    expect(calls.size).toBe(21);
+    expect(report.summary?.expected).toBe(84);
+    expect(report.excluded).toBe(1);
+  });
+  it('rechaza la revocación durante la lectura y la caducidad al consolidar', async () => {
+    const x = evidence();
+    let access = true;
+    await expect(
+      collectReport(
+        [x.input],
+        () => (access ? scope : { ...scope, courses: [] }),
+        generation,
+        async () => {
+          access = false;
+          return x.records[0];
+        },
+        () => Date.parse(at),
+      ),
+    ).rejects.toThrow('ámbito');
+    let time = Date.parse(at);
+    x.records[0].rule.validUntil = '2027-02-25T12:01:00-05:00';
+    await expect(
+      collectReport(
+        [x.input],
+        () => scope,
+        generation,
+        async (slot) => {
+          const record = x.records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
+          if (record === x.records.at(-1)) time += 60000;
+          return record;
+        },
+        () => time,
+      ),
+    ).rejects.toThrow('consolidación');
+  });
+  it('no confirma una población con una tabla de acceso temporal en lugar de obligación', () => {
+    const { reading, rule } = evidence().records[0];
+    reading.observation.participantScope = 'access';
+    expect(certify(reading, rule).certified).toBeNull();
+  });
+});
+
+it('el libro sin observar no equivale a cero ni cambia el avance de evaluación', () => {
+  const x = evidence();
+  delete x.records[0].facts[1].book;
+  expect(laboratoryReport([x], scope, generation).summary).toMatchObject({
+    bookOnly: null,
+    pending: 21,
+    progress: { value: 50 },
+  });
+});
+it('no confunde una fecha futura o en plazo con incumplimiento', () => {
+  for (const [cut, field] of [
+    ['2027-01-01T12:00:00-05:00', 'future'],
+    ['2027-01-21T12:00:00-05:00', 'inWindow'],
+  ] as const) {
+    const x = evidence();
+    x.input.at = cut;
+    for (const r of x.records) {
+      r.rule.verifiedAt = cut;
+      for (const c of [r.rule.context, r.reading.context, r.reading.observation.context])
+        c.at = cut;
+      r.reading.observation.submissions = [];
+      r.facts = r.facts.map((f) => ({ ...r.facts[3], id: f.id }));
+    }
+    expect(laboratoryReport([x], scope, generation).summary).toMatchObject({
+      [field]: 84,
+      absent: 0,
+      pending: 0,
+      progress: { value: null },
+    });
+  }
+});
