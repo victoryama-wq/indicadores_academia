@@ -1,4 +1,10 @@
-import { CalendarBlock, CalendarScheduleRow, CALENDAR_BLOCKS } from './calendar-schedule';
+import {
+  calendarEdition,
+  type CalendarEdition,
+  CalendarBlock,
+  CalendarScheduleRow,
+  CALENDAR_BLOCKS,
+} from './calendar-schedule';
 import { Validation } from './report-models';
 import { validateInput, validDate } from './input-validation';
 
@@ -52,28 +58,30 @@ function stamp(date: unknown, hour: unknown): string | null {
 }
 
 /** Headers are resolved independently for every block; column offsets never carry across blocks. */
-export function parseCalendarSheets(sheets: CalendarSheet[], cycle: string): Validation {
+export function parseCalendarSheets(
+  sheets: CalendarSheet[],
+  cycle: string,
+  edition?: CalendarEdition,
+): Validation {
   const result: Validation = { batch: null, errors: [], preview: [], rowCount: 0 };
   const rows: CalendarScheduleRow[] = [];
   let reviewed = 0;
   const blocks = new Set<CalendarBlock>();
   const reject = (hoja: string, fila: number, motivo: string) =>
     result.errors.push({ hoja, fila, motivo });
-  if (cycle !== 'p02')
+  const period = calendarEdition(cycle, edition);
+  if (edition && !period) reject('Archivo', 0, 'Configuración de calendario inválida.');
+  if (!edition && cycle !== 'p02')
     reject('Archivo', 0, 'Este calendario 27-2 solo corresponde al ciclo 27-2 (p02).');
   if (sheets.length !== 2)
-    reject('Archivo', 0, 'Se requieren las dos hojas del calendario operativo 27-2.');
+    reject('Archivo', 0, 'Se requieren las dos hojas del calendario operativo.');
   for (const sheet of sheets) {
     if (
       !['CALENDARIO OPERATIVO ESC-SALUD', 'CALENDARIO VIRT, EJE, POSGRADO'].includes(
         normalized(sheet.sheet),
       )
     ) {
-      reject(
-        sheet.sheet,
-        0,
-        'Pestaña no reconocida. Usa la estructura del calendario operativo 27-2.',
-      );
+      reject(sheet.sheet, 0, 'Pestaña no reconocida. Usa la estructura del calendario operativo.');
       continue;
     }
     let block: CalendarBlock | null = null,
@@ -95,8 +103,9 @@ export function parseCalendarSheets(sheets: CalendarSheet[], cycle: string): Val
         partial = null;
         notes = false;
         block = null;
-        if (!/\b27-2\b/.test(first)) {
-          reject(sheet.sheet, line, 'Título sin ciclo 27-2.');
+        const cycles = first.match(/\b\d{2}-\d+\b/g) ?? [];
+        if (!period || cycles.length !== 1 || cycles[0] !== period.cycle) {
+          reject(sheet.sheet, line, 'Título de ciclo incorrecto o ambiguo.');
           return;
         }
         if (first.includes('ESCOLARIZADA')) block = 'escolarizada';
@@ -246,9 +255,11 @@ export function parseCalendarSheets(sheets: CalendarSheet[], cycle: string): Val
       ciclo: cycle,
       filas: [],
       programacion: rows,
+      ...(edition ? { edicion: edition } : {}),
     }),
     'calendario',
     cycle,
+    edition,
   );
   result.errors.push(...checked.errors.map((e) => ({ ...e, hoja: e.hoja ?? 'Archivo' })));
   result.preview = checked.preview;
@@ -256,10 +267,14 @@ export function parseCalendarSheets(sheets: CalendarSheet[], cycle: string): Val
   return result;
 }
 
-export async function readCalendarXlsx(file: File, cycle: string): Promise<Validation> {
+export async function readCalendarXlsx(
+  file: File,
+  cycle: string,
+  edition?: CalendarEdition,
+): Promise<Validation> {
   const { default: read } = await import('read-excel-file/universal');
   try {
-    return parseCalendarSheets(await read(await file.arrayBuffer()), cycle);
+    return parseCalendarSheets(await read(await file.arrayBuffer()), cycle, edition);
   } catch {
     return {
       batch: null,

@@ -1,7 +1,9 @@
 // Solo laboratorio. Los metadatos provienen de la lectura del curso, nunca del filtro del cliente.
-import type {
-  CalendarBlock,
-  CalendarScheduleRow,
+import {
+  balanced,
+  type CalendarEdition,
+  type CalendarBlock,
+  type CalendarScheduleRow,
 } from '../../../src/app/core/reporting/calendar-schedule';
 import { validateInput, validDate } from '../../../src/app/core/reporting/input-validation';
 import { canonical, declaredCycles, fold } from '../../../src/app/core/reporting/population';
@@ -31,6 +33,7 @@ export interface CourseInput {
         block: CalendarBlock | null;
       });
   catalog: Extract<InputBatch, { tipo: 'catalogo' }>;
+  calendarEdition?: CalendarEdition;
   calendar: Extract<InputBatch, { tipo: 'calendario' }>;
   sections: Section[];
 }
@@ -57,41 +60,6 @@ function blockAllowed(mode: string, block: CalendarBlock) {
   return block === 'escolarizada'
     ? ['ESCOLARIZADO', 'ESCOLARIZADA', 'SALUD'].includes(key)
     : ['EJECUTIVO', 'EJECUTIVA', 'VIRTUAL', 'POSGRADO', 'POSGRADOS'].includes(key);
-}
-
-// Validar el bloque de origen antes de aplicar dispensas. No redistribuir el peso.
-export function balanced(rows: CalendarScheduleRow[]) {
-  const hundred = (n: number) => Math.abs(n - 100) < 1e-8;
-  if (
-    !rows.length ||
-    rows.some(
-      (row) =>
-        row.bloque !== rows[0].bloque ||
-        !Number.isFinite(row.ponderacion) ||
-        row.ponderacion < 0 ||
-        row.ponderacion > 100,
-    )
-  )
-    return false;
-  if (rows[0].bloque !== 'escolarizada')
-    return hundred(rows.reduce((total, r) => total + r.ponderacion, 0));
-  const groups = new Map<string, { weight: number; total: number }>();
-  for (const row of rows) {
-    const match = /^PARCIAL ([1-3])\s*\|\s*(\d+(?:\.\d+)?)%$/.exec(row.parcial ?? '');
-    if (!match) return false;
-    const [, id, value] = match;
-    const weight = Number(value);
-    const subtotal = groups.get(id) ?? { weight, total: 0 };
-    if (weight !== subtotal.weight || weight > 100) return false;
-    subtotal.total += row.ponderacion;
-    groups.set(id, subtotal);
-  }
-  const parts = [...groups.values()];
-  return (
-    parts.length === 3 &&
-    parts.every((p) => hundred(p.total)) &&
-    hundred(parts.reduce((sum, p) => sum + p.weight, 0))
-  );
 }
 
 export function locate(input: CourseInput) {
@@ -133,7 +101,12 @@ export function locate(input: CourseInput) {
     return review('Versión de ciclo incompatible');
   if (!plan.confirmed) return review('Generación o plan sin acreditar');
   if (q.exception?.trim()) return exclude('excepción');
-  const catalog = validateInput(JSON.stringify(input.catalog), 'catalogo', cycle).batch;
+  const catalog = validateInput(
+    JSON.stringify(input.catalog),
+    'catalogo',
+    cycle,
+    input.calendarEdition,
+  ).batch;
   if (catalog?.tipo !== 'catalogo') return review('Catálogo sin validar');
   const matches = catalog.filas.filter(
     (r) =>
@@ -169,7 +142,12 @@ export function locate(input: CourseInput) {
       !['TRANSVERSAL', 'GENERICA', 'AXIOMATICA'].includes(matches[0].AREA))
   )
     return { ...review('Bloque no acreditado para el área curricular'), development };
-  const cal = validateInput(JSON.stringify(input.calendar), 'calendario', cycle).batch;
+  const cal = validateInput(
+    JSON.stringify(input.calendar),
+    'calendario',
+    cycle,
+    input.calendarEdition,
+  ).batch;
   if (
     !link.block ||
     !blockAllowed(offering.mode, link.block) ||

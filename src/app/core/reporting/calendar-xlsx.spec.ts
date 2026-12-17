@@ -177,3 +177,88 @@ describe('Calendario XLSX 27-2', () => {
     sessionStorage.clear();
   });
 });
+
+describe('Calendario con edición y ventana autorizadas', () => {
+  const versions = [
+    ['p02', '27-2', '2027-01-01', '2027-05-01', 0],
+    ['27-3', '27-3', '2027-05-01', '2027-09-01', 4],
+    ['28-1', '28-1', '2027-09-01', '2028-01-01', 8],
+  ] as const;
+  function sheets(cycle: string, offset: number) {
+    const data = calendarTestSheets();
+    // Distribución sintética por parcial o módulo, sin depender de fechas institucionales.
+    for (const s of data) {
+      let group: unknown[][] = [];
+      const balance = () => {
+        if (!group.length) return;
+        for (const [i, r] of group.entries())
+          r[s === data[0] ? 3 : 2] =
+            Math.floor(100 / group.length) + (i < 100 % group.length ? 1 : 0);
+        group = [];
+      };
+      for (const row of s.data) {
+        if (
+          typeof row[0] === 'string' &&
+          /^(CALENDARIO|PARCIAL )/.test(row[0]) &&
+          row[0] !== group[0]?.[0]
+        )
+          balance();
+        if (
+          row.includes('ACTIVIDAD INTEGRADORA') ||
+          row.includes('FORO DE PARTICIPACIÓN') ||
+          row.includes('EXAMEN')
+        )
+          group.push(row);
+        for (const [i, v] of row.entries())
+          if (typeof v === 'string') {
+            row[i] = v
+              .replace('27-2', cycle)
+              .replace(
+                /2027-0([1-4])-/g,
+                (_, m) => '2027-' + String(Number(m) + offset).padStart(2, '0') + '-',
+              );
+          }
+      }
+      balance();
+    }
+    return data;
+  }
+  it.each(versions)(
+    'restaura %s sin aceptar fechas, títulos, pesos ni ediciones de otro periodo',
+    (key, cycle, from, until, offset) => {
+      const edition = {
+        cycle,
+        version: 'v1',
+        from: from + 'T00:00:00-05:00',
+        until: until + 'T00:00:00-05:00',
+      };
+      const raw = sheets(cycle, offset);
+      const batch = parseCalendarSheets(raw, key, edition).batch;
+      if (batch?.tipo !== 'calendario') throw Error('Falta el calendario ficticio');
+      expect(batch.programacion).toHaveLength(84);
+      expect(batch.edicion).toEqual(edition);
+      const text = JSON.stringify(batch);
+      const check = (input: string, version = edition) =>
+        validateInput(input, 'calendario', key, version).batch;
+      expect(check(text)).toEqual(batch);
+      expect(validateInput(text, 'calendario', key).batch).toBeNull();
+      expect(check(text, { ...edition, version: 'v2' })).toBeNull();
+      expect(parseCalendarSheets(raw, key, { ...edition, version: '' }).batch).toBeNull();
+      expect(parseCalendarSheets(raw, key, { ...edition, from: edition.until }).batch).toBeNull();
+      const first = batch.programacion![0];
+      first.apertura = edition.from;
+      expect(check(JSON.stringify(batch))).toBeTruthy();
+      first.corte = edition.until;
+      expect(check(JSON.stringify(batch))).toBeNull();
+      raw[0].data[2][3] = 1;
+      expect(
+        parseCalendarSheets(raw, key, edition).errors.some((e) =>
+          e.motivo.includes('Ponderaciones'),
+        ),
+      ).toBe(true);
+      const conflict = sheets(cycle, offset);
+      conflict[0].data[0][0] += ' 29-3';
+      expect(parseCalendarSheets(conflict, key, edition).batch).toBeNull();
+    },
+  );
+});

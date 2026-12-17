@@ -362,3 +362,10 @@ AR02 y QA01 en catálogo ficticio cumplen la preservación de intervalos, cierre
 ### IMP-2026-12-17-004 · 0.3.0
 
 [Regresiones sintéticas](../src/app/core/reporting/automation-lab.spec.ts). QA01 y AR02 cumplen el alcance ensayado sobre finalidad, plan y nota definitiva. SE03 continúa parcial. Otra cohorte genera cero adquisiciones. En un curso compartido, una cohorte autorizada recibe 21 pares de una sola persona tras 21 adquisiciones de módulo. La recuperación conserva el mismo contador y la revocación detiene el proceso. No equivale a llamadas HTTP reales. Verificar el adaptador de servidor y su legitimación antes de operar. Sin cambio de vista ni nuevo dictamen humano.
+
+### IMP-2026-12-17-005 · Evidencia incremental 0.3.0
+
+| Requisito | Resultado y alcance | Evidencia y aceptación pendiente |
+|---|---|---|
+| AR02 · Contratos | Cumplimiento parcial en calendario. Una edición externa vincula título, versión, fechas y pesos. Compatibilidad de p02 y simulación de 27-3 y 28-1. | [Contrato](REPORTES-INSUMOS-DEMO.md#calendario-versionado-de-laboratorio). El descubrimiento descarta la versión discordante. Pendientes autoridad de versiones y recuperación operativa por corte. |
+| FT01 · Insumos | Se mantiene parcial global. Se comprueban en Edge la activación histórica, el aislamiento y el rechazo sin pérdida. | [Regresión](../e2e/calendar-import.spec.ts). Sin nueva UI ni acreditación institucional de otros ciclos. M9 mantiene pendiente la escucha humana. |

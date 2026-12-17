@@ -208,3 +208,17 @@ Los directorios temporales `tmp`, `dist`, `playwright-report`, `test-results` y 
 IMP-2026-12-17-003. La sustitución compara la unión de vigencias [inicio, fin) de cada programa, plan e identidad en instantes absolutos. Se admiten particiones contiguas, ampliaciones y pertenencias nuevas. Una brecha previa no obliga a inventar cobertura. Una constancia ficticia `CurriculumClosure` identifica ciclo, ambas ediciones, programa, plan, materia, fecha exacta de fin y referencia. El contrato de laboratorio la recibe fuera de las 17 columnas. La pantalla no otorga ese aval. Sin constancia se conserva íntegramente la cobertura.
 
 El almacén de demostración guarda edición previa y nueva en una sola escritura de sesión. `catalogAt(ciclo, versiónLocal)` recupera una copia por versión, sin aplicar la última edición a cortes anteriores. En la recarga se valida la sucesión y se detiene en la primera edición inválida. Un fallo de cuota conserva el estado anterior. Un archivo de sesión totalmente ilegible o una pestaña cerrada no constituyen respaldo. No se modifica Firestore ni se acreditan firmas institucionales.
+
+## Calendario versionado de laboratorio
+
+El llamador suministra a `readCalendarXlsx` o `parseCalendarSheets` la clave de ciclo y, para una edición explícita, un objeto de confianza. Ejemplo ficticio para 27-3.
+
+```json
+{"cycle":"27-3","version":"demo-1","from":"2027-05-01T00:00:00-05:00","until":"2027-09-01T00:00:00-05:00"}
+```
+
+Configurar las fechas reales por separado para cada ciclo compatible. El inicio se incluye y el fin se excluye. Cada bloque debe declarar un único ciclo coincidente. El lote conserva `edicion`. En restauración, pasar la misma configuración como cuarto argumento a `validateInput` y como `calendarEdition` de la entrada de descubrimiento. No tomarla del libro ni del propio lote. Un cambio de versión requiere revalidar y asociar la nueva referencia con la revisión de las fuentes y el corte.
+
+Sin configuración se preservan los intervalos históricos p01 y p02 y la importación XLSX original de p02. Las ediciones explícitas requieren 84 filas, siete unidades, tres tipos por unidad y los cuatro bloques. En Escolarizada cada parcial suma 100 y los tres pesos suman 100. Los demás bloques suman 100 individualmente. Los lotes históricos conservan el control de importación previo. El laboratorio valida el bloque antes de aplicar las dispensas en todos los casos, sin redistribuir pesos. El selector, la persistencia de sesión y la activación institucional de otros ciclos quedan fuera de esta entrega.
+
+Regresiones en [XLSX](../src/app/core/reporting/calendar-xlsx.spec.ts) y [descubrimiento](../src/app/core/reporting/automation-lab.spec.ts). Ejecutar `npm test` y `npx playwright test calendar-import.spec.ts`. Los periodos futuros son ejemplos sintéticos.

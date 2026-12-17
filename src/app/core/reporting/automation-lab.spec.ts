@@ -1080,3 +1080,43 @@ it('separa servicio de curso de proyección, adquisición y recuperación por co
   ).rejects.toThrow('ámbito');
   expect(calls).toBe(22);
 });
+
+it.each([
+  ['27-3', 4, '2027-05-01', '2027-09-01'],
+  ['28-1', 8, '2027-09-01', '2028-01-01'],
+] as const)(
+  'exige la edición correcta antes de descubrir actividades de %s',
+  (cycle, offset, start, end) => {
+    const input = course();
+    const shift = (date: string) =>
+      date.replace(
+        /2027-0([1-4])-/g,
+        (_, m) => '2027-' + String(Number(m) + offset).padStart(2, '0') + '-',
+      );
+    input.cycle =
+      input.catalog.ciclo =
+      input.calendar.ciclo =
+      input.qualification.policy.cycle =
+        cycle;
+    if (input.link.state !== 'confirmada') throw Error('Falta el vínculo ficticio');
+    input.link.cycle = cycle;
+    input.at = shift(input.at);
+    const edition = {
+      cycle,
+      version: 'demo',
+      from: start + 'T00:00:00-05:00',
+      until: end + 'T00:00:00-05:00',
+    };
+    input.calendarEdition = edition;
+    input.calendar.edicion = { ...edition };
+    for (const row of input.calendar.programacion!) {
+      row.apertura = shift(row.apertura);
+      row.corte = shift(row.corte);
+      if (row.entrega) row.entrega = shift(row.entrega);
+    }
+    expect(locate(input).issues).toEqual([]);
+    expect(locate(input).activities).toHaveLength(21);
+    input.calendar.edicion.version = 'anterior';
+    expect(locate(input).activities).toEqual([]);
+  },
+);
