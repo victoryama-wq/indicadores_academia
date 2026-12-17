@@ -282,7 +282,15 @@ export function laboratoryReport(
       issues.push(...result.issues);
       continue;
     }
-    cuts.add(JSON.stringify([input.cycle, input.at, input.qualification.policy.version]));
+    const edition = input.calendarEdition;
+    cuts.add(
+      JSON.stringify([
+        input.cycle,
+        input.at,
+        input.qualification.policy.version,
+        edition ? [edition.cycle, edition.version, edition.from, edition.until] : null,
+      ]),
+    );
     if (records.length !== result.activities.length)
       issues.push('Cobertura de actividades incompleta');
     for (const slot of result.activities) {

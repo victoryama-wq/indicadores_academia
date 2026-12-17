@@ -552,6 +552,25 @@ describe('M10.5 · Indicadores y desgloses ficticios', () => {
     expect(
       laboratoryReport([first, second], scope, generation).detail?.every((p) => p.courseId === 701),
     ).toBe(true);
+    // Dos calendarios válidos por separado no necesariamente pertenecen al mismo corte.
+    const edition = {
+      cycle: '27-2',
+      version: 'v1',
+      from: '2027-01-01T00:00:00-05:00',
+      until: '2027-05-01T00:00:00-05:00',
+    };
+    const combined = () => laboratoryReport([first, second], both, generation).summary?.expected;
+    first.input.calendarEdition = first.input.calendar.edicion = edition;
+    expect(combined()).toBeUndefined();
+    second.input.calendarEdition = second.input.calendar.edicion = { ...edition, version: 'v2' };
+    expect(combined()).toBeUndefined();
+    second.input.calendarEdition = second.input.calendar.edicion = {
+      ...edition,
+      until: '2027-05-02T00:00:00-05:00',
+    };
+    expect(combined()).toBeUndefined();
+    second.input.calendarEdition = second.input.calendar.edicion = { ...edition };
+    expect(combined()).toBe(168);
     second.input.link = { state: 'fuera' };
     expect(laboratoryReport([first, second], both, generation)).toMatchObject({
       excluded: 1,
