@@ -89,9 +89,35 @@ export interface Qualification {
 export interface Binding {
   key: string;
   title: string;
-  // Acta versionada junto con el vínculo DI. TRANSVERSAL por sí sola no acredita Axiomática.
+  // Solo procedencias vinculadas al catálogo del corte por el servidor.
+  programSheet?: { sheet: string; program: string; reference: string };
+  variantReference?: string;
+  // Conservado para poder leer expedientes históricos.
   axiomaticReference?: string;
   allowedPrograms?: string[];
+}
+
+export function areaOf(row: CurriculumRow, link: Binding) {
+  const code = row.CLAVE_VIGENTE.toUpperCase();
+  const coded = /^GEN[0-9]+$/.test(code)
+    ? 'GENERICA'
+    : /^AX[0-9]+$/.test(code)
+      ? 'AXIOMATICA'
+      : null;
+  const declared = row.AREA === 'TRANSVERSAL' ? 'AXIOMATICA' : row.AREA;
+  if (coded) return declared === 'OTRA' || coded === declared ? coded : 'contradictoria';
+  if (row.AREA === 'TRANSVERSAL') return 'AXIOMATICA';
+  if (declared === 'GENERICA' || declared === 'AXIOMATICA')
+    return link.variantReference?.trim() ? declared : 'pendiente';
+  const sheet = link.programSheet;
+  if (
+    sheet &&
+    (!sheet.reference.trim() ||
+      sheet.sheet !== row.HOJA_ORIGEN ||
+      canonical(sheet.program) !== canonical(row.PROGRAMA))
+  )
+    return 'contradictoria';
+  return declared === 'PROFESIONALIZANTE' || sheet ? 'PROFESIONALIZANTE' : 'pendiente';
 }
 
 export function reach(rows: CurriculumRow[], link: Binding) {
@@ -114,17 +140,16 @@ export function reach(rows: CurriculumRow[], link: Binding) {
     ![first.CLAVE_VIGENTE, ...(first.CLAVES_ANTERIORES?.split(';') ?? [])].includes(link.key)
   )
     return null;
-  const universal =
-    first.AREA === 'GENERICA' ||
-    first.AREA === 'AXIOMATICA' ||
-    (first.AREA === 'TRANSVERSAL' && !!link.axiomaticReference?.trim());
+  const area = areaOf(first, link);
+  if (area === 'contradictoria' || rows.some((r) => areaOf(r, link) !== area)) return null;
+  const universal = area === 'GENERICA' || area === 'AXIOMATICA';
   const programs = new Set(rows.map((r) => canonical(r.PROGRAMA)));
-  if (first.AREA === 'PROFESIONALIZANTE' && programs.size !== 1) return null;
+  if (area === 'PROFESIONALIZANTE' && programs.size !== 1) return null;
   const scope = universal
     ? link.allowedPrograms?.length
       ? 'compartida'
       : 'transversal METURS'
-    : first.AREA === 'OTRA' || first.AREA === 'TRANSVERSAL'
+    : area === 'pendiente'
       ? 'pendiente'
       : programs.size > 1
         ? 'compartida'
@@ -134,5 +159,5 @@ export function reach(rows: CurriculumRow[], link: Binding) {
     (universal || programs.has(canonical(program))) &&
     (!link.allowedPrograms ||
       link.allowedPrograms.some((p) => canonical(p) === canonical(program)));
-  return { scope, permits };
+  return { scope, permits, area };
 }
