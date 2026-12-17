@@ -439,3 +439,11 @@ Salida privada paginada con sitio y versión, curso, CMID, tipo e instancia, obs
 ### Versiones de catálogo · IMP-2026-12-17-003
 
 [Validador](../src/app/core/reporting/curriculum.ts) → [almacén de simulación](../src/app/core/reporting/cycle-input-store.ts) → consulta por edición. El validador compara intervalos ordenados por pertenencia. El almacén controla perfil, revalida cada edición de la sesión y devuelve copias históricas. [Límites](REPORTES-INSUMOS-DEMO.md#conservación-de-ediciones).
+
+### Revisión de la evidencia · IMP-2026-12-17-004
+
+La [detección](../scripts/moodle/audience/discovery.ts) distingue finalidad acreditada por curso, módulo, tipo, instancia y referencia dentro de la revisión vigente. Se ignoran informativos y complementos acreditados. Un título alusivo a avisos requiere dictamen para clasificarlo. Un foro evaluable sigue compitiendo por su unidad, incluso con ese título. La falta de evidencia, la contradicción y la duplicidad mantienen la revisión. El plan anterior explícito prevalece sin requerir catálogo.
+
+[Exámenes](../scripts/moodle/audience/indicators.ts). Distinguir presencia de reactivos manuales, trabajo pendiente y carácter definitivo de la nota. Solo un intento finalizado con trabajo manual acreditado y sin nota o con provisional coherente suma pendiente. Una definitiva, incluido cero, con trabajo cerrado suma calificada. Un intento sin iniciar conserva el criterio temporal y uno abierto sigue en curso. Las combinaciones contradictorias o sin evidencia retienen el cálculo dependiente. El libro no sustituye la nota de actividad.
+
+El proveedor todavía debe acreditar estas señales en una sesión autorizada. No se presume que la API institucional distinga por sí sola finalidad, provisionalidad o evaluación pendiente.

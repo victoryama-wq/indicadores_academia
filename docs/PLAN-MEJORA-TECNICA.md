@@ -566,3 +566,7 @@ M10 permanece como propuesta independiente, pendiente de definición funcional c
 ### Vigencias del catálogo · IMP-2026-12-17-003
 
 Sistemas revisa el rechazo de huecos y el rescate por edición del #66. Antes de un uso institucional, definir custodio y verificación del aval de cierre e inmovilizar la edición en cada corte. Mantener el historial de la demo separado de los cortes persistidos. No habilitar sustituciones reales.
+
+### Revisión por Sistemas · IMP-2026-12-17-004
+
+En el #67 revisar la separación entre derecho a adquirir y derecho a visualizar y la tabla de estados del examen. Antes de conectar el lector, acreditar metadatos de finalidad y evaluación manual por intento, vigencia del ámbito y custodia temporal. El calendario configurable afecta al lector de hojas y al validador de insumos y se separa para revisión. El libro privado de decisiones no activa cambios ni sustituye el dictamen de DI. Mantener la revisión de capacidad el 21 de diciembre.

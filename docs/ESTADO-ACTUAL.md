@@ -1,5 +1,13 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-17-004 · Revisión de M10.4c y M10.5 · 17 de diciembre de 2026
+
+**Sistemas revisa** el [#67](https://github.com/victoryama-wq/indicadores_academia/pull/67) en borrador sobre [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66) `d026c25`. El merge de dependencia `2fd1d6b` conserva `725f44d` y ambas series de pruebas e historial. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) integrado en `4a0cebf`. Sin otras integraciones ni despliegues. M9 sigue pendiente de escucha humana.
+
+**Evidencia.** Reproducción en `2fd1d6b` de cuatro fallos sobre 49 casos del laboratorio. El foro adicional perdía cobertura, el cero definitivo contaba pendiente, la concesión de otra cohorte iniciaba lecturas y la falta de vínculo DI ocultaba el plan anterior. Tras corregir, 278 unitarias locales, TypeScript, compilaciones demo y privada con avisos previos y 35 pruebas del lector simulado. [Contrato y límites](INVENTARIO-COMPONENTES.md#revisión-de-la-evidencia--imp-2026-12-17-004). CI por despacho manual de [la rama](https://github.com/victoryama-wq/indicadores_academia/actions/workflows/ci.yml?query=branch%3Acodex%2Fm104c-m105-laboratorio). Usar los enlaces del PR para el SHA definitivo.
+
+**Reanudación.** La generalización del calendario se revisa por separado. DI y Sistemas dictaminan los casos privados por bloque y por excepción. No se aplicaron equivalencias. Mantener las 14 solicitudes disponibles. Revalidar el diferencial después de resolver las dependencias. Sin cambios en pantallas, credenciales ni entornos institucionales.
+
 ## IMP-2026-12-17-003 · Sustitución del catálogo y base M9 · 17 de diciembre de 2026
 
 **Base.** [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) integrado por merge [4a0cebf](https://github.com/victoryama-wq/indicadores_academia/commit/4a0cebfc4291b055edfcdff79483dd1fd7e103e2). Árbol autorizado exacto `0fb178e21f474f73de2bd5f570834b02f717983c`. [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/50152109992). Se mantienen ambos controles y la limitación de M9 sobre escucha y comprensión humanas.

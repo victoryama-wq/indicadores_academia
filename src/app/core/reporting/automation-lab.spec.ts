@@ -57,6 +57,7 @@ function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): C
       placement: { term: 4, regular: true, plan: 'meturs', reference: 'asignación ficticia' },
       allocations: [1, 2, 3, 5].map((id) => ({
         id,
+        cohort: sample().saeko.filas[id - 1].grupo,
         career: 'DEMO-A',
         program: 'DEMO-A',
         coordination: 'Norte',
@@ -146,7 +147,14 @@ function facts(kind: Activity['kind']): Fact[] {
         evaluable: present,
       };
     if (kind === 'examen')
-      return { ...common, kind, state: present ? 'finalizado' : 'sin-iniciar', manual: id === 2 };
+      return {
+        ...common,
+        kind,
+        state: present ? 'finalizado' : 'sin-iniciar',
+        manual: id === 2,
+        pendingManual: id === 2,
+        gradeState: id === 1 ? 'definitiva' : 'sin-nota',
+      };
     return {
       ...common,
       kind,
@@ -504,6 +512,8 @@ describe('M10.5 · Indicadores y desgloses ficticios', () => {
       grade: null,
       at: submitted,
       manual: null,
+      pendingManual: null,
+      gradeState: 'sin-nota',
     };
     task.facts[1].at = at;
     const r = laboratoryReport([x], scope, generation);
@@ -605,6 +615,7 @@ describe('M10.4c → M10.5 · recorrido sintético', () => {
         return x.records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
       },
       () => Date.parse(at),
+      () => true,
     );
     expect(calls.size).toBe(21);
     expect(report.summary?.expected).toBe(84);
@@ -623,6 +634,7 @@ describe('M10.4c → M10.5 · recorrido sintético', () => {
           return x.records[0];
         },
         () => Date.parse(at),
+        () => true,
       ),
     ).rejects.toThrow('ámbito');
     let time = Date.parse(at);
@@ -638,6 +650,7 @@ describe('M10.4c → M10.5 · recorrido sintético', () => {
           return record;
         },
         () => time,
+        () => true,
       ),
     ).rejects.toThrow('consolidación');
   });
@@ -857,10 +870,14 @@ it('no pide evidencias de otra carrera y descarta una revocación durante la con
     grants = [];
     return x.records[0];
   };
-  expect((await collectReport([x.input], authorize, generation, read)).summary).toBeNull();
+  expect(
+    (await collectReport([x.input], authorize, generation, read, Date.now, () => true)).summary,
+  ).toBeNull();
   expect(calls).toBe(0);
   grants = [{ career: 'DEMO-A' }];
-  await expect(collectReport([x.input], authorize, generation, read)).rejects.toThrow(/ámbito/);
+  await expect(
+    collectReport([x.input], authorize, generation, read, Date.now, () => true),
+  ).rejects.toThrow(/ámbito/);
   expect(calls).toBe(1);
 });
 it('contrasta fechas tipadas con el calendario y rechaza un programa SPAI omitido', () => {
@@ -890,4 +907,176 @@ it('rechaza parciales incompatibles incluso si sus actividades suman cien', () =
   for (const row of x.calendar.programacion!)
     if (row.parcial) row.parcial = row.parcial.replace('40%', '30%');
   expect(locate(x).coverage).toBe('insuficiente');
+});
+
+describe('Revisión de Sistemas · contrato de laboratorio', () => {
+  it('conserva el curso al añadir Avisos acreditado y no descarta un foro académico por el título', () => {
+    const x = course();
+    const forum = x.sections[0].modules[1];
+    const extra = {
+      ...forum,
+      name: 'Avisos',
+      id: 999,
+      instance: 99,
+      purpose: {
+        type: 'informativo' as const,
+        reference: 'dictamen',
+        courseId: 701,
+        cmid: 999,
+        instance: 99,
+        modname: 'forum',
+      },
+    };
+    x.sections[0].modules.push(extra);
+    expect(locate(x).coverage).toBe('acreditada');
+    expect(locate(x).activities).toHaveLength(21);
+  });
+  it('clasifica plan anterior sin vínculo DI', () => {
+    const x = course();
+    x.link = { state: 'desconocida' };
+    x.qualification.placement.plan = 'anterior';
+    expect(locate(x).coverage).toBe('plan anterior');
+  });
+  it('no adquiere un curso si la cohorte de la concesión es otra', async () => {
+    const x = evidence();
+    let calls = 0;
+    const report = await collectReport(
+      [x.input],
+      () => ({
+        ...scope,
+        profile: 'coordinacion',
+        grants: [{ career: 'DEMO-A', mode: 'Escolarizada', cohort: 'otra' }],
+      }),
+      generation,
+      async (s) => {
+        calls++;
+        return x.records.find((r) => r.reading.context.activity.cmid === s.cmid)!;
+      },
+      () => Date.parse(at),
+      () => true,
+    );
+    expect(calls).toBe(0);
+    expect(report.summary).toBeNull();
+  });
+  it('la calificación manual definitiva en cero no queda pendiente', () => {
+    const x = evidence();
+    const fact = x.records[2].facts[1];
+    Object.assign(fact, { grade: 0, manual: true, pendingManual: false, gradeState: 'definitiva' });
+    expect(laboratoryReport([x], scope, generation).summary).toMatchObject({
+      graded: 22,
+      pending: 20,
+    });
+  });
+});
+
+it('distingue bienvenida, complementos y finalidad desconocida sin resolver por título', () => {
+  const x = course();
+  const forum = x.sections[0].modules[1];
+  forum.name = 'Foro de bienvenida y avisos de la unidad';
+  forum.purpose = {
+    type: 'evaluable',
+    reference: 'programa',
+    courseId: 701,
+    cmid: forum.id,
+    instance: forum.instance,
+    modname: 'forum',
+  };
+  const add = (
+    modname: string,
+    name: string,
+    id: number,
+    type: 'informativo' | 'complementario',
+  ) => {
+    const extra = {
+      ...forum,
+      id,
+      instance: id,
+      name,
+      modname,
+      purpose: { type, reference: 'metadato', courseId: 701, cmid: id, instance: id, modname },
+    };
+    x.sections[0].modules.push(extra);
+    return extra;
+  };
+  const extra = add('forum', 'Bienvenida', 401, 'informativo');
+  add('page', 'Guía complementaria', 402, 'complementario');
+  add('forum', 'Avisos', 403, 'informativo');
+  expect(locate(x).coverage).toBe('acreditada');
+  expect(laboratoryReport([evidence(x)], scope, generation).summary?.expected).toBe(84);
+  extra.purpose.courseId = 702;
+  expect(locate(x).coverage).toBe('insuficiente');
+  extra.purpose.courseId = 701;
+  const unknown = {
+    ...extra,
+    id: 404,
+    instance: 404,
+    purpose: undefined,
+    name: 'Actividad adicional',
+  };
+  x.sections[0].modules.push(unknown);
+  expect(locate(x).issues.join()).toContain('varias instancias');
+  unknown.modname = 'plugin-no-clasificado';
+  expect(locate(x).coverage).toBe('insuficiente');
+});
+
+it.each([
+  [false, false, 'definitiva', 0, 0],
+  [true, false, 'definitiva', 9, 0],
+  [true, true, 'provisional', 0, 1],
+  [true, true, 'sin-nota', null, 1],
+  [true, null, 'desconocida', null, null],
+  [true, false, 'provisional', 4, null],
+  [false, true, 'provisional', 4, null],
+  [true, true, 'definitiva', 4, null],
+  [false, false, 'sin-nota', null, null],
+] as const)(
+  'examen manual %s, pendiente %s, estado %s, nota %s',
+  (manual, pendingManual, gradeState, grade, pending) => {
+    const x = evidence();
+    const fact = x.records[2].facts[1];
+    if (fact.kind !== 'examen') throw Error();
+    x.records[2].facts[1] = { ...fact, manual, pendingManual, gradeState, grade };
+    const result = laboratoryReport([x], scope, generation);
+    if (pending === null) expect(result.summary).toBeNull();
+    else expect(result.summary).toMatchObject({ graded: 22 - pending, pending: 20 + pending });
+  },
+);
+
+it('separa servicio de curso de proyección, adquisición y recuperación por cohorte', async () => {
+  const x = evidence();
+  let calls = 0;
+  const read = async (s: Activity) => {
+    calls++;
+    return x.records.find((r) => r.reading.context.activity.cmid === s.cmid)!;
+  };
+  const grant = { career: 'DEMO-A', mode: 'Escolarizada', cohort: '27-2 PED 11 04A' };
+  const authorize = () => ({ ...scope, profile: 'coordinacion' as const, grants: [grant] });
+  const clock = () => Date.parse(at);
+  await expect(collectReport([x.input], authorize, generation, read, clock)).rejects.toThrow(
+    'ámbito',
+  );
+  expect(calls).toBe(0);
+  const report = await collectReport(
+    [x.input],
+    authorize,
+    generation,
+    read,
+    clock,
+    (id) => id === 701,
+  );
+  expect(calls).toBe(21);
+  expect(report.summary).toMatchObject({ expected: 21, participants: 1, pending: 21 });
+  expect(report.detail?.every((p) => p.id === 2)).toBe(true);
+  grant.cohort = '27-2 MBA 24 04A';
+  expect(laboratoryReport([x], authorize(), generation).detail?.every((p) => p.id === 3)).toBe(
+    true,
+  );
+  grant.cohort = 'otra';
+  expect(laboratoryReport([x], authorize(), generation).summary).toBeNull();
+  expect(calls).toBe(21);
+  grant.cohort = '27-2 PED 11 04A';
+  await expect(
+    collectReport([x.input], authorize, generation, read, clock, () => calls < 22),
+  ).rejects.toThrow('ámbito');
+  expect(calls).toBe(22);
 });

@@ -113,10 +113,14 @@ export function locate(input: CourseInput) {
     activities,
     development: null,
   });
+  if (!validDate(at) || declaredCycles(q.policy.cycle)[0] !== cycle)
+    return review('Versión de ciclo incompatible');
+  const plan = progression(q.policy, offering.program, q.placement);
+  if (plan.plan === 'ambigua') return review('Evidencia curricular contradictoria', 'ambigua');
+  if (plan.confirmed && plan.plan === 'anterior') return exclude('plan anterior');
   if (link.state === 'fuera') return exclude('fuera');
   if (
     link.state !== 'confirmada' ||
-    !validDate(at) ||
     !Number.isSafeInteger(courseId) ||
     courseId <= 0 ||
     link.courseId !== courseId ||
@@ -125,16 +129,9 @@ export function locate(input: CourseInput) {
     link.row !== offering.row
   )
     return review('Correspondencia de oferta pendiente');
-  if (
-    declaredCycles(q.policy.cycle)[0] !== cycle ||
-    input.catalog.ciclo !== cycle ||
-    input.calendar.ciclo !== cycle
-  )
+  if (input.catalog.ciclo !== cycle || input.calendar.ciclo !== cycle)
     return review('Versión de ciclo incompatible');
-  const plan = progression(q.policy, offering.program, q.placement);
-  if (plan.plan === 'ambigua') return review('Evidencia curricular contradictoria', 'ambigua');
   if (!plan.confirmed) return review('Generación o plan sin acreditar');
-  if (plan.plan === 'anterior') return exclude('plan anterior');
   if (q.exception?.trim()) return exclude('excepción');
   const catalog = validateInput(JSON.stringify(input.catalog), 'catalogo', cycle).batch;
   if (catalog?.tipo !== 'catalogo') return review('Catálogo sin validar');
@@ -205,8 +202,27 @@ export function locate(input: CourseInput) {
   } catch {
     return { ...review('CMID o instancia inválida o duplicada'), development };
   }
+  const optional = new Set<number>();
+  for (const { module } of entries.values()) {
+    const p = module.purpose;
+    if (p) {
+      if (
+        !p.reference?.trim() ||
+        p.courseId !== courseId ||
+        p.cmid !== module.id ||
+        p.instance !== module.instance ||
+        p.modname !== module.modname ||
+        !['informativo', 'complementario', 'evaluable'].includes(p.type)
+      )
+        return review('Finalidad no acreditada');
+      if (p.type !== 'evaluable') optional.add(module.id);
+    }
+    if (!optional.has(module.id) && !['forum', 'assign', 'quiz'].includes(module.modname))
+      return review('Recurso adicional sin clasificación');
+  }
   const candidates = new Map<CalendarScheduleRow, Located[]>();
   for (const m of modules) {
+    if (optional.has(m.cmid)) continue;
     const entry = entries.get(m.cmid)!;
     const { name, description } = entry.module;
     const labels = new Set([entry.section, name, description ?? ''].flatMap(units));
@@ -224,7 +240,10 @@ export function locate(input: CourseInput) {
       if (matches.length === 1) labels.add(matches[0].unidad);
     }
     const title = fold(name);
-    if (/\b(AVISOS|NOVEDADES|BIENVENIDA|DIAGNOSTICO|SIMULACRO)\b/.test(title)) {
+    if (
+      entry.module.purpose?.type !== 'evaluable' &&
+      /\b(AVISOS|NOVEDADES|BIENVENIDA|DIAGNOSTICO|SIMULACRO)\b/.test(title)
+    ) {
       issues.push('Módulo ' + m.cmid + ' · finalidad académica por confirmar');
       continue;
     }
@@ -267,7 +286,9 @@ export function locate(input: CourseInput) {
     candidates.set(row, list);
   }
   const uncertain =
-    incompleteInventory || issues.length > 0 || modules.some((m) => m.restricted || m.hidden);
+    incompleteInventory ||
+    issues.length > 0 ||
+    modules.some((m) => !optional.has(m.cmid) && (m.restricted || m.hidden));
   if (incompleteInventory) issues.push('Inventario parcial');
   const missing = schedule.some((row) => !candidates.has(row));
   for (const row of schedule) {

@@ -20,7 +20,10 @@ export type Fact = { id: number; grade: number | null; book?: number | null } & 
   | {
       kind: 'examen';
       state: 'sin-iniciar' | 'en-curso' | 'finalizado';
+      // Presencia de reactivos manuales y trabajo docente aún abierto son hechos distintos.
       manual: boolean | null;
+      pendingManual: boolean | null;
+      gradeState: 'sin-nota' | 'provisional' | 'definitiva' | 'desconocida';
       at: string | null;
     }
 );
@@ -54,12 +57,8 @@ function permitted(scope: LabScope, p: Allocation, cohort: string) {
 function inScope(input: CourseInput, scope: LabScope) {
   if (!scope.courses.includes(String(input.courseId))) return false;
   if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
-  return input.qualification.allocations.some((person) =>
-    scope.grants?.some(
-      (g) =>
-        canonical(g.career) === canonical(person.career) &&
-        (!g.mode || canonical(g.mode) === canonical(person.mode)),
-    ),
+  return input.qualification.allocations.some(
+    (person) => !!person.cohort?.trim() && permitted(scope, person, person.cohort),
   );
 }
 
@@ -103,10 +102,18 @@ function status(f: Fact, slot: Located, cut: number): State | null {
     case 'examen':
       if (!['sin-iniciar', 'en-curso', 'finalizado'].includes(f.state)) return null;
       if ((f.state === 'sin-iniciar') !== (f.at === null)) return null;
-      if (f.state === 'en-curso') return f.grade === null ? 'en-curso' : null;
-      if (f.state === 'finalizado') {
-        if (f.manual === true) return 'pendiente';
-        return f.manual === false && f.grade !== null ? 'calificada' : null;
+      if (f.state !== 'finalizado') {
+        if (f.grade !== null || f.gradeState !== 'sin-nota' || f.pendingManual === true)
+          return null;
+        if (f.state === 'en-curso') return 'en-curso';
+      } else {
+        if (f.gradeState === 'definitiva')
+          return f.grade !== null && f.pendingManual === false ? 'calificada' : null;
+        if (f.manual !== true || f.pendingManual !== true) return null;
+        return (f.gradeState === 'sin-nota' && f.grade === null) ||
+          (f.gradeState === 'provisional' && f.grade !== null)
+          ? 'pendiente'
+          : null;
       }
   }
   if (received) return f.grade === null ? 'pendiente' : 'calificada';
@@ -164,19 +171,17 @@ function pairsFor(
   if (attribution.size !== q.allocations.length) return null;
   const sent = new Set(result.submitted);
   for (const f of facts) {
-    const state = status(f, slot, at);
     const member = members.get(f.id);
     const cohort = member?.cohort;
-    if (!state || !users.delete(f.id) || !cohort) return null;
-    const received = state === 'calificada' || state === 'pendiente';
-    if (received !== sent.delete(f.id)) return null;
+    if (!users.delete(f.id) || !cohort) return null;
     const person = attribution.get(f.id);
-    if (!person) return null;
+    if (!person || canonical(person.cohort) !== canonical(cohort)) return null;
     const { career, coordination, program, mode, placement } = person;
     if (![career, coordination, program, mode].every((x) => x.trim())) return null;
     const plan = progression(q.policy, program, placement);
     if (!plan.confirmed) return null;
-    if (plan.plan === 'anterior') continue;
+    const submitted = sent.delete(f.id);
+    if (plan.plan === 'anterior' || !permitted(scope, person, cohort)) continue;
     // Una matrícula personal acreditada nunca amplía la oferta publicada.
     if (member.direct || member.ca) {
       if (placement.assignment !== 'meturs') return null;
@@ -187,7 +192,10 @@ function pairsFor(
       )
     )
       return null;
-    if (!permitted(scope, person, cohort)) continue;
+    const state = status(f, slot, at);
+    if (!state) return null;
+    const received = state === 'calificada' || state === 'pendiente';
+    if (received !== submitted) return null;
     const due = slot.schedule.entrega ?? slot.schedule.corte;
     pairs.push({
       career,
@@ -362,6 +370,8 @@ export async function collectReport(
   generation: () => string | null,
   observe: (slot: Located) => Promise<RecordSet>,
   now = Date.now,
+  // La autorización institucional de curso es independiente.
+  mayReadWholeCourse: (courseId: number) => boolean = () => false,
 ) {
   const revision = generation();
   const authorized = structuredClone(authorize());
@@ -374,7 +384,7 @@ export async function collectReport(
       generation() !== revision ||
       current.profile !== authorized.profile ||
       JSON.stringify(current.grants) !== JSON.stringify(authorized.grants) ||
-      targets.some((input) => !current.courses.includes(String(input.courseId)))
+      targets.some((input) => !inScope(input, current) || !mayReadWholeCourse(input.courseId))
     )
       throw Error('Lectura sin vigencia o fuera del ámbito');
     return current;

@@ -67,6 +67,7 @@ export type Coverage =
   | 'excepción'
   | 'fuera';
 export interface Allocation {
+  cohort: string;
   id: number;
   career: string;
   program: string;

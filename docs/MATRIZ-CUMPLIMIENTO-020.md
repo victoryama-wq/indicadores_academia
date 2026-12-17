@@ -358,3 +358,7 @@ El [análisis de M10](INVENTARIO-COMPONENTES.md#m10--reutilización-de-reportes)
 ### IMP-2026-12-17-003 · 0.3.0
 
 AR02 y QA01 en catálogo ficticio cumplen la preservación de intervalos, cierres acotados, ediciones previas y restauración ante un reemplazo inválido. [Pruebas](../src/app/core/reporting/curriculum.spec.ts). Recuperación institucional pendiente de verificar. Insumos conserva la tarjeta, acciones y foco de M9. No se amplía el dictamen de accesibilidad.
+
+### IMP-2026-12-17-004 · 0.3.0
+
+[Regresiones sintéticas](../src/app/core/reporting/automation-lab.spec.ts). QA01 y AR02 cumplen el alcance ensayado sobre finalidad, plan y nota definitiva. SE03 continúa parcial. Otra cohorte genera cero adquisiciones. En un curso compartido, una cohorte autorizada recibe 21 pares de una sola persona tras 21 adquisiciones de módulo. La recuperación conserva el mismo contador y la revocación detiene el proceso. No equivale a llamadas HTTP reales. Verificar el adaptador de servidor y su legitimación antes de operar. Sin cambio de vista ni nuevo dictamen humano.

@@ -24,6 +24,15 @@ export interface Section {
     modname: string;
     name: string;
     description?: string;
+    // Dictamen del proveedor para el módulo exacto en esta lectura. No deriva del título.
+    purpose?: {
+      type: 'informativo' | 'complementario' | 'evaluable' | 'desconocido';
+      reference: string;
+      courseId: number;
+      cmid: number;
+      instance: number;
+      modname: string;
+    };
     // Solo si el lector puede distinguir el hito en la respuesta.
     dates?: { timestamp: number; field?: 'apertura' | 'entrega' | 'corte' }[];
     visible?: number;
