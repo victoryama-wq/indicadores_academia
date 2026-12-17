@@ -1,6 +1,14 @@
 # Indicadores de Academia · Estado actual e historial
 > El [recibo del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609) acredita la integración documental. La muestra de 27-2 sigue pendiente de autorización.
 
+## IMP-2026-12-16-005 · M9 · Accesibilidad de Insumos y Ciclos · 16 de diciembre de 2026
+
+**Base integrada y candidata.** El [recibo de #64](https://github.com/victoryama-wq/indicadores_academia/pull/64#issuecomment-7785615095) cierra IMP-2026-12-16-004. Árbol autorizado exacto y [CI de main 453304d](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49901923730) aprobada. Sistemas aceptó el alcance técnico de `9a8cf84`. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65), rama `codex/m9-accesibilidad-insumos-ciclos`, incorpora la base por merge sin conflictos y ajusta la comunicación del estado de archivo bajo 0.3.0. El PR identifica SHA final y controles.
+
+**Resultado local.** Cambios en las plantillas y componentes de Ciclos e Insumos, pruebas unitarias y de navegador, evidencias, plan y matriz. El estado de archivo es único durante la lectura y el rechazo identifica el control. El error de formato del periodo se describe junto a la entrada y recibe foco el campo. [Resultados, capturas y límites de FT01](PLAN-MEJORA-TECNICA.md#m9--evidencia-de-formularios). Compilaciones demo y privada con los avisos de M6. Pasaron 12 pruebas de Ciclos, siete recorridos de Insumos y el recorrido privado con Firestore emulado. Datos ficticios. Sin publicación, cambios de autorización, cargas oficiales ni modificaciones del servidor.
+
+**Reanudación.** [Orca y AT-SPI](evidencia-m9/orca.json) distinguen el rechazo con y sin foco en el archivo. Sin escucha humana ni declaración de accesibilidad global. Sistemas revisa el SHA y árbol definitivos para autorizar el merge. M6 P2 pospuesta. Priorizar muestra autorizada, proveedor y aceptación de indicadores en sus respectivas etapas, catálogo mínimo y controles transversales. Revisar capacidad el 21 de diciembre. Mantener el 26 como cierre técnico objetivo, descanso del 28 al 3, reanudación el 4 y entrega prevista el 8 de enero de 2027.
+
 ## IMP-2026-12-16-004 · Adopción efectiva y preparación privada de 27-2 · 16 de diciembre de 2026
 
 **Integrado.** El [recibo del #63](https://github.com/victoryama-wq/indicadores_academia/pull/63#issuecomment-7784703751) cierra IMP-2026-12-16-002. [Main 10ecaed](https://github.com/victoryama-wq/indicadores_academia/commit/10ecaede1b965f25502127120c854521de0fa666) conserva el árbol autorizado `b3f0dfc0faded2f0a66a2dbb34b8b1c73f629c29`. [Angular y Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49895387352) aprobaron al primer intento. Rige [0.3.0](ADOPCION-ESTANDAR.md#decisión-de-adopción-progresiva) sin borrar la auditoría 0.2.0. Producción se mantiene en la referencia de la entrada 003.

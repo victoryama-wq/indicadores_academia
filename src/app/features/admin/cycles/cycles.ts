@@ -1,12 +1,15 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
+  ElementRef,
+  Injector,
+  viewChild,
   Component,
   computed,
   DestroyRef,
   inject,
   signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { KeyValuePipe } from '@angular/common';
 import { CycleCatalog } from '../../../core/institutional/cycle-catalog';
 interface Cycle {
@@ -28,7 +31,7 @@ interface Preview {
 }
 @Component({
   selector: 'app-cycles',
-  imports: [FormsModule, KeyValuePipe],
+  imports: [KeyValuePipe],
   host: { '(document:visibilitychange)': 'onVisibilityChange()' },
   templateUrl: './cycles.html',
   styleUrl: '../directory/directory.scss',
@@ -45,7 +48,15 @@ export class Cycles {
   readonly busy = signal(false);
   private readonly feedback = signal<{ source: 'load' | 'action'; text: string } | null>(null);
   readonly message = computed(() => this.feedback()?.text ?? '');
-  name = '';
+  private readonly injector = inject(Injector);
+  private readonly period = viewChild.required<ElementRef<HTMLInputElement>>('period');
+  readonly name = signal('');
+  readonly periodError = signal('');
+
+  editPeriod(value: string) {
+    this.name.set(value);
+    this.periodError.set('');
+  }
   readonly labels: Record<string, string> = {
     prepared: 'Preparado',
     enabled: 'Habilitado',
@@ -145,9 +156,29 @@ export class Cycles {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ action, id, revision, closedAt }),
       });
-      if (!r.ok) throw Error((await r.json()).error);
+      if (!r.ok) {
+        const { error } = await r.json();
+        if (this.destroyRef.destroyed) return;
+        if (
+          action === 'create' &&
+          r.status === 400 &&
+          error === 'Indica el periodo institucional AA-N.'
+        ) {
+          if (this.name() !== id) return;
+          this.feedback.set(null);
+          this.periodError.set(error);
+          afterNextRender(
+            () => {
+              if (this.periodError()) this.period().nativeElement.focus();
+            },
+            { injector: this.injector },
+          );
+          return;
+        }
+        throw Error(error);
+      }
       if (this.destroyRef.destroyed) return;
-      this.name = '';
+      if (action === 'create' && this.name() === id) this.editPeriod('');
       this.feedback.set({ source: 'action', text: 'Cambio de ciclo registrado.' });
     } catch (e) {
       if (!this.destroyRef.destroyed) {

@@ -86,7 +86,20 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
   const admin = await signIn('sis'),
     person = await signIn('lectora');
   await admin.goto(origin + '/sistemas/ciclos');
-  await admin.getByLabel('Periodo institucional').fill('27-3');
+  const period = admin.getByRole('textbox', { name: 'Periodo institucional' });
+  await period.fill('fecha');
+  await period.press('Tab');
+  await expect(admin.getByRole('button', { name: 'Crear ciclo' })).toBeFocused();
+  await admin.keyboard.press('Enter');
+  await expect(period).toHaveValue('fecha');
+  await expect(period).toBeFocused();
+  await expect(period).toHaveAttribute('aria-invalid', 'true');
+  await expect(period).toHaveAccessibleDescription('Indica el periodo institucional AA-N.');
+  await expect(admin.getByRole('status')).not.toContainText('Indica el periodo');
+  assert.deepEqual((await new AxeBuilder({ page: admin }).analyze()).violations, []);
+  await period.fill('27-3');
+  await expect(period).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(period).toHaveAccessibleDescription('');
   await admin.getByRole('button', { name: 'Crear ciclo' }).click();
   let section = admin
     .locator('section')

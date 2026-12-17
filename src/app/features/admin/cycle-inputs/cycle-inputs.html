@@ -178,8 +178,11 @@
               Descargar plantilla de asignaciones SPAI para vincular con Moodle
             </button>
           }
+          @let fileDraft = draft(type);
+          @let invalid = fileDraft?.readFailed || fileDraft?.validation?.errors?.length;
           <label class="file-label" [for]="'file-' + type">Archivo de {{ labels[type] }}</label>
           <input
+            #fileControl
             class="file-input"
             type="file"
             [accept]="
@@ -188,22 +191,20 @@
                 : '.json,application/json'
             "
             [id]="'file-' + type"
-            [attr.aria-describedby]="'help-' + type"
+            [attr.aria-invalid]="invalid ? 'true' : null"
+            [attr.aria-describedby]="invalid ? 'help-' + type + ' result-' + type : 'help-' + type"
             (change)="selectFile(type, $event)"
           />
           <small [id]="'help-' + type"
             >Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión
             vigente.</small
           >
-          @if (draft(type); as draft) {
+          @if (fileDraft; as draft) {
             @if (type === 'saeko' && draft.imported?.batch && !draft.activated) {
               <label
                 >Fecha de corte del padrón (opcional)
                 <input type="date" #cutoff (change)="setCutoff(cutoff.value)"
               /></label>
-            }
-            @if (draft.reading) {
-              <p role="status">Leyendo archivo…</p>
             }
             @if (draft.filename) {
               <p class="filename mt-3">Seleccionado: {{ draft.filename }}</p>
@@ -240,7 +241,18 @@
                 Activar simulación
               </button>
             </div>
-            <p class="result mt-3" role="status">{{ draft.message }}</p>
+          }
+          <div [id]="'result-' + type" role="status" aria-live="off">
+            <p
+              class="result"
+              [class.mt-3]="!!fileDraft"
+              aria-atomic="true"
+              [attr.aria-live]="invalid && fileControl.matches(':focus') ? 'off' : 'polite'"
+            >
+              {{ fileDraft?.reading ? 'Leyendo archivo…' : fileDraft?.message }}
+            </p>
+          </div>
+          @if (fileDraft; as draft) {
             @if (draft.validation; as result) {
               <p>
                 {{ result.rowCount }} filas revisadas · {{ result.errors.length }} motivos de
