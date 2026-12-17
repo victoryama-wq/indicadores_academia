@@ -1,5 +1,13 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-17-003 · Sustitución del catálogo y base M9 · 17 de diciembre de 2026
+
+**Base.** [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) integrado por merge [4a0cebf](https://github.com/victoryama-wq/indicadores_academia/commit/4a0cebfc4291b055edfcdff79483dd1fd7e103e2). Árbol autorizado exacto `0fb178e21f474f73de2bd5f570834b02f717983c`. [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/50152109992). Se mantienen ambos controles y la limitación de M9 sobre escucha y comprensión humanas.
+
+**Entrega en revisión.** [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66), `codex/importador-curricular-demo`, conserva `d1df15c` y recibe main en `8ddcfa5`. [Regresión](../src/app/core/reporting/curriculum.spec.ts) reproducida antes del cambio. El inicio tardío devolvía null. Tras la corrección, la activación rechaza pérdidas de intervalo, acepta tramos contiguos y exige una constancia separada para acortar el extremo final. [Contrato de sesión](REPORTES-INSUMOS-DEMO.md#conservación-de-ediciones). TypeScript, 217 unitarias y ambas compilaciones locales. Ediciones ficticias, sin cambios visuales ni escritura institucional. Consultar el PR para SHA y controles definitivos.
+
+**Siguiente paso.** Sistemas revisa la cobertura y los límites de la recuperación. [#67](https://github.com/victoryama-wq/indicadores_academia/pull/67) conserva el registro 002 en su propia rama y depende del #66. Mantener ambos en borrador. Sin nuevas lecturas ni publicación.
+
 ## IMP-2026-12-17-002 · METURS y cobertura por carrera · 17 de diciembre de 2026
 
 **Vigente.** [Rama y PR de laboratorio](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Acodex%2Fm104c-m105-laboratorio) en `codex/m104c-m105-laboratorio`. Conserva `7ead6a9` y el historial de M10.4b. Depende del catálogo del [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66) en `d1df15c`. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) en `372f36c` es independiente. Ambos borradores con los dos controles aprobados al cotejo. Main `453304d` sin integrar estos cambios. Estándar 0.3.0. Sin despliegue, activación ni modificación de vistas o permisos.
@@ -67,6 +75,14 @@
 **Siguiente acción.** Sistemas revisa ambos PR sin integrarlos todavía y decide sobre la [sesión acotada R/G/D](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). DI confirma versión, planes, identidades y excepciones. Revisar [capacidad el 21](PLAN-MEJORA-TECNICA.md#capacidad-y-ruta-crítica-de-diciembre). Sin cambios en producción.
 
 > Antecedente. El [recibo del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609) acredita la integración documental. La muestra de 27-2 sigue pendiente de autorización.
+
+## IMP-2026-12-16-005 · M9 · Accesibilidad de Insumos y Ciclos · 16 de diciembre de 2026
+
+**Base integrada y candidata.** El [recibo de #64](https://github.com/victoryama-wq/indicadores_academia/pull/64#issuecomment-7785615095) cierra IMP-2026-12-16-004. Árbol autorizado exacto y [CI de main 453304d](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49901923730) aprobada. Sistemas aceptó el alcance técnico de `9a8cf84`. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65), rama `codex/m9-accesibilidad-insumos-ciclos`, incorpora la base por merge sin conflictos y ajusta la comunicación del estado de archivo bajo 0.3.0. El PR identifica SHA final y controles.
+
+**Resultado local.** Cambios en las plantillas y componentes de Ciclos e Insumos, pruebas unitarias y de navegador, evidencias, plan y matriz. El estado de archivo es único durante la lectura y el rechazo identifica el control. El error de formato del periodo se describe junto a la entrada y recibe foco el campo. [Resultados, capturas y límites de FT01](PLAN-MEJORA-TECNICA.md#m9--evidencia-de-formularios). Compilaciones demo y privada con los avisos de M6. Pasaron 12 pruebas de Ciclos, siete recorridos de Insumos y el recorrido privado con Firestore emulado. Datos ficticios. Sin publicación, cambios de autorización, cargas oficiales ni modificaciones del servidor.
+
+**Reanudación.** [Orca y AT-SPI](evidencia-m9/orca.json) distinguen el rechazo con y sin foco en el archivo. Sin escucha humana ni declaración de accesibilidad global. Sistemas revisa el SHA y árbol definitivos para autorizar el merge. M6 P2 pospuesta. Priorizar muestra autorizada, proveedor y aceptación de indicadores en sus respectivas etapas, catálogo mínimo y controles transversales. Revisar capacidad el 21 de diciembre. Mantener el 26 como cierre técnico objetivo, descanso del 28 al 3, reanudación el 4 y entrega prevista el 8 de enero de 2027.
 
 ## IMP-2026-12-16-004 · Adopción efectiva y preparación privada de 27-2 · 16 de diciembre de 2026
 

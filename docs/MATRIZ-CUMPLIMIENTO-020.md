@@ -79,7 +79,7 @@ IMP-2026-12-16-002 · Evaluar al intervenir las vistas según la [decisión de a
 |---|---|---|
 | M6 · PE01, AR03, FB05 · diseño, iconografía y movimiento | Pendiente de verificar | Conservar SVG locales, foco y estados del menú y medir costes iniciales y diferidos de demo y privada. Contrastar Inicio y Reportes con y sin movimiento. |
 | M9 · DS02, DS04 · navegación, tipografía, adaptación y color | Pendiente de verificar | Por vista y estado comprobar símbolo útil o excepción, verbo esencial, nombre contextual en dos filas, ayuda descartable, objetivo táctil, contraste, zoom y reflujo. Incluir acciones administrativas sensibles. |
-| M9 · FT01 · formularios y avisos | Pendiente de verificar | Reproducir rechazo de periodo y archivo vacío. Exigir asociación, recuperación, operación única y anuncio sin duplicación. Conservar FT01 parcial en la evaluación anterior. |
+| M9 · FT01 · formularios y avisos | Cumplimiento parcial | [IMP-2026-12-16-005](PLAN-MEJORA-TECNICA.md#m9--evidencia-de-formularios). Reproducidos los dos fallos y comprobados lectura, rechazo, asociación, foco, recuperación y bloqueo de doble creación con datos ficticios. [Emisión de Orca y foco AT-SPI](evidencia-m9/orca.json) en laboratorio. Pendientes escucha humana y autorización final de Sistemas. Sin extrapolar a otros formularios. |
 | Indicadores y tablas · visualización de datos | Pendiente de verificar | Confirmar unidades, corte, cobertura, cero, dato pendiente, detalle con permiso, lectura móvil y alternativa a gráficas cuando existan. No extrapolar la prueba de un resumen a todos los perfiles. |
 
 Desarrollo registra por cada caso la versión, ruta, perfil ficticio, estado, símbolo y propósito, acción, nombre, navegador, tema, entrada, dimensiones, captura y prueba. Clasificar como cumple, pendiente, incumple o no aplica con justificación. Sistemas revisa pendientes y excepciones. Las vistas de Coordinación requieren conservar sus aprobaciones.
@@ -354,3 +354,7 @@ El [análisis de M10](INVENTARIO-COMPONENTES.md#m10--reutilización-de-reportes)
 [retry]: https://github.com/victoryama-wq/indicadores_academia/actions/runs/48796914800/job/150028202291
 [protection]: https://github.com/victoryama-wq/indicadores_academia/rules/26983172
 [receipt]: https://github.com/victoryama-wq/indicadores_academia/pull/46#issuecomment-7630065083
+
+### IMP-2026-12-17-003 · 0.3.0
+
+AR02 y QA01 en catálogo ficticio cumplen la preservación de intervalos, cierres acotados, ediciones previas y restauración ante un reemplazo inválido. [Pruebas](../src/app/core/reporting/curriculum.spec.ts). Recuperación institucional pendiente de verificar. Insumos conserva la tarjeta, acciones y foco de M9. No se amplía el dictamen de accesibilidad.

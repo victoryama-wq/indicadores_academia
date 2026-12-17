@@ -1,0 +1,612 @@
+{
+  "fecha": "2026-12-16 America/Cancun",
+  "nota": "Orca SPEECH OUTPUT. Coincidencias con el motivo en la ventana de cada acción. null indica fin de registro anterior al fin de ventana. Sin evaluación auditiva humana.",
+  "inicial": [
+    {
+      "caso": "lectura",
+      "desde": "15:57:37.722000",
+      "hasta": "15:57:39.456000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": []
+    },
+    {
+      "caso": "rechazo",
+      "desde": "15:57:39.636000",
+      "hasta": "15:57:41.343000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "15:57:42.499000",
+      "hasta": "15:57:44.227000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": []
+    },
+    {
+      "caso": "periodo",
+      "desde": "15:57:47.794000",
+      "hasta": "15:57:49.531000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Indica el periodo institucional AA-N.'"
+      ]
+    },
+    {
+      "caso": "lectura",
+      "desde": "15:57:55.202000",
+      "hasta": "15:57:56.932000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": []
+    },
+    {
+      "caso": "rechazo",
+      "desde": "15:57:57.151000",
+      "hasta": "15:57:58.861000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "15:58:00.012000",
+      "hasta": "15:58:01.735000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": []
+    },
+    {
+      "caso": "periodo",
+      "desde": "15:58:05.300000",
+      "hasta": "15:58:07.028000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": null
+    }
+  ],
+  "intermedia": [
+    {
+      "caso": "lectura",
+      "desde": "16:00:32.458000",
+      "hasta": "16:00:34.191000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:00:34.377000",
+      "hasta": "16:00:36.090000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'",
+        "'El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:00:37.246000",
+      "hasta": "16:00:38.977000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": []
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:00:42.555000",
+      "hasta": "16:00:44.287000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Indica el periodo institucional AA-N.'"
+      ]
+    },
+    {
+      "caso": "lectura",
+      "desde": "16:00:49.882000",
+      "hasta": "16:00:51.608000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:00:51.788000",
+      "hasta": "16:00:53.501000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'",
+        "'El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:00:54.655000",
+      "hasta": "16:00:56.378000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": []
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:00:59.872000",
+      "hasta": "16:01:01.592000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": null
+    }
+  ],
+  "corregida": [
+    {
+      "caso": "lectura",
+      "desde": "16:02:18.955000",
+      "hasta": "16:02:20.690000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:02:20.885000",
+      "hasta": "16:02:22.596000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:02:23.747000",
+      "hasta": "16:02:25.473000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Validación correcta. Revisa la vista previa antes de activar.'"
+      ]
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:02:28.936000",
+      "hasta": "16:02:30.674000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Indica el periodo institucional AA-N.'"
+      ]
+    },
+    {
+      "caso": "lectura",
+      "desde": "16:02:36.251000",
+      "hasta": "16:02:37.981000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:02:38.198000",
+      "hasta": "16:02:39.908000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:02:41.052000",
+      "hasta": "16:02:42.775000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Validación correcta. Revisa la vista previa antes de activar.'"
+      ]
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:02:46.318000",
+      "hasta": "16:02:48.052000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": null
+    }
+  ],
+  "ampliada": [
+    {
+      "caso": "lectura",
+      "desde": "16:03:05.846000",
+      "hasta": "16:03:07.564000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:03:07.804000",
+      "hasta": "16:03:09.517000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "rechazo-fuera",
+      "desde": "16:03:11.237000",
+      "hasta": "16:03:12.945000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:03:14.165000",
+      "hasta": "16:03:15.896000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Validación correcta. Revisa la vista previa antes de activar.'"
+      ]
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:03:19.435000",
+      "hasta": "16:03:21.163000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Indica el periodo institucional AA-N.'"
+      ]
+    },
+    {
+      "caso": "lectura",
+      "desde": "16:03:26.764000",
+      "hasta": "16:03:28.491000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:03:28.689000",
+      "hasta": "16:03:30.396000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "rechazo-fuera",
+      "desde": "16:03:32.158000",
+      "hasta": "16:03:33.864000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:03:35.068000",
+      "hasta": "16:03:36.797000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Validación correcta. Revisa la vista previa antes de activar.'"
+      ]
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:03:40.266000",
+      "hasta": "16:03:41.981000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": null
+    }
+  ],
+  "repeticion": [
+    {
+      "caso": "lectura",
+      "desde": "16:03:56.913000",
+      "hasta": "16:03:58.647000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:03:58.841000",
+      "hasta": "16:04:00.555000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "rechazo-fuera",
+      "desde": "16:04:02.274000",
+      "hasta": "16:04:03.991000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:04:05.136000",
+      "hasta": "16:04:06.852000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Validación correcta. Revisa la vista previa antes de activar.'"
+      ]
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:04:10.359000",
+      "hasta": "16:04:12.105000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Indica el periodo institucional AA-N.'"
+      ]
+    },
+    {
+      "caso": "lectura",
+      "desde": "16:04:19.912000",
+      "hasta": "16:04:21.638000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Leyendo archivo…'"
+      ]
+    },
+    {
+      "caso": "rechazo",
+      "desde": "16:04:21.859000",
+      "hasta": "16:04:23.568000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Usa la plantilla del ciclo seleccionado. Una carga inválida no sustituye la versión vigente. El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "rechazo-fuera",
+      "desde": "16:04:25.257000",
+      "hasta": "16:04:26.970000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'El archivo está vacío. Se conserva la versión vigente.'"
+      ]
+    },
+    {
+      "caso": "validar",
+      "desde": "16:04:28.188000",
+      "hasta": "16:04:29.911000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": false,
+        "text": true
+      },
+      "emisiones": [
+        "'Validación correcta. Revisa la vista previa antes de activar.'"
+      ]
+    },
+    {
+      "caso": "periodo",
+      "desde": "16:04:33.388000",
+      "hasta": "16:04:35.120000",
+      "focoDOM": true,
+      "atspi": {
+        "focused": true,
+        "description": true,
+        "text": true
+      },
+      "emisiones": [
+        "'Indica el periodo institucional AA-N.'"
+      ]
+    }
+  ]
+}

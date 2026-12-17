@@ -140,3 +140,45 @@ describe('Vigencia de consultas de Ciclos', () => {
     expect(cycles.message()).toBe('');
   });
 });
+
+describe('Edición del periodo de creación', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('conserva el periodo y separa errores del servicio de errores de campo', async () => {
+    const { api, cycles, fixture, view } = await setup();
+    cycles.editPeriod('27-3');
+    api
+      .mockResolvedValueOnce(Response.json({ error: 'Servicio no disponible' }, { status: 503 }))
+      .mockResolvedValueOnce(Response.json([row]))
+      .mockResolvedValueOnce(profile('p02'));
+    await cycles.change('create', '27-3', 0);
+    await fixture.whenStable();
+    expect(view.querySelector('input')?.value).toBe('27-3');
+    expect(view.querySelector('input')?.hasAttribute('aria-invalid')).toBe(false);
+    expect(cycles.message()).toBe('Servicio no disponible');
+  });
+
+  for (const status of [204, 400]) {
+    it('respeta la edición nueva tras HTTP ' + status + ' y evita un segundo envío', async () => {
+      const { api, cycles } = await setup();
+      const old = pendingResponse();
+      api
+        .mockReturnValueOnce(old.pending)
+        .mockResolvedValueOnce(Response.json([row]))
+        .mockResolvedValueOnce(profile('p02'));
+      cycles.editPeriod('27-3');
+      const pending = cycles.change('create', '27-3', 0);
+      await cycles.change('create', '27-3', 0);
+      cycles.editPeriod('28-1');
+      old.deliver(
+        status === 204
+          ? new Response(null, { status })
+          : Response.json({ error: 'Indica el periodo institucional AA-N.' }, { status }),
+      );
+      await pending;
+      expect(cycles.name()).toBe('28-1');
+      expect(cycles.periodError()).toBe('');
+      expect(api.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+    });
+  }
+});
