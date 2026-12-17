@@ -8,7 +8,12 @@ import {
   MODALITIES,
   Validation,
 } from './report-models';
-import { CALENDAR_BLOCKS } from './calendar-schedule';
+import {
+  CALENDAR_BLOCKS,
+  calendarEdition,
+  balanced,
+  type CalendarEdition,
+} from './calendar-schedule';
 import { validatePopulation } from './population-import';
 
 const common = ['ciclo', 'cursoId'];
@@ -94,7 +99,12 @@ export function validDate(value: unknown): value is string {
     return false;
   }
 }
-export function validateInput(text: string, type: CycleInputType, cycle: string): Validation {
+export function validateInput(
+  text: string,
+  type: CycleInputType,
+  cycle: string,
+  edition?: CalendarEdition,
+): Validation {
   const result: Validation = { batch: null, errors: [], rowCount: 0, preview: [] };
   const reject = (fila: number, motivo: string) => result.errors.push({ fila, motivo });
   let raw: unknown;
@@ -111,7 +121,15 @@ export function validateInput(text: string, type: CycleInputType, cycle: string)
   if (raw['schemaVersion'] !== 1) reject(0, 'schemaVersion debe ser 1.');
   if (raw['tipo'] !== type)
     reject(0, 'El tipo del archivo no coincide con el insumo seleccionado.');
-  if (raw['ciclo'] !== cycle || !CYCLES.some((c) => c.value === cycle))
+  const period = calendarEdition(cycle, edition);
+  const validPeriod =
+    period &&
+    validDate(period.from) &&
+    validDate(period.until) &&
+    Date.parse(period.from) < Date.parse(period.until);
+  if (edition && (!validPeriod || !['calendario', 'catalogo'].includes(type)))
+    reject(0, 'Configuración de ciclo inválida.');
+  if (raw['ciclo'] !== cycle || (!CYCLES.some((c) => c.value === cycle) && !edition))
     reject(0, 'El ciclo del archivo no coincide con el ciclo seleccionado.');
   if (!Array.isArray(raw['filas'])) {
     reject(0, 'filas debe ser una lista.');
@@ -129,9 +147,25 @@ export function validateInput(text: string, type: CycleInputType, cycle: string)
   if (type === 'catalogo') return validateCurriculum(rows, cycle, result, validDate);
   if (type === 'saeko' || (type === 'spai' && Object.hasOwn(raw, 'imparticiones')))
     return validatePopulation(raw, type, cycle, result);
+  if (type === 'calendario' && (edition || Object.hasOwn(raw, 'edicion'))) {
+    const bound = raw['edicion'];
+    if (
+      !edition ||
+      !object(bound) ||
+      Object.keys(bound).length !== 4 ||
+      bound['cycle'] !== edition.cycle ||
+      bound['version'] !== edition.version ||
+      bound['from'] !== edition.from ||
+      bound['until'] !== edition.until
+    )
+      reject(0, 'El calendario no corresponde a la edición autorizada.');
+  }
   if (Object.hasOwn(raw, 'programacion')) {
-    if (type !== 'calendario' || cycle !== 'p02' || rows.length) {
-      reject(0, 'La programación XLSX requiere calendario 27-2 sin filas de cursos vinculados.');
+    if (type !== 'calendario' || !validPeriod || (!edition && cycle !== 'p02') || rows.length) {
+      reject(
+        0,
+        'La programación XLSX requiere un ciclo habilitado sin filas de cursos vinculados.',
+      );
       return result;
     }
     const schedule: unknown = raw['programacion'];
@@ -208,10 +242,10 @@ export function validateInput(text: string, type: CycleInputType, cycle: string)
         }
         if (!validDate(r[key])) error(`${key}: fecha inválida.`);
         else if (
-          Date.parse(r[key]) < Date.parse('2027-01-01T00:00:00-05:00') ||
-          Date.parse(r[key]) >= Date.parse('2027-05-01T00:00:00-05:00')
+          Date.parse(r[key]) < Date.parse(period.from) ||
+          Date.parse(r[key]) >= Date.parse(period.until)
         )
-          error(`${key}: fuera del intervalo piloto 27-2.`);
+          error(`${key}: fuera del intervalo del ciclo ${period.cycle}.`);
       }
       for (const [a, b] of [
         ['apertura', 'corte'],
@@ -243,6 +277,13 @@ export function validateInput(text: string, type: CycleInputType, cycle: string)
               0,
               `Falta ${type}, unidad ${unit}, bloque ${CALENDAR_BLOCKS[b as keyof typeof CALENDAR_BLOCKS]}.`,
             );
+    if (edition && !result.errors.length) {
+      const checked = raw as unknown as Extract<InputBatch, { tipo: 'calendario' }>;
+      for (const block of blocks) {
+        if (!balanced(checked.programacion!.filter((row) => row.bloque === block)))
+          reject(0, 'Ponderaciones incompatibles en ' + block);
+      }
+    }
     if (!result.errors.length) result.batch = raw as unknown as InputBatch;
     return result;
   }
@@ -296,9 +337,7 @@ export function validateInput(text: string, type: CycleInputType, cycle: string)
     for (const field of dates)
       if (validDate(row[field])) {
         const timestamp = Date.parse(row[field]);
-        const start = cycle === 'p01' ? '2026-09-01T00:00:00-05:00' : '2027-01-01T00:00:00-05:00';
-        const end = cycle === 'p01' ? '2027-01-01T00:00:00-05:00' : '2027-05-01T00:00:00-05:00';
-        if (timestamp < Date.parse(start) || timestamp >= Date.parse(end))
+        if (!period || timestamp < Date.parse(period.from) || timestamp >= Date.parse(period.until))
           reject(n, `${field}: fecha fuera del intervalo ficticio del ciclo.`);
       }
     const key = JSON.stringify(

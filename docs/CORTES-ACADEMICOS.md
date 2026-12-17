@@ -1,5 +1,13 @@
 # Cortes académicos recuperables de 27-2
 
+## Integridad del calendario · IMP-2026-12-17-006
+
+En el [laboratorio de servidor](../scripts/moodle/audience/calendar-integrity.ts) una autoridad externa al archivo entrega generación y referencia por curso con origen y SHA-256 esperado. Usar un manifiesto previamente custodiado. Nunca derivar el valor de confianza del mismo lote que se intenta aceptar. El ensayo genera referencias de una plantilla ficticia independiente antes de alterarla. La huella comprueba igualdad, por sí sola no certifica procedencia ni sustituye permisos.
+
+Serialización JSON de tuplas de orden fijo, instantes UTC, texto de actividad NFC y colecciones ordenadas sin descartar duplicados. Se excluye posición física. La identidad común vincula formato, fuente, generación, ciclo, edición, intervalo y programación completa con bloques, modalidades, fechas, tipos, unidades, parciales y ponderaciones. La específica incorpora curso, modalidad, bloque, excepciones y plazos docentes por CMID. Revalidar al adquirir y consolidar. Falta de referencia o diferencia invalida el cálculo. Al recuperar se necesita el manifiesto original y el permiso actual, sin consultar Moodle.
+
+Para DI, versionar identidades por programa, plan, asignatura, antecedentes, alcance y vigencias. Para SPAI, por oferta, grupos, modalidad y localizador. Para Saeko, solo la proyección depurada y su corte, con identificadores seudónimos y huella protegida en servidor. Aplicar a movimientos y restricciones por generación. Pendiente fijar la autoridad, rotación, custodia e invalidación transaccional antes de uso real. No publicar huellas individuales ni recalcular cortes antiguos con fuentes nuevas. M10.3c conserva su formato y su último corte válido.
+
 ## Compatibilidad de laboratorio · IMP-2026-12-17-002
 
 El [ensayo METURS](INVENTARIO-COMPONENTES.md#arquitectura-meturs--imp-2026-12-17-002) opera en memoria, fuera del gateway. Un corte conserva la revisión, la política por ciclo y las atribuciones de ese instante. El acceso se vuelve a evaluar con el ámbito vigente. Una generación revocada o incoherente no publica resultados. La prueba usa una copia independiente y las regresiones históricas del emulador cubren el formato existente. No se migraron documentos ni se añadió un formato persistido. Antes de conectar el proveedor, acreditar la captura inmutable de política, duración, alcance, calendario y excepciones en la misma versión de las fuentes. Nunca recalcular un corte histórico con la política posterior.
