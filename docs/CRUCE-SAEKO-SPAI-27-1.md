@@ -8,6 +8,18 @@ El CSV de Saeko es referencia académica inicial. Solo se admite una copia sin c
 
 El alumnado inicia sesión en Moodle mediante OAuth 2.0. Indicadores no crea cuentas estudiantiles en Moodle o Firebase Authentication. Prohibidas altas, ediciones y bajas de matrículas, cohortes, grupos, perfiles, contraseñas, actividades y calificaciones. No hay sincronización de escritura ni correcciones automáticas de Saeko, SPAI o Moodle.
 
+### Alcance de los indicadores de 27-2
+
+Decisión de Sistemas del 17 de diciembre de 2026. El catálogo de Desarrollo Académico (Desarrollo Instruccional, DI) delimita las asignaturas admisibles. Registrar tres comprobaciones independientes antes de calcular. Estos criterios son requisitos para las próximas entregas, sin cambio del cálculo vigente.
+
+| Pregunta | Evidencia necesaria | Decisión ante una diferencia |
+|---|---|---|
+| ¿Está en el catálogo? | Versión y vigencia de DI, programa, plan, identidad curricular y vínculo aprobado. Distinguir desarrollada, pendiente, en proceso y estado sin confirmar | Fuera de catálogo acreditado implica exclusión de cifras, detalle y denominadores. Sin correspondencia acreditada, dejar en revisión y declarar cobertura limitada. No deducir exclusión por nombre distinto o clave ausente |
+| ¿Está programada? | Oferta SPAI de ciclo, impartición, localizador, grupos y modalidad. Conservar cada fila compartida y su procedencia | No contar dos veces un mismo vínculo estudiante–curso. Una coincidencia de nombre o una clave repetida no decide equivalencia |
+| ¿Existe y tiene evidencia aplicable? | Curso Moodle efectivo con ID interno, ciclo y denominación verificados. Para cada indicador, actividad identificada, obligación, vigencia y cobertura suficientes | Ni el estado de carga de SPAI ni el desarrollo curricular prueban una actividad visible. Una pendiente de desarrollo no es una entrega pendiente. La ausencia de actividad no implica incumplimiento |
+
+**Población.** Exigir matrícula activa, identidad académica inequívoca y rol estudiantil efectivo en contexto. Separar personal docente y administrativo y servicio técnico acreditado del denominador. Verificar la identidad del servicio sin basarse en un alias. Un rol ausente, contradictorio o mixto exige revisión antes de certificar. No descartar a un estudiante por grupo base, modalidad o turno distinto. Aceptar vías de grupo, compartida, explícita y directa verificadas, sin duplicar. Conservar como discrepancia una cuenta fuera del padrón. No inferir matrícula directa por diferencia de grupo.
+
 **Aceptación futura de lectura.** Para cada oferta SPAI acreditar curso efectivo e identidad inequívoca. Comparar las matrículas activas, incluidas las directas de regulares y C.A. fuera del grupo base, con el padrón. Separar participante visible, obligación por actividad y evidencia de entrega, participación, intento y calificación. Registrar discrepancias y cobertura por fuente sin inferir ceros. Solo comprobar servicios, campos y actividades expresamente autorizados. La [muestra acotada](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) no habilita la lectura general.
 
 **Incidencia preservada.** Sistemas confirma que el campo de contraseña expuesto anteriormente tenía contenido genérico ajeno a Indicadores. Se excluye de procesamiento, almacenamiento y diagnóstico. La evidencia queda en custodia privada. Sistemas decide vigencia e invalidación, sin reproducir el valor ni probarlo.

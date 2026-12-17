@@ -8,6 +8,17 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## M10.4b · IMP-2026-12-16-007 · 17 de diciembre · 0.3.0
+
+| Control y entorno | Resultado | Evidencia, límite y aceptación |
+|---|---|---|
+| AR02 · Alcance curricular | Cumplimiento parcial | [Regla de las tres fuentes](CRUCE-SAEKO-SPAI-27-1.md#alcance-de-los-indicadores-de-27-2) y preselección local. Faltan equivalencias aprobadas por programa, plan y vigencia. Exigir exclusión de materias ajenas y revisión de vínculos dudosos antes del cálculo |
+| QA01 · Roles y vías en laboratorio | Cumple | [Regresiones ficticias](../src/app/core/reporting/audience-lab.spec.ts) de personal, servicio y directas regular y C.A. con y sin inscripción explícita. Comprueban roles ya clasificados, sin acreditar su origen institucional |
+| QA01 · Población institucional | Cumplimiento parcial | En R y D se conciliaron vínculos de curso, sin demostrar destinatarios de actividad. El expediente conserva la separación agregada de personal y servicio. Faltan roles específicos, grupos efectivos, restricciones y caso de vía directa |
+| SE03 · Verificación de G | Pendiente de verificar | La comprobación de funciones se detuvo ante una denegación. Sin lectura nueva de curso ni certificación. Aplicar la [ficha operativa](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) con autorización nueva |
+
+Las evaluaciones anteriores conservan su corte. Esta revisión no evalúa vistas ni amplía el alcance de producción.
+
 ## Insumos · IMP-2026-12-16-006 · 0.3.0
 
 | Requisito | Resultado acotado | Evidencia y límite |
