@@ -1,5 +1,24 @@
 # Indicadores de Academia · Estado actual e historial
-> El [recibo del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609) acredita la integración documental. La muestra de 27-2 sigue pendiente de autorización.
+
+## IMP-2026-12-17-003 · Sustitución del catálogo y base M9 · 17 de diciembre de 2026
+
+**Base.** [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) integrado por merge [4a0cebf](https://github.com/victoryama-wq/indicadores_academia/commit/4a0cebfc4291b055edfcdff79483dd1fd7e103e2). Árbol autorizado exacto `0fb178e21f474f73de2bd5f570834b02f717983c`. [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/50152109992). Se mantienen ambos controles y la limitación de M9 sobre escucha y comprensión humanas.
+
+**Entrega en revisión.** [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66), `codex/importador-curricular-demo`, conserva `d1df15c` y recibe main en `8ddcfa5`. [Regresión](../src/app/core/reporting/curriculum.spec.ts) reproducida antes del cambio. El inicio tardío devolvía null. Tras la corrección, la activación rechaza pérdidas de intervalo, acepta tramos contiguos y exige una constancia separada para acortar el extremo final. [Contrato de sesión](REPORTES-INSUMOS-DEMO.md#conservación-de-ediciones). TypeScript, 217 unitarias y ambas compilaciones locales. Ediciones ficticias, sin cambios visuales ni escritura institucional. Consultar el PR para SHA y controles definitivos.
+
+**Siguiente paso.** Sistemas revisa la cobertura y los límites de la recuperación. [#67](https://github.com/victoryama-wq/indicadores_academia/pull/67) conserva el registro 002 en su propia rama y depende del #66. Mantener ambos en borrador. Sin nuevas lecturas ni publicación.
+
+## IMP-2026-12-16-006 · Catálogo ficticio y límite estudiantil · 16 de diciembre de 2026
+
+**Integrado.** El [recibo de #64](https://github.com/victoryama-wq/indicadores_academia/pull/64#issuecomment-7785615095) cierra IMP-2026-12-16-004. Merge [453304d](https://github.com/victoryama-wq/indicadores_academia/commit/453304df8c33ac73ccc023803f213081a47089fd), árbol autorizado exacto y [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49901923730) aprobada. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) se actualizó por separado con evidencia de lector para dictamen de Sistemas.
+
+**Candidata independiente.** [Rama y PR con SHA y controles](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Acodex%2Fimportador-curricular-demo) `codex/importador-curricular-demo` desde 453304d. [Insumos, plantilla y almacenamiento de sesión](REPORTES-INSUMOS-DEMO.md#catálogo-curricular-ficticio), [inventario](INVENTARIO-COMPONENTES.md#extracto-uniforme-de-desarrollo-instruccional), [matriz](MATRIZ-CUMPLIMIENTO-020.md#insumos--imp-2026-12-16-006--030) y [reglas de referencia estudiantil](CRUCE-SAEKO-SPAI-27-1.md#límite-ratificado-para-27-2--16-de-diciembre). En privado se amplió la guía del libro de control para decisiones por bloque y excepciones, sin cambiar los libros. La aprobación preliminar no permite activación.
+
+**Verificación local.** Datos inventados en demo. Tras corregir el rechazo de una columna histórica descartable y el orden de incidencias, pasaron `npm test` (210), `npm run test:moodle` (33), `npm run build` y `npm run build:vista` con avisos iniciales de 14,93 y 14,79 kB respectivamente. Ocho recorridos Edge con `npx playwright test curriculum.spec.ts population.spec.ts reports.spec.ts:359 calendar-import.spec.ts`. Incluyen rechazo con axe en la tarjeta curricular a 375 px, restauración, aislamiento y exclusión de campos extra. Sin cargas reales, conexión de readAudience, operaciones institucionales ni despliegue.
+
+**Siguiente acción.** Sistemas revisa ambos PR sin integrarlos todavía y decide sobre la [sesión acotada R/G/D](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2). DI confirma versión, planes, identidades y excepciones. Revisar [capacidad el 21](PLAN-MEJORA-TECNICA.md#capacidad-y-ruta-crítica-de-diciembre). Sin cambios en producción.
+
+> Antecedente. El [recibo del #62](https://github.com/victoryama-wq/indicadores_academia/pull/62#issuecomment-7782078609) acredita la integración documental. La muestra de 27-2 sigue pendiente de autorización.
 
 ## IMP-2026-12-16-005 · M9 · Accesibilidad de Insumos y Ciclos · 16 de diciembre de 2026
 

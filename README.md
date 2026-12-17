@@ -104,6 +104,10 @@ Abrir **/docentes** sin parámetros consulta todo el ámbito ficticio. Al entrar
 
 Contrato de conteo, supuestos de Academia, pruebas y recorrido de revisión: [Seguimiento docente demo](docs/SEGUIMIENTO-DOCENTE-DEMO.md).
 
+### Catálogo curricular de prueba
+
+Desde el perfil simulado Sistemas, en Insumos por ciclo, descarga el [XLSX ficticio](public/catalogo-ficticio.xlsx) de Desarrollo Instruccional y sigue la [validación local](docs/REPORTES-INSUMOS-DEMO.md#catálogo-curricular-ficticio). No subas extractos oficiales, archivos de cuentas ni credenciales. Esta simulación no cambia indicadores ni conecta con Moodle.
+
 ### Reportes e insumos por ciclo
 
 El tablero se titula **Seguimiento a plataforma Moodle**. En **Reportes**, consultar estudiantes únicos con tarea calificada, entregas calificadas frente a pendientes y docentes con pendientes. Los filtros incluyen ciclo, carrera, modalidad, grupo, impartición, unidad, tipo y entregas extemporáneas. Ponderación por curso y avance de calificación se muestran por separado. El propedéutico conserva el estado **Calendario pendiente** y las reglas ausentes aparecen como **Sin criterio configurado**.

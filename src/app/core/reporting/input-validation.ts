@@ -1,8 +1,10 @@
+import { validateCurriculum } from './curriculum';
 import {
   ACTIVITY_TYPES,
   CYCLES,
   InputBatch,
   InputType,
+  CycleInputType,
   MODALITIES,
   Validation,
 } from './report-models';
@@ -92,7 +94,7 @@ export function validDate(value: unknown): value is string {
     return false;
   }
 }
-export function validateInput(text: string, type: InputType, cycle: string): Validation {
+export function validateInput(text: string, type: CycleInputType, cycle: string): Validation {
   const result: Validation = { batch: null, errors: [], rowCount: 0, preview: [] };
   const reject = (fila: number, motivo: string) => result.errors.push({ fila, motivo });
   let raw: unknown;
@@ -116,6 +118,15 @@ export function validateInput(text: string, type: InputType, cycle: string): Val
     return result;
   }
   const rows: unknown[] = raw['filas'];
+  if (type === 'catalogo' || type === 'saeko') {
+    const allowed = ['schemaVersion', 'tipo', 'ciclo', 'filas'];
+    if (type === 'saeko') allowed.push('fechaCorte');
+    if (Object.keys(raw).some((k) => !allowed.includes(k))) {
+      reject(0, 'El archivo contiene campos no admitidos. Usa la plantilla ficticia.');
+      return result;
+    }
+  }
+  if (type === 'catalogo') return validateCurriculum(rows, cycle, result, validDate);
   if (type === 'saeko' || (type === 'spai' && Object.hasOwn(raw, 'imparticiones')))
     return validatePopulation(raw, type, cycle, result);
   if (Object.hasOwn(raw, 'programacion')) {

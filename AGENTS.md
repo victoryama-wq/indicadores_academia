@@ -23,6 +23,8 @@ Estas reglas locales cubren funcionalidades, correcciones, configuración y docu
 2. Antes de mostrar o registrar resultados proyecta una lista explícita de columnas por finalidad. Si la estructura no coincide, detente. No vuelques filas de ejemplo, trazas con celdas, credenciales, nombres, correos ni identificadores personales. Para comparar identidades usa claves locales y devuelve solo agregados o referencias de fila por el canal autorizado.
 3. Revisa salidas, capturas, historial afectado e índice antes de publicar. Ante exposición conserva evidencia restringida, avisa a Sistemas en privado y pide invalidación si aplica. No pruebes accesos ni alteres cuentas.
 
+**Límite estudiantil de 27-2.** Trabaja únicamente con copias ya depuradas. Rechaza la proyección si los encabezados no son exclusivamente `username` y `cohort1`. No abras el CSV de aprovisionamiento ni muestres, uses, conserves o diagnostiques columnas de credenciales. No pruebes accesos. Las identidades académicas sirven para conciliación. No crear cuentas estudiantiles en Moodle ni Firebase Authentication. Toda lectura institucional exige autorización específica. Registrar discrepancias sin escribir en los sistemas fuente.
+
 ## Conservar las vistas institucionales aprobadas
 
 Antes de intervenir, identifica la vista, la fuente de datos, la operación, el área que dio su visto bueno y la evidencia fechada. Conserva sus estructuras, indicadores, filtros, tablas, jerarquías de información y recorridos. La [ficha de adopción](docs/ADOPCION-ESTANDAR.md#referencias-aprobadas) delimita las aprobaciones de Coordinación Académica y Sistemas.
