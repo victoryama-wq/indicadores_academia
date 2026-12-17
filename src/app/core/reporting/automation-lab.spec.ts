@@ -29,6 +29,13 @@ const generation = () => 'demo-1';
 function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): CourseInput {
   const calendar = parseCalendarSheets(calendarTestSheets(), 'p02').batch;
   if (calendar?.tipo !== 'calendario') throw Error('Calendario ficticio inválido');
+  // La plantilla general ejercita el formato. En esta muestra los bloques también cuadran.
+  const rows = calendar.programacion!;
+  for (const row of rows) {
+    const group = rows.filter((r) => r.bloque === row.bloque && r.parcial === row.parcial);
+    const weight = Math.floor(100 / group.length);
+    row.ponderacion = weight + (group.indexOf(row) < 100 % group.length ? 1 : 0);
+  }
   return {
     at,
     cycle: 'p02',
@@ -863,4 +870,24 @@ it('contrasta fechas tipadas con el calendario y rechaza un programa SPAI omitid
   delete x.input.sections[0].modules[0].dates;
   x.input.qualification.groups.pop();
   expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+});
+
+it.each([
+  ['escolarizada', 'Escolarizada'],
+  ['transversal2', 'Virtual'],
+] as const)(
+  'retiene un bloque %s con ponderaciones individuales válidas que no suman cien',
+  (block, mode) => {
+    const x = evidence(course(block, mode));
+    const first = x.input.calendar.programacion!.find((r) => r.bloque === block)!;
+    first.ponderacion += 1;
+    expect(locate(x.input).coverage).toBe('insuficiente');
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+  },
+);
+it('rechaza parciales incompatibles incluso si sus actividades suman cien', () => {
+  const x = course();
+  for (const row of x.calendar.programacion!)
+    if (row.parcial) row.parcial = row.parcial.replace('40%', '30%');
+  expect(locate(x).coverage).toBe('insuficiente');
 });
