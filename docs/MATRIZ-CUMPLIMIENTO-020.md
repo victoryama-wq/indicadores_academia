@@ -8,6 +8,39 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## METURS · IMP-2026-12-17-002 · 0.3.0
+
+| Control | Resultado acotado | Evidencia y límite |
+|---|---|---|
+| AR02 · Política y catálogo ficticio | Cumple en laboratorio | [Regresiones de catálogo](../src/app/core/reporting/curriculum.spec.ts) y [progresión](../scripts/moodle/audience/meturs.ts). Duraciones distintas, identidad profesionalizante exclusiva y área transversal acreditada. Esperar diccionarios y vigencias reales |
+| QA01 · Cobertura y cocientes | Cumple en los casos ensayados | [Casos por carrera, cohorte, coordinación, modalidad y programa](../src/app/core/reporting/automation-lab.spec.ts). Dos sumas internas erróneas y un reparto de parciales inconsistente bloquean el cálculo. La falta de estructura no genera atrasos. Confirmar fechas, restricciones y hechos reales antes de habilitar el cálculo |
+| SE03 y recuperación | Cumplimiento parcial | Cambio de concesiones, detalle y política histórica simulada. Persistencia anterior y acceso probados en emulador. Sin proveedor operativo ni migración |
+| Vistas de Insumos y Reportes | Sin modificación visual | Sigue el recorrido Edge ficticio de importación y las vistas privadas. Sin iconos ni acciones nuevas, sin dictamen humano nuevo, sin ampliar el alcance de accesibilidad |
+| M10.4b · Certificación | Pendiente de verificar | Preselección privada por trayectoria y área. Faltan dictamen curricular y autorización de lectura. Sin inferir directas reales ni incumplimientos |
+
+## M10.4c y M10.5 · IMP-2026-12-17-001 · 0.3.0
+
+[Regresiones ficticias](../src/app/core/reporting/automation-lab.spec.ts) · [Contratos y límites](INVENTARIO-COMPONENTES.md#automatización-de-laboratorio--imp-2026-12-17-001).
+
+| Control y entorno | Resultado | Evidencia y siguiente condición |
+|---|---|---|
+| AR02 · Descubrimiento de laboratorio | Cumple | Siete unidades × tres tipos, cuatro bloques de calendario, Salud, secciones desordenadas, conflicto de fechas, CMID y títulos. La falta de vínculo mantiene revisión. Exigir contraste institucional antes de generalizar |
+| QA01 · Conciliación ficticia | Cumple | Base, compartida, regular directa y C.A., personal y servicio, discrepancias en ambos sentidos, excepción con constancia y cambio de cohorte sin sincronización. Sin grupos internos |
+| SE03 · Vigencia y acceso | Cumplimiento parcial | El ensayo rechaza revocación, sustitución, expiración durante la lectura y detalle fuera de ámbito. El servidor operativo no está conectado al proveedor. La comprobación anterior de G solo acredita el curso, fuera del alcance de indicadores |
+| QA01 · Conciliación de indicadores en memoria | Cumple | Los totales por pares coinciden con curso, cohorte, unidad, tipo, actividad y detalle. Incluye proporciones de distinto denominador, cero válido y ausencia de evidencia. Sin cambio de vistas o cortes |
+| AR02 y SE03 · M10.4b y operación | Pendiente de verificar | [Nueva selección](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) sin consulta. Exigir dictámenes, permisos efectivos y evidencia por actividad. Certificación de matrícula directa pendiente de caso real |
+
+## M10.4b · IMP-2026-12-16-007 · 17 de diciembre · 0.3.0
+
+| Control y entorno | Resultado | Evidencia, límite y aceptación |
+|---|---|---|
+| AR02 · Alcance curricular | Cumplimiento parcial | [Regla de las tres fuentes](CRUCE-SAEKO-SPAI-27-1.md#alcance-de-los-indicadores-de-27-2) y preselección local. Faltan equivalencias aprobadas por programa, plan y vigencia. Exigir exclusión de materias ajenas y revisión de vínculos dudosos antes del cálculo |
+| QA01 · Roles y vías en laboratorio | Cumple | [Regresiones ficticias](../src/app/core/reporting/audience-lab.spec.ts) de personal, servicio y directas regular y C.A. con y sin inscripción explícita. Comprueban roles ya clasificados, sin acreditar su origen institucional |
+| QA01 · Población institucional | Cumplimiento parcial | En R y D se conciliaron vínculos de curso, sin demostrar destinatarios de actividad. El expediente conserva la separación agregada de personal y servicio. Faltan roles específicos, grupos efectivos, restricciones y caso de vía directa |
+| SE03 · Verificación de G | Pendiente de verificar | La comprobación de funciones se detuvo ante una denegación. Sin lectura nueva de curso ni certificación. Aplicar la [ficha operativa](PLAN-MEJORA-TECNICA.md#m104b--ficha-operativa-27-2) con autorización nueva |
+
+Las evaluaciones anteriores conservan su corte. Esta revisión no evalúa vistas ni amplía el alcance de producción.
+
 ## Insumos · IMP-2026-12-16-006 · 0.3.0
 
 | Requisito | Resultado acotado | Evidencia y límite |
@@ -325,3 +358,7 @@ El [análisis de M10](INVENTARIO-COMPONENTES.md#m10--reutilización-de-reportes)
 ### IMP-2026-12-17-003 · 0.3.0
 
 AR02 y QA01 en catálogo ficticio cumplen la preservación de intervalos, cierres acotados, ediciones previas y restauración ante un reemplazo inválido. [Pruebas](../src/app/core/reporting/curriculum.spec.ts). Recuperación institucional pendiente de verificar. Insumos conserva la tarjeta, acciones y foco de M9. No se amplía el dictamen de accesibilidad.
+
+### IMP-2026-12-17-004 · 0.3.0
+
+[Regresiones sintéticas](../src/app/core/reporting/automation-lab.spec.ts). QA01 y AR02 cumplen el alcance ensayado sobre finalidad, plan y nota definitiva. SE03 continúa parcial. Otra cohorte genera cero adquisiciones. En un curso compartido, una cohorte autorizada recibe 21 pares de una sola persona tras 21 adquisiciones de módulo. La recuperación conserva el mismo contador y la revocación detiene el proceso. No equivale a llamadas HTTP reales. Verificar el adaptador de servidor y su legitimación antes de operar. Sin cambio de vista ni nuevo dictamen humano.

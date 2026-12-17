@@ -42,8 +42,8 @@ function numericRegistrationDigits(raw: string): string | null {
   return String(Number(raw));
 }
 export const excludedStudent = (p: Student) => excluded(p.group) || /^(?:ING|ING-FCS)$/.test(p.plan);
-const special = (s: string) => /C\.\s*A\.?$/.test(s) || s === 'CASO ESPECIAL';
-const parts = (s: string) =>
+export const special = (s: string) => /C\.\s*A\.?$/.test(s) || s === 'CASO ESPECIAL';
+export const parts = (s: string) =>
   s
     .split(/[,;\n]/)
     .map((x) => x.trim())
