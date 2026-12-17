@@ -4,9 +4,10 @@ import type {
   CalendarScheduleRow,
 } from '../../../src/app/core/reporting/calendar-schedule';
 import { validateInput, validDate } from '../../../src/app/core/reporting/input-validation';
-import { canonical, fold } from '../../../src/app/core/reporting/population';
+import { canonical, declaredCycles, fold } from '../../../src/app/core/reporting/population';
 import { reportType, type InputBatch } from '../../../src/app/core/reporting/report-models';
 import type { Activity, Context } from './contract';
+import { progression, reach, type Binding, type Coverage, type Qualification } from './meturs';
 import { discover, type Section } from './moodle.mjs';
 
 export interface CourseInput {
@@ -14,10 +15,11 @@ export interface CourseInput {
   at: string;
   courseId: number;
   offering: Context['offering'];
+  qualification: Qualification;
   // Relación de la oferta con DI acreditada por versión, nunca por similitud de título.
   link:
     | { state: 'fuera' | 'desconocida' }
-    | {
+    | (Binding & {
         state: 'confirmada';
         cycle: string;
         courseId: number;
@@ -27,7 +29,7 @@ export interface CourseInput {
         subjectId: string;
         version: string;
         block: CalendarBlock | null;
-      };
+      });
   catalog: Extract<InputBatch, { tipo: 'catalogo' }>;
   calendar: Extract<InputBatch, { tipo: 'calendario' }>;
   sections: Section[];
@@ -61,14 +63,22 @@ export function locate(input: CourseInput) {
   const { link, cycle, at, offering, courseId, sections } = input;
   const issues: string[] = [];
   const activities: Located[] = [];
-  const review = (reason: string) => ({
+  const q = input.qualification;
+  const review = (reason: string, coverage: Coverage = 'insuficiente') => ({
+    coverage,
     state: 'revisar' as const,
     issues: [reason],
     activities,
     development: null,
   });
-  if (link.state === 'fuera')
-    return { state: 'excluida' as const, issues, activities, development: null };
+  const exclude = (coverage: Coverage) => ({
+    state: 'excluida' as const,
+    coverage,
+    issues,
+    activities,
+    development: null,
+  });
+  if (link.state === 'fuera') return exclude('fuera');
   if (
     link.state !== 'confirmada' ||
     !validDate(at) ||
@@ -80,6 +90,17 @@ export function locate(input: CourseInput) {
     link.row !== offering.row
   )
     return review('Correspondencia de oferta pendiente');
+  if (
+    declaredCycles(q.policy.cycle)[0] !== cycle ||
+    input.catalog.ciclo !== cycle ||
+    input.calendar.ciclo !== cycle
+  )
+    return review('Versión de ciclo incompatible');
+  const plan = progression(q.policy, offering.program, q.placement);
+  if (plan.plan === 'ambigua') return review('Evidencia curricular contradictoria', 'ambigua');
+  if (!plan.confirmed) return review('Generación o plan sin acreditar');
+  if (plan.plan === 'anterior') return exclude('plan anterior');
+  if (q.exception?.trim()) return exclude('excepción');
   const catalog = validateInput(JSON.stringify(input.catalog), 'catalogo', cycle).batch;
   if (catalog?.tipo !== 'catalogo') return review('Catálogo sin validar');
   const matches = catalog.filas.filter(
@@ -87,16 +108,33 @@ export function locate(input: CourseInput) {
       r.VERSION === link.version &&
       r.ID_MATERIA === link.subjectId &&
       r.PLAN === link.plan &&
-      canonical(r.PROGRAMA) === canonical(offering.program) &&
       Date.parse(r.VIGENTE_DESDE) <= Date.parse(at) &&
       (!r.VIGENTE_HASTA || Date.parse(at) < Date.parse(r.VIGENTE_HASTA)),
   );
-  if (matches.length !== 1) return review('Pertenencia curricular no unívoca');
+  const access = reach(matches, link);
+  if (access?.scope === 'pendiente') return review('Clasificación curricular pendiente');
+  if (!access?.permits(offering.program))
+    return review('Pertenencia curricular no unívoca', matches.length ? 'ambigua' : 'insuficiente');
+  const programs = new Set(q.groups.map((g) => canonical(g.program)));
+  if (
+    !q.groups.some(
+      (g) =>
+        canonical(g.group) === canonical(offering.group) &&
+        canonical(g.program) === canonical(offering.program),
+    ) ||
+    q.groups.some((g) => !g.group.trim() || !g.program.trim()) ||
+    new Set(q.groups.map((g) => canonical(g.group))).size !== q.groups.length
+  )
+    return review('Oferta por grupo sin acreditar');
   const development = matches[0].ESTADO;
+  if (matches[0].AREA === 'PROFESIONALIZANTE' && programs.size > 1)
+    return review('Profesionalizante compartida entre carreras', 'ambigua');
+  if ([...programs].some((p) => !access.permits(p)))
+    return review('Programa sin correspondencia curricular', 'ambigua');
   if (
     (link.block === 'profesionalizante' && matches[0].AREA !== 'PROFESIONALIZANTE') ||
     ((link.block === 'transversal1' || link.block === 'transversal2') &&
-      matches[0].AREA !== 'TRANSVERSAL')
+      !['TRANSVERSAL', 'GENERICA', 'AXIOMATICA'].includes(matches[0].AREA))
   )
     return { ...review('Bloque no acreditado para el área curricular'), development };
   const cal = validateInput(JSON.stringify(input.calendar), 'calendario', cycle).batch;
@@ -107,7 +145,19 @@ export function locate(input: CourseInput) {
     !cal.programacion
   )
     return { ...review('Bloque de calendario pendiente o incompatible'), development };
-  const schedule = cal.programacion.filter((row) => row.bloque === link.block);
+  const required = cal.programacion.filter((row) => row.bloque === link.block);
+  const exemptions = q.exemptions ?? [];
+  const schedule = required.filter(
+    (row) =>
+      !exemptions.some((e) => e.reference.trim() && e.unit === row.unidad && e.type === row.tipo),
+  );
+  if (required.length !== 21 || required.length - schedule.length !== exemptions.length)
+    return review('Programación o excepción sin acreditar');
+  if (q.inventory === 'sin vínculo')
+    return { ...review('Curso no acreditado', 'sin vínculo Moodle'), development };
+  const incompleteInventory =
+    q.inventory !== 'completo' ||
+    sections.some((s) => s.visible === 0 || s.uservisible === false || !!s.availability);
   const entries = new Map(
     sections.flatMap((s) => s.modules.map((m) => [m.id, { section: s.name, module: m }] as const)),
   );
@@ -142,7 +192,7 @@ export function locate(input: CourseInput) {
       issues.push('Módulo ' + m.cmid + ' · finalidad académica por confirmar');
       continue;
     }
-    const rows = schedule.filter(
+    const rows = required.filter(
       (row) => reportType(row.tipo) === m.kind && labels.has(row.unidad),
     );
     if (labels.size !== 1 || rows.length !== 1 || m.hidden) {
@@ -159,6 +209,16 @@ export function locate(input: CourseInput) {
       continue;
     }
     const row = rows[0];
+    if (!schedule.includes(row)) continue;
+    if (
+      entry.module.dates?.some(
+        ({ field, timestamp }) =>
+          field && timestamp > 0 && (!row[field] || Date.parse(row[field]) !== timestamp * 1000),
+      )
+    ) {
+      issues.push('Módulo ' + m.cmid + ' · fecha distinta del calendario');
+      continue;
+    }
     const list = candidates.get(row) ?? [];
     list.push({
       courseId,
@@ -170,6 +230,10 @@ export function locate(input: CourseInput) {
     });
     candidates.set(row, list);
   }
+  const uncertain =
+    incompleteInventory || issues.length > 0 || modules.some((m) => m.restricted || m.hidden);
+  if (incompleteInventory) issues.push('Inventario parcial');
+  const missing = schedule.some((row) => !candidates.has(row));
   for (const row of schedule) {
     const list = candidates.get(row) ?? [];
     if (list.length === 1) activities.push(list[0]);
@@ -182,7 +246,19 @@ export function locate(input: CourseInput) {
       );
   }
   if (!schedule.length) issues.push('Sin programación');
+  const coverage: Coverage =
+    development !== 'DESARROLLADA'
+      ? 'desarrollo pendiente'
+      : matches[0].MEDIDA !== 'UNIDAD' || matches[0].TOTAL !== 7 || matches[0].DESARROLLADAS !== 7
+        ? 'insuficiente'
+        : missing && !uncertain
+          ? 'implementación incompleta'
+          : issues.length
+            ? 'insuficiente'
+            : 'acreditada';
   return {
+    coverage,
+    scope: access.scope,
     state: issues.length ? ('revisar' as const) : ('identificada' as const),
     issues: issues.sort(),
     activities,

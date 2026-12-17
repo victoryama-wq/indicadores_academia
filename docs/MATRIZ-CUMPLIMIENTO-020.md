@@ -8,6 +8,16 @@ Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un mód
 
 Las referencias S01–S12 corresponden, en orden, a architecture, design-system, screens-and-navigation, dialogs, forms-and-tables, accessibility, reactivity, performance, firebase, security, testing-and-delivery y project-continuity del [rector adoptado](https://github.com/victoryama-wq/tecplayacar-webapp-standards/tree/fe1a0f6b9cc0b2feb7e714255b19d3ee1abe5614/standards). Las pruebas y fuentes designadas por nombre enlazan la base fija. Los JSON y capturas corresponden al laboratorio de esta etapa. Producción tiene alcance histórico salvo que se indique expresamente. [Método y condiciones](evidencia-auditoria-020/README.md) · [Backlog](PLAN-MEJORA-TECNICA.md)
 
+## METURS · IMP-2026-12-17-002 · 0.3.0
+
+| Control | Resultado acotado | Evidencia y límite |
+|---|---|---|
+| AR02 · Política y catálogo ficticio | Cumple en laboratorio | [Regresiones de catálogo](../src/app/core/reporting/curriculum.spec.ts) y [progresión](../scripts/moodle/audience/meturs.ts). Duraciones distintas, identidad profesionalizante exclusiva y área transversal acreditada. Esperar diccionarios y vigencias reales |
+| QA01 · Cobertura y cocientes | Cumple en los casos ensayados | [Casos por carrera, cohorte, coordinación, modalidad y programa](../src/app/core/reporting/automation-lab.spec.ts). La falta de estructura no genera atrasos. Confirmar fechas, restricciones y hechos reales antes de habilitar el cálculo |
+| SE03 y recuperación | Cumplimiento parcial | Cambio de concesiones, detalle y política histórica simulada. Persistencia anterior y acceso probados en emulador. Sin proveedor operativo ni migración |
+| Vistas de Insumos y Reportes | Sin modificación visual | Sigue el recorrido Edge ficticio de importación y las vistas privadas. Sin iconos ni acciones nuevas, sin dictamen humano nuevo, sin ampliar el alcance de accesibilidad |
+| M10.4b · Certificación | Pendiente de verificar | Preselección privada por trayectoria y área. Faltan dictamen curricular y autorización de lectura. Sin inferir directas reales ni incumplimientos |
+
 ## M10.4c y M10.5 · IMP-2026-12-17-001 · 0.3.0
 
 [Regresiones ficticias](../src/app/core/reporting/automation-lab.spec.ts) · [Contratos y límites](INVENTARIO-COMPONENTES.md#automatización-de-laboratorio--imp-2026-12-17-001).

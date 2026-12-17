@@ -125,3 +125,9 @@ describe('Límite de referencia estudiantil', () => {
     }
   });
 });
+
+it('acepta una axiomática sin expandir y rechaza identidad profesionalizante entre carreras', () => {
+  expect(parse({ ...row, AREA: 'AXIOMATICA' }).batch?.filas).toHaveLength(1);
+  const pro = { ...row, AREA: 'PROFESIONALIZANTE', COMPARTIDA: 'SI' };
+  expect(parse(pro, { ...pro, PROGRAMA: 'DEMO-B' }).errors.map((e) => e.fila)).toEqual([2, 3]);
+});

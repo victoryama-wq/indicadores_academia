@@ -1,3 +1,4 @@
+import { progression, type Placement } from '../../../../scripts/moodle/audience/meturs';
 import { sample } from './audience-fixture';
 import { calendarTestSheets } from './calendar-test-fixture';
 import { parseCalendarSheets } from './calendar-xlsx';
@@ -33,7 +34,38 @@ function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): C
     cycle: 'p02',
     courseId: 701,
     offering: { ...sample().context.offering, program: 'DEMO-A', mode },
+    qualification: {
+      policy: {
+        version: 'demo-27-2',
+        cycle: '27-2',
+        start: '27-1',
+        periods: 3,
+        durations: { 'DEMO-A': 9 },
+      },
+      inventory: 'completo',
+      groups: [
+        { group: sample().context.offering.group, program: 'DEMO-A' },
+        { group: '27-2 PED 11 04A', program: 'DEMO-A' },
+      ],
+      placement: { term: 4, regular: true, plan: 'meturs', reference: 'asignación ficticia' },
+      allocations: [1, 2, 3, 5].map((id) => ({
+        id,
+        career: 'DEMO-A',
+        program: 'DEMO-A',
+        coordination: 'Norte',
+        mode,
+        placement: {
+          term: 4,
+          regular: id < 3,
+          assignment: 'meturs',
+          reference: 'constancia ' + id,
+        },
+      })),
+    },
     link: {
+      key: 'XYZ01',
+      axiomaticReference: 'acta ficticia',
+      title: 'Seminario ficticio',
       state: 'confirmada',
       cycle: 'p02',
       courseId: 701,
@@ -639,4 +671,196 @@ it('no confunde una fecha futura o en plazo con incumplimiento', () => {
       progress: { value: null },
     });
   }
+});
+
+describe('METURS · generación, alcance y cobertura de laboratorio', () => {
+  it.each([
+    ['27-1', 1],
+    ['27-2', 2],
+    ['27-3', 3],
+    ['28-1', 4],
+    ['30-1', 9],
+  ] as const)('limita %s por duración y conserva la referencia histórica', (cycle, limit) => {
+    const policy = { ...course().qualification.policy, cycle, durations: { CORTO: 3, LARGO: 9 } };
+    for (const [program, duration] of Object.entries(policy.durations)) {
+      for (let term = 1; term <= duration; term++) {
+        expect(progression(policy, program, { term, regular: true })).toEqual({
+          plan: term <= limit ? 'meturs' : 'anterior',
+          limit: Math.min(limit, duration),
+          confirmed: false,
+        });
+      }
+      expect(progression(policy, program, { term: duration + 1, regular: true }).plan).toBe(
+        'insuficiente',
+      );
+    }
+  });
+  it('respeta generación acreditada, cambios de modalidad, recursamiento y declaraciones contradictorias', () => {
+    const policy = course().qualification.policy;
+    const place = { term: 1, regular: false, reference: 'acta de cambio' };
+    const classify = (values: Partial<Placement>) =>
+      progression(policy, 'DEMO-A', { ...place, ...values }).plan;
+    expect(classify({})).toBe('insuficiente');
+    expect(classify({ admission: '26-3' })).toBe('anterior');
+    expect(classify({ term: 5, admission: '27-1' })).toBe('meturs');
+    expect(classify({ admission: '27-3' })).toBe('insuficiente');
+    expect(classify({ assignment: 'anterior', plan: 'meturs' })).toBe('ambigua');
+    expect(classify({ assignment: 'meturs', reference: '' })).toBe('insuficiente');
+  });
+  it('una misma materia con actividades no habilita el plan anterior ni convierte inferencias en indicadores', () => {
+    const x = evidence();
+    const q = x.input.qualification;
+    q.placement = { term: 1, regular: true };
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+    q.placement.plan = 'anterior';
+    q.placement.reference = 'resolución';
+    expect(locate(x.input).coverage).toBe('plan anterior');
+    expect(laboratoryReport([x], scope, generation)).toMatchObject({ summary: null, excluded: 1 });
+    q.placement.plan = 'meturs';
+    expect(locate(x.input).coverage).toBe('acreditada');
+    q.allocations[0].placement.assignment = 'anterior';
+    expect(laboratoryReport([x], scope, generation).summary?.expected).toBe(63);
+    q.exception = 'dispensa de curso';
+    expect(locate(x.input).coverage).toBe('excepción');
+  });
+  it('separa falta acreditada de visibilidad parcial, vínculo desconocido, excepción y desarrollo pendiente', () => {
+    const x = evidence(),
+      input = x.input,
+      q = input.qualification;
+    input.sections[0].modules.pop();
+    expect(locate(input).coverage).toBe('implementación incompleta');
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+    q.inventory = 'parcial';
+    expect(locate(input).coverage).toBe('insuficiente');
+    q.inventory = 'sin vínculo';
+    expect(locate(input).coverage).toBe('sin vínculo Moodle');
+    q.inventory = 'completo';
+    input.sections[1].modules[1].visible = 0;
+    expect(locate(input).coverage).toBe('insuficiente');
+    input.sections[1].modules[1].visible = 1;
+    q.exemptions = [{ unit: 'u01', type: 'examen', reference: 'dictamen' }];
+    expect(locate(input).coverage).toBe('acreditada');
+    expect(locate(input).activities).toHaveLength(20);
+    input.catalog.filas[0].ESTADO = 'PENDIENTE';
+    input.catalog.filas[0].DESARROLLADAS = 0;
+    expect(locate(input).coverage).toBe('desarrollo pendiente');
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+  });
+  it('exige vigencia, clasificación y equivalencia acreditada aunque la clave y el título coincidan', () => {
+    const x = course(),
+      row = x.catalog.filas[0];
+    if (x.link.state !== 'confirmada') throw Error();
+    delete x.link.axiomaticReference;
+    expect(locate(x).coverage).toBe('insuficiente');
+    row.AREA = 'OTRA';
+    expect(locate(x).coverage).toBe('insuficiente');
+    row.AREA = 'GENERICA';
+    x.link.key = 'ANT';
+    expect(locate(x).coverage).toBe('ambigua');
+    row.CLAVES_ANTERIORES = 'ANT';
+    expect(locate(x).coverage).toBe('acreditada');
+    row.VIGENTE_HASTA = at;
+    expect(locate(x).coverage).toBe('insuficiente');
+  });
+  it('la profesionalizante permite varios grupos de la misma carrera y directas individuales sin universalizarse', () => {
+    const x = course('profesionalizante', 'Ejecutiva');
+    const q = x.qualification;
+    q.policy.durations['DEMO-B'] = 6;
+    for (const a of q.allocations.slice(2)) a.program = a.career = 'DEMO-B';
+    expect(locate(x)).toMatchObject({ scope: 'específica', coverage: 'acreditada' });
+    const r = laboratoryReport([evidence(x)], scope, generation);
+    expect(r.summary?.expected).toBe(84);
+    expect(r.byCareer.map((a) => a.expected)).toEqual([42, 42]);
+    q.groups[1].program = 'DEMO-B';
+    expect(locate(x).issues.join()).toContain('Profesionalizante compartida');
+    expect(laboratoryReport([evidence(x)], scope, generation).summary).toBeNull();
+    q.groups[1].program = 'DEMO-A';
+    const row = x.catalog.filas[0];
+    row.PROGRAMA = 'DEMO-B';
+    expect(locate(x).coverage).toBe('ambigua');
+    x.catalog.filas.push({ ...row, PROGRAMA: 'DEMO-A', ID_MATERIA: 'OTRA' });
+    expect(locate(x).coverage).toBe('ambigua');
+    if (x.link.state !== 'confirmada') throw Error();
+    x.link.subjectId = 'OTRA';
+    expect(locate(x).coverage).toBe('acreditada');
+  });
+  it.each(['GENERICA', 'AXIOMATICA'] as const)(
+    '%s en Salud y carrera nueva conserva los pares únicos en ambos ámbitos',
+    (area) => {
+      const x = course('escolarizada', 'Salud'),
+        q = x.qualification;
+      const row = x.catalog.filas[0];
+      row.AREA = area;
+      row.PROGRAMA = 'DEMO-ORIGEN';
+      q.policy.durations['DEMO-NUEVA'] = 5;
+      q.groups[1].program = 'DEMO-NUEVA';
+      for (const a of q.allocations.filter((a) => a.id === 2 || a.id === 5)) {
+        a.program = a.career = 'DEMO-NUEVA';
+        a.coordination = 'Sur';
+      }
+      const courseData = evidence(x);
+      const all = laboratoryReport([courseData], scope, generation);
+      expect(all.summary).toMatchObject({ participants: 4, expected: 84, graded: 21, pending: 21 });
+      expect(new Set(all.detail?.map((p) => [p.courseId, p.cmid, p.id].join('/'))).size).toBe(84);
+      for (const rows of [
+        all.byProgram,
+        all.byCareer,
+        all.byMode,
+        all.byCoordination,
+        all.byCohort,
+      ]) {
+        for (const key of ['expected', 'graded', 'pending', 'absent', 'late', 'bookOnly'] as const)
+          expect(rows.reduce((n, r) => n + r[key]!, 0)).toBe(all.summary?.[key]);
+      }
+      const restricted = { ...scope, profile: 'coordinacion' as const };
+      expect(laboratoryReport([courseData], restricted, generation).summary).toBeNull();
+      const grants = [{ career: 'DEMO-NUEVA', mode: 'Salud' }];
+      const south = laboratoryReport(
+        [courseData],
+        { ...restricted, grants: [...grants, ...grants] },
+        generation,
+      );
+      expect(south.summary).toMatchObject({ expected: 42, graded: 0, pending: 21 });
+      expect(south.byCoordination.map((a) => a.key)).toEqual(['Sur']);
+      expect(south.detail?.every((p) => [2, 5].includes(p.id))).toBe(true);
+      if (x.link.state !== 'confirmada') throw Error();
+      x.link.allowedPrograms = ['DEMO-A'];
+      expect(locate(x).coverage).toBe('ambigua');
+    },
+  );
+  it('un corte histórico conserva su política, sin reutilizar ámbitos revocados o atribuciones ambiguas', () => {
+    const x = evidence(),
+      saved = structuredClone(x);
+    x.input.qualification.policy.version = 'otra';
+    x.input.qualification.allocations.push(x.input.qualification.allocations[0]);
+    expect(laboratoryReport([x], scope, generation).summary).toBeNull();
+    expect(laboratoryReport([saved], scope, generation).summary?.expected).toBe(84);
+    expect(laboratoryReport([saved], { ...scope, grants: [] }, generation).detail).toBeNull();
+  });
+});
+
+it('no pide evidencias de otra carrera y descarta una revocación durante la consulta', async () => {
+  const x = evidence();
+  const restricted = { ...scope, profile: 'coordinacion' as const };
+  let grants = [{ career: 'DEMO-B' }];
+  const authorize = () => ({ ...restricted, grants });
+  let calls = 0;
+  const read = async () => {
+    calls++;
+    grants = [];
+    return x.records[0];
+  };
+  expect((await collectReport([x.input], authorize, generation, read)).summary).toBeNull();
+  expect(calls).toBe(0);
+  grants = [{ career: 'DEMO-A' }];
+  await expect(collectReport([x.input], authorize, generation, read)).rejects.toThrow(/ámbito/);
+  expect(calls).toBe(1);
+});
+it('contrasta fechas tipadas con el calendario y rechaza un programa SPAI omitido', () => {
+  const x = evidence();
+  x.input.sections[0].modules[0].dates = [{ field: 'corte', timestamp: 1 }];
+  expect(locate(x.input).coverage).toBe('insuficiente');
+  delete x.input.sections[0].modules[0].dates;
+  x.input.qualification.groups.pop();
+  expect(laboratoryReport([x], scope, generation).summary).toBeNull();
 });

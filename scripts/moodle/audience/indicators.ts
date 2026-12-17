@@ -7,6 +7,8 @@ import {
   type ReadScope,
   type Kind,
 } from '../../../src/app/core/reporting/report-contract';
+import { canonical, parts } from '../../../src/app/core/reporting/population';
+import { progression, type Allocation } from './meturs';
 import { locate, type CourseInput, type Located } from './discovery';
 import { certify, provider, type CommonRule, type Reading } from './provider';
 
@@ -35,7 +37,34 @@ export interface CourseEvidence {
 }
 
 type State = 'futura' | 'en-plazo' | 'ausente' | 'en-curso' | 'calificada' | 'pendiente';
-interface Pair {
+// Concesiones ya vigentes y resueltas por la autoridad de servidor para el corte.
+interface LabScope extends ReadScope {
+  grants?: readonly { career: string; mode?: string; cohort?: string }[];
+}
+function permitted(scope: LabScope, p: Allocation, cohort: string) {
+  if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
+  return scope.grants.some(
+    (g) =>
+      canonical(g.career) === canonical(p.career) &&
+      (!g.mode || canonical(g.mode) === canonical(p.mode)) &&
+      (!g.cohort || canonical(g.cohort) === canonical(cohort)),
+  );
+}
+
+function inScope(input: CourseInput, scope: LabScope) {
+  if (!scope.courses.includes(String(input.courseId))) return false;
+  if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
+  return input.qualification.allocations.some((person) =>
+    scope.grants?.some(
+      (g) =>
+        canonical(g.career) === canonical(person.career) &&
+        (!g.mode || canonical(g.mode) === canonical(person.mode)),
+    ),
+  );
+}
+
+interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 'mode'> {
+  reference: string;
   courseId: number;
   cmid: number;
   kind: Kind;
@@ -91,6 +120,7 @@ function pairsFor(
   slot: Located,
   input: CourseInput,
   generation: string,
+  scope: LabScope,
 ): Pair[] | null {
   const { reading, rule, facts, teacherUntil } = record;
   const { context: c } = reading;
@@ -118,16 +148,53 @@ function pairsFor(
   const users = new Set(result.certified);
   if (!result.certified || facts.length !== users.size) return null;
   const pairs: Pair[] = [];
-  const cohorts = new Map(result.membership.map((m) => [m.id, m.cohort]));
+  const source = reading.spai?.imparticiones?.find(
+    (r) => r.hoja === offer.sheet && r.fila === offer.row,
+  );
+  if (!source) return null;
+  const offered = new Set([source.grupo, ...parts(source.comparte)].map(canonical));
+  if (
+    offered.size !== input.qualification.groups.length ||
+    input.qualification.groups.some((g) => !offered.has(canonical(g.group)))
+  )
+    return null;
+  const members = new Map(result.membership.map((m) => [m.id, m]));
+  const q = input.qualification;
+  const attribution = new Map(q.allocations.map((a) => [a.id, a]));
+  if (attribution.size !== q.allocations.length) return null;
   const sent = new Set(result.submitted);
   for (const f of facts) {
     const state = status(f, slot, at);
-    const cohort = cohorts.get(f.id);
+    const member = members.get(f.id);
+    const cohort = member?.cohort;
     if (!state || !users.delete(f.id) || !cohort) return null;
     const received = state === 'calificada' || state === 'pendiente';
     if (received !== sent.delete(f.id)) return null;
+    const person = attribution.get(f.id);
+    if (!person) return null;
+    const { career, coordination, program, mode, placement } = person;
+    if (![career, coordination, program, mode].every((x) => x.trim())) return null;
+    const plan = progression(q.policy, program, placement);
+    if (!plan.confirmed) return null;
+    if (plan.plan === 'anterior') continue;
+    // Una matrícula personal acreditada nunca amplía la oferta publicada.
+    if (member.direct || member.ca) {
+      if (placement.assignment !== 'meturs') return null;
+    } else if (
+      !q.groups.some(
+        (g) =>
+          canonical(g.group) === canonical(cohort) && canonical(g.program) === canonical(program),
+      )
+    )
+      return null;
+    if (!permitted(scope, person, cohort)) continue;
     const due = slot.schedule.entrega ?? slot.schedule.corte;
     pairs.push({
+      career,
+      coordination,
+      program,
+      mode,
+      reference: placement.reference!,
       courseId: slot.courseId,
       cmid: slot.cmid,
       kind: slot.kind,
@@ -151,6 +218,7 @@ function totals(pairs: Pair[], scope: ReadScope) {
     pending = count('pendiente');
   const measure = measures(scope, available, 'simulación');
   return {
+    participants: new Set(pairs.map((p) => p.id)).size,
     expected: pairs.length,
     graded,
     pending,
@@ -175,7 +243,7 @@ function totals(pairs: Pair[], scope: ReadScope) {
 // no se publican sumas parciales como si representasen el conjunto.
 export function laboratoryReport(
   courses: CourseEvidence[],
-  scope: ReadScope,
+  scope: LabScope,
   generation: () => string | null,
 ) {
   const current = () => {
@@ -193,29 +261,32 @@ export function laboratoryReport(
   let excluded = 0;
   const cuts = new Set<string>();
   for (const { input, records } of courses) {
-    if (!scope.courses.includes(String(input.courseId))) continue;
+    if (!inScope(input, scope)) continue;
     const result = locate(input);
     if (seen.has(input.courseId)) issues.push('Curso duplicado');
     seen.add(input.courseId);
-    if (result.state === 'excluida') {
+    if (result.state === 'excluida' || result.coverage === 'desarrollo pendiente') {
       excluded++;
       continue;
     }
-    if (result.state !== 'identificada') {
+    if (result.state !== 'identificada' || result.coverage !== 'acreditada') {
+      if (!result.issues.length) issues.push(result.coverage);
       issues.push(...result.issues);
       continue;
     }
-    cuts.add(JSON.stringify([input.cycle, input.at]));
+    cuts.add(JSON.stringify([input.cycle, input.at, input.qualification.policy.version]));
     if (records.length !== result.activities.length)
       issues.push('Cobertura de actividades incompleta');
     for (const slot of result.activities) {
       const matched = records.filter((r) => r.reading.context.activity.cmid === slot.cmid);
       const group =
-        matched.length === 1 && revision ? pairsFor(matched[0], slot, input, revision) : null;
+        matched.length === 1 && revision
+          ? pairsFor(matched[0], slot, input, revision, scope)
+          : null;
       if (!group)
         issues.push(slot.schedule.unidad + ' · ' + slot.kind + ' · evidencia no acreditada');
       else {
-        slots.push(slot);
+        if (group.length || (!scope.grants && scope.profile !== 'coordinacion')) slots.push(slot);
         pairs.push(...group);
       }
     }
@@ -233,6 +304,10 @@ export function laboratoryReport(
       byActivity: [],
       byCourse: [],
       byCohort: [],
+      byCareer: [],
+      byProgram: [],
+      byCoordination: [],
+      byMode: [],
     };
   const group = <T>(keys: T[], select: (p: Pair) => T) => {
     const buckets = new Map<T, Pair[]>();
@@ -246,6 +321,22 @@ export function laboratoryReport(
     issues,
     excluded,
     detail: scope.detail ? pairs : null,
+    byCareer: group(
+      pairs.map((p) => p.career),
+      (p) => p.career,
+    ),
+    byProgram: group(
+      pairs.map((p) => p.program),
+      (p) => p.program,
+    ),
+    byCoordination: group(
+      pairs.map((p) => p.coordination),
+      (p) => p.coordination,
+    ),
+    byMode: group(
+      pairs.map((p) => p.mode),
+      (p) => p.mode,
+    ),
     byCohort: group(
       pairs.map((p) => p.cohort),
       (p) => p.cohort,
@@ -267,16 +358,14 @@ export function laboratoryReport(
 // No hay rutas de red ni identificadores de actividad suministrados por el cliente.
 export async function collectReport(
   inputs: CourseInput[],
-  authorize: () => ReadScope,
+  authorize: () => LabScope,
   generation: () => string | null,
   observe: (slot: Located) => Promise<RecordSet>,
   now = Date.now,
 ) {
   const revision = generation();
   const authorized = structuredClone(authorize());
-  const targets = structuredClone(
-    inputs.filter((input) => authorized.courses.includes(String(input.courseId))),
-  );
+  const targets = structuredClone(inputs.filter((input) => inScope(input, authorized)));
   const records: CourseEvidence[] = [];
   const check = () => {
     const current = authorize();
@@ -284,6 +373,7 @@ export async function collectReport(
       !revision ||
       generation() !== revision ||
       current.profile !== authorized.profile ||
+      JSON.stringify(current.grants) !== JSON.stringify(authorized.grants) ||
       targets.some((input) => !current.courses.includes(String(input.courseId)))
     )
       throw Error('Lectura sin vigencia o fuera del ámbito');
@@ -298,7 +388,7 @@ export async function collectReport(
     const plan = locate(input);
     const course: CourseEvidence = { input, records: [] };
     records.push(course);
-    if (plan.state !== 'identificada') continue;
+    if (plan.state !== 'identificada' || plan.coverage !== 'acreditada') continue;
     for (const slot of plan.activities) {
       check();
       const record = structuredClone(await observe(structuredClone(slot)));

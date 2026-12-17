@@ -22,7 +22,7 @@ export const CURRICULUM_COLUMNS = [
 
 type Column = (typeof CURRICULUM_COLUMNS)[number];
 const domains = {
-  AREA: ['GENERICA', 'PROFESIONALIZANTE', 'TRANSVERSAL', 'OTRA'],
+  AREA: ['GENERICA', 'AXIOMATICA', 'PROFESIONALIZANTE', 'TRANSVERSAL', 'OTRA'],
   ESTADO: ['DESARROLLADA', 'PENDIENTE', 'EN_PROCESO'],
   COMPARTIDA: ['SI', 'NO'],
   MEDIDA: ['UNIDAD', 'SESION'],
@@ -141,6 +141,13 @@ export function validateCurriculum(
   for (const group of groupBy(entries, (r) => r.ID_MATERIA)) {
     const shared =
       new Set(group.map(({ row: r }) => JSON.stringify([r.PROGRAMA, r.PLAN]))).size > 1;
+    if (
+      new Set(group.map((e) => e.row.PROGRAMA)).size > 1 &&
+      group.some((e) => e.row.AREA === 'PROFESIONALIZANTE')
+    ) {
+      for (const e of group)
+        reject(e.line, 'Una profesionalizante requiere identidad exclusiva por carrera.');
+    }
     if (group.some(({ row: r }) => r.COMPARTIDA !== (shared ? 'SI' : 'NO'))) {
       for (const e of group)
         reject(e.line, 'La compartición debe corresponder a las pertenencias del ID.');

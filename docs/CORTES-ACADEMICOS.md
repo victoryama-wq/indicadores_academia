@@ -1,5 +1,9 @@
 # Cortes académicos recuperables de 27-2
 
+## Compatibilidad de laboratorio · IMP-2026-12-17-002
+
+El [ensayo METURS](INVENTARIO-COMPONENTES.md#arquitectura-meturs--imp-2026-12-17-002) opera en memoria, fuera del gateway. Un corte conserva la revisión, la política por ciclo y las atribuciones de ese instante. El acceso se vuelve a evaluar con el ámbito vigente. Una generación revocada o incoherente no publica resultados. La prueba usa una copia independiente y las regresiones históricas del emulador cubren el formato existente. No se migraron documentos ni se añadió un formato persistido. Antes de conectar el proveedor, acreditar la captura inmutable de política, duración, alcance, calendario y excepciones en la misma versión de las fuentes. Nunca recalcular un corte histórico con la política posterior.
+
 Desde cualquiera de las cuatro vistas del ciclo operativo, Sistemas abre **Cambiar corte → Guardar nuevo corte**. La función lee en el servidor las imparticiones del cruce vigente. Al terminar, **Enlace a este corte** fija el identificador en la URL. Las cuatro vistas conservan ese identificador al navegar y recalculan sus indicadores sobre las mismas filas seudónimas.
 
 **Ver la lectura actual** abre el último corte guardado. En **Consultar corte por fecha (Cancún)** se recupera el último guardado de ese día. Un enlace por identificador permite distinguir dos cortes del mismo día. La hora de guardado y el intervalo observado de Moodle aparecen por separado. Antes del primer guardado se conserva la consulta en vivo del operativo. La consulta de una fecha o identificador sin corte devuelve un estado sin datos.
