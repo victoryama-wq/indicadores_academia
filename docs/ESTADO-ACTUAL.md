@@ -1,5 +1,13 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-17-003 · Sustitución del catálogo y base M9 · 17 de diciembre de 2026
+
+**Base.** [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) integrado por merge [4a0cebf](https://github.com/victoryama-wq/indicadores_academia/commit/4a0cebfc4291b055edfcdff79483dd1fd7e103e2). Árbol autorizado exacto `0fb178e21f474f73de2bd5f570834b02f717983c`. [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/50152109992). Se mantienen ambos controles y la limitación de M9 sobre escucha y comprensión humanas.
+
+**Entrega en revisión.** [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66), `codex/importador-curricular-demo`, conserva `d1df15c` y recibe main en `8ddcfa5`. [Regresión](../src/app/core/reporting/curriculum.spec.ts) reproducida antes del cambio. El inicio tardío devolvía null. Tras la corrección, la activación rechaza pérdidas de intervalo, acepta tramos contiguos y exige una constancia separada para acortar el extremo final. [Contrato de sesión](REPORTES-INSUMOS-DEMO.md#conservación-de-ediciones). TypeScript, 217 unitarias y ambas compilaciones locales. Ediciones ficticias, sin cambios visuales ni escritura institucional. Consultar el PR para SHA y controles definitivos.
+
+**Siguiente paso.** Sistemas revisa la cobertura y los límites de la recuperación. [#67](https://github.com/victoryama-wq/indicadores_academia/pull/67) conserva el registro 002 en su propia rama y depende del #66. Mantener ambos en borrador. Sin nuevas lecturas ni publicación.
+
 ## IMP-2026-12-16-006 · Catálogo ficticio y límite estudiantil · 16 de diciembre de 2026
 
 **Integrado.** El [recibo de #64](https://github.com/victoryama-wq/indicadores_academia/pull/64#issuecomment-7785615095) cierra IMP-2026-12-16-004. Merge [453304d](https://github.com/victoryama-wq/indicadores_academia/commit/453304df8c33ac73ccc023803f213081a47089fd), árbol autorizado exacto y [CI de main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49901923730) aprobada. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) se actualizó por separado con evidencia de lector para dictamen de Sistemas.

@@ -92,29 +92,95 @@ function issue(row: unknown, validDate: (v: unknown) => v is string): string | n
 function membership(r: CurriculumRow) {
   return JSON.stringify([r.PROGRAMA, r.PLAN, r.ID_MATERIA]);
 }
-export function replacementIssue(before: CurriculumRow[], next: CurriculumRow[]) {
+// Constancia separada del XLSX. Solo el llamador de laboratorio autorizado puede aportarla.
+export interface CurriculumClosure {
+  cycle: string;
+  fromEdition: string;
+  toEdition: string;
+  program: string;
+  plan: string;
+  subject: string;
+  until: string;
+  reference: string;
+}
+
+export function replacementIssue(
+  before: CurriculumRow[],
+  next: CurriculumRow[],
+  cycle?: string,
+  closures: readonly CurriculumClosure[] = [],
+) {
   const edition = (r: CurriculumRow) => Number(r.VERSION.slice(5));
+  if (!next.length) return 'Faltan pertenencias vigentes.';
+  if (!before.length) return null;
   if (edition(next[0]) <= edition(before[0]))
     return 'Usa una edición posterior. Se conserva la versión vigente.';
-  const covered = new Set(next.map(membership));
-  return before.some((r) => !covered.has(membership(r)))
-    ? 'Faltan pertenencias vigentes. Se conserva la versión anterior.'
-    : null;
+  const start = (r: CurriculumRow) => Date.parse(r.VIGENTE_DESDE);
+  const end = (r: CurriculumRow) => (r.VIGENTE_HASTA ? Date.parse(r.VIGENTE_HASTA) : Infinity);
+  const ranges = indexBy(next, membership);
+  const approvals = new Map<string, CurriculumClosure>();
+  const invalid = 'Constancia de cierre inválida para esta sustitución.';
+  for (const proof of closures) {
+    const key = JSON.stringify([proof.program, proof.plan, proof.subject]);
+    if (
+      !cycle ||
+      cycle !== proof.cycle ||
+      proof.fromEdition !== before[0].VERSION ||
+      proof.toEdition !== next[0].VERSION ||
+      !text(proof.reference) ||
+      approvals.has(key) ||
+      !ranges.get(key)?.some((r) => r.VIGENTE_HASTA === proof.until && !!proof.until)
+    )
+      return invalid;
+    approvals.set(key, proof);
+  }
+  for (const [key, previous] of indexBy(before, membership)) {
+    const rows = ranges.get(key);
+    if (!rows) return 'Faltan pertenencias vigentes. Se conserva la versión anterior.';
+    rows.sort((a, b) => start(a) - start(b));
+    previous.sort((a, b) => start(a) - start(b));
+    let index = 0;
+    for (const old of previous) {
+      let cursor = start(old);
+      while (index < rows.length && end(rows[index]) <= cursor) index++;
+      while (index < rows.length && start(rows[index]) <= cursor) {
+        cursor = end(rows[index]);
+        if (cursor >= end(old)) break;
+        index++;
+      }
+      if (cursor >= end(old)) continue;
+      // Solo se permite acortar el extremo final. Nunca saltar tramos históricos.
+      const proof = approvals.get(key);
+      if (
+        !proof ||
+        old !== previous.at(-1) ||
+        cursor <= start(old) ||
+        rows.at(-1)?.VIGENTE_HASTA !== proof.until ||
+        cursor !== Date.parse(proof.until)
+      )
+        return 'La edición deja un intervalo sin cobertura. Se conserva la versión anterior.';
+      approvals.delete(key);
+    }
+  }
+  return approvals.size ? invalid : null;
 }
 
 interface Entry {
   row: CurriculumRow;
   line: number;
 }
-function groupBy(entries: Entry[], key: (r: CurriculumRow) => string) {
-  const groups = new Map<string, Entry[]>();
+function indexBy<T>(entries: T[], key: (item: T) => string) {
+  const groups = new Map<string, T[]>();
   for (const e of entries) {
-    const k = key(e.row);
+    const k = key(e);
     const group = groups.get(k);
     if (group) group.push(e);
     else groups.set(k, [e]);
   }
-  return groups.values();
+  return groups;
+}
+function groupBy(entries: Entry[], key: (r: CurriculumRow) => string) {
+  return indexBy(entries, (e) => key(e.row)).values();
 }
 
 export function validateCurriculum(

@@ -321,3 +321,7 @@ El [análisis de M10](INVENTARIO-COMPONENTES.md#m10--reutilización-de-reportes)
 [retry]: https://github.com/victoryama-wq/indicadores_academia/actions/runs/48796914800/job/150028202291
 [protection]: https://github.com/victoryama-wq/indicadores_academia/rules/26983172
 [receipt]: https://github.com/victoryama-wq/indicadores_academia/pull/46#issuecomment-7630065083
+
+### IMP-2026-12-17-003 · 0.3.0
+
+AR02 y QA01 en catálogo ficticio cumplen la preservación de intervalos, cierres acotados, ediciones previas y restauración ante un reemplazo inválido. [Pruebas](../src/app/core/reporting/curriculum.spec.ts). Recuperación institucional pendiente de verificar. Insumos conserva la tarjeta, acciones y foco de M9. No se amplía el dictamen de accesibilidad.

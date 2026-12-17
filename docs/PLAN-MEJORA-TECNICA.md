@@ -520,3 +520,7 @@ Tras una intervención aceptada, Desarrollo puede proponer al rector tres ejempl
 **Antecedente del 12 de diciembre, antes del cierre de M2.** Sistemas revisa M2 con la persona usuaria del lector de pantalla. Se propone adelantar a continuación el diagnóstico de M5 (QA02). El PR #49 reprodujo el fallo en Reportes a 375 px, con dos posiciones horizontales frente a una. El mismo SHA aprobó al reintentar. Se conservan la medición original y las aserciones; la causa sigue pendiente. [Fallo en Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49017713394/job/150771673238) · [Reintento](https://github.com/victoryama-wq/indicadores_academia/actions/runs/49017713394/job/150774066875).
 
 M10 permanece como propuesta independiente, pendiente de definición funcional con Sistemas y Coordinación Académica. El calendario anterior preveía carga el 30 de diciembre y puesta en operación el 4 de enero. Queda sustituido por el calendario vigente de este documento.
+
+### Vigencias del catálogo · IMP-2026-12-17-003
+
+Sistemas revisa el rechazo de huecos y el rescate por edición del #66. Antes de un uso institucional, definir custodio y verificación del aval de cierre e inmovilizar la edición en cada corte. Mantener el historial de la demo separado de los cortes persistidos. No habilitar sustituciones reales.

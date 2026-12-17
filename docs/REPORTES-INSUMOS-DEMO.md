@@ -200,3 +200,9 @@ docs/evidencia/reportes-demo/insumos-375.png
 ```
 
 Los directorios temporales `tmp`, `dist`, `playwright-report`, `test-results` y la caché Angular permanecen excluidos por `.gitignore`. Las cuatro capturas anteriores son evidencia seleccionada, no resultados temporales para publicar automáticamente.
+
+### Conservación de ediciones
+
+IMP-2026-12-17-003. La sustitución compara la unión de vigencias [inicio, fin) de cada programa, plan e identidad en instantes absolutos. Se admiten particiones contiguas, ampliaciones y pertenencias nuevas. Una brecha previa no obliga a inventar cobertura. Una constancia ficticia `CurriculumClosure` identifica ciclo, ambas ediciones, programa, plan, materia, fecha exacta de fin y referencia. El contrato de laboratorio la recibe fuera de las 17 columnas. La pantalla no otorga ese aval. Sin constancia se conserva íntegramente la cobertura.
+
+El almacén de demostración guarda edición previa y nueva en una sola escritura de sesión. `catalogAt(ciclo, versiónLocal)` recupera una copia por versión, sin aplicar la última edición a cortes anteriores. En la recarga se valida la sucesión y se detiene en la primera edición inválida. Un fallo de cuota conserva el estado anterior. Un archivo de sesión totalmente ilegible o una pestaña cerrada no constituyen respaldo. No se modifica Firestore ni se acreditan firmas institucionales.

@@ -1,3 +1,8 @@
+import { TestBed } from '@angular/core/testing';
+import { NEVER } from 'rxjs';
+import { ACADEMIC_DATA } from '../models';
+import { NavigationContext } from '../navigation-context';
+import { CycleInputStore } from './cycle-input-store';
 import { CURRICULUM_COLUMNS, type CurriculumRow, replacementIssue } from './curriculum';
 import { parseCurriculum } from './curriculum-xlsx';
 import { validateInput } from './input-validation';
@@ -124,4 +129,96 @@ describe('Límite de referencia estudiantil', () => {
       expect(JSON.stringify(result)).not.toContain('no-volcar');
     }
   });
+});
+
+describe('Conservación de vigencias por edición', () => {
+  const next = { ...row, VERSION: 'DEMO-2' };
+  const end = '2027-02-01T00:00:00Z';
+  const later = '2027-02-01T00:00:01Z';
+  it('rechaza inicio tardío, hueco interno de un segundo y recorte final sin aval', () => {
+    expect(replacementIssue([row], [{ ...next, VIGENTE_DESDE: end }])).toBeTruthy();
+    expect(
+      replacementIssue(
+        [row],
+        [
+          { ...next, VIGENTE_HASTA: end },
+          { ...next, VIGENTE_DESDE: later },
+        ],
+      ),
+    ).toBeTruthy();
+    expect(replacementIssue([row], [{ ...next, VIGENTE_HASTA: end }])).toBeTruthy();
+  });
+  it('admite tramos adyacentes en otra zona y conserva huecos preexistentes sin inventar continuidad', () => {
+    const first = { ...next, VIGENTE_HASTA: end };
+    expect(
+      replacementIssue([row], [{ ...next, VIGENTE_DESDE: '2027-01-31T19:00:00-05:00' }, first]),
+    ).toBeNull();
+    const last = { ...next, VIGENTE_DESDE: later };
+    expect(
+      replacementIssue(
+        [
+          { ...row, VIGENTE_HASTA: end },
+          { ...row, VIGENTE_DESDE: later },
+        ],
+        [first, last],
+      ),
+    ).toBeNull();
+  });
+});
+it('solo recorta el final por constancia de ciclo, edición y pertenencia exactos', () => {
+  const until = '2027-01-20T00:00:00Z';
+  const next = { ...row, VERSION: 'DEMO-2', VIGENTE_HASTA: until };
+  const proof = {
+    cycle: 'p02',
+    fromEdition: row.VERSION,
+    toEdition: next.VERSION,
+    program: row.PROGRAMA,
+    plan: row.PLAN,
+    subject: row.ID_MATERIA,
+    until,
+    reference: 'acta ficticia',
+  };
+  expect(replacementIssue([row], [next], 'p02', [proof])).toBeNull();
+  for (const change of [
+    { reference: '' },
+    { subject: 'otro' },
+    { cycle: 'p01' },
+    { fromEdition: 'DEMO-8' },
+    { until: '2027-02-01T00:00:00Z' },
+  ])
+    expect(replacementIssue([row], [next], 'p02', [{ ...proof, ...change }])).toBeTruthy();
+  expect(
+    replacementIssue([row], [{ ...next, VIGENTE_DESDE: '2027-01-10T00:00:00Z' }], 'p02', [proof]),
+  ).toBeTruthy();
+});
+it('recupera la edición del corte sin perder la vigente al recargar o fallar el reemplazo', () => {
+  sessionStorage.clear();
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: ACADEMIC_DATA, useValue: { query: () => NEVER } },
+      { provide: NavigationContext, useValue: { profile: () => 'sistemas' } },
+    ],
+  });
+  const store = TestBed.inject(CycleInputStore);
+  const save = (r: CurriculumRow) =>
+    store.activate('catalogo', 'p02', JSON.stringify(parse(r).batch), 'demo.xlsx');
+  expect(save(row)).toBeNull();
+  const first = store.catalogAt('p02', 1);
+  const next = { ...row, VERSION: 'DEMO-2', ESTADO: 'DESARROLLADA' as const, DESARROLLADAS: 7 };
+  expect(save({ ...next, VIGENTE_DESDE: '2027-02-01T00:00:00Z' })).toContain('intervalo');
+  expect(store.version('catalogo', 'p02')).toEqual(first);
+  expect(save(next)).toBeNull();
+  const restore = () => TestBed.runInInjectionContext(() => new CycleInputStore());
+  const saved = restore();
+  expect(saved.catalogAt('p02', 1)).toEqual(first);
+  expect(saved.version('catalogo', 'p02')?.version).toBe(2);
+  expect(saved.catalogAt('p01', 1)).toBeNull();
+  const key = 'academia-inputs-demo-v1';
+  const state = JSON.parse(sessionStorage.getItem(key)!);
+  state['p02:catalogo'].batch.filas[0].VIGENTE_DESDE = '2027-01-01T00:00:00Z';
+  sessionStorage.setItem(key, JSON.stringify(state));
+  const fallback = restore();
+  expect(fallback.version('catalogo', 'p02')).toEqual(first);
+  expect(fallback.storageWarning()).toBeTruthy();
+  sessionStorage.clear();
 });
