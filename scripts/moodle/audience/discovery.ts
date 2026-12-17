@@ -34,6 +34,7 @@ export interface CourseInput {
       });
   catalog: Extract<InputBatch, { tipo: 'catalogo' }>;
   calendarEdition?: CalendarEdition;
+  gradingDeadlines?: Readonly<Record<number, string>>;
   calendar: Extract<InputBatch, { tipo: 'calendario' }>;
   sections: Section[];
 }

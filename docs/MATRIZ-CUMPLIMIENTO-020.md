@@ -369,3 +369,7 @@ AR02 y QA01 en catálogo ficticio cumplen la preservación de intervalos, cierre
 |---|---|---|
 | AR02 · Contratos | Cumplimiento parcial en calendario. Una edición externa vincula título, versión, fechas y pesos. Compatibilidad de p02 y simulación de 27-3 y 28-1. | [Contrato](REPORTES-INSUMOS-DEMO.md#calendario-versionado-de-laboratorio). El descubrimiento descarta la versión discordante. Pendientes autoridad de versiones y recuperación operativa por corte. |
 | FT01 · Insumos | Se mantiene parcial global. Se comprueban en Edge la activación histórica, el aislamiento y el rechazo sin pérdida. | [Regresión](../e2e/calendar-import.spec.ts). Sin nueva UI ni acreditación institucional de otros ciclos. M9 mantiene pendiente la escucha humana. |
+
+### IMP-2026-12-17-006 · AR02, FB03 y SE03
+
+La [prueba de alteración y recuperación](../src/app/core/reporting/automation-lab.spec.ts) acredita integridad de calendario en laboratorio, incluida la comparación entre cursos. Cumplimiento parcial global. Falta provisionar y proteger el manifiesto institucional junto con las revisiones del corte.
