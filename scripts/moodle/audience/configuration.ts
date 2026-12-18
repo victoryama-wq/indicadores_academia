@@ -82,7 +82,10 @@ export function amendments(slot: Located, at: string, policy?: ExtensionPolicy, 
     if (time(until) > time(effective[field]!)) effective[field] = until;
     history.push({ ...change, original, addedMs: time(until) - time(previous) });
   }
-  return { effective, history, review };
+  // Una fecha de entrega nunca reabre por sí sola un cierre definitivo.
+  const incompatible =
+    effective.entrega !== null && time(effective.entrega) > time(effective.corte);
+  return { effective, history, review: review || incompatible, incompatible };
 }
 
 /** Para el envío vigente. Las reentregas previas conservan sus propios cortes. */
@@ -101,10 +104,7 @@ export function deadlines(
     (fact.at !== null && (!validDate(fact.at) || sent! > time(at))) ||
     (teacherUntil !== null && !validDate(teacherUntil));
   const initialDue = original.entrega ?? original.corte;
-  const close =
-    effective.entrega && time(effective.entrega) > time(effective.corte)
-      ? effective.entrega
-      : effective.corte;
+  const close = effective.corte;
   // Una apertura ordinaria para envíos tardíos no equivale a una prórroga.
   const due = history.reduce(
     (result, c) => (time(c.until) > time(result) ? c.until : result),
@@ -120,16 +120,29 @@ export function deadlines(
         );
   const late = sent === null || review ? null : !applies && sent > time(initialDue);
   let limit = teacherUntil;
+  let teacherConflict = false;
   if (applies) {
-    limit = applies.teacherUntil ?? null;
-    if (
-      !limit &&
-      teacherUntil &&
-      policy?.grading === 'duracion-original' &&
-      time(teacherUntil) >= time(original.corte)
-    ) {
-      const derived = time(applies.until) + time(teacherUntil) - time(original.corte);
-      limit = new Date(Math.max(time(teacherUntil), derived)).toISOString().replace('.000Z', 'Z');
+    // Respetar el plazo original y las ampliaciones previas del mismo destinatario.
+    // Detenerse en la primera que cubrió esta entrega, incluso al revisar otro corte.
+    for (const change of history) {
+      let candidate = change.teacherUntil;
+      if (
+        !candidate &&
+        teacherUntil &&
+        policy?.grading === 'duracion-original' &&
+        time(teacherUntil) >= time(original.corte)
+      ) {
+        const derived = time(change.until) + time(teacherUntil) - time(original.corte);
+        candidate = new Date(Math.max(time(teacherUntil), derived))
+          .toISOString()
+          .replace('.000Z', 'Z');
+      }
+      if (candidate && limit && time(candidate) < time(limit)) teacherConflict = true;
+      else if (candidate) limit = candidate;
+      if (change === applies) {
+        if (!candidate) limit = null;
+        break;
+      }
     }
   }
   if (review || (history.length && late)) limit = null;
@@ -137,6 +150,7 @@ export function deadlines(
     due,
     close,
     teacherUntil: limit,
+    teacherConflict,
     extended: !review && history.length > 0,
     duringExtension: !!applies,
     late,
@@ -190,12 +204,27 @@ export interface ConfigurationEntry {
   extensions?: ExtensionPolicy;
 }
 
-function inspect(entry: ConfigurationEntry, o: Observation) {
+function inspect(entry: ConfigurationEntry, o: Observation, canViewIndividual: ViewExtension) {
   const { policy, slot, extensions } = entry;
   const { effective, review, history } = amendments(slot, o.observedAt, extensions);
   const unset: DateField[] = [];
   const changes: DateField[] = [];
   const missing: string[] = [];
+  const { entrega, corte } = o.dates;
+  const inconsistent =
+    slot.schedule.entrega !== null &&
+    validDate(entrega) &&
+    validDate(corte) &&
+    time(entrega) > time(corte);
+  const personalConflict = extensions?.changes.some(
+    ({ studentId }) =>
+      studentId !== null &&
+      Number.isSafeInteger(studentId) &&
+      studentId > 0 &&
+      canViewIndividual(slot, studentId) &&
+      amendments(slot, o.observedAt, extensions, studentId).incompatible,
+  );
+  if (inconsistent || personalConflict) missing.push('entrega posterior al cierre');
   if (review) missing.push('prórroga');
   for (const field of ['apertura', 'entrega', 'corte'] as const) {
     const expected = field === 'apertura' ? slot.schedule.apertura : effective[field];
@@ -278,7 +307,10 @@ function assess(entry: ConfigurationEntry, at: string, canViewIndividual: ViewEx
           (!validDate(o.completedAt) || time(o.completedAt) > time(o.observedAt)))
       )
         throw Error('Observación de configuración incompatible');
-      return { ...inspect(entry, o), changedFields: i ? different(ordered[i - 1], o) : [] };
+      return {
+        ...inspect(entry, o, canViewIndividual),
+        changedFields: i ? different(ordered[i - 1], o) : [],
+      };
     });
   const current = history.at(-1);
   const fresh = current && time(at) < time(current.validUntil);
@@ -348,6 +380,7 @@ function assess(entry: ConfigurationEntry, at: string, canViewIndividual: ViewEx
       !!fresh &&
       (current.correct === false ||
         current.changes.length > 0 ||
+        current.missing.includes('entrega posterior al cierre') ||
         current.missing.includes('prórroga')),
     overdue: expired && correct === false,
     historicalGap: prior,

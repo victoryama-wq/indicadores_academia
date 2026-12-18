@@ -1,5 +1,9 @@
 # Cortes académicos recuperables de 27-2
 
+## Plazos efectivos · IMP-2026-12-18-001
+
+En la opción C se conserva el mayor plazo docente acreditado hasta la primera ampliación que cubre el envío. Si la propuesta lo recorta se registra teacherConflict sin adelantar la mora. Ejemplo ficticio con cierre del 24 al 26 y propuesta docente del 28 frente al 30 reconocido. Se conserva el 30. Una entrega extendida al 26 y cierre definitivo del 24 no reabre la actividad. Sin ampliación efectiva de cierre, el porcentaje afectado queda indeterminado y se registra incidencia, sin imputar incumplimiento. La excepción individual solo vale para su destinatario y se revisa dentro del ámbito visible. Un foro o examen sin fecha de entrega exigible se valida por sus campos aplicables. Se preservan los cortes originales.
+
 ## Integridad del calendario · IMP-2026-12-17-006
 
 En el [laboratorio de servidor](../scripts/moodle/audience/calendar-integrity.ts) una autoridad externa al archivo entrega generación y referencia por curso con origen y SHA-256 esperado. Usar un manifiesto previamente custodiado. Nunca derivar el valor de confianza del mismo lote que se intenta aceptar. El ensayo genera referencias de una plantilla ficticia independiente antes de alterarla. La huella comprueba igualdad, por sí sola no certifica procedencia ni sustituye permisos.

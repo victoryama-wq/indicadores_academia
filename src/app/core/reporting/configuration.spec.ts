@@ -369,3 +369,76 @@ it('registra solo diferencias observadas y rechaza reglas incompatibles para el 
   other.policy.version = 'v2';
   expect(() => configuration([e, other], at, all)).toThrow('Reglas incompatibles');
 });
+
+describe('Coherencia de plazos y cierre efectivo', () => {
+  for (const studentId of [null, 7]) {
+    it(
+      'conserva el plazo docente reconocido ante reducción ' + (studentId ? 'personal' : 'general'),
+      () => {
+        const rules = policy(change({ studentId, teacherUntil: day(28) }));
+        expect(due(25, rules, 7, day(30))).toMatchObject({
+          teacherUntil: day(30),
+          teacherConflict: true,
+          duringExtension: true,
+        });
+        expect(due(23, rules, 7, day(30)).teacherUntil).toBe(day(30));
+        if (studentId) expect(due(25, rules, 8, day(30))).toMatchObject({ teacherConflict: false });
+      },
+    );
+  }
+  it('una segunda ampliación no recorta la primera ni modifica el pasado', () => {
+    const rules = policy(
+      change({ teacherUntil: day(31) }),
+      change({
+        studentId: 7,
+        previous: day(26),
+        until: day(28),
+        teacherUntil: day(29),
+        firstSeenAt: day(27),
+      }),
+    );
+    expect(due(27, rules)).toMatchObject({ teacherUntil: day(31), teacherConflict: true });
+    expect(due(25, rules)).toMatchObject({ teacherUntil: day(31), teacherConflict: false });
+  });
+  it('no convierte una entrega posterior al cierre en autorización de envío', () => {
+    const o = seen(day(7));
+    o.dates.entrega = day(26);
+    const e = entry(o);
+    e.extensions = policy(change({ field: 'entrega' }));
+    expect(configuration([e], at, all)).toMatchObject({
+      configured: 0,
+      incidents: 1,
+      configurationPercent: null,
+    });
+    expect(due(25, e.extensions)).toMatchObject({
+      review: true,
+      close: day(24),
+      teacherUntil: null,
+    });
+    e.extensions = policy(change({ field: 'entrega' }), change({ studentId: 7 }));
+    expect(due(25, e.extensions)).toMatchObject({ review: false, duringExtension: true });
+    expect(due(25, e.extensions, 8).review).toBe(true);
+    expect(configuration([e], at, all, all).configured).toBe(0);
+    o.dates.corte = day(26);
+    e.extensions = policy(change({ field: 'entrega' }), change());
+    expect(configuration([e], at, all).configured).toBe(1);
+  });
+  it('limita la inconsistencia al ámbito individual y respeta tipos sin fecha de entrega', () => {
+    const e = entry(seen(day(7)));
+    e.extensions = policy(change({ field: 'entrega', studentId: 7 }));
+    expect(configuration([e], at, all, all)).toMatchObject({
+      configured: 0,
+      incidents: 1,
+      unknown: 1,
+    });
+    expect(configuration([e], at, all, () => false).configured).toBe(1);
+    for (const kind of ['foro', 'examen'] as const) {
+      const other = entry(seen(day(7)));
+      other.slot.kind = kind;
+      other.slot.schedule.tipo = kind;
+      other.slot.schedule.entrega = null;
+      delete other.observations[0].dates.entrega;
+      expect(configuration([other], at, all).configured).toBe(1);
+    }
+  });
+});

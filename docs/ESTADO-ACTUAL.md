@@ -1,5 +1,9 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-18-001 · Plazos y cierre efectivo · 18 de diciembre
+
+Sistemas revisa [#69](https://github.com/victoryama-wq/indicadores_academia/pull/69) después de #67 y #68. Base 8f81432. Cinco [regresiones](../src/app/core/reporting/configuration.spec.ts) fallaron en 7d5d40d. Con la corrección de configuration e indicators pasaron las 310 unitarias locales con npm test. Consultar el SHA y los dos controles en el PR. Alcance de laboratorio, sin vistas, lecturas reales, integración ni publicación. [Contrato](CORTES-ACADEMICOS.md#plazos-efectivos--imp-2026-12-18-001).
+
 ## IMP-2026-12-17-008 · Dictamen curricular y preparación de muestras · 17 de diciembre de 2026
 
 **Siguiente decisión.** Sistemas revisa el libro privado actualizado y el [plan de 13 solicitudes más una de reserva](MOODLE-LECTURA-PILOTO.md#m104b--capacidades-y-muestra-meturs). Ninguna solicitud nueva. Saldo 14 de 30. Confirmar vigencias, asignaciones, permisos, ventana y custodia antes de autorizar la sesión. El resultado se limita a las copias protegidas y referencias históricas. Ningún curso nuevo se certificó. Se conserva el original y el inventario de huellas. Sin datos estudiantiles en el libro. [Reglas aplicadas y excepciones](CRUCE-SAEKO-SPAI-27-1.md#alcance-confirmado-por-sistemas--imp-2026-12-17-008). [Revisión de capacidad el 21](PLAN-MEJORA-TECNICA.md#ruta-crítica-vigente--imp-2026-12-17-008).

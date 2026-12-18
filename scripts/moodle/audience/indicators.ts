@@ -86,6 +86,7 @@ interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 
   attempts: number | null;
   manualException: boolean;
   teacherUntil: string | null;
+  teacherConflict: boolean;
   duringExtension: boolean;
   gradedLate: boolean | null;
   reference: string;
@@ -261,6 +262,7 @@ function pairsFor(
       attempts: f.kind === 'examen' ? (f.attempts ?? (f.state === 'sin-iniciar' ? 0 : null)) : 0,
       manualException: f.kind === 'examen' && f.manual === true,
       teacherUntil: limit,
+      teacherConflict: timing.teacherConflict,
       duringExtension: performed && timing.duringExtension,
       gradedLate: f.gradedAt && limit ? Date.parse(f.gradedAt) > Date.parse(limit) : null,
       career,
