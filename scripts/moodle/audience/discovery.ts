@@ -1,3 +1,4 @@
+import { canonicalCatalog, training } from './curricular-rules';
 import { amendments, type ExtensionPolicy, type WeekPolicy } from './configuration';
 // Solo laboratorio. Los metadatos provienen de la lectura del curso, nunca del filtro del cliente.
 import {
@@ -116,21 +117,39 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
     return review('Versión de ciclo incompatible');
   if (!plan.confirmed) return review('Generación o plan sin acreditar');
   if (q.exception?.trim()) return exclude('excepción');
+  let source = input.catalog;
+  if (link.evidence && Array.isArray(source.filas) && source.filas.length <= 5000) {
+    try {
+      source = { ...source, filas: canonicalCatalog(source.filas) };
+    } catch {
+      return review('Procedencia curricular inválida');
+    }
+  }
   const catalog = validateInput(
-    JSON.stringify(input.catalog),
+    JSON.stringify(source),
     'catalogo',
     cycle,
     input.calendarEdition,
   ).batch;
   if (catalog?.tipo !== 'catalogo') return review('Catálogo sin validar');
+  const plans = link.evidence?.memberships;
+  if (
+    plans &&
+    !plans.some((m) => canonical(m.program) === canonical(offering.program) && m.plan === link.plan)
+  )
+    return review('Plan de la oferta sin acreditar');
   const matches = catalog.filas.filter(
     (r) =>
       r.VERSION === link.version &&
       r.ID_MATERIA === link.subjectId &&
-      r.PLAN === link.plan &&
+      (plans
+        ? plans.some((m) => canonical(m.program) === canonical(r.PROGRAMA) && m.plan === r.PLAN)
+        : r.PLAN === link.plan) &&
       Date.parse(r.VIGENTE_DESDE) <= Date.parse(at) &&
       (!r.VIGENTE_HASTA || Date.parse(at) < Date.parse(r.VIGENTE_HASTA)),
   );
+  if (matches.some((r) => training(r, link.evidence)))
+    return { ...exclude('fuera'), issues: ['Formación interna o docente'] };
   const access = reach(matches, link);
   if (access?.scope === 'pendiente') return review('Clasificación curricular pendiente');
   if (!access?.permits(offering.program))

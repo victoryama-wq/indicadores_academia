@@ -1,3 +1,4 @@
+import { reconcileOwnership } from './audience/coordination.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { courseService } from '../../preview/functions/moodle/course-service.mjs';
@@ -840,4 +841,65 @@ test('M10.3 · descarta una respuesta tardía y nunca memoriza un fallo de servi
   await assert.rejects(read(), /Temporal/);
   fail = false;
   await assert.rejects(read(), /vigente/);
+});
+
+test('SPAI · atribución por fila y vigencia independiente de docente y permisos', () => {
+  const offer = {
+    cycle: 'p02',
+    edition: 'v1',
+    row: 8,
+    owner: 'clave-A',
+    teacher: 'otro',
+    modality: 'Demo',
+    groups: [
+      { program: 'A', group: 'a' },
+      { program: 'B', group: 'b' },
+    ],
+  };
+  const interval = { start: '2027-01-01', end: '2027-01-31' };
+  const link = {
+    ...interval,
+    cycle: 'p02',
+    row: 8,
+    edition: 'v1',
+    owner: 'clave-A',
+    identity: 'id-A',
+    reference: 'acta',
+  };
+  const other = { ...link, identity: 'id-B' };
+  const person = {
+    identity: 'id-A',
+    role: 'coordinacion',
+    active: true,
+    linked: true,
+    grants: offer.groups.map((g) => ({ ...g, ...interval, modality: 'Demo' })),
+  };
+  const directory = [person];
+  const check = (links = [link], day = interval.end) =>
+    reconcileOwnership(offer, day, links, directory);
+  assert.equal(check(), 'conciliada');
+  assert.equal(check([]), 'vínculo pendiente');
+  for (const patch of [{ row: 7 }, { cycle: 'p03' }, { edition: 'v2' }, { reference: '' }])
+    assert.equal(check([{ ...link, ...patch }]), 'vínculo pendiente');
+  assert.equal(check([link, other]), 'identidad ambigua');
+  assert.equal(check([other]), 'sin ficha vigente');
+  assert.equal(
+    check([link, { ...other, start: '2027-02-01', end: null }], '2027-02-01'),
+    'sin ficha vigente',
+  );
+  for (const patch of [
+    { modality: 'Otra' },
+    { group: 'a' },
+    { program: 'A' },
+    { end: '2027-01-30' },
+  ]) {
+    const original = person.grants[1];
+    person.grants[1] = { ...original, ...patch };
+    assert.equal(check(), 'ámbito diferente');
+    person.grants[1] = original;
+  }
+  person.active = false;
+  assert.equal(check(), 'sin ficha vigente');
+  offer.owner = '';
+  assert.equal(check(), 'responsable ausente');
 });

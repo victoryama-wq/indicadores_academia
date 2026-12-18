@@ -1,5 +1,15 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-18-002 · Alcance curricular y coordinaciones · 18 de diciembre
+
+**Siguiente decisión de Sistemas.** Revisar el libro privado y autorizar por separado las [tres muestras y una tarea por curso](MOODLE-LECTURA-PILOTO.md#m104b--capacidades-y-muestra-meturs). Se confirmó el primer módulo de la muestra ejecutiva. Confirmar versión, plan, vigencia, ámbito, custodio y ventana. No se gastó ninguna de las 14 solicitudes restantes. No se habilitaron servicios ni se leyó el directorio en producción.
+
+**GitHub.** Main c1586e4 con #66. Revisar en orden [#67](https://github.com/victoryama-wq/indicadores_academia/pull/67) c870d32, [#68](https://github.com/victoryama-wq/indicadores_academia/pull/68) 8f81432, [#69](https://github.com/victoryama-wq/indicadores_academia/pull/69) [49042c7](https://github.com/victoryama-wq/indicadores_academia/actions/runs/50384780727) y [codex/alcance-curricular-meturs](https://github.com/victoryama-wq/indicadores_academia/pulls?q=is%3Apr+head%3Acodex%2Falcance-curricular-meturs) basada en 49042c7. Borradores sin autorización de integración. Volver a verificar ambas comprobaciones por SHA al cambiar cada base. Ningún cambio de vistas, permisos o despliegue. Continúa la reserva de escucha humana de M9.
+
+**Evidencia.** [Contratos](INVENTARIO-COMPONENTES.md#conciliación-curricular--imp-2026-12-18-002) y [decisiones](CRUCE-SAEKO-SPAI-27-1.md#decisiones-curriculares--imp-2026-12-18-002). SPAI y catálogo contrastados localmente por fila contra las fuentes originales. Se conserva la revisión privada del 17 y su trazabilidad. No se publican listados, responsables, identificadores ni evidencias reales. La comprobación con el directorio necesita el mapa autorizado. No inferir identidad de una etiqueta.
+
+**Validación local.** TypeScript, 315 pruebas Angular, 36 de lector y atribución, 4 de compatibilidad, 25 de gateway y contratos, 31 de Firestore emulado y 11 recorridos con emulador en Edge. Ambas compilaciones pasaron con los avisos previos de 14,93 y 14,79 kB. Consultar en el PR del SHA probado los resultados finales de Edge, vista privada, axe y CI.
+
 ## IMP-2026-12-18-001 · Plazos y cierre efectivo · 18 de diciembre
 
 Sistemas revisa [#69](https://github.com/victoryama-wq/indicadores_academia/pull/69) después de #67 y #68. Base 8f81432. Cinco [regresiones](../src/app/core/reporting/configuration.spec.ts) fallaron en 7d5d40d. Con la corrección de configuration e indicators pasaron las 310 unitarias locales con npm test. Consultar el SHA y los dos controles en el PR. Alcance de laboratorio, sin vistas, lecturas reales, integración ni publicación. [Contrato](CORTES-ACADEMICOS.md#plazos-efectivos--imp-2026-12-18-001).
