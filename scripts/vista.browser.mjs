@@ -23,7 +23,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
     auth_time: Math.floor(Date.now() / 1000),
   });
   let batchStage = 'empty';
-  const offering = {id:7801,numero:'21',materia:'Contabilidad Demo',program:'Demo',groups:['27-2 DEMO A'],teacher:'Docente Alfa',teacherId:'alfa',modality:'Virtual'};
+  const offering = {id:7801,numero:'21.',materia:'Contabilidad Demo',program:'Demo',groups:['27-2 DEMO A'],teacher:'Docente Alfa',teacherId:'alfa',modality:'Virtual'};
   const other = {...offering,id:7802,numero:'22',materia:'Costos Demo',teacher:'Docente Beta',teacherId:'beta'};
   const gateway = previewGateway({
     cutStore: { find: async () => null },
@@ -37,7 +37,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
       courses:batchStage==='complete' ? [offering,other] : []})},
     identifyStudent:(_lote,id)=>id,
     catalogReader:()=>({
-      catalog:async({courseId})=>courseId===7802 ? {courseId,course:'22. Costos Demo 27-2',activities:[{id:8005,name:'Actividad integradora de Costos',supported:true}]} : ({courseId:7801,course:'21. Contabilidad Demo 27-2',activities:[
+      catalog:async({courseId})=>courseId===7802 ? {courseId,course:'22 Costos Demo 27-2',activities:[{id:8005,name:'Actividad integradora de Costos',supported:true}]} : ({courseId:7801,course:'21. Contabilidad Demo 27-2',activities:[
         {id:8001,name:'Balance Demo',supported:true},{id:8002,name:'Inventario Demo',supported:true},
         {id:8003,name:'Tarea restringida Demo',supported:false},{id:8004,name:'Tarea por verificar Demo',supported:true}]}),
       snapshot:async id=>{

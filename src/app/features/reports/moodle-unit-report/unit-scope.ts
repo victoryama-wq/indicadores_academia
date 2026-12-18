@@ -80,7 +80,7 @@ export function unitScope(
     operationalCourses
       ? [
           option('todas', 'Seleccionar asignatura'),
-          ...operationalCourses.map((c) => option(String(c.id), c.numero + '. ' + c.materia)),
+          ...operationalCourses.map((c) => option(String(c.id), c.numero + ' ' + c.materia)),
         ]
       : [option(course, 'Fundamentos de Administración y Gestión · ' + course)],
     operationalCourses

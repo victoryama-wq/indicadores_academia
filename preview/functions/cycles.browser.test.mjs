@@ -27,8 +27,8 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
     registry = accessDirectory(db, () => new Date(clock));
   const batchStore = firestoreBatchStore(db, cycles.ensure);
   const reader = {
-    searchCourses: async () => [{ id: 801, fullname: '1. Materia demo 27-3' }],
-    catalog: async () => ({ courseId: 801, course: '1. Materia demo 27-3', activities: [] }),
+    searchCourses: async () => [{ id: 801, fullname: '1 Materia demo 27-3' }],
+    catalog: async () => ({ courseId: 801, course: '1 Materia demo 27-3', activities: [] }),
   };
   const claims = (uid) => ({
     uid,

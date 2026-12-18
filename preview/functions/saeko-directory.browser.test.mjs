@@ -52,7 +52,7 @@ for (const width of [1440, 375, 320])
       }));
       const catalog = rows.map((row, i) => ({
         id: 701 + 100 * index + i,
-        fullname: row.numero + '. ' + row.materia + ' ' + cycle.name,
+        fullname: row.numero + ' ' + row.materia + ' ' + cycle.name,
       }));
       fakeCourses.push(...catalog);
       await runBatch(batchStore, { searchCourses: async () => catalog }, cycle.id, {

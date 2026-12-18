@@ -150,7 +150,7 @@ export function validatePopulation(
         celdaNumerica: r['celdaNumerica'] === true,
       };
       key = JSON.stringify([
-        fold(row.numero).replace(/\.$/, ''),
+        row.numero.trim(),
         fold(row.materia),
         canonical(group),
         fold(row.modalidad),
@@ -250,13 +250,11 @@ export function parsePopulationSheets(sheets: Sheet[], type: Kind, cycle: string
     for (const [key, title] of Object.entries(columns)) {
       const v = r[labels.indexOf(title)];
       row[key] =
-        v instanceof XlsxNumber && key === 'matriculas'
+        v instanceof XlsxNumber && (key === 'matriculas' || key === 'numero')
           ? v.literal
-          : v instanceof XlsxNumber && key === 'numero'
-            ? String(Number(v.literal))
-            : typeof v === 'number' && (key === 'numero' || key === 'matriculas')
-              ? String(v)
-              : (v ?? '');
+          : typeof v === 'number' && (key === 'numero' || key === 'matriculas')
+            ? String(v)
+            : (v ?? '');
     }
     if (!saeko) {
       for (const [key, label] of [

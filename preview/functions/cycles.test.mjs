@@ -55,11 +55,11 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
     searchCourses: async (name) => {
       assert.equal(name, id);
       calls++;
-      return [{ id: 701, fullname: '1. Asignatura ficticia 27-3' }];
+      return [{ id: 701, fullname: '1 Asignatura ficticia 27-3' }];
     },
     catalog: async () => {
       calls++;
-      return { courseId: 701, course: '1. Asignatura ficticia 27-3', activities: [] };
+      return { courseId: 701, course: '1 Asignatura ficticia 27-3', activities: [] };
     },
   };
   await runBatch(batches, reader, id, { revision: 0, sourceHash: '1'.repeat(64), rows: [row] });

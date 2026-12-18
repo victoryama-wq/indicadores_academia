@@ -1,3 +1,4 @@
+import { linkRule } from './course-match.mjs';
 // Formato experimental aislado. No se importa desde el gateway ni desde index.mjs.
 import { createHash, randomUUID } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -86,7 +87,7 @@ export function mixedCuts({
     assertTime(inputs?.expires);
     const batch = await tx.get(spai);
     if (
-      batch.get('status') !== 'complete' ||
+      batch.get('linkRule') !== linkRule || batch.get('status') !== 'complete' ||
       batch.get('lastValid') !== batch.get('version') ||
       !batch.get('version') ||
       !Number.isSafeInteger(batch.get('revision')) ||

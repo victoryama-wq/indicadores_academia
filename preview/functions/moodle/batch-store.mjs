@@ -1,3 +1,4 @@
+import { linkRule } from './course-match.mjs';
 import { canonical } from './offering-rules.mjs';
 import { createHash } from 'node:crypto';
 import { BatchError } from './cycle-batch.mjs';
@@ -76,9 +77,9 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
           const ref = head.collection('versiones').doc(version);
           const input = await tx.get(ref);
           const result = input.get('result');
-          if (!result) return null;
+          if (result?.linkRule !== linkRule) return null;
           // Una reejecución puede cambiar el vínculo incluso para el mismo XLSX.
-          const key = [ref.path, result.at, courseId].join('|');
+          const key = [ref.path, result.linkRule, result.revision, result.at, courseId].join('|');
           if (cachedOffering?.key === key) return cachedOffering.value;
           const links = (await readPages(tx, ref, 'resultado', result.pages)).filter(
             (row) => row.courseId === courseId,
@@ -111,7 +112,9 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         const head = root(cycle);
         const state = (await tx.get(head)).data();
         if (!state?.version) return { cycle, status: 'empty', courses: [] };
-        const cacheKey = [state.version, state.revision, state.status].join('/');
+        if (state.status === 'complete' && state.linkRule !== linkRule)
+          return {cycle, revision:state.revision, status:'prepared', courses:[]};
+        const cacheKey = [linkRule, state.version, state.revision, state.status].join('/');
         const cached = courseCatalogs.get(cycle);
         if (cached?.key === cacheKey) return cached.value;
         const ref = head.collection('versiones').doc(state.version);
@@ -119,6 +122,8 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         const summary = { cycle, revision: state.revision, status: state.status, serial: input.get('serial'), at: state.at, courses: [] };
         if (state.status !== 'complete' || state.version !== state.lastValid) return summary;
         const result = input.get('result');
+        if (result?.linkRule !== linkRule || result.revision !== state.revision)
+          return { ...summary, status: 'prepared' };
         const rows = await readPages(tx, ref, 'insumo', input.get('pages'));
         const byRow = new Map(rows.map(row => [row.fila, row]));
         const classified = await readPages(tx, ref, 'resultado', result.pages);
@@ -150,7 +155,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         const [state, input] = await tx.getAll(head, ref);
         const current = state.data() ?? {};
         if ((current.revision ?? 0) !== expected) throw stale();
-        if (status === 'prepared' && current.version === version && current.status === 'complete') return;
+        if (current.linkRule === linkRule && status === 'prepared' && current.version === version && current.status === 'complete') return;
         if (!input.exists && !uploaded)
           throw new BatchError(404, 'La versión no existe en este ciclo.');
         const rows = uploaded ?? (await readPages(tx, ref, 'insumo', input.get('pages')));
@@ -184,9 +189,9 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         // Immutable input fixes the number of rows; store one classification per eligible row.
         const rows = [...links, ...exceptions];
         tx.update(ref, {
-          result: { counts, controlLinked, at, pages: writePages(tx, ref, 'resultado', rows) },
+          result: { linkRule, revision, counts, controlLinked, at, pages: writePages(tx, ref, 'resultado', rows) },
         });
-        tx.update(head, { status: 'complete', at, lastValid: version });
+        tx.update(head, { status: 'complete', linkRule, at, lastValid: version });
       });
     },
     state(cycle) {
@@ -198,11 +203,11 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
           const versions = inputs.docs.map((doc) => ({ id: doc.id, serial: doc.get('serial') }));
           const valid = inputs.docs.find((doc) => doc.id === state.lastValid);
           let result = null;
-          if (valid) {
-            const { pages, ...summary } = valid.get('result');
+          if (valid?.get('result')?.linkRule === linkRule) {
+            const { pages, counts, controlLinked, at } = valid.get('result');
             const rows = await readPages(tx, valid.ref, 'resultado', pages);
             result = {
-              ...summary,
+              counts, controlLinked, at,
               serial: valid.get('serial'),
               exceptions: rows.filter((r) => r.reason),
             };
@@ -210,7 +215,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
           return {
             cycle,
             revision: state.revision ?? 0,
-            status: state.status ?? 'empty',
+            status: state.status === 'complete' && state.linkRule !== linkRule ? 'prepared' : state.status ?? 'empty',
             at: state.at ?? null,
             version: state.version ?? null,
             versions,

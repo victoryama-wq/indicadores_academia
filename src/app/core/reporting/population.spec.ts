@@ -1,6 +1,6 @@
 import { populationSample } from './population-fixtures';
 import { crossPopulation, validRegistration } from './population';
-import { parsePopulationSheets } from './population-import';
+import { parsePopulationSheets, populationXlsxOptions } from './population-import';
 import { validateInput } from './input-validation';
 function sources() {
   const roster = populationSample('saeko', 'p01'),
@@ -10,6 +10,19 @@ function sources() {
   return { roster, catalog, rows: catalog.imparticiones };
 }
 describe('Población activa Saeko × imparticiones SPAI', () => {
+  it('conserva a la misma persona en dos literales distintos y evita el duplicado real', () => {
+    const { roster, catalog, rows } = sources();
+    const row = rows[0];
+    catalog.imparticiones = [row, { ...row, fila: 201, numero: '101' }];
+    expect(validateInput(JSON.stringify(catalog), 'spai', 'p01').errors).toEqual([]);
+    const links = crossPopulation('p01', [roster, catalog])!.links;
+    expect(
+      links
+        .filter((l) => l.person.id === 'TUP0001')
+        .map((l) => l.course.numero)
+        .sort(),
+    ).toEqual(['101', '101.']);
+  });
   it('conserva procedencia, grupo compartido y otra carrera sin duplicar vínculos', () => {
     const { roster, catalog } = sources();
     const x = crossPopulation('p01', [roster, catalog])!;
@@ -220,6 +233,13 @@ describe('Población activa Saeko × imparticiones SPAI', () => {
         ],
       ],
     };
+    const numeric = [
+      table.data[0],
+      table.data[1],
+      [populationXlsxOptions.parseNumber('0603'), ...table.data[2].slice(1)],
+    ];
+    const loaded = parsePopulationSheets([{ ...table, data: numeric }], 'spai', 'p01').batch;
+    expect(loaded?.tipo === 'spai' && loaded.imparticiones?.[0].numero).toBe('0603');
     const { batch, errors } = parsePopulationSheets([table], 'spai', 'p01');
     expect(errors).toEqual([]);
     expect(batch?.tipo === 'spai' && batch.imparticiones).toMatchObject([
