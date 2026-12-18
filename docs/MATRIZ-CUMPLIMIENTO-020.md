@@ -1,5 +1,15 @@
 # Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
 
+## Revisión del 18 de diciembre · IMP-2026-12-18-001 y 002 · 0.3.0
+
+| Requisito | Estado del alcance | Comprobación | Condición pendiente |
+|---|---|---|---|
+| AR02 y QA01 | Cumple en laboratorio | [Plazo y cierre](../src/app/core/reporting/configuration.spec.ts), [origen, planes y deduplicación](../src/app/core/reporting/automation-lab.spec.ts) | Certificar fechas efectivas e identidades con fuentes vigentes |
+| FT01 y AR02 | Parcial | [Diccionario y proyección privada](CRUCE-SAEKO-SPAI-27-1.md#decisiones-curriculares--imp-2026-12-18-002) | Resolver excepciones por nivel, conflictos sin clave y alcance de grupos mixtos |
+| SE03 y FB03 | Parcial | [Vínculos y permisos por ámbito](../scripts/moodle/reader.test.mjs), recuperación en emulador | Cotejar el directorio autorizado y la persistencia del contrato mixto antes de activar |
+
+Se mantiene la línea base anterior. Sin cambios de interfaz ni recalificación de accesibilidad o controles de producción.
+
 ## Cumplimiento y fuentes · IMP-2026-12-17-007 y 008 · 0.3.0
 
 | Control | Evidencia y alcance | Pendiente |

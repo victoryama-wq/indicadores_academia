@@ -1,3 +1,8 @@
+import {
+  curricularKey,
+  masterMemberships,
+  type Membership,
+} from '../../../../scripts/moodle/audience/curricular-rules';
 import { reviewCut } from '../../../../scripts/moodle/audience/review-cut';
 import {
   configurationReport,
@@ -1555,4 +1560,140 @@ it('diferencia fecha explícitamente vacía, fecha publicada y dato que el servi
   expect(result.restricted).toBeUndefined();
   module.dates.push({ field: 'corte', timestamp: 1 });
   expect(() => configurationObservation(x, s, stamp)).toThrow();
+});
+
+describe('Alcance acreditado por pertenencia', () => {
+  function fixture(code: string, sheet: string) {
+    const x = course(),
+      row = x.catalog.filas[0];
+    if (x.link.state !== 'confirmada') throw Error();
+    const link = x.link;
+    row.HOJA_ORIGEN = sheet;
+    row.AREA = 'OTRA';
+    row.CLAVE_VIGENTE = link.key = code;
+    const membership: Membership = {
+      program: row.PROGRAMA,
+      plan: row.PLAN,
+      level: 'licenciatura',
+      track: 'enfermería',
+    };
+    link.evidence = { reference: 'prueba', purpose: 'académica', memberships: [membership] };
+    return { x, row, link, membership };
+  }
+  it('aplica Licenciatura solo a los planes de Salud respaldados por E', () => {
+    const { x, row, link, membership } = fixture('DEMO01', 'Nutrición y enfermería');
+    const origin = { sheet: row.HOJA_ORIGEN, row: row.FILA_ORIGEN, licenciatura: 'Enfermería' };
+    expect(locate(x).coverage).toBe('ambigua');
+    link.evidence!.health = [origin];
+    expect(locate(x)).toMatchObject({ scope: 'específica', coverage: 'acreditada' });
+    origin.licenciatura = 'Nutrición';
+    expect(locate(x).coverage).toBe('ambigua');
+    membership.track = 'nutrición';
+    expect(locate(x).coverage).toBe('acreditada');
+    origin.licenciatura = 'Asignatura Genérica en Licenciaturas en Salud';
+    row.COMPARTIDA = 'SI';
+    x.catalog.filas.push({ ...row, PROGRAMA: 'DEMO-B', PLAN: 'B' });
+    x.qualification.groups[1].program = 'DEMO-B';
+    link.evidence!.memberships = [
+      membership,
+      { ...membership, program: 'DEMO-B', plan: 'B', track: 'enfermería' },
+    ];
+    expect(locate(x)).toMatchObject({ scope: 'compartida', coverage: 'acreditada' });
+    for (const level of ['especialidad', 'maestría'] as const) {
+      membership.level = level;
+      expect(locate(x).coverage).toBe('ambigua');
+    }
+    membership.level = 'licenciatura';
+    membership.track = 'otra';
+    expect(locate(x).coverage).toBe('ambigua');
+  });
+  it('conserva las referencias de maestría y comprueba títulos, planes y vigencia', () => {
+    const { x, row, link, membership } = fixture('MAE01', 'Genéricas de maestría');
+    row.AREA = 'GENERICA';
+    membership.level = 'maestría';
+    membership.track = 'otra';
+    const control = { ...row, HOJA_ORIGEN: 'Control Demo' };
+    x.catalog.filas.push(control);
+    expect(locate(x).activities).toHaveLength(21);
+    expect(x.catalog.filas).toHaveLength(2);
+    control.ASIGNATURA = 'Otra materia';
+    expect(locate(x).activities).toHaveLength(0);
+    control.ASIGNATURA = row.ASIGNATURA;
+    x.catalog.filas.pop();
+    expect(masterMemberships([row, control])[0]).toMatchObject({
+      canonical: row,
+      sources: [row, control],
+    });
+    for (const patch of [
+      { ASIGNATURA: 'Distinta' },
+      { PLAN: 'B' },
+      { VIGENTE_HASTA: at },
+      { CLAVE_VIGENTE: 'MAE02' },
+    ])
+      expect(
+        masterMemberships([row, { ...control, ...patch }]).every((g) => g.canonical === null),
+      ).toBe(true);
+    row.COMPARTIDA = 'SI';
+    x.catalog.filas.push({ ...row, PROGRAMA: 'DEMO-B', PLAN: 'B' });
+    x.qualification.groups[1].program = 'DEMO-B';
+    expect(locate(x).coverage).toBe('ambigua');
+    link.evidence!.memberships = [membership, { ...membership, program: 'DEMO-B', plan: 'B' }];
+    expect(locate(x).activities).toHaveLength(21);
+    x.catalog.filas[1].VIGENTE_HASTA = at;
+    expect(locate(x).coverage).toBe('ambigua');
+    membership.level = 'licenciatura';
+    expect(locate(x).coverage).toBe('ambigua');
+  });
+  it('normaliza exclusivamente enteros de especialidad ratificados', () => {
+    const { x, row, link, membership } = fixture('913.0', 'Esp. Enfermería');
+    membership.level = 'especialidad';
+    membership.track = 'especialidad-enfermería';
+    link.key = '913';
+    expect(locate(x).coverage).toBe('acreditada');
+    expect(row.CLAVE_VIGENTE).toBe('913.0');
+    for (const key of ['913', '916', '917', '1006', '1014', '1019', '1020'])
+      expect(curricularKey(key + '.0', membership)).toBe(key);
+    for (const key of ['0913.0', '912.0', '916.00', '637.', 'ABC.0'])
+      expect(curricularKey(key, membership)).toBe(key);
+    membership.track = 'otra';
+    expect(locate(x).coverage).toBe('ambigua');
+  });
+  it('limita las claves históricas a innovación y conserva el desarrollo DI', () => {
+    const { x, row, link, membership } = fixture('MAED04', 'M. Innovación tecnológica');
+    membership.level = 'maestría';
+    membership.track = 'innovación-educativa';
+    row.AREA = 'PROFESIONALIZANTE';
+    for (const n of ['04', '05', '06']) {
+      row.CLAVE_VIGENTE = 'MAED' + n;
+      for (const prefix of ['MAEIT', 'MEIT']) {
+        link.key = prefix + n;
+        expect(locate(x).coverage).toBe('acreditada');
+      }
+    }
+    row.ESTADO = 'PENDIENTE';
+    row.DESARROLLADAS = 0;
+    expect(locate(x).coverage).toBe('desarrollo pendiente');
+    membership.plan = 'otra';
+    expect(locate(x).coverage).not.toBe('acreditada');
+    membership.plan = 'A';
+    row.HOJA_ORIGEN = 'Otra';
+    row.CLAVES_ANTERIORES = link.key;
+    expect(locate(x).coverage).toBe('ambigua');
+  });
+  it('excluye formación y aísla claves GEN contradictorias aunque se declaren antecedentes', () => {
+    const { x, row, link } = fixture('GEN05', 'Origen');
+    row.AREA = 'GENERICA';
+    row.CLAVES_ANTERIORES = 'GEN04';
+    link.key = 'GEN04';
+    expect(locate(x).coverage).toBe('ambigua');
+    link.key = 'GEN05';
+    expect(locate(x).coverage).toBe('acreditada');
+    for (const purpose of ['formación docente', 'capacitación', 'formación interna'] as const) {
+      link.evidence!.purpose = purpose;
+      expect(locate(x)).toMatchObject({ state: 'excluida', activities: [], coverage: 'fuera' });
+    }
+    delete link.evidence;
+    row.HOJA_ORIGEN = 'Capacitación docente';
+    expect(locate(x).coverage).toBe('fuera');
+  });
 });

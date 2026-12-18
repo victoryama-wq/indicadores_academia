@@ -1,3 +1,4 @@
+import { type Evidence, scopedFamily, curricularKey, training } from './curricular-rules';
 import type { CurriculumRow } from '../../../src/app/core/reporting/curriculum';
 import { canonical, fold } from '../../../src/app/core/reporting/population';
 
@@ -87,6 +88,7 @@ export interface Qualification {
   exemptions?: { unit: string; type: string; reference: string }[];
 }
 export interface Binding {
+  evidence?: Evidence;
   key: string;
   title: string;
   // Solo procedencias vinculadas al catálogo del corte por el servidor.
@@ -98,6 +100,12 @@ export interface Binding {
 }
 
 export function areaOf(row: CurriculumRow, link: Binding) {
+  const specific = scopedFamily(row, link.evidence);
+  if (specific !== undefined) {
+    if (!specific) return 'contradictoria';
+    const family = specific.shared ? 'GENERICA' : 'PROFESIONALIZANTE';
+    return row.AREA === 'OTRA' || row.AREA === family ? family : 'contradictoria';
+  }
   const code = row.CLAVE_VIGENTE.toUpperCase();
   const coded = /^GEN[0-9]+$/.test(code)
     ? 'GENERICA'
@@ -122,7 +130,24 @@ export function areaOf(row: CurriculumRow, link: Binding) {
 
 export function reach(rows: CurriculumRow[], link: Binding) {
   const [first] = rows;
-  if (!first) return null;
+  if (!first || rows.some((r) => training(r, link.evidence))) return null;
+  const specific = scopedFamily(first, link.evidence);
+  const compatible = (r: CurriculumRow) => {
+    const family = scopedFamily(r, link.evidence);
+    const keys = [r.CLAVE_VIGENTE, ...(r.CLAVES_ANTERIORES?.split(';') ?? [])];
+    if (family === null || Boolean(family) !== Boolean(specific)) return false;
+    // Los antecedentes no resuelven un conflicto entre dos materias transversales.
+    if (
+      /^GEN0[45]$/.test(r.CLAVE_VIGENTE) &&
+      /^GEN0[45]$/.test(link.key) &&
+      r.CLAVE_VIGENTE !== link.key
+    )
+      return false;
+    if (/^(MAEIT|MEIT)0[456]$/.test(link.key) && !family) return false;
+    return family
+      ? curricularKey(link.key, family.m) === curricularKey(r.CLAVE_VIGENTE, family.m)
+      : keys.includes(link.key);
+  };
   const signature = (r: CurriculumRow) =>
     JSON.stringify([
       r.CLAVE_VIGENTE,
@@ -137,12 +162,12 @@ export function reach(rows: CurriculumRow[], link: Binding) {
   if (
     rows.some((r) => signature(r) !== signature(first)) ||
     fold(first.ASIGNATURA) !== fold(link.title) ||
-    ![first.CLAVE_VIGENTE, ...(first.CLAVES_ANTERIORES?.split(';') ?? [])].includes(link.key)
+    !rows.every(compatible)
   )
     return null;
   const area = areaOf(first, link);
   if (area === 'contradictoria' || rows.some((r) => areaOf(r, link) !== area)) return null;
-  const universal = area === 'GENERICA' || area === 'AXIOMATICA';
+  const universal = !specific && (area === 'GENERICA' || area === 'AXIOMATICA');
   const programs = new Set(rows.map((r) => canonical(r.PROGRAMA)));
   if (area === 'PROFESIONALIZANTE' && programs.size !== 1) return null;
   const scope = universal

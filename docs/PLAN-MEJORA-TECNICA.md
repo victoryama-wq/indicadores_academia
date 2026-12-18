@@ -1,5 +1,11 @@
 # Plan priorizado de mejora
 
+## Ruta crítica · IMP-2026-12-18-002
+
+El 21 de diciembre Sistemas confirma capacidad y autorizaciones. P0 restante de 9,5–17,5 jornadas-persona. Del tramo curricular quedan 0,5–1,5 para acreditar planes, vigencias, responsables y excepciones. Se mantienen las estimaciones inferiores por tramo del registro 008 para muestra (1–2), lectores (2–4), persistencia y recuperación (4–7) y controles (2–3). P1 de aceptación y reversión 1–2. Total mínimo 10,5–19,5 y ampliado 13,5–25,5, sin esperas, nuevo servicio ni P2. No repetir el trabajo de clasificación o corrección ya probado.
+
+Del 21 al 25 hay hasta cinco días entre semana sin descontar festivos. Con dos personas a tiempo completo se llega al extremo bajo de P0, con tres a 15 jornadas y con cuatro a 20 teóricas. Falta confirmar capacidad. La parte serial es autorización → muestra → cobertura de datos → adaptación y validación de cortes → aceptación. En paralelo, DI y Escolares revisan las excepciones, Sistemas prepara el mapa del directorio y las pruebas de reversión. La muestra acotada no cubre exámenes, foros ni prórrogas individuales. Hacen falta dictamen y cuota independientes para esas lecturas. Cierre técnico previsto el 26, descanso del 28 de diciembre al 3 de enero, reanudación el 4 y objetivo del 8 de enero de 2027 en riesgo. Se mantienen diferidas M6 y mejoras visuales opcionales.
+
 ## Ruta crítica vigente · IMP-2026-12-17-008
 
 **Decisión de Sistemas el 21 de diciembre.** Confirmar capacidad y resolver coordinación, responsables y vigencias con DI y Escolares. Autorizar por separado la [sesión mínima de muestras](MOODLE-LECTURA-PILOTO.md#m104b--capacidades-y-muestra-meturs), con su cuota, ventana, custodio y paradas. Se mantienen regular, ejecutiva y Salud de la misma carrera en dos cohortes, con clasificación profesionalizante en Salud. Los nombres, cifras e identificadores pertenecen al libro privado. Las asignaturas del plan anterior quedan fuera. Las reglas posteriores a la ficha histórica prevalecen.

@@ -1,5 +1,13 @@
 # Inventario de pantallas, componentes y servicios
 
+## Conciliación curricular · IMP-2026-12-18-002
+
+En el servidor de laboratorio [curricular-rules](../scripts/moodle/audience/curricular-rules.ts) recibe referencias de edición y procedencia bajo custodia, con programa, plan, nivel y trayectoria. La columna de licenciatura se enlaza por hoja y fila. La clave de DI se normaliza solo para el conjunto oficial y la especialidad aplicable. Una edición con dos filas de maestría compatibles conserva ambas coordenadas y entrega una sola pertenencia al validador de 17 columnas. Si hay conflicto se mantiene el rechazo. [Descubrimiento](../scripts/moodle/audience/discovery.ts) exige vigencia al corte, pertenencia y cobertura de los programas ofertados, antes de adquirir evidencia. [Alcance](../scripts/moodle/audience/meturs.ts) limita las excepciones, incluso si el área declarada es genérica. No altera las asignaciones individuales.
+
+[Conciliación de coordinación](../scripts/moodle/audience/coordination.mjs) es un diagnóstico separado. Usa una referencia opaca de SPAI, edición, ciclo, fila y vínculo explícito vigente, con una proyección validada del directorio. Comprueba rol, ficha vinculada y activa y cada intersección de carrera, modalidad y grupo mediante las funciones existentes de acceso. Retorna un estado, nunca un permiso. No usa el nombre del docente ni concede acceso por un texto de captura. Un cambio de coordinación requiere una nueva constancia. No se conecta a consultas productivas.
+
+Reproducir con `npm test -- --include='**/automation-lab.spec.ts' --include='**/configuration.spec.ts'` y `npm run test:moodle`. Contrastar alcance por nivel y origen, controles administrativos, fechas, exclusiones y cambios de responsable. La regresión de configuración incluye reducción del plazo, cierre incompatible y ámbito individual. No hay acciones, iconos ni estados visuales nuevos.
+
 ## Laboratorio de cumplimiento · IMP-2026-12-17-007
 
 **Decisiones vigentes del 17 de diciembre.** Sistemas confirma la primera semana para todas las unidades, extensiones docentes sin permiso extra, la opción C por evidencia y la inclusión de los exámenes automáticos en el avance. Prevalecen frente a propuestas previas. Ver [clasificación institucional](CRUCE-SAEKO-SPAI-27-1.md#alcance-confirmado-por-sistemas--imp-2026-12-17-008).
