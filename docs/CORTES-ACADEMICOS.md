@@ -1,5 +1,11 @@
 # Cortes académicos recuperables de 27-2
 
+## Regla del vínculo · IMP-2026-12-18-003
+
+El [cruce](../preview/functions/moodle/batch-store.mjs) registra `spai-literal-v1` en la cabecera y el resultado de una ejecución satisfactoria. Un cruce previo sin esa regla debe volver a ejecutarse para alimentar otra lectura. El servidor comprueba la revisión al resolver cursos y al avanzar los cortes de tareas y mixtos. La versión de SPAI y el ciclo siguen delimitando la caché. Una edición antigua sin la marca queda disponible como insumo, sin habilitar el detalle por vínculos heredados.
+
+[Prueba en emulador](../preview/functions/moodle/mixed-cuts.cases.mjs) de cambio de ciclo, rechazo de consolidación y reapertura por ID sin Moodle. No hay migración de cortes publicados. Su recuperación conserva los datos originales y vuelve a comprobar el permiso actual.
+
 ## Plazos efectivos · IMP-2026-12-18-001
 
 En la opción C se conserva el mayor plazo docente acreditado hasta la primera ampliación que cubre el envío. Si la propuesta lo recorta se registra teacherConflict sin adelantar la mora. Ejemplo ficticio con cierre del 24 al 26 y propuesta docente del 28 frente al 30 reconocido. Se conserva el 30. Una entrega extendida al 26 y cierre definitivo del 24 no reabre la actividad. Sin ampliación efectiva de cierre, el porcentaje afectado queda indeterminado y se registra incidencia, sin imputar incumplimiento. La excepción individual solo vale para su destinatario y se revisa dentro del ámbito visible. Un foro o examen sin fecha de entrega exigible se valida por sus campos aplicables. Se preservan los cortes originales.
