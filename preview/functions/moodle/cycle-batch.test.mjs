@@ -21,7 +21,7 @@ const row = (fila, numero, grupo = '27-1 DEMO A') => ({
   comparte: '',
   cicloOrigen: '27-1',
 });
-const course = (id, number) => ({ id, fullname: number + '. Materia demo 27-1' });
+const course = (id, number) => ({ id, fullname: number + ' Materia demo 27-1' });
 const rows = [
   { ...row(4, '005'), comparte: '27-1 DEMO B' },
   row(5, '5'),
@@ -135,7 +135,7 @@ test(
     }));
     const batchReader = {
       searchCourses: async () =>
-        large.map((r) => ({ id: r.fila, fullname: r.numero + '. Materia demo 27-2' })),
+        large.map((r) => ({ id: r.fila, fullname: r.numero + ' Materia demo 27-2' })),
     };
     assert.equal((await store.reportCycle('p02')).status,'empty');
     await saveBatchInput(store, 'p02', {revision:0, sourceHash, rows:large});
@@ -160,7 +160,7 @@ test(
 );
 
 test('el informe operativo valida ciclo, vínculo, tarea y diferencia cero de lectura pendiente', async () => {
-  const linked = {id:781,numero:'005',materia:'Materia demo',program:'Demo',groups:['27-2 DEMO A']};
+  const linked = {id:781,numero:'005.',materia:'Materia demo',program:'Demo',groups:['27-2 DEMO A']};
   let status = 'empty', title = '005. Materia demo 27-2', calls = 0, fail = false;
   const store = {reportCycle:async cycle=>({cycle,status,courses:status==='complete'?[linked]:[],serial:1})};
   const reader = {
@@ -190,7 +190,7 @@ test('el informe operativo valida ciclo, vínculo, tarea y diferencia cero de le
 });
 
 test('el corte comparte identidades seudónimas y solo proyecta una lectura validada', async () => {
-  const store={reportCycle:async()=>({status:'complete',courses:[{id:81,numero:'018',materia:'Materia Demo',groups:[]}]})};
+  const store={reportCycle:async()=>({status:'complete',courses:[{id:81,numero:'018.',materia:'Materia Demo',groups:[]}]})};
   const activity={id:99,name:'Tarea demo sin fecha',supported:true};
   let state='calificadas';
   const reader={
@@ -223,9 +223,9 @@ test('tres perfiles ven solo sus imparticiones y sus entregas en el cruce emulad
     comparte: i === 1 ? '27-2 DEMO A' : '',
   }));
   const reader = {
-    searchCourses: async () => offers.map(r => ({ id: r.fila, fullname: r.numero + '. Materia demo 27-2' })),
+    searchCourses: async () => offers.map(r => ({ id: r.fila, fullname: r.numero + ' Materia demo 27-2' })),
     catalog: async ({ courseId }) => ({
-      courseId, course: (courseId - 1) + '. Materia demo 27-2',
+      courseId, course: (courseId - 1) + ' Materia demo 27-2',
       activities: [{ id: courseId * 10, name: 'Unidad 1', supported: true }],
     }),
     snapshot: async (id, { courseId }) => ({

@@ -45,7 +45,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
         })) };
     },
   };
-  const row = { fila: 2, numero: '1', grupo: '27-2 DEMO A', materia: 'Materia ficticia',
+  const row = { fila: 2, numero: '1.', grupo: '27-2 DEMO A', materia: 'Materia ficticia',
     carrera: 'Demo', modalidad: 'Virtual', comparte: '', docente: 'Docente Demo', cicloOrigen: '27-2' };
   await runBatch(batchStore, reader, 'p02', { revision: 0, rows: [row], sourceHash: '1'.repeat(64) });
   const registry = accessDirectory(db);

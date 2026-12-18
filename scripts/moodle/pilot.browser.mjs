@@ -135,10 +135,10 @@ try {
   await page.goto('http://127.0.0.1:4380/admin/insumos?periodo=p01');
   const card = page.getByTestId('input-spai');
   const offerings = [
-    ['603', 'DEM01 - Fundamentos de Contabilidad', 'Grupo A', 'Grupo B'],
-    ['710', 'Seminario ficticio', 'Grupo C', ''],
-    ['720', 'Laboratorio ficticio', 'Grupo D', ''],
-    ['720', 'Laboratorio ficticio', 'Grupo E', ''],
+    ['603.', 'DEM01 - Fundamentos de Contabilidad', 'Grupo A', 'Grupo B'],
+    ['710.', 'Seminario ficticio', 'Grupo C', ''],
+    ['720.', 'Laboratorio ficticio', 'Grupo D', ''],
+    ['720.', 'Laboratorio ficticio', 'Grupo E', ''],
     ['800', 'Materia sin curso', 'Grupo F', ''],
     ['999', 'Inglés', 'ING-FCS', ''],
   ].map(([numero, materia, grupo, comparte], row) => ({

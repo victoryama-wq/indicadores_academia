@@ -135,7 +135,7 @@ try {
       batchStore,
       {
         searchCourses: async () =>
-          rows.map((r, i) => ({ id: i + 1337, fullname: r.numero + '. ' + r.materia + ' 27-2' })),
+          rows.map((r, i) => ({ id: i + 1337, fullname: r.numero + ' ' + r.materia + ' 27-2' })),
       },
       'p02',
       { revision: n === 6 ? 0 : 1, rows, sourceHash: (n === 6 ? 'c' : '5').repeat(64) },

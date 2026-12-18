@@ -1,5 +1,13 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-18-003 · Localizadores literales y resolución curricular · 18 de diciembre
+
+**Sistemas** revisa [#71](https://github.com/victoryama-wq/indicadores_academia/pull/71) en `codex/localizadores-literales-meturs` desde [#70](https://github.com/victoryama-wq/indicadores_academia/pull/70) `48a29a4`, tras #67 → #68 → #69. Main `c1586e4`. Siguiente decisión independiente sobre el [ensayo de tres muestras](MOODLE-LECTURA-PILOTO.md#revisión-literal-de-m104b--imp-2026-12-18-003) y el libro privado v3. Sin consultas, cambios productivos ni integración. Quedan 14 solicitudes.
+
+**Evidencia.** En la base, una oferta con punto se vinculaba al curso sin punto y viceversa. La regresión falló antes del cambio. [Flujo corregido](INVENTARIO-COMPONENTES.md#identidad-de-la-oferta--imp-2026-12-18-003), [decisión curricular](CRUCE-SAEKO-SPAI-27-1.md#regla-vigente-de-identidad--imp-2026-12-18-003) y [cortes](CORTES-ACADEMICOS.md#regla-del-vínculo--imp-2026-12-18-003). Cotejo local de paridad con TypeScript, sin publicar el expediente. Los resultados preliminares no certifican vigencias ni destinatarios.
+
+**Laboratorio.** TypeScript, compilaciones Angular y privada, 317 unitarias, 38 de lector y atribución, 4 de dependencias, 25 de gateway y contratos y 32 en Firestore emulado y 11 recorridos Edge con emulador. En la primera serie Edge local se agotó la espera del rechazo de calendario durante la edición. El caso pasó al repetir la serie con el código estable. Se conserva la traza local. En [5ecf34f](https://github.com/victoryama-wq/indicadores_academia/actions/runs/50393095818) la prueba privada seguía buscando el enlace del grupo sin el punto presente en su dato ficticio. Se corrigieron las dos expectativas sin relajar el cotejo. Verificar en el PR los recorridos finales, la ejecución de CI del SHA candidato y las limitaciones. No se reabren las reglas de plazo del #69. [Ruta crítica y capacidad](PLAN-MEJORA-TECNICA.md#capacidad-a-confirmar-el-21-de-diciembre--imp-2026-12-18-003).
+
 ## IMP-2026-12-18-002 · Alcance curricular y coordinaciones · 18 de diciembre
 
 **Siguiente decisión de Sistemas.** Revisar el libro privado y autorizar por separado las [tres muestras y una tarea por curso](MOODLE-LECTURA-PILOTO.md#m104b--capacidades-y-muestra-meturs). Se confirmó el primer módulo de la muestra ejecutiva. Confirmar versión, plan, vigencia, ámbito, custodio y ventana. No se gastó ninguna de las 14 solicitudes restantes. No se habilitaron servicios ni se leyó el directorio en producción.

@@ -313,7 +313,7 @@ export class CycleAcademics {
       ]),
       field('asignatura', 'Asignatura e impartición', [
         ['todas', 'Todas las asignaturas'],
-        ...csFor('asignatura').map((c) => [String(c.id), c.numero + '. ' + c.materia]),
+        ...csFor('asignatura').map((c) => [String(c.id), c.numero + ' ' + c.materia]),
       ]),
       field('tipo', 'Tipo de actividad', [
         ['todos', 'Todas las actividades'],

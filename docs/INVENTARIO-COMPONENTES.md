@@ -1,5 +1,11 @@
 # Inventario de pantallas, componentes y servicios
 
+## Identidad de la oferta · IMP-2026-12-18-003
+
+[Importación](../src/app/core/reporting/population-import.ts) conserva el texto de la celda, incluso el literal numérico disponible en XLSX. [Población](../src/app/core/reporting/population.ts) distingue vínculos por persona, literal y título dentro del ciclo. [Cotejo](../preview/functions/moodle/course-match.mjs) separa el prefijo académico opcional del localizador. La caché del piloto por pestaña, ciclo y edición descarta el formato previo. Los selectores de Reportes y de las vistas institucionales reproducen el literal seguido de un espacio sin añadir otro punto. Se conservan controles, SVG, nombres por objeto, teclado y retorno del foco.
+
+[Descubrimiento](../scripts/moodle/audience/discovery.ts) aplica el dictamen de identidad antes del control de pertenencia. La clave derivada no modifica la oferta. Alcance de laboratorio, sin conexión de destinatarios ni nuevos recursos.
+
 ## Conciliación curricular · IMP-2026-12-18-002
 
 En el servidor de laboratorio [curricular-rules](../scripts/moodle/audience/curricular-rules.ts) recibe referencias de edición y procedencia bajo custodia, con programa, plan, nivel y trayectoria. La columna de licenciatura se enlaza por hoja y fila. La clave de DI se normaliza solo para el conjunto oficial y la especialidad aplicable. Una edición con dos filas de maestría compatibles conserva ambas coordenadas y entrega una sola pertenencia al validador de 17 columnas. Si hay conflicto se mantiene el rechazo. [Descubrimiento](../scripts/moodle/audience/discovery.ts) exige vigencia al corte, pertenencia y cobertura de los programas ofertados, antes de adquirir evidencia. [Alcance](../scripts/moodle/audience/meturs.ts) limita las excepciones, incluso si el área declarada es genérica. No altera las asignaciones individuales.

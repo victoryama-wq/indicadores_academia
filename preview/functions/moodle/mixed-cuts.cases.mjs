@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { laboratory } from '../../../scripts/m7/mixed-lab.mjs';
 import { academicCuts } from './academic-cuts.mjs';
+import { runBatch } from './cycle-batch.mjs';
 import { limits } from './mixed-fragments.mjs';
 
 const root = 'academiaCortes/p02/laboratorio/v2';
@@ -424,5 +425,58 @@ scenario(
     delete control.verify;
     await assert.rejects(lab.open().step('sis', request), status(409));
     assert.equal(await cuts.find('sis'), null);
+  },
+);
+
+scenario(
+  'un cruce sin regla literal no alimenta cortes nuevos ni invalida los ya publicados',
+  async (setup) => {
+    const lab = await setup({});
+    const { batches, cycles, db, reader } = lab;
+    const cuts = academicCuts(db, batches, 'p02', cycles.ensure);
+    const old = await cuts.begin();
+    await cuts.collect(old.id, 1, reader, (_, r) => 'demo-' + r.slice(3));
+    await cuts.finish(old.id);
+    const read = () => cuts.find({ role: 'sistemas' }, { id: old.id });
+    const original = await read();
+    const before = structuredClone(lab.legacyCalls);
+    const pending = await cuts.begin();
+    await cycles.change({ id: '27-3', action: 'create', revision: 0 });
+    await cycles.change({ id: '27-3', action: 'enable', revision: 1 });
+    const head = db.doc('academiaCrucesSpai/p02');
+    const state = await batches.state('p02');
+    assert.ok(await batches.offering('p02', 1));
+    const rows = [
+      {
+        fila: 2,
+        numero: '1',
+        materia: 'Taller',
+        carrera: 'Demo',
+        grupo: '27-3 Demo',
+        comparte: '',
+        cicloOrigen: '27-3',
+      },
+    ];
+    await runBatch(
+      batches,
+      { searchCourses: async () => [{ id: 202, fullname: '1 Taller 27-3' }] },
+      '27-3',
+      { rows, revision: 0, sourceHash: 'a'.repeat(64) },
+    );
+    assert.equal((await batches.reportCycle('27-3')).courses[0].id, 202);
+    assert.deepEqual(await read(), original);
+    await head.update({ linkRule: null });
+    await head.collection('versiones').doc(state.version).update({ 'result.linkRule': null });
+    assert.equal(await batches.offering('p02', 1), null);
+    assert.equal((await batches.state('p02')).result, null);
+    assert.equal((await batches.reportCycle('p02')).status, 'prepared');
+    await assert.rejects(cuts.begin(), status(409));
+    await assert.rejects(cuts.finish(pending.id), status(409));
+    await assert.rejects(lab.cuts.begin('sis'), status(409));
+    assert.deepEqual(await read(), original);
+    assert.deepEqual(lab.legacyCalls, before);
+    await lab.upload(state.revision);
+    assert.equal((await batches.reportCycle('p02')).status, 'complete');
+    assert.deepEqual(await read(), original);
   },
 );

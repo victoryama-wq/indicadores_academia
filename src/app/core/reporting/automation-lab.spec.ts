@@ -1,5 +1,6 @@
 import {
   curricularKey,
+  socialResponsibility,
   masterMemberships,
   type Membership,
 } from '../../../../scripts/moodle/audience/curricular-rules';
@@ -1580,6 +1581,50 @@ describe('Alcance acreditado por pertenencia', () => {
     link.evidence = { reference: 'prueba', purpose: 'académica', memberships: [membership] };
     return { x, row, link, membership };
   }
+  it('separa clave curricular, título SPAI, alcance de generación y vigencia DI', () => {
+    const input = {
+      materia: 'Responsabilidad social',
+      cycle: '27-2',
+      term: 2,
+      generation: '27-1',
+      plan: 'meturs',
+      mixed: false,
+    };
+    expect(socialResponsibility(input)).toBe('GEN05');
+    for (const other of [
+      { generation: '26-3' },
+      { plan: 'anterior' },
+      { cycle: '27-3' },
+      { term: 1 },
+      { materia: 'Responsabilidad social II' },
+      { materia: 'Interculturalidad' },
+    ])
+      expect(socialResponsibility({ ...input, ...other })).toBeNull();
+    expect(socialResponsibility({ ...input, mixed: true })).toBe('separar');
+    for (const materia of ['GEN04 Responsabilidad social', 'GEN05 - Interculturalidad'])
+      expect(socialResponsibility({ ...input, materia })).toBe('conflicto');
+    const { x, row, link } = fixture('GEN05', 'Origen');
+    row.AREA = 'GENERICA';
+    row.ASIGNATURA = link.title = x.offering.materia = input.materia;
+    link.key = '';
+    x.qualification.placement = {
+      ...x.qualification.placement,
+      admission: input.generation,
+      term: 2,
+    };
+    expect(x.qualification.groups).toHaveLength(2);
+    expect(locate(x).activities).toHaveLength(21);
+    expect(link.key).toBe('');
+    expect(x.offering.materia).toBe(input.materia);
+    x.offering.mixed = true;
+    expect(locate(x).activities).toHaveLength(0);
+    x.offering.mixed = false;
+    link.key = 'GEN04';
+    expect(locate(x).coverage).toBe('ambigua');
+    link.key = '';
+    row.VIGENTE_HASTA = '2027-01-15T00:00:00-05:00';
+    expect(locate(x).activities).toHaveLength(0);
+  });
   it('aplica Licenciatura solo a los planes de Salud respaldados por E', () => {
     const { x, row, link, membership } = fixture('DEMO01', 'Nutrición y enfermería');
     const origin = { sheet: row.HOJA_ORIGEN, row: row.FILA_ORIGEN, licenciatura: 'Enfermería' };

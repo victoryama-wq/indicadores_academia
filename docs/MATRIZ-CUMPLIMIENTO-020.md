@@ -1,5 +1,15 @@
 # Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
 
+## Revisión literal · IMP-2026-12-18-003 · 0.3.0
+
+| Requisito | Estado acotado | Evidencia | Pendiente |
+|---|---|---|---|
+| AR02 y QA01 | Cumple en laboratorio | [Colisiones reales y variantes literales](../scripts/moodle/reader.test.mjs), [población](../src/app/core/reporting/population.spec.ts) e [identidad separada de vigencia](../src/app/core/reporting/automation-lab.spec.ts) | Contrastar las tres referencias en sesión autorizada |
+| FT01 | Parcial | Oferta y clave DI independientes en la revisión privada v3 | Identidades, grupos y planes aún sin aval |
+| FB03 y SE03 | Parcial | [Cambio de ciclo sin alterar cortes históricos](../preview/functions/moodle/mixed-cuts.cases.mjs) | Alcance productivo sin evaluar. Mantener permisos del directorio |
+
+No se amplía la aprobación visual ni el dictamen de accesibilidad.
+
 ## Revisión del 18 de diciembre · IMP-2026-12-18-001 y 002 · 0.3.0
 
 | Requisito | Estado del alcance | Comprobación | Condición pendiente |

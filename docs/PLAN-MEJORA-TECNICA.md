@@ -1,5 +1,13 @@
 # Plan priorizado de mejora
 
+## Capacidad a confirmar el 21 de diciembre · IMP-2026-12-18-003
+
+Sustituye el supuesto de cinco días en diciembre. Del 21 al 24 hay cuatro jornadas potenciales por persona. Sin contar el 25 ni el fin de semana, dos personas aportarían 8 jornadas, tres 12 y cuatro 16 frente a 9,5–17,5 P0. Del 4 al 7 de enero hay cuatro adicionales por persona si están disponibles. La capacidad no está confirmada.
+
+Se conserva la previsión de 10,5–19,5 jornadas-persona para el mínimo. Las identidades resueltas reducen revisión manual pero no eliminan las dependencias de autorización. En paralelo al dictamen DI, Escolares y Sistemas (0,5–1,5), preparar recuperación y controles (2–3). Camino serial de muestra autorizada (1–2), lectores y cobertura (2–4), persistencia y recuperación (4–7), aceptación y reversión (1–2). No se incluye espera institucional ni un nuevo servicio. El piloto de tareas no cubre los demás lectores.
+
+Cierre técnico previsto el 26 de diciembre en riesgo aun con refuerzos. Descanso del 28 al 3 de enero, reanudación el 4 y entrega objetivo el 8 de enero de 2027. Si el día 21 faltan autorizaciones o capacidad, Sistemas decide alcance verificable sin relajar privacidad, cobertura ni recuperación. Mantener M6 y mejoras opcionales diferidas.
+
 ## Ruta crítica · IMP-2026-12-18-002
 
 El 21 de diciembre Sistemas confirma capacidad y autorizaciones. P0 restante de 9,5–17,5 jornadas-persona. Del tramo curricular quedan 0,5–1,5 para acreditar planes, vigencias, responsables y excepciones. Se mantienen las estimaciones inferiores por tramo del registro 008 para muestra (1–2), lectores (2–4), persistencia y recuperación (4–7) y controles (2–3). P1 de aceptación y reversión 1–2. Total mínimo 10,5–19,5 y ampliado 13,5–25,5, sin esperas, nuevo servicio ni P2. No repetir el trabajo de clasificación o corrección ya probado.
