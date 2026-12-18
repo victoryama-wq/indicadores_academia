@@ -66,6 +66,30 @@ export function calendarIdentity(input: CourseInput, source: string, generation:
     if (!validDate(until) || !/^[1-9]\d*$/.test(cmid)) throw Error('Plazo inválido');
     return [cmid, instant(until)];
   });
+  const extensions = Object.entries(input.extensions ?? {}).map(([cmid, p]) => [
+    cmid,
+    p.version,
+    p.sourceVersion,
+    p.cutId,
+    p.grading,
+    p.courseId,
+    p.cmid,
+    p.instance,
+    p.kind,
+    ordered(
+      p.changes.map((c) => [
+        c.studentId,
+        c.field,
+        c.previous,
+        c.until,
+        c.reference,
+        c.changedAt,
+        c.firstSeenAt,
+        c.teacherUntil,
+      ]),
+    ),
+  ]);
+  const week = input.week;
   const digest = hash([
     common,
     input.courseId,
@@ -73,6 +97,18 @@ export function calendarIdentity(input: CourseInput, source: string, generation:
     input.link.block,
     ordered(exemptions),
     ordered(deadlines),
+    ordered(extensions),
+    week
+      ? [
+          week.cycle,
+          week.block,
+          week.version,
+          week.zone,
+          week.startsAt,
+          week.deadline,
+          week.checkGrading,
+        ]
+      : null,
   ]);
   return { source, digest, common };
 }

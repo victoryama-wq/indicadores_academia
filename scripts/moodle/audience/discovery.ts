@@ -1,3 +1,4 @@
+import { amendments, type ExtensionPolicy, type WeekPolicy } from './configuration';
 // Solo laboratorio. Los metadatos provienen de la lectura del curso, nunca del filtro del cliente.
 import {
   balanced,
@@ -34,6 +35,9 @@ export interface CourseInput {
       });
   catalog: Extract<InputBatch, { tipo: 'catalogo' }>;
   calendarEdition?: CalendarEdition;
+  teacher?: string;
+  week?: WeekPolicy;
+  extensions?: Readonly<Record<number, ExtensionPolicy>>;
   gradingDeadlines?: Readonly<Record<number, string>>;
   calendar: Extract<InputBatch, { tipo: 'calendario' }>;
   sections: Section[];
@@ -59,11 +63,21 @@ function units(text: string) {
 function blockAllowed(mode: string, block: CalendarBlock) {
   const key = fold(mode);
   return block === 'escolarizada'
-    ? ['ESCOLARIZADO', 'ESCOLARIZADA', 'SALUD'].includes(key)
-    : ['EJECUTIVO', 'EJECUTIVA', 'VIRTUAL', 'POSGRADO', 'POSGRADOS'].includes(key);
+    ? ['ESCOLARIZADO', 'ESCOLARIZADA', 'SALUD', 'AREA DE LA SALUD'].includes(key)
+    : [
+        'EJECUTIVO',
+        'EJECUTIVA',
+        'VIRTUAL',
+        'POSGRADO',
+        'POSGRADOS',
+        'ESPECIALIDAD',
+        'ESPECIALIDADES',
+        'MAESTRIA',
+        'MAESTRIAS',
+      ].includes(key);
 }
 
-export function locate(input: CourseInput) {
+export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion' = 'evidencia') {
   const { link, cycle, at, offering, courseId, sections } = input;
   const issues: string[] = [];
   const activities: Located[] = [];
@@ -133,14 +147,14 @@ export function locate(input: CourseInput) {
   )
     return review('Oferta por grupo sin acreditar');
   const development = matches[0].ESTADO;
-  if (matches[0].AREA === 'PROFESIONALIZANTE' && programs.size > 1)
+  if (access.area === 'PROFESIONALIZANTE' && programs.size > 1)
     return review('Profesionalizante compartida entre carreras', 'ambigua');
   if ([...programs].some((p) => !access.permits(p)))
     return review('Programa sin correspondencia curricular', 'ambigua');
   if (
-    (link.block === 'profesionalizante' && matches[0].AREA !== 'PROFESIONALIZANTE') ||
+    (link.block === 'profesionalizante' && access.area !== 'PROFESIONALIZANTE') ||
     ((link.block === 'transversal1' || link.block === 'transversal2') &&
-      !['TRANSVERSAL', 'GENERICA', 'AXIOMATICA'].includes(matches[0].AREA))
+      !['GENERICA', 'AXIOMATICA'].includes(access.area))
   )
     return { ...review('Bloque no acreditado para el área curricular'), development };
   const cal = validateInput(
@@ -208,6 +222,9 @@ export function locate(input: CourseInput) {
     // Solo un hito temporal coincidente con una única fila del mismo tipo aporta unidad.
     // Fechas comunes (por ejemplo la apertura de todo un módulo) no desempatan.
     for (const { timestamp, field } of entry.module.dates ?? []) {
+      // Una prórroga o una fecha por revisar puede coincidir con otra unidad.
+      // Para el inventario de configuración prima la unidad acreditada por metadatos.
+      if (labels.size && (purpose === 'configuracion' || input.extensions?.[m.cmid])) break;
       if (!Number.isSafeInteger(timestamp) || timestamp <= 0) continue;
       const matches = schedule.filter(
         (row) =>
@@ -229,7 +246,7 @@ export function locate(input: CourseInput) {
     const rows = required.filter(
       (row) => reportType(row.tipo) === m.kind && labels.has(row.unidad),
     );
-    if (labels.size !== 1 || rows.length !== 1 || m.hidden) {
+    if (labels.size !== 1 || rows.length !== 1 || (purpose === 'evidencia' && m.hidden)) {
       issues.push(
         'Módulo ' +
           m.cmid +
@@ -244,24 +261,31 @@ export function locate(input: CourseInput) {
     }
     const row = rows[0];
     if (!schedule.includes(row)) continue;
-    if (
-      entry.module.dates?.some(
-        ({ field, timestamp }) =>
-          field && timestamp > 0 && (!row[field] || Date.parse(row[field]) !== timestamp * 1000),
-      )
-    ) {
-      issues.push('Módulo ' + m.cmid + ' · fecha distinta del calendario');
-      continue;
-    }
-    const list = candidates.get(row) ?? [];
-    list.push({
+    const slot = {
       courseId,
       kind: m.kind,
       cmid: m.cmid,
       instance: m.instance,
       restricted: m.restricted,
       schedule: row,
-    });
+    };
+    const { effective, review: invalid } = amendments(slot, input.at, input.extensions?.[m.cmid]);
+    const dates = { apertura: row.apertura, ...effective };
+    if (
+      purpose === 'evidencia' &&
+      (invalid ||
+        entry.module.dates?.some(
+          ({ field, timestamp }) =>
+            field &&
+            timestamp > 0 &&
+            (!dates[field] || Date.parse(dates[field]) !== timestamp * 1000),
+        ))
+    ) {
+      issues.push('Módulo ' + m.cmid + ' · fecha distinta del calendario');
+      continue;
+    }
+    const list = candidates.get(row) ?? [];
+    list.push(slot);
     candidates.set(row, list);
   }
   const uncertain =
