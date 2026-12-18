@@ -277,7 +277,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             };
             await navigateModule('Grupos y asignaturas');
             await panel.getByRole('link',{name:'27-2 DEMO A'}).click();
-            await expect(panel.getByRole('link',{name:'21 · Contabilidad Demo'})).toBeVisible();
+            await expect(panel.getByRole('link',{name:'21. · Contabilidad Demo'})).toBeVisible();
             await expect(panel.getByRole('link',{name:'22 · Costos Demo'})).toBeVisible();
             await panel.getByRole('link',{name:'Volver a grupos'}).click();
             await navigateModule('Inicio');
@@ -306,7 +306,7 @@ test('Edge abre la vista de Coordinación con una sesión ficticia de Sistemas',
             await navigateModule('Grupos y asignaturas');
             await panel.getByRole('link',{name:'27-2 DEMO A'}).click();
             await expect(panel).toContainText('Población del grupo por confirmar');
-            await panel.getByRole('link',{name:'21 · Contabilidad Demo'}).click();
+            await panel.getByRole('link',{name:'21. · Contabilidad Demo'}).click();
             await expect(panel.getByRole('button',{name:'Pendientes de Balance Demo: 1'})).toHaveCount(0);
             await navigateModule('Reportes');
             await expandFilter(panel,'Alcance del reporte');
