@@ -149,3 +149,26 @@ export function canonicalCatalog(rows: readonly CurriculumRow[]) {
   }
   return rows.filter((row) => !controls.has(row));
 }
+
+// Regla de identidad del catálogo. No certifica vigencia, curso ni población.
+export function socialResponsibility(input: {
+  materia: string;
+  cycle: string;
+  term: number;
+  generation: string | undefined;
+  plan: string;
+  mixed: boolean;
+  key?: string;
+}) {
+  const title = fold(input.materia);
+  const match = /^(?:([A-Z]+\d+)\s+(?:-\s+)?)?(RESPONSABILIDAD SOCIAL|INTERCULTURALIDAD)$/.exec(
+    title,
+  );
+  if (!match) return null;
+  const expected = match[2] === 'RESPONSABILIDAD SOCIAL' ? 'GEN05' : 'GEN04';
+  if ((match[1] && match[1] !== expected) || (input.key && input.key !== expected))
+    return 'conflicto';
+  if (match[1] || expected !== 'GEN05' || input.cycle !== '27-2' || input.term !== 2) return null;
+  if (input.mixed) return 'separar';
+  return input.plan === 'meturs' && input.generation === '27-1' ? 'GEN05' : null;
+}

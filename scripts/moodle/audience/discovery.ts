@@ -1,4 +1,4 @@
-import { canonicalCatalog, training } from './curricular-rules';
+import { canonicalCatalog, socialResponsibility, training } from './curricular-rules';
 import { amendments, type ExtensionPolicy, type WeekPolicy } from './configuration';
 // Solo laboratorio. Los metadatos provienen de la lectura del curso, nunca del filtro del cliente.
 import {
@@ -18,7 +18,7 @@ export interface CourseInput {
   cycle: string;
   at: string;
   courseId: number;
-  offering: Context['offering'];
+  offering: Context['offering'] & { materia?: string; mixed?: boolean };
   qualification: Qualification;
   // Relación de la oferta con DI acreditada por versión, nunca por similitud de título.
   link:
@@ -150,7 +150,20 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
   );
   if (matches.some((r) => training(r, link.evidence)))
     return { ...exclude('fuera'), issues: ['Formación interna o docente'] };
-  const access = reach(matches, link);
+  const decision = socialResponsibility({
+    materia: offering.materia ?? link.title,
+    cycle: q.policy.cycle,
+    term: q.placement.term,
+    generation: q.placement.admission,
+    plan: plan.plan,
+    mixed: offering.mixed === true,
+    key: link.key,
+  });
+  if (decision === 'conflicto') return review('Clave incompatible con la denominación', 'ambigua');
+  if (decision === 'separar') return review('Separar las generaciones de la oferta');
+  if (decision === 'GEN05' && fold(link.title) !== 'RESPONSABILIDAD SOCIAL')
+    return review('Denominación DI incompatible', 'ambigua');
+  const access = reach(matches, decision === 'GEN05' ? { ...link, key: decision } : link);
   if (access?.scope === 'pendiente') return review('Clasificación curricular pendiente');
   if (!access?.permits(offering.program))
     return review('Pertenencia curricular no unívoca', matches.length ? 'ambigua' : 'insuficiente');
