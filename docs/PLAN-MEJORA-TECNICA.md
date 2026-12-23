@@ -1,5 +1,19 @@
 # Plan priorizado de mejora
 
+## Capacidad del 23 de diciembre · IMP-2026-12-23-001
+
+La capacidad real de la revisión prevista el 21 sigue sin constancia en el repositorio. Contar solo el 24 de diciembre y el 4–7 de enero como cinco jornadas completas potenciales por persona. Excluir el 25, fines de semana y descanso del 28 al 3. El 26 es control de cierre técnico. El 8 de enero de 2027 se reserva para entrega. Una persona aportaría hasta cinco jornadas y dos hasta diez, sin contar esperas ni prometer paralelismo total.
+
+| Ruta crítica | Jornadas-persona | Condición de salida |
+|---|---:|---|
+| Conciliar catálogo, grupos y constancias | 0,5–1,5 | DI y Escolares respaldan las referencias pendientes |
+| M10.4b | 1–2 | Sistemas autoriza por separado y valida el cotejo mínimo |
+| Conexión controlada y aceptación M10.4c–5 | 2–4 | Población y resultados reconciliados con permisos actuales |
+| Persistencia operativa y recuperación | 4–7 | Presupuesto probado y último corte íntegro |
+| Controles y revisión de las bases | 2–3 | Ambas comprobaciones por SHA, acceso y aceptación |
+
+Mínimo estimado de 9,5–17,5 jornadas más 1–2 de aceptación institucional si se requiere una ronda adicional. Riesgo alto para el cierre y la entrega. Antes del cierre resolver autorizaciones y preservar lo comprobado en laboratorio. No presentar como operación completa una muestra parcial. Aplazar optimizaciones P2 de M6. Evitar que una excepción aislada bloquee el análisis de otras ofertas.
+
 ## Capacidad a confirmar el 21 de diciembre · IMP-2026-12-18-003
 
 Sustituye el supuesto de cinco días en diciembre. Del 21 al 24 hay cuatro jornadas potenciales por persona. Sin contar el 25 ni el fin de semana, dos personas aportarían 8 jornadas, tres 12 y cuatro 16 frente a 9,5–17,5 P0. Del 4 al 7 de enero hay cuatro adicionales por persona si están disponibles. La capacidad no está confirmada.

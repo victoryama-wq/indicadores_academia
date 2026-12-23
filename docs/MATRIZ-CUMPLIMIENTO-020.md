@@ -1,5 +1,13 @@
 # Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
 
+## Dictámenes de oferta · IMP-2026-12-23-001 · 0.3.0
+
+| Requisito | Estado acotado | Evidencia | Límite para aceptar |
+|---|---|---|---|
+| AR02 y QA01 | Cumple en laboratorio | [Regresiones](../src/app/core/reporting/automation-lab.spec.ts) de identidad en ambos modos, matrícula directa, excepción individual, cohortes, cobertura, cambio de edición y permisos | Exigir Angular y Edge al actualizar la base |
+| FT01 | Parcial | [Validación previa](../scripts/moodle/audience/discovery.ts) distingue ausencia y contradicción. Una clave ratificada no acredita unidades | Contrastar la edición y la correspondencia del padrón sin inferir movimientos |
+| FB03 y SE03 | Parcial | [Huella por curso](../scripts/moodle/audience/calendar-integrity.ts) y [reapertura](../scripts/moodle/audience/review-cut.ts) con autorización vigente | Certificar cobertura externa y persistencia operativa por separado |
+
 ## Revisión literal · IMP-2026-12-18-003 · 0.3.0
 
 | Requisito | Estado acotado | Evidencia | Pendiente |

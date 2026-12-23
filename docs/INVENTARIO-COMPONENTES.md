@@ -1,5 +1,11 @@
 # Inventario de pantallas, componentes y servicios
 
+## Participación con plan de origen · IMP-2026-12-23-001
+
+[Identidad](../scripts/moodle/audience/curricular-rules.ts) compara la oferta original, vínculo y edición DI. [Descubrimiento](../scripts/moodle/audience/discovery.ts) comprueba el alcance antes de invocar lectores. [Elegibilidad](../scripts/moodle/audience/eligibility.ts) valida constancias por grupo o persona sin ampliar el programa de una profesionalizante. El [proveedor](../scripts/moodle/audience/provider.ts) sigue conciliando personas, asignaciones, restricciones y vigencia. Ninguna equivalencia acredita una matrícula.
+
+[Configuración](../scripts/moodle/audience/configuration-report.ts) aplica la selección a destinatarios y conserva una instancia común. [Indicadores](../scripts/moodle/audience/indicators.ts) agrega por plan original y conserva el respaldo en el detalle autorizado. [Pruebas](../src/app/core/reporting/automation-lab.spec.ts) con datos ficticios. Contratos internos de laboratorio sin nuevas rutas, servicios ni controles visuales.
+
 ## Identidad de la oferta · IMP-2026-12-18-003
 
 [Importación](../src/app/core/reporting/population-import.ts) conserva el texto de la celda, incluso el literal numérico disponible en XLSX. [Población](../src/app/core/reporting/population.ts) distingue vínculos por persona, literal y título dentro del ciclo. [Cotejo](../preview/functions/moodle/course-match.mjs) separa el prefijo académico opcional del localizador. La caché del piloto por pestaña, ciclo y edición descarta el formato previo. Los selectores de Reportes y de las vistas institucionales reproducen el literal seguido de un espacio sin añadir otro punto. Se conservan controles, SVG, nombres por objeto, teclado y retorno del foco.

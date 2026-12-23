@@ -1,5 +1,13 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-23-001 · Identidad y equivalencias por oferta · 23 de diciembre de 2026
+
+**Siguiente paso de Sistemas.** Revisar el [borrador #71](https://github.com/victoryama-wq/indicadores_academia/pull/71) en `codex/localizadores-literales-meturs` sobre #70 `48a29a4`. Confirmar el expediente privado V4 y decidir por separado la lectura M10.4b con la muestra ya delimitada, el custodio, la ventana y las condiciones de interrupción. Saldo intacto de 14 solicitudes. Mantener el orden #67 → #68 → #69 → #70 → #71 y repetir ambos controles por SHA al cambiar cada base. Main sigue en `c1586e4`. Sin integración, publicación, permisos nuevos ni consultas institucionales.
+
+**Evidencia de laboratorio.** Sobre [06b90d1 del 18 de diciembre](https://github.com/victoryama-wq/indicadores_academia/actions/runs/50393422862) fallaron cuatro casos en dos modos por sustitución de la materia ausente o continuación con una clave contradictoria. [Corrección de identidad](https://github.com/victoryama-wq/indicadores_academia/commit/703fcf0) y [equivalencias](https://github.com/victoryama-wq/indicadores_academia/commit/0e6af1b). Seis personas ficticias, 126 pares, 42 de origen anterior y 21 configuraciones. Sin respaldo exigible se suspende el resumen. [Criterios y límites](CRUCE-SAEKO-SPAI-27-1.md#dictamen-por-oferta--imp-2026-12-23-001).
+
+**Controles.** TypeScript, 338 pruebas con `npm test`, 4 de compatibilidad, 38 de lector, 25 de gateway y contratos y 32 de Firestore local. Compilaron demo y vista privada. Consultar en el PR el resultado final de Edge, emulador con navegador y CI del SHA publicado. No cambian pantallas, iconos, foco, rutas ni roles. No se acredita escucha humana nueva ni activación de datos. [Capacidad](PLAN-MEJORA-TECNICA.md#capacidad-del-23-de-diciembre--imp-2026-12-23-001).
+
 ## IMP-2026-12-18-003 · Localizadores literales y resolución curricular · 18 de diciembre
 
 **Sistemas** revisa [#71](https://github.com/victoryama-wq/indicadores_academia/pull/71) en `codex/localizadores-literales-meturs` desde [#70](https://github.com/victoryama-wq/indicadores_academia/pull/70) `48a29a4`, tras #67 → #68 → #69. Main `c1586e4`. Siguiente decisión independiente sobre el [ensayo de tres muestras](MOODLE-LECTURA-PILOTO.md#revisión-literal-de-m104b--imp-2026-12-18-003) y el libro privado v3. Sin consultas, cambios productivos ni integración. Quedan 14 solicitudes.

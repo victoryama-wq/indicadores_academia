@@ -1,5 +1,11 @@
 # Cortes académicos recuperables de 27-2
 
+## Participación por equivalencia · IMP-2026-12-23-001
+
+Laboratorio. Exigir referencia de servidor, ciclo, curso, hoja y fila de oferta, programa y cohorte de origen, destino curricular con su plan, versiones de catálogo y política, intervalo desde inclusivo hasta exclusivo y ausencia de revocación. Una constancia individual vincula además a la persona. Comprobar siempre asignación, plan, cuenta y destinatarios mediante sus propias fuentes. Las vías de matrícula no multiplican los pares. Aplicar el ámbito de consulta independientemente del respaldo académico.
+
+La huella específica incluye dictámenes, constancias, grupos y asignaciones cuando existen los nuevos respaldos. Se conserva la huella anterior sin ellos. La autoridad debe cambiar la generación al sustituir o revocar evidencia. Un respaldo exigido ausente o incoherente impide publicar un subtotal como si estuviera completo. La reapertura comprueba el permiso actual y conserva el resultado histórico sin nuevas lecturas. No hay migración ni nuevo publicador.
+
 ## Regla del vínculo · IMP-2026-12-18-003
 
 El [cruce](../preview/functions/moodle/batch-store.mjs) registra `spai-literal-v1` en la cabecera y el resultado de una ejecución satisfactoria. Un cruce previo sin esa regla debe volver a ejecutarse para alimentar otra lectura. El servidor comprueba la revisión al resolver cursos y al avanzar los cortes de tareas y mixtos. La versión de SPAI y el ciclo siguen delimitando la caché. Una edición antigua sin la marca queda disponible como insumo, sin habilitar el detalle por vínculos heredados.

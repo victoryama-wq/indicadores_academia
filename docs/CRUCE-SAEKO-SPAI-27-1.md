@@ -1,5 +1,13 @@
 # Cruce del padrón activo y las imparticiones · 27-1
 
+## Dictamen por oferta · IMP-2026-12-23-001
+
+Sistemas ratificó el 23 de diciembre la inclusión de todas las personas válidamente asignadas por equivalencia a materias desarrolladas por DI. Conservar el plan de procedencia. El origen anterior sin respaldo no da acceso general. Si una oferta depende de la equivalencia y falta acreditarla, revisar la oferta entera antes de calcular porcentajes.
+
+Para inferir GEN05 sin prefijo exigir Responsabilidad Social en la materia SPAI, generación 27-1, segundo cuatrimestre de 27-2, plan METURS acreditado y composición homogénea explícita. Contrastar GEN04 con Interculturalidad. Espacios, mayúsculas, tildes y el separador del prefijo no cambian la identidad. No usar el catálogo como texto de búsqueda ni como prueba de la denominación original.
+
+Un dictamen identifica ciclo, nivel, grupo, programa, plan, materia original, clave y título de destino, estado y referencia. No completar ceros ni trasladar claves por similitud. Normalizar el entero adicional de especialidad solo dentro de su familia y distinguirlo de los códigos de licenciatura. Mantener el literal para la búsqueda. La declaración de desarrollo, las unidades en DI y la implementación Moodle son evidencias distintas. Los dictámenes privados y las referencias de fila permanecen bajo custodia de Sistemas.
+
 ## Regla vigente de identidad · IMP-2026-12-18-003
 
 **Sistemas, 18 de diciembre de 2026.** GEN05 identifica Responsabilidad Social y GEN04 identifica Interculturalidad. Queda resuelta la contradicción anotada en 002. El [dictamen de laboratorio](../scripts/moodle/audience/curricular-rules.ts) permite completar GEN05 en la conciliación de la denominación exacta sin prefijo, en segundo cuatrimestre de 27-2, generación 27-1 METURS. El ingreso estimado sirve para preseleccionar. La lectura exige evidencia de plan, versión y vigencia DI. Separar las generaciones mixtas, excluir el plan anterior y revisar cualquier clave contradictoria. No agregar prefijos al nombre de búsqueda. No extender a títulos similares ni crear equivalencias entre ambas claves.
