@@ -1,5 +1,55 @@
 # Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
 
+## Matrícula DI · IMP-2026-12-23-001
+
+**0.3.0 · laboratorio, 23 de diciembre.** AR02 y QA01 comprobados para el [contrato de laboratorio](INVENTARIO-COMPONENTES.md#matrícula-completa-en-cursos-di--imp-2026-12-23-001) y estas regresiones. FT01, FB03 y SE03 continúan parciales. Faltan la comprobación institucional de las fuentes, la incorporación operativa y su validación de permisos y recuperación. Los resultados siguientes son ficticios.
+
+### Comparación reproducida
+
+Antes de corregir [b44d15f](https://github.com/victoryama-wq/indicadores_academia/commit/b44d15f26c008309a9acddf74813f37bc6634158), las dos pruebas «DI activa» fallaron y las 100 previas pasaron. Con base anterior se obtenían 126 pares, 21 configuraciones, una exclusión y ninguna incidencia. Con base METURS se detenía el resumen por equivalencia sin acreditar y se rechazaba configuración. El descarte por plan ocurría antes del cotejo de la oferta. La elegibilidad volvía a exigir respaldo individual.
+
+Se repitió el contraste en una copia aislada del mismo SHA, manteniendo la constancia grupal del primer curso y variando solo la individual del segundo. Se reconstruyó la referencia de integridad en cada combinación. Dos bases y órdenes × tres marcas de mezcla (sí, no y omitida) × cinco estados (omitida, vacía, vencida, revocada y vigente). En la revisión local se aporta además la proyección explícita de matrícula y de titularidad que requiere el nuevo contrato.
+
+| Escenario | Casos | Antes | Después |
+|---|---:|---|---|
+| Base anterior, omitida o vacía | 6 | 126 pares y 21 configuraciones | 210 y 42 |
+| Base anterior, demás constancias | 9 | Equivalencia sin acreditar | 210 y 42 |
+| Base METURS, vencida o revocada, o mezcla explícita afirmativa sin constancia | 8 | Equivalencia sin acreditar | 210 y 42 |
+| Base METURS, demás combinaciones | 7 | Evidencia individual insuficiente, sin resumen | 210 y 42 |
+
+### Regresiones de la revisión local
+
+Pasaron las 24 pruebas añadidas en [automation-lab.spec.ts](../src/app/core/reporting/automation-lab.spec.ts). Ejecutar `npm test -- --include='**/automation-lab.spec.ts'`. Los casos adicionales se validaron tras implementar el contrato. La comparación anterior solo atribuye resultados a los casos que se reprodujeron en la base.
+
+| Nombre de la prueba | Resultado observado |
+|---|---|
+| DI activa · dos cursos con base anterior sin constancia en el segundo | Antes se excluía el segundo curso. Ahora 210 pares y 42 configuraciones. |
+| incluye sin depender de constancia · base anterior · mezcla true | 5 variantes de la constancia grupal del primer curso. 126 + 84 pares, 10 vínculos y 42 configuraciones en cada variante. |
+| incluye sin depender de constancia · base anterior · mezcla false | 5 variantes de la constancia grupal del primer curso. 126 + 84 pares, 10 vínculos y 42 configuraciones en cada variante. |
+| incluye sin depender de constancia · base anterior · mezcla undefined | 5 variantes de la constancia grupal del primer curso. 126 + 84 pares, 10 vínculos y 42 configuraciones en cada variante. |
+| DI activa · dos cursos con base METURS sin constancia en el segundo | Antes se interrumpía el cálculo. Ahora 210 pares y 42 configuraciones. |
+| incluye sin depender de constancia · base METURS · mezcla true | 5 variantes de la constancia grupal del primer curso. 126 + 84 pares, 10 vínculos y 42 configuraciones en cada variante. |
+| incluye sin depender de constancia · base METURS · mezcla false | 5 variantes de la constancia grupal del primer curso. 126 + 84 pares, 10 vínculos y 42 configuraciones en cada variante. |
+| incluye sin depender de constancia · base METURS · mezcla undefined | 5 variantes de la constancia grupal del primer curso. 126 + 84 pares, 10 vínculos y 42 configuraciones en cada variante. |
+| cuenta seis estudiantes, dos de plan anterior, sin duplicar vías ni configuración | 6 vínculos, 126 pares, 42 de plan anterior, 21 configuraciones y dos vías para una persona. Cambiar solo la constancia exige huella nueva y conserva el resumen. |
+| separa la cuenta estudiantil sin cruce de identidad de la ausencia de permiso | 126 pares y un grupo pendiente. La coordinación solo ve el vínculo conciliado dentro de su ámbito. |
+| no traslada una lectura a otra oferta ni acredita un grupo por título | Cambio del literal sin respaldo suspende el resumen. Título solo en revisión y capacitación excluida. |
+| protege la adquisición y la lectura histórica por coordinación | 21 pares y 21 configuraciones visibles. Sin permiso de curso completo hay cero lecturas y tras revocar se deniega la reapertura. |
+| distingue cero acreditado de un listado parcial de matrículas | Una lista vacía acreditada admite 0. La parcial deja el resumen indeterminado y bloquea la configuración. |
+| varía solo la constancia individual del segundo curso en ambos órdenes y marcas | 30 combinaciones con 10 vínculos, 210 pares y 42 configuraciones. Solo cambia la traza individual. |
+| adquiere las dos ofertas una vez y rechaza reutilizar el criterio histórico | 42 lecturas simuladas por orden. Rechazo de la regla anterior en la nueva adquisición DI con nivel acreditado. |
+| selecciona DI avanzada aun con toda la matrícula del plan anterior | El curso avanzado aporta 126 pares, 21 configuraciones y 21 lecturas simuladas. |
+| separa discrepancias Saeko, grupo pendiente y asignación ausente sin perder el vínculo | 6 observados y 5 conciliados, un pendiente y 126 pares. La persona sin cruce no se atribuye a la coordinación. |
+| la cuenta habilitada sin matrícula, revocada o suspendida queda fuera | 5 vínculos y 105 pares para cada estado sin vía activa. |
+| respeta la baja y suspensión escolar efectivas al corte | 6 observados, 1 movimiento efectivo, 5 vínculos computables. |
+| aplica la dispensa de un módulo sin cambiar matrícula ni duplicar configuraciones | 6 vínculos y 125 obligaciones, 21 configuraciones. Una dispensa sin referencia invalida el resultado. |
+| rechaza rol incierto, matrícula incompleta, duplicados contradictorios y sustituciones | Repetición idéntica sin efecto. Vía contradictoria, rol incierto, página ausente y sustitución no acreditan cobertura. |
+| concilia las coordinaciones sin mostrar otras carreras, personas ni detalles | 147 + 42 + 21 = 210 pares en ámbitos disjuntos. Sin concesión no se entrega el total ni se informa cero configuraciones. |
+| no confunde pertenencia del estudiante con titularidad DI ni rescata cursos ajenos | Segunda titularidad no acreditada en revisión. Curso externo excluido y 84 pares del curso restante. Se respeta el fin de vigencia. |
+| conserva históricos y especialidades con su regla, revalida edición y acceso | Histórico de 63 pares y corte nuevo de 126 con su propia regla. Rechazo por cambio de referencia o acceso. Especialidad sin ampliación. |
+
+**Controles conservados.** Pasaron «contrasta prefijo y título sin reescribir la oferta» para GEN04 y GEN05, «no promueve un foro de avisos a foro evaluable ni combina área y módulo distintos», «concilia 28 calificadas, 14 pendientes y 42 ausentes con exámenes automáticos», «La búsqueda literal envía la materia original, filtra vecinos y exige la página completa» y «M10.3c · un cruce sin regla literal no alimenta cortes nuevos ni invalida los ya publicados». [Serie completa y límites](ESTADO-ACTUAL.md#imp-2026-12-23-001--identidad-y-equivalencias-por-oferta--23-de-diciembre-de-2026).
+
 ## Dictámenes de oferta · IMP-2026-12-23-001 · 0.3.0
 
 | Requisito | Estado acotado | Evidencia | Límite para aceptar |

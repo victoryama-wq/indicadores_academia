@@ -2,11 +2,17 @@
 
 ## Capacidad del 23 de diciembre · IMP-2026-12-23-001
 
-La capacidad real de la revisión prevista el 21 sigue sin constancia en el repositorio. Contar solo el 24 de diciembre y el 4–7 de enero como cinco jornadas completas potenciales por persona. Excluir el 25, fines de semana y descanso del 28 al 3. El 26 es control de cierre técnico. El 8 de enero de 2027 se reserva para entrega. Una persona aportaría hasta cinco jornadas y dos hasta diez, sin contar esperas ni prometer paralelismo total.
+**Revisión de capacidad en Cancún.** Sigue sin constancia la capacidad real del 21. El escenario anterior de cinco jornadas suponía disponible el 24. Con el 24 y el 25 inhábiles, quedan **cuatro jornadas completas potenciales por persona**, del 4 al 7 de enero. El 8 de enero de 2027 se reserva para entrega.
+
+- 23 de diciembre, corte de planificación a las 16:25 de Cancún. Sin hora de cierre ni asignación confirmadas, se presupuestan 0 horas adicionales. Si se confirman, sumar solo las horas efectivamente libres desde ese corte, por persona, aparte de las jornadas completas.
+- 24 de diciembre, 0 jornadas en la base. Solo con disponibilidad expresa sumar por separado hasta 1 jornada por persona disponible. Sin trabajo previsto el 25, en fines de semana ni durante el descanso del 28 de diciembre al 3 de enero. El 26 es hito de cierre técnico sobre lo ya verificado.
+- Escenarios de enero antes del día 8 con dedicación plena hipotética de una, dos o tres personas equivalen a 4, 8 o 12 jornadas. Frente al intervalo estimado faltarían respectivamente 5,5–13,5 y 1,5–9,5 jornadas en los dos primeros escenarios. El tercero cubre el mínimo aritmético y puede faltar hasta 5,5. Ninguno acredita disponibilidad ni elimina dependencias secuenciales.
+
+**Prioridad.** Revisar localmente la regla DI y autorizar su publicación en #71 antes de solicitar los dos controles nuevos. Mantener #67 → #68 → #69 → #70 → #71. Para habilitar datos reales confirmar la edición curricular, después acreditar rol, matrícula, vigencia y cobertura en M10.4b con autorización independiente. La ausencia de una equivalencia por grupo no bloquea el conteo del curso acreditado. Mantener aparte la conexión institucional, la recuperación, el dictamen y el despliegue.
 
 | Ruta crítica | Jornadas-persona | Condición de salida |
 |---|---:|---|
-| Conciliar catálogo, grupos y constancias | 0,5–1,5 | DI y Escolares respaldan las referencias pendientes |
+| Conciliar catálogo, grupos y titularidad DI | 0,5–1,5 | DI y Escolares respaldan las referencias pendientes |
 | M10.4b | 1–2 | Sistemas autoriza por separado y valida el cotejo mínimo |
 | Conexión controlada y aceptación M10.4c–5 | 2–4 | Población y resultados reconciliados con permisos actuales |
 | Persistencia operativa y recuperación | 4–7 | Presupuesto probado y último corte íntegro |

@@ -1,6 +1,16 @@
 # Cortes académicos recuperables de 27-2
 
+## Matrícula por versión · IMP-2026-12-23-001
+
+La autoridad del laboratorio prepara el curso a partir del [cruce vigente](CRUCE-SAEKO-SPAI-27-1.md#matrícula-activa-en-la-oferta-di--imp-2026-12-23-001). La proyección `matricula-di-v1` identifica curso, ciclo, instante, referencia, cobertura, localizador literal y versiones de fuente. Separa estado de cuenta, rol y estado de cada vía de matrícula. `plan-v1` conserva la interpretación histórica y las especialidades. Un histórico sin marca mantiene su huella anterior. No se migran registros.
+
+La [huella de curso](../scripts/moodle/audience/calendar-integrity.ts) liga la nueva proyección a oferta, vínculo, política, grupos, asignaciones, constancias y calendario. Al cambiar evidencia se debe renovar la autoridad del corte. Con referencia antigua se rechaza la operación. Al renovar solo la constancia puede cambiar la trazabilidad sin modificar las cifras. El [proveedor](../scripts/moodle/audience/provider.ts) contrasta el origen, las cuentas y las versiones en cada actividad y mantiene las dispensas acreditadas. Una página incompleta no acredita cero. Una matrícula completa y vacía sí puede acreditar cero vínculos.
+
+La adquisición requiere permiso independiente para leer el curso completo. La proyección de coordinación se acota antes de agrupar. Las personas sin conciliación suficiente permanecen en el institucional y quedan pendientes de atribución. Los totales por coordinación solo son aditivos con ámbitos disjuntos y cobertura completa. No sumar configuraciones compartidas. La [reapertura](../scripts/moodle/audience/review-cut.ts) usa la copia materializada y revalida acceso sin nuevas lecturas. Ante cambio de permiso se deniega esa proyección. La persistencia y el proveedor institucional de esta regla siguen pendientes.
+
 ## Participación por equivalencia · IMP-2026-12-23-001
+
+**Antecedente de b44d15f.** Los requisitos de inclusión de esta sección corresponden a la regla anterior.
 
 Laboratorio. Exigir referencia de servidor, ciclo, curso, hoja y fila de oferta, programa y cohorte de origen, destino curricular con su plan, versiones de catálogo y política, intervalo desde inclusivo hasta exclusivo y ausencia de revocación. Una constancia individual vincula además a la persona. Comprobar siempre asignación, plan, cuenta y destinatarios mediante sus propias fuentes. Las vías de matrícula no multiplican los pares. Aplicar el ámbito de consulta independientemente del respaldo académico.
 

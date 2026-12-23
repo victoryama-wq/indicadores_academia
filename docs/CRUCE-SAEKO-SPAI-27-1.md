@@ -1,6 +1,20 @@
 # Cruce del padrón activo y las imparticiones · 27-1
 
+## Matrícula activa en la oferta DI · IMP-2026-12-23-001
+
+**Decisión de Sistemas del 23 de diciembre de 2026.** Para los nuevos cortes de laboratorio de licenciatura y maestría, en todas las modalidades, se aplica `matricula-di-v1`. Sustituye el filtro individual por plan o equivalencia. Las especialidades conservan el criterio previo.
+
+1. Examinar toda la oferta SPAI del ciclo. La generación ordena la búsqueda. Acreditar la identidad de la materia, programa titular, nivel, plan de la oferta, edición, vigencia y desarrollo DI. Mantener el localizador literal, las exclusiones institucionales, capacitación y cursos fuera de DI. Ante ambigüedad, registrar el motivo y suspender la cifra definitiva. Se mantienen los controles de GEN04 y GEN05, incluida la evidencia especial requerida para inferir una clave ausente. Un título aislado no basta.
+2. La preselección admite un grupo avanzado y una matrícula íntegramente de planes anteriores. Las 230 ofertas por grupo base y las 232 con algún grupo temprano de V4 son referencias de muestreo. Ninguna delimita el universo ni permite estimar nuevas cifras. Las dos ofertas mixtas de MBA siguen el mismo procedimiento, sin dictamen individual por grupo para contar. Falta confirmar identidad DI y matrícula efectiva por curso. No se reabrió el expediente privado.
+3. Con matrícula completa al corte, identificar a la persona por ID Moodle único dentro del curso, rol estudiantil y vía activa por cohorte o directa. Una cuenta habilitada sola es insuficiente. Unir vías repetidas y separar personal y servicio. Respetar revocaciones, bajas y suspensiones efectivas. Registrar sin descontar los casos especiales, recursamientos y personas de otra carrera, modalidad o plan. La participación por sí sola no amplía la titularidad de una profesionalizante. Una segunda titularidad contradictoria queda en revisión.
+4. Mostrar por curso observadas, conciliadas, discrepancias, movimientos que retiran la obligación, grupo pendiente, vínculos contados y población prevista sin matrícula observada. Las incidencias pueden coincidir. Una ausencia en Saeko deja la identidad escolar o cohorte por conciliar, sin inventar baja, fecha o motivo. Una cuenta sin clave escolar pero con rol y matrícula de curso acreditados sigue en el total. Identidades contradictorias, cobertura insuficiente o rol incierto requieren revisión.
+5. Aplicar las excepciones acreditadas por actividad. Cada participante obligado aporta un par por actividad común. Cada curso y CMID aporta una configuración. Mantener separadas disponibilidad, obligación, realización, calificación y plazo docente. Conservar exámenes automáticos y excluir foros informativos. La constancia queda como traza con su vigencia. No concede equivalencia, cambio de plan ni acceso.
+
+[Contrato de cortes](CORTES-ACADEMICOS.md#matrícula-por-versión--imp-2026-12-23-001) y [contraste ficticio](MATRIZ-CUMPLIMIENTO-020.md#matrícula-di--imp-2026-12-23-001).
+
 ## Dictamen por oferta · IMP-2026-12-23-001
+
+**Antecedente de b44d15f.** El requisito individual de constancia y los descartes por plan se conservan para interpretar históricos. Los controles de identidad curricular siguen vigentes.
 
 Sistemas ratificó el 23 de diciembre la inclusión de todas las personas válidamente asignadas por equivalencia a materias desarrolladas por DI. Conservar el plan de procedencia. El origen anterior sin respaldo no da acceso general. Si una oferta depende de la equivalencia y falta acreditarla, revisar la oferta entera antes de calcular porcentajes.
 

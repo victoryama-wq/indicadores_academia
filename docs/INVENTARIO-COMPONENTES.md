@@ -1,6 +1,20 @@
 # Inventario de pantallas, componentes y servicios
 
+## Matrícula completa en cursos DI · IMP-2026-12-23-001
+
+| Operación de laboratorio | Componentes y contrato |
+|---|---|
+| Seleccionar, identificar y descubrir | [discovery.ts](../scripts/moodle/audience/discovery.ts) comparte la evaluación de oferta entre `preselect` y `locate`. [meturs.ts](../scripts/moodle/audience/meturs.ts) distingue grupos de participación de programas titulares. |
+| Validar la fuente y las vías | [enrollment.ts](../scripts/moodle/audience/enrollment.ts) reutiliza [school.ts](../scripts/moodle/audience/school.ts) para el cotejo literal y los movimientos. Exige proyección de servidor y corte común. |
+| Determinar obligaciones y conservar procedencia | [provider.ts](../scripts/moodle/audience/provider.ts) y [reconcile.ts](../scripts/moodle/audience/reconcile.ts) distinguen las discrepancias escolares de impedimentos de certificación. [eligibility.ts](../scripts/moodle/audience/eligibility.ts) separa la traza de la regla histórica. |
+| Proyectar sin ampliar atribuciones | [indicators.ts](../scripts/moodle/audience/indicators.ts) entrega `enrollment` por curso y `summary.studentCourses` para el conjunto de cursos de la nueva versión. [configuration-report.ts](../scripts/moodle/audience/configuration-report.ts) reutiliza el ámbito y cuenta la actividad una vez. Sin detalle se omite también el desglose individual. |
+| Verificar y recuperar | [calendar-integrity.ts](../scripts/moodle/audience/calendar-integrity.ts) y [review-cut.ts](../scripts/moodle/audience/review-cut.ts) conservan huella y reglas en el ensayo de recuperación. |
+
+Solo contratos y pruebas de laboratorio. Sin nueva ruta, vista, acción, icono, cambio de foco, rol ni activación. [Evidencia](MATRIZ-CUMPLIMIENTO-020.md#matrícula-di--imp-2026-12-23-001).
+
 ## Participación con plan de origen · IMP-2026-12-23-001
+
+**Referencia histórica de b44d15f.** La elegibilidad por constancia se sustituye en los nuevos cortes DI de licenciatura y maestría.
 
 [Identidad](../scripts/moodle/audience/curricular-rules.ts) compara la oferta original, vínculo y edición DI. [Descubrimiento](../scripts/moodle/audience/discovery.ts) comprueba el alcance antes de invocar lectores. [Elegibilidad](../scripts/moodle/audience/eligibility.ts) valida constancias por grupo o persona sin ampliar el programa de una profesionalizante. El [proveedor](../scripts/moodle/audience/provider.ts) sigue conciliando personas, asignaciones, restricciones y vigencia. Ninguna equivalencia acredita una matrícula.
 
