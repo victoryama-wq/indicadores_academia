@@ -152,23 +152,37 @@ export function canonicalCatalog(rows: readonly CurriculumRow[]) {
 
 // Regla de identidad del catálogo. No certifica vigencia, curso ni población.
 export function socialResponsibility(input: {
-  materia: string;
+  materia?: string;
   cycle: string;
   term: number;
   generation: string | undefined;
   plan: string;
-  mixed: boolean;
+  mixed?: boolean;
   key?: string;
+  catalogKey?: string;
+  title?: string;
 }) {
-  const title = fold(input.materia);
-  const match = /^(?:([A-Z]+\d+)\s+(?:-\s+)?)?(RESPONSABILIDAD SOCIAL|INTERCULTURALIDAD)$/.exec(
-    title,
-  );
-  if (!match) return null;
-  const expected = match[2] === 'RESPONSABILIDAD SOCIAL' ? 'GEN05' : 'GEN04';
-  if ((match[1] && match[1] !== expected) || (input.key && input.key !== expected))
+  const original = fold(input.materia ?? '');
+  const prefix = /^([A-Z]+\d+)(?:\s*-\s*|\s+)(.+)$/.exec(original);
+  const name = prefix?.[2] ?? original;
+  const expected =
+    name === 'RESPONSABILIDAD SOCIAL' ? 'GEN05' : name === 'INTERCULTURALIDAD' ? 'GEN04' : null;
+  const keys = [input.key, input.catalogKey, prefix?.[1]];
+  const linked = keys.some((k) => k === 'GEN04' || k === 'GEN05');
+  if (!linked && expected !== 'GEN05') return null;
+  if (!original) return 'insuficiente';
+  if (
+    !expected ||
+    keys.some((k) => k && k !== expected) ||
+    (input.title !== undefined && fold(input.title) !== name)
+  )
     return 'conflicto';
-  if (match[1] || expected !== 'GEN05' || input.cycle !== '27-2' || input.term !== 2) return null;
-  if (input.mixed) return 'separar';
-  return input.plan === 'meturs' && input.generation === '27-1' ? 'GEN05' : null;
+  if (prefix || expected === 'GEN04') return expected;
+  if (input.mixed !== false) return 'separar';
+  return input.cycle === '27-2' &&
+    input.term === 2 &&
+    input.plan === 'meturs' &&
+    input.generation === '27-1'
+    ? 'GEN05'
+    : 'insuficiente';
 }

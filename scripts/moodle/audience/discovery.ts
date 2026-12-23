@@ -151,19 +151,20 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
   if (matches.some((r) => training(r, link.evidence)))
     return { ...exclude('fuera'), issues: ['Formación interna o docente'] };
   const decision = socialResponsibility({
-    materia: offering.materia ?? link.title,
+    materia: offering.materia,
+    catalogKey: matches[0]?.CLAVE_VIGENTE,
+    title: link.title,
     cycle: q.policy.cycle,
     term: q.placement.term,
     generation: q.placement.admission,
     plan: plan.plan,
-    mixed: offering.mixed === true,
+    mixed: offering.mixed,
     key: link.key,
   });
   if (decision === 'conflicto') return review('Clave incompatible con la denominación', 'ambigua');
   if (decision === 'separar') return review('Separar las generaciones de la oferta');
-  if (decision === 'GEN05' && fold(link.title) !== 'RESPONSABILIDAD SOCIAL')
-    return review('Denominación DI incompatible', 'ambigua');
-  const access = reach(matches, decision === 'GEN05' ? { ...link, key: decision } : link);
+  if (decision === 'insuficiente') return review('Materia o generación SPAI sin acreditar');
+  const access = reach(matches, decision ? { ...link, key: decision } : link);
   if (access?.scope === 'pendiente') return review('Clasificación curricular pendiente');
   if (!access?.permits(offering.program))
     return review('Pertenencia curricular no unívoca', matches.length ? 'ambigua' : 'insuficiente');

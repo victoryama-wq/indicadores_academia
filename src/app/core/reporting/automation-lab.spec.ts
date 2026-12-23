@@ -1581,6 +1581,50 @@ describe('Alcance acreditado por pertenencia', () => {
     link.evidence = { reference: 'prueba', purpose: 'académica', memberships: [membership] };
     return { x, row, link, membership };
   }
+  for (const [materia, key] of [
+    [undefined, ''],
+    ['RESPONSABILIDAD SOCIAL II', 'GEN05'],
+    ['GEN04-INTERCULTURALIDAD', 'GEN05'],
+    ['OTRA ASIGNATURA', 'GEN05'],
+    ['', ''],
+    ['   ', ''],
+  ] as const) {
+    for (const purpose of ['evidencia', 'configuracion'] as const) {
+      it('revisa SPAI con GEN05 · ' + purpose + ' · ' + (materia ?? 'sin materia'), () => {
+        const { x, row, link } = fixture('GEN05', 'Origen');
+        row.AREA = 'GENERICA';
+        row.ASIGNATURA = link.title = 'Responsabilidad Social';
+        link.key = key;
+        x.offering.mixed = false;
+        if (materia === undefined) delete x.offering.materia;
+        else x.offering.materia = materia;
+        x.qualification.placement = { ...x.qualification.placement, admission: '27-1', term: 2 };
+        const result = locate(x, purpose);
+        expect.soft(result.state).toBe('revisar');
+        expect.soft(result.activities).toHaveLength(0);
+        expect.soft(result.coverage).not.toBe('acreditada');
+      });
+    }
+  }
+  for (const [code, title] of [
+    ['GEN04', 'Interculturalidad'],
+    ['GEN05', 'Responsabilidad Social'],
+  ]) {
+    it('contrasta prefijo y título sin reescribir la oferta ' + code, () => {
+      const { x, row, link } = fixture(code, 'Origen');
+      row.AREA = 'GENERICA';
+      row.ASIGNATURA = link.title = title;
+      for (const separator of ['-', '  - ', ' ', '  ']) {
+        const original = code + separator + title;
+        x.offering.materia = original;
+        for (const purpose of ['evidencia', 'configuracion'] as const)
+          expect(locate(x, purpose).activities).toHaveLength(21);
+        expect(x.offering.materia).toBe(original);
+      }
+      row.CLAVE_VIGENTE = code === 'GEN04' ? 'GEN05' : 'GEN04';
+      expect(locate(x).state).toBe('revisar');
+    });
+  }
   it('separa clave curricular, título SPAI, alcance de generación y vigencia DI', () => {
     const input = {
       materia: 'Responsabilidad social',
@@ -1596,6 +1640,9 @@ describe('Alcance acreditado por pertenencia', () => {
       { plan: 'anterior' },
       { cycle: '27-3' },
       { term: 1 },
+    ])
+      expect(socialResponsibility({ ...input, ...other })).toBe('insuficiente');
+    for (const other of [
       { materia: 'Responsabilidad social II' },
       { materia: 'Interculturalidad' },
     ])
@@ -1613,6 +1660,8 @@ describe('Alcance acreditado por pertenencia', () => {
       term: 2,
     };
     expect(x.qualification.groups).toHaveLength(2);
+    expect(locate(x).state).toBe('revisar');
+    x.offering.mixed = false;
     expect(locate(x).activities).toHaveLength(21);
     expect(link.key).toBe('');
     expect(x.offering.materia).toBe(input.materia);
@@ -1728,6 +1777,8 @@ describe('Alcance acreditado por pertenencia', () => {
   it('excluye formación y aísla claves GEN contradictorias aunque se declaren antecedentes', () => {
     const { x, row, link } = fixture('GEN05', 'Origen');
     row.AREA = 'GENERICA';
+    row.ASIGNATURA = link.title = 'Responsabilidad Social';
+    x.offering.materia = 'GEN05 Responsabilidad Social';
     row.CLAVES_ANTERIORES = 'GEN04';
     link.key = 'GEN04';
     expect(locate(x).coverage).toBe('ambigua');
