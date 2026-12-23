@@ -2,7 +2,7 @@ import { configuration, type ConfigurationEntry, type Observation } from './conf
 import { locate, type CourseInput } from './discovery';
 import { verifiedCalendar, type CutAuthority } from './calendar-integrity';
 import { inScope, permitted, type LabScope } from './indicators';
-import { progression } from './meturs';
+import { eligibility } from './eligibility';
 
 export interface ConfigurationSource {
   input: CourseInput;
@@ -37,16 +37,16 @@ export function configurationReport(
       recipients.has(input.courseId)
     )
       throw Error('Cobertura de configuración no acreditada');
+    if (
+      new Set(input.qualification.allocations.map((p) => p.id)).size !==
+      input.qualification.allocations.length
+    )
+      throw Error('Asignación ambigua');
     const ids = new Set<number>();
     for (const p of input.qualification.allocations) {
-      const plan = progression(input.qualification.policy, p.program, p.placement);
-      if (
-        plan.confirmed &&
-        plan.plan === 'meturs' &&
-        p.cohort?.trim() &&
-        permitted(grant, p, p.cohort)
-      )
-        ids.add(p.id);
+      const plan = eligibility(input, p);
+      if (!plan) throw Error('Población sin acreditar');
+      if (plan.included && permitted(grant, p, p.cohort)) ids.add(p.id);
     }
     if (grant.grants && !ids.size) continue;
     recipients.set(input.courseId, ids);

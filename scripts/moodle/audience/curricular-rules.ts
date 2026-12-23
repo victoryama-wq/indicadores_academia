@@ -17,7 +17,7 @@ export interface Evidence {
   health?: readonly { sheet: string; row: number; licenciatura: string }[];
 }
 
-const nursing = /^(913|916|917|1006|1014|1019|1020)(?:\.0)?$/;
+const nursing = /^(913|916|917|1006|1014|1019|1020|1024)(?:\.0)?$/;
 const commonMaster = /^MAE(0[1-9]|1[0-3])$/;
 const healthSheet = 'NUTRICION Y ENFERMERIA';
 export function training(row: CurriculumRow, evidence?: Evidence) {
@@ -59,6 +59,7 @@ export function scopedFamily(row: CurriculumRow, evidence?: Evidence) {
   const nursingCode = nursing.test(code);
   const graduate =
     /^(?:MAEIT|MEIT|MAED)0[456]$/.test(code) && sheet === 'M. INNOVACION TECNOLOGICA';
+  if (code === 'FCS112' && !health) return null;
   if (!health && !master && !nursingCode && !graduate) return undefined;
   if (!evidence?.reference.trim() || training(row, evidence)) return null;
   const tracks = evidence.memberships.filter(
@@ -88,7 +89,7 @@ export function scopedFamily(row: CurriculumRow, evidence?: Evidence) {
     m.track === 'especialidad-enfermería' &&
     sheet === 'ESP. ENFERMERIA'
   )
-    return { m, shared: false };
+    return { m, shared: curricularKey(code, m) === '1024' };
   if (graduate && m.level === 'maestría' && m.track === 'innovación-educativa')
     return { m, shared: false };
   return null;
@@ -185,4 +186,34 @@ export function socialResponsibility(input: {
     input.generation === '27-1'
     ? 'GEN05'
     : 'insuficiente';
+}
+
+// Dictamen por oferta. Conservar sin cambios el localizador y texto de búsqueda.
+// La decisión identifica la materia, pero no sustituye la edición vigente de DI.
+export interface IdentityScope {
+  cycle: string;
+  program: string;
+  level: StudyLevel;
+  plan: string;
+  group: string;
+  materia: string;
+}
+export interface IdentityDecision extends IdentityScope {
+  reference: string;
+  target: string;
+  title: string;
+  status: 'confirmada' | 'pendiente' | 'revocada';
+}
+export function confirmedIdentity(scope: IdentityScope, decision: IdentityDecision) {
+  if (
+    decision.status !== 'confirmada' ||
+    !decision.reference?.trim() ||
+    !decision.target?.trim() ||
+    !decision.title?.trim()
+  )
+    return null;
+  for (const key of ['cycle', 'program', 'level', 'plan', 'group', 'materia'] as const) {
+    if (!scope[key]?.trim() || fold(scope[key]) !== fold(decision[key])) return null;
+  }
+  return decision.target;
 }

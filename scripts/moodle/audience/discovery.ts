@@ -1,4 +1,10 @@
-import { canonicalCatalog, socialResponsibility, training } from './curricular-rules';
+import { equivalentGroups } from './eligibility';
+import {
+  confirmedIdentity,
+  canonicalCatalog,
+  socialResponsibility,
+  training,
+} from './curricular-rules';
 import { amendments, type ExtensionPolicy, type WeekPolicy } from './configuration';
 // Solo laboratorio. Los metadatos provienen de la lectura del curso, nunca del filtro del cliente.
 import {
@@ -101,7 +107,8 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
     return review('Versión de ciclo incompatible');
   const plan = progression(q.policy, offering.program, q.placement);
   if (plan.plan === 'ambigua') return review('Evidencia curricular contradictoria', 'ambigua');
-  if (plan.confirmed && plan.plan === 'anterior') return exclude('plan anterior');
+  if (plan.confirmed && plan.plan === 'anterior' && !q.equivalences?.length)
+    return exclude('plan anterior');
   if (link.state === 'fuera') return exclude('fuera');
   if (
     link.state !== 'confirmada' ||
@@ -164,11 +171,53 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
   if (decision === 'conflicto') return review('Clave incompatible con la denominación', 'ambigua');
   if (decision === 'separar') return review('Separar las generaciones de la oferta');
   if (decision === 'insuficiente') return review('Materia o generación SPAI sin acreditar');
-  const access = reach(matches, decision ? { ...link, key: decision } : link);
+  const prefix = /^([A-Z]*\d+)(?:\s*-\s*|\s+)/.exec(fold(offering.materia ?? ''))?.[1];
+  if (
+    !link.decision &&
+    matches.some((r) => /^1024(?:\.0)?$/.test(r.CLAVE_VIGENTE)) &&
+    prefix &&
+    prefix !== '1024'
+  )
+    return review('Prefijo sin rectificación acreditada', 'ambigua');
+  let key = decision ?? link.key;
+  if (link.decision) {
+    const membership = plans?.find(
+      (m) => canonical(m.program) === canonical(offering.program) && m.plan === link.plan,
+    );
+    const target =
+      membership &&
+      confirmedIdentity(
+        {
+          cycle: q.policy.cycle,
+          program: offering.program,
+          level: membership.level,
+          plan: link.plan,
+          group: offering.group,
+          materia: offering.materia ?? '',
+        },
+        link.decision,
+      );
+    if (
+      !target ||
+      fold(link.title) !== fold(link.decision.title) ||
+      (key && key !== target) ||
+      !matches.some(
+        (r) => canonical(r.PROGRAMA) === canonical(offering.program) && r.PLAN === link.plan,
+      )
+    )
+      return review('Dictamen de identidad incompatible', 'ambigua');
+    key = target;
+  }
+  const access = reach(matches, { ...link, key });
   if (access?.scope === 'pendiente') return review('Clasificación curricular pendiente');
   if (!access?.permits(offering.program))
     return review('Pertenencia curricular no unívoca', matches.length ? 'ambigua' : 'insuficiente');
-  const programs = new Set(q.groups.map((g) => canonical(g.program)));
+  const equivalents = equivalentGroups(input, matches[0].ESTADO === 'DESARROLLADA');
+  if (!equivalents || (plan.plan === 'anterior' && !equivalents.has(canonical(offering.group))))
+    return review('Equivalencia de oferta sin acreditar');
+  const programs = new Set(
+    q.groups.filter((g) => !equivalents.has(canonical(g.group))).map((g) => canonical(g.program)),
+  );
   if (
     !q.groups.some(
       (g) =>

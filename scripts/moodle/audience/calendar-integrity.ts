@@ -17,7 +17,7 @@ export interface CutAuthority {
   calendar?: (courseId: number) => CalendarReference | undefined;
 }
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const ordered = (values: unknown[]) => values.map((value) => JSON.stringify(value)).sort();
+const ordered = (values: readonly unknown[]) => values.map((value) => JSON.stringify(value)).sort();
 const instant = (s: string | null) => (s === null ? null : new Date(s).toISOString());
 
 // Solo sobre lotes ya validados. El hash común permite contrastar cursos de modalidades
@@ -98,6 +98,15 @@ export function calendarIdentity(input: CourseInput, source: string, generation:
     ordered(exemptions),
     ordered(deadlines),
     ordered(extensions),
+    // Preservar la huella de cortes previos sin dictamen ni equivalencias.
+    ...(input.qualification.equivalences?.length || input.link.decision
+      ? [
+          input.link.decision,
+          ordered(input.qualification.equivalences ?? []),
+          ordered(input.qualification.groups),
+          ordered(input.qualification.allocations),
+        ]
+      : []),
     week
       ? [
           week.cycle,

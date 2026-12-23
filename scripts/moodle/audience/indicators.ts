@@ -10,7 +10,8 @@ import {
   type Kind,
 } from '../../../src/app/core/reporting/report-contract';
 import { canonical, parts } from '../../../src/app/core/reporting/population';
-import { progression, type Allocation } from './meturs';
+import { eligibility } from './eligibility';
+import { type Allocation } from './meturs';
 import { locate, type CourseInput, type Located } from './discovery';
 import { certify, provider, type CommonRule, type Reading } from './provider';
 
@@ -76,6 +77,8 @@ export function inScope(input: CourseInput, scope: LabScope) {
 
 interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 'mode'> {
   cycle: string;
+  originPlan: 'anterior' | 'meturs';
+  equivalence: string | null;
   teacher: string | null;
   group: string | null;
   grade: number | null;
@@ -208,7 +211,7 @@ function pairsFor(
   const source = reading.spai?.imparticiones?.find(
     (r) => r.hoja === offer.sheet && r.fila === offer.row,
   );
-  if (!source) return null;
+  if (!source || (offer.materia !== undefined && source.materia !== offer.materia)) return null;
   const offered = new Set([source.grupo, ...parts(source.comparte)].map(canonical));
   if (
     offered.size !== input.qualification.groups.length ||
@@ -228,13 +231,13 @@ function pairsFor(
     if (!person || canonical(person.cohort) !== canonical(cohort)) return null;
     const { career, coordination, program, mode, placement } = person;
     if (![career, coordination, program, mode].every((x) => x.trim())) return null;
-    const plan = progression(q.policy, program, placement);
-    if (!plan.confirmed) return null;
+    const plan = eligibility(input, person);
+    if (!plan) return null;
     const submitted = sent.delete(f.id);
-    if (plan.plan === 'anterior' || !permitted(scope, person, cohort)) continue;
+    if (!plan.included || !permitted(scope, person, cohort)) continue;
     // Una matrícula personal acreditada nunca amplía la oferta publicada.
     if (member.direct || member.ca) {
-      if (placement.assignment !== 'meturs') return null;
+      if (!plan.reference && placement.assignment !== 'meturs') return null;
     } else if (
       !q.groups.some(
         (g) =>
@@ -251,6 +254,8 @@ function pairsFor(
     if (performed !== submitted) return null;
     const limit = received ? timing.teacherUntil : null;
     pairs.push({
+      originPlan: plan.origin,
+      equivalence: plan.reference,
       teacher: input.teacher?.trim() || null,
       cycle: q.policy.cycle,
       group: member.direct || member.ca ? null : cohort,
@@ -425,6 +430,7 @@ export function laboratoryReport(
       byProgram: [],
       byCoordination: [],
       byMode: [],
+      byOriginPlan: [],
       byGroup: [],
       byTeacher: [],
       byCycle: [],
@@ -442,6 +448,10 @@ export function laboratoryReport(
     issues,
     excluded,
     detail: scope.detail ? pairs : null,
+    byOriginPlan: group(
+      pairs.map((p) => p.originPlan),
+      (p) => p.originPlan,
+    ),
     byGroup: group(
       pairs.map((p) => p.group),
       (p) => p.group,
