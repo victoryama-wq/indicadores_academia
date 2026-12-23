@@ -16,7 +16,11 @@ const byRow = (a: RosterRow, b: RosterRow) =>
 
 // Padrón inicial más movimientos efectivos. No se intenta reconstruir una baja
 // a partir de la ausencia de una cuenta ni se decide entre cambios simultáneos.
-function applyMovements(sample: Sample, rows: RosterRow[], issues: Set<string>) {
+function applyMovements(
+  sample: Pick<Sample, 'context' | 'movements'>,
+  rows: RosterRow[],
+  issues: Set<string>,
+) {
   const { cycle, at, sources } = sample.context;
   const active = new Map(rows.map((row) => [registration(row.matricula), row]));
   const ordered = sample.movements
@@ -70,7 +74,11 @@ function applyMovements(sample: Sample, rows: RosterRow[], issues: Set<string>) 
   return { rows: [...active.values()].sort(byRow), history };
 }
 
-export function school(sample: Sample, issues: Set<string>) {
+export function school(
+  sample: Pick<Sample, 'context' | 'movements' | 'spai' | 'saeko' | 'courses'>,
+  issues: Set<string>,
+  byEnrollment = false,
+) {
   const {
     context: { cycle, activity },
     saeko,
@@ -132,7 +140,8 @@ export function school(sample: Sample, issues: Set<string>) {
   if (course && excludedCourse(course)) issues.add('Impartición excluida');
   const warnings = population.issues.map((e) => [e.hoja, e.fila, e.motivo].join(' · ')).sort();
   for (const e of population.issues) {
-    if (course && e.hoja === course.hoja && e.fila === course.fila) issues.add(e.motivo);
+    if (!byEnrollment && course && e.hoja === course.hoja && e.fila === course.fila)
+      issues.add(e.motivo);
   }
   return {
     course: course && {

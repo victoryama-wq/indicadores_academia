@@ -98,8 +98,13 @@ export function calendarIdentity(input: CourseInput, source: string, generation:
     ordered(exemptions),
     ordered(deadlines),
     ordered(extensions),
+    ...(input.population?.rule === 'matricula-di-v1'
+      ? [input.population, input.offering, input.link, input.qualification.policy]
+      : []),
     // Preservar la huella de cortes previos sin dictamen ni equivalencias.
-    ...(input.qualification.equivalences?.length || input.link.decision
+    ...(input.population?.rule === 'matricula-di-v1' ||
+    input.qualification.equivalences?.length ||
+    input.link.decision
       ? [
           input.link.decision,
           ordered(input.qualification.equivalences ?? []),

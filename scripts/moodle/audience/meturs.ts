@@ -89,7 +89,7 @@ export interface Qualification {
   placement: Placement;
   allocations: Allocation[];
   // Programas resueltos desde los grupos de la oferta SPAI, no desde la matrícula individual.
-  groups: { group: string; program: string; origin?: Plan }[];
+  groups: { group: string; program: string; participationOnly?: boolean; origin?: Plan }[];
   equivalences?: readonly Equivalence[];
   inventory: 'completo' | 'parcial' | 'sin vínculo';
   exception?: string;

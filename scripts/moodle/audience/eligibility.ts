@@ -29,8 +29,8 @@ function belongs(p: Allocation, group: string, program: string) {
   return canonical(p.cohort) === canonical(group) && canonical(p.program) === canonical(program);
 }
 
-// No se extiende el alcance de DI a la carrera de procedencia.
-export function equivalentGroups(input: CourseInput, developed: boolean) {
+// Solo plan-v1. No se extiende el alcance de DI a la carrera de procedencia.
+export function equivalentGroups(input: Omit<CourseInput, 'population'>, developed: boolean) {
   const { qualification: q, link, offering, at } = input;
   const groups = new Map<string, Equivalence>();
   if (link.state !== 'confirmada') return null;
@@ -96,6 +96,7 @@ export function equivalentGroups(input: CourseInput, developed: boolean) {
 
 // Usar tras locate. El permiso del operador se aplica por separado.
 export function eligibility(input: CourseInput, p: Allocation) {
+  if (input.population?.rule === 'matricula-di-v1') return null;
   const q = input.qualification;
   const plan = progression(q.policy, p.program, p.placement);
   if (!plan.confirmed || !p.cohort?.trim()) return null;
@@ -109,4 +110,47 @@ export function eligibility(input: CourseInput, p: Allocation) {
     included: plan.plan === 'meturs' || !!proof,
     reference: proof?.reference ?? null,
   };
+}
+
+// La constancia de un corte nuevo describe una trayectoria. Nunca abre acceso ni
+// decide el denominador. Una constancia ajena no se atribuye a la persona.
+export function trace(input: CourseInput, p: Allocation) {
+  const q = input.qualification,
+    link = input.link;
+  if (link.state !== 'confirmada') return null;
+  const matches = q.equivalences?.filter(
+    (e) =>
+      e.origin === 'anterior' &&
+      e.cycle === q.policy.cycle &&
+      e.courseId === input.courseId &&
+      e.sheet === input.offering.sheet &&
+      e.row === input.offering.row &&
+      e.targetProgram === input.offering.program &&
+      e.targetPlan === link.plan &&
+      e.subjectId === link.subjectId &&
+      (e.studentId === undefined || e.studentId === p.id) &&
+      belongs(p, e.cohort, e.program),
+  );
+  if (!matches?.length) return null;
+  if (matches.length !== 1) return { state: 'ambigua', reference: null };
+  const [e] = matches;
+  const origin = progression(q.policy, p.program, p.placement);
+  const state = e.revoked
+    ? 'revocada'
+    : e.revoked !== false ||
+        !origin.confirmed ||
+        origin.plan !== e.origin ||
+        !e.reference?.trim() ||
+        e.catalogVersion !== link.version ||
+        e.policyVersion !== q.policy.version ||
+        !validDate(e.from) ||
+        !validDate(e.until) ||
+        Date.parse(e.until) <= Date.parse(e.from)
+      ? 'sin acreditar'
+      : Date.parse(input.at) < Date.parse(e.from)
+        ? 'futura'
+        : Date.parse(input.at) >= Date.parse(e.until)
+          ? 'vencida'
+          : 'vigente';
+  return { state, reference: e.reference, from: e.from, until: e.until };
 }

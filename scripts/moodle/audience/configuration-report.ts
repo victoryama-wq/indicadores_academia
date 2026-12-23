@@ -1,7 +1,7 @@
 import { configuration, type ConfigurationEntry, type Observation } from './configuration';
 import { locate, type CourseInput } from './discovery';
 import { verifiedCalendar, type CutAuthority } from './calendar-integrity';
-import { inScope, permitted, type LabScope } from './indicators';
+import { enrollmentView, inScope, permitted, type LabScope } from './indicators';
 import { eligibility } from './eligibility';
 
 export interface ConfigurationSource {
@@ -21,8 +21,10 @@ export function configurationReport(
   const entries: ConfigurationEntry[] = [];
   const common = new Set<string>();
   const recipients = new Map<number, Set<number>>();
+  let authorized = false;
   for (const { input, history } of sources) {
     if (!inScope(input, grant)) continue;
+    authorized = true;
     const located = locate(input, 'configuracion');
     if (located.state === 'excluida' || located.coverage === 'desarrollo pendiente') continue;
     const week = input.week;
@@ -42,12 +44,14 @@ export function configurationReport(
       input.qualification.allocations.length
     )
       throw Error('Asignación ambigua');
-    const ids = new Set<number>();
-    for (const p of input.qualification.allocations) {
-      const plan = eligibility(input, p);
-      if (!plan) throw Error('Población sin acreditar');
-      if (plan.included && permitted(grant, p, p.cohort)) ids.add(p.id);
-    }
+    const view = enrollmentView(input, grant);
+    const ids = new Set<number>(view?.selected.keys());
+    if (!view)
+      for (const p of input.qualification.allocations) {
+        const plan = eligibility(input, p);
+        if (!plan) throw Error('Población sin acreditar');
+        if (plan.included && permitted(grant, p, p.cohort)) ids.add(p.id);
+      }
     if (grant.grants && !ids.size) continue;
     recipients.set(input.courseId, ids);
     for (const slot of located.activities) {
@@ -59,6 +63,8 @@ export function configurationReport(
       });
     }
   }
+  if (!authorized && sources.some(({ input }) => input.population?.rule === 'matricula-di-v1'))
+    throw Error('Configuración fuera del ámbito');
   const report = configuration(
     entries,
     at,

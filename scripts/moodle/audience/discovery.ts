@@ -1,3 +1,4 @@
+import type { Enrollment } from './enrollment';
 import { equivalentGroups } from './eligibility';
 import {
   confirmedIdentity,
@@ -21,6 +22,8 @@ import { progression, reach, type Binding, type Coverage, type Qualification } f
 import { discover, type Section } from './moodle.mjs';
 
 export interface CourseInput {
+  // Regla de servidor. plan-v1 conserva cortes previos y especialidades.
+  population: Enrollment | { rule: 'plan-v1' };
   cycle: string;
   at: string;
   courseId: number;
@@ -84,30 +87,40 @@ function blockAllowed(mode: string, block: CalendarBlock) {
       ].includes(key);
 }
 
-export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion' = 'evidencia') {
-  const { link, cycle, at, offering, courseId, sections } = input;
-  const issues: string[] = [];
-  const activities: Located[] = [];
-  const q = input.qualification;
-  const review = (reason: string, coverage: Coverage = 'insuficiente') => ({
+function review(reason: string, coverage: Coverage = 'insuficiente') {
+  return {
     coverage,
     state: 'revisar' as const,
     issues: [reason],
-    activities,
+    activities: [] as Located[],
     development: null,
-  });
+  };
+}
+
+// La primera etapa no necesita matrículas ni metadatos de actividades.
+// La generación solo interviene si una regla de identidad la exige.
+function assessOffer(input: Omit<CourseInput, 'population'>, active: boolean) {
+  const { link, cycle, at, offering, courseId, qualification: q } = input;
   const exclude = (coverage: Coverage) => ({
     state: 'excluida' as const,
     coverage,
-    issues,
-    activities,
+    issues: [] as string[],
+    activities: [] as Located[],
     development: null,
   });
   if (!validDate(at) || declaredCycles(q.policy.cycle)[0] !== cycle)
     return review('Versión de ciclo incompatible');
   const plan = progression(q.policy, offering.program, q.placement);
-  if (plan.plan === 'ambigua') return review('Evidencia curricular contradictoria', 'ambigua');
-  if (plan.confirmed && plan.plan === 'anterior' && !q.equivalences?.length)
+  if (
+    active &&
+    link.state === 'confirmada' &&
+    link.evidence &&
+    link.evidence.purpose !== 'académica'
+  )
+    return { ...exclude('fuera'), issues: ['Formación interna o docente'] };
+  if (!active && plan.plan === 'ambigua')
+    return review('Evidencia curricular contradictoria', 'ambigua');
+  if (!active && plan.confirmed && plan.plan === 'anterior' && !q.equivalences?.length)
     return exclude('plan anterior');
   if (link.state === 'fuera') return exclude('fuera');
   if (
@@ -122,7 +135,7 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
     return review('Correspondencia de oferta pendiente');
   if (input.catalog.ciclo !== cycle || input.calendar.ciclo !== cycle)
     return review('Versión de ciclo incompatible');
-  if (!plan.confirmed) return review('Generación o plan sin acreditar');
+  if (!active && !plan.confirmed) return review('Generación o plan sin acreditar');
   if (q.exception?.trim()) return exclude('excepción');
   let source = input.catalog;
   if (link.evidence && Array.isArray(source.filas) && source.filas.length <= 5000) {
@@ -145,6 +158,16 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
     !plans.some((m) => canonical(m.program) === canonical(offering.program) && m.plan === link.plan)
   )
     return review('Plan de la oferta sin acreditar');
+  if (active) {
+    const owners = ownerMemberships(input);
+    if (
+      !link.evidence?.reference.trim() ||
+      owners?.length !== 1 ||
+      !['licenciatura', 'maestría'].includes(owners[0].level) ||
+      !offering.materia?.trim()
+    )
+      return review('Nivel o materia de la impartición DI sin acreditar');
+  }
   const matches = catalog.filas.filter(
     (r) =>
       r.VERSION === link.version &&
@@ -164,7 +187,7 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
     cycle: q.policy.cycle,
     term: q.placement.term,
     generation: q.placement.admission,
-    plan: plan.plan,
+    plan: plan.confirmed ? plan.plan : 'insuficiente',
     mixed: offering.mixed,
     key: link.key,
   });
@@ -212,17 +235,20 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
   if (access?.scope === 'pendiente') return review('Clasificación curricular pendiente');
   if (!access?.permits(offering.program))
     return review('Pertenencia curricular no unívoca', matches.length ? 'ambigua' : 'insuficiente');
-  const equivalents = equivalentGroups(input, matches[0].ESTADO === 'DESARROLLADA');
-  if (!equivalents || (plan.plan === 'anterior' && !equivalents.has(canonical(offering.group))))
-    return review('Equivalencia de oferta sin acreditar');
-  const programs = new Set(
-    q.groups.filter((g) => !equivalents.has(canonical(g.group))).map((g) => canonical(g.program)),
-  );
+  let owners = q.groups.filter((g) => !g.participationOnly);
+  if (!active) {
+    const equivalents = equivalentGroups(input, matches[0].ESTADO === 'DESARROLLADA');
+    if (!equivalents || (plan.plan === 'anterior' && !equivalents.has(canonical(offering.group))))
+      return review('Equivalencia de oferta sin acreditar');
+    owners = q.groups.filter((g) => !equivalents.has(canonical(g.group)));
+  }
+  const programs = new Set(owners.map((g) => canonical(g.program)));
   if (
     !q.groups.some(
       (g) =>
         canonical(g.group) === canonical(offering.group) &&
-        canonical(g.program) === canonical(offering.program),
+        canonical(g.program) === canonical(offering.program) &&
+        (!active || !g.participationOnly),
     ) ||
     q.groups.some((g) => !g.group.trim() || !g.program.trim()) ||
     new Set(q.groups.map((g) => canonical(g.group))).size !== q.groups.length
@@ -239,6 +265,48 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
       !['GENERICA', 'AXIOMATICA'].includes(access.area))
   )
     return { ...review('Bloque no acreditado para el área curricular'), development };
+
+  return { state: 'candidata' as const, scope: access.scope, development, link, row: matches[0] };
+}
+
+function ownerMemberships(input: Omit<CourseInput, 'population'>) {
+  const link = input.link;
+  return link.state === 'confirmada'
+    ? link.evidence?.memberships.filter(
+        (m) => canonical(m.program) === canonical(input.offering.program) && m.plan === link.plan,
+      )
+    : undefined;
+}
+export function preselect(input: Omit<CourseInput, 'population'>) {
+  const owners = ownerMemberships(input);
+  const specialty = owners?.length === 1 && owners[0].level === 'especialidad';
+  const candidate = assessOffer(input, !specialty);
+  if (candidate.state !== 'candidata') return candidate;
+  if (candidate.development !== 'DESARROLLADA')
+    return review('Desarrollo DI pendiente', 'desarrollo pendiente');
+  return { ...candidate, rule: specialty ? ('plan-v1' as const) : ('matricula-di-v1' as const) };
+}
+
+export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion' = 'evidencia') {
+  const { cycle, at, courseId, sections, offering, qualification: q, population } = input;
+  if (population && !['plan-v1', 'matricula-di-v1'].includes(population.rule))
+    return review('Regla de población desconocida');
+  const offer = assessOffer(input, population?.rule === 'matricula-di-v1');
+  if (offer.state !== 'candidata') return offer;
+  const { development, link, row: subject, scope } = offer;
+  const issues: string[] = [];
+  const activities: Located[] = [];
+
+  if (
+    population?.rule === 'matricula-di-v1' &&
+    development === 'DESARROLLADA' &&
+    (!population.complete ||
+      population.courseId !== courseId ||
+      population.cycle !== cycle ||
+      population.at !== at ||
+      !population.reference.trim())
+  )
+    return review('Matrícula de curso sin acreditar');
   const cal = validateInput(
     JSON.stringify(input.calendar),
     'calendario',
@@ -391,7 +459,7 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
   const coverage: Coverage =
     development !== 'DESARROLLADA'
       ? 'desarrollo pendiente'
-      : matches[0].MEDIDA !== 'UNIDAD' || matches[0].TOTAL !== 7 || matches[0].DESARROLLADAS !== 7
+      : subject.MEDIDA !== 'UNIDAD' || subject.TOTAL !== 7 || subject.DESARROLLADAS !== 7
         ? 'insuficiente'
         : missing && !uncertain
           ? 'implementación incompleta'
@@ -400,7 +468,7 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
             : 'acreditada';
   return {
     coverage,
-    scope: access.scope,
+    scope,
     state: issues.length ? ('revisar' as const) : ('identificada' as const),
     issues: issues.sort(),
     activities,
