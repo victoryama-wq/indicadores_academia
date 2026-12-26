@@ -1,5 +1,12 @@
 # Plan priorizado de mejora
 
+## Dos decisiones independientes · IMP-2026-12-26-002
+
+1. **Sistemas, laboratorio.** V6 se publicó en el borrador #71 con CI aprobada sobre `3a304fd`. Revisar el nuevo árbol local y el [contraste de admisión](MATRIZ-CUMPLIMIENTO-020.md#contraste-con-la-candidata-publicada). Si se autoriza su publicación, exigir ambos controles en el nuevo SHA antes de valorar la integración de la cadena.
+2. **Sistemas, sesión privada.** Exigir la [certificación de edición](CRUCE-SAEKO-SPAI-27-1.md), confirmar identidad, muestras, cobertura de permisos, recepción transitoria y reserva de [M10.4b](MOODLE-LECTURA-PILOTO.md). Si no se permite recibir campos adicionales, mantener la tabla bloqueada hasta disponer de una vía compatible y autorizada. No redirigir el saldo a otros cursos.
+
+Continúa el riesgo alto del control del 26. El ensayo no descuenta trabajo de certificación ni garantiza que alcance la reserva. El acceso real de extremo a extremo, la escala, los permisos y la recuperación institucional siguen pendientes. Conservar la estimación y los hitos indicados a continuación.
+
 ## Control técnico del 26 de diciembre · IMP-2026-12-26-001
 
 **Riesgo alto para el 8 de enero de 2027.** V6 corrige el sesgo de selección y la adquisición parcial en laboratorio. No habilita datos reales. El dictamen de oferta no sustituye la comprobación técnica de Moodle. La cifra de capacidad del 21 sigue sin confirmarse. Se mantiene la estimación de V5 en jornadas-persona, sin descontar verificaciones no realizadas.

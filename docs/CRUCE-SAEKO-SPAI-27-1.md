@@ -1,5 +1,17 @@
 # Cruce del padrón activo y las imparticiones · 27-1
 
+## Certificación pendiente de la edición DI · IMP-2026-12-26-002
+
+En cortes nuevos, proyectar `offering.numero` desde la única fila de la versión SPAI acreditada, identificada por hoja y fila. Comparar el texto exacto con `DiProof.locator` y, para matrícula DI, con `Enrollment.locator`. El identificador interno SPAI, la clave DI y el ID Moodle no sustituyen al localizador. No reconstruirlo desde la matrícula ni probar otra grafía. Ver [proyección y validación](../scripts/moodle/audience/enrollment.ts).
+
+Antes de servir una edición real se requiere lo siguiente.
+
+- Desarrollo Instruccional valida versión, origen por hoja y fila, identidad, Estatus y referencias de las excepciones o reutilizaciones específicas. Academia confirma finalidad, nivel, programa y plan en el ciclo correspondiente.
+- Sistemas acredita la versión y huella SPAI, la relación unívoca por oferta con el dictamen, el emisor autorizado, su vigencia, sustitución y revocación. Verifica lectura de servidor, revisión transaccional e invalidación de caché y de intentos obsoletos. Una huella detecta cambios y por sí sola no acredita al emisor ni la vigencia.
+- Escolares valida la referencia del padrón y los movimientos conocidos. Sistemas debe demostrar la cobertura y los permisos efectivos de Moodle por curso y actividad en una sesión autorizada aparte. La certificación DI y la acreditación de la matrícula son decisiones distintas.
+
+Sin cambios en los libros, en la selección curricular V6 ni en la inclusión de estudiantes activos de otros planes en un curso DI válido.
+
 ## Selección por oferta y edición DI · IMP-2026-12-26-001
 
 **Regla vigente de laboratorio, 26 de diciembre.** Para el ciclo elegido se conserva el inventario completo de SPAI. Por oferta se requiere dictamen de identidad curricular, plan METURS, finalidad académica, programa, nivel y Estatus explícito «Finalizado» de la edición DI correspondiente. Ni el título ni el avance por unidades acreditan ese estado. Una contradicción entre las unidades y el Estatus se informa por separado. Una edición nueva obliga a evaluar de nuevo cada vínculo. El piloto histórico sigue fuera de esta ampliación.

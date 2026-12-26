@@ -1,5 +1,10 @@
 # Inventario de pantallas, componentes y servicios
 
+## Literal de oferta y ensayo privado · IMP-2026-12-26-002
+
+- [Contrato de edición](../preview/functions/moodle/di-selection.d.mts), [selección](../preview/functions/moodle/di-selection.mjs), [matrícula](../scripts/moodle/audience/enrollment.ts), [admisión](../scripts/moodle/audience/discovery.ts) y [recopilación](../scripts/moodle/audience/indicators.ts). La admisión estricta de configuración y reporte se separa del intérprete histórico. [Evidencia](MATRIZ-CUMPLIMIENTO-020.md#contraste-con-la-candidata-publicada).
+- [Lector compartido](../preview/functions/moodle/reader.mjs) con límites de búsqueda literal y paginación explícita de participantes. [Ensayo M10.4b](../scripts/moodle/audience/pilot-session.mjs) aislado en scripts, con transporte ficticio y [pruebas incluidas en el control del lector](../scripts/moodle/audience/pilot-session.test.mjs). Sin ruta de aplicación, vista nueva ni cambios de presentación.
+
 ## Selección curricular común · IMP-2026-12-26-001
 
 - [Contrato DI](../preview/functions/moodle/di-selection.d.mts) y [decisión compartida](../preview/functions/moodle/di-selection.mjs). La edición del servidor relaciona cada fila SPAI con su origen DI y posibles usos autorizados. [Proveedor ficticio](../scripts/fixtures/di.mjs) exclusivo del laboratorio.

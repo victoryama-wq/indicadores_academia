@@ -1,5 +1,25 @@
 # Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
 
+## Dictamen de laboratorio sobre el localizador · IMP-2026-12-26-002
+
+**Resultado favorable para revisión local de Sistemas.** AR02 y QA01 se acreditan en estos contratos sintéticos. FB03 y SE03 continúan parciales hasta demostrar vigencia, visibilidad, permisos y recuperación con el proveedor autorizado. Sin cambio de criterio curricular ni de FT01. Ninguna conclusión sobre el acceso a un curso institucional.
+
+### Contraste con la candidata publicada
+
+Sobre `3a304fd` se ejecutaron 24 contrastes directos de `twoCourses` con objetos nuevos, dos planes base y ambos órdenes. La autoridad se creó después de cada variante. Se mantuvieron el nivel de maestría, la identidad DI y la referencia curricular del segundo curso al cambiar solo la matrícula. La tabla distingue lecturas simuladas de actividad, pares y configuraciones. Un bloqueo no equivale a cero pares.
+
+| Segundo curso ficticio | Inventario previo | Reporte y configuración en V6 publicada | Resultado local |
+|---|---|---|---|
+| Fila, DI y matrícula `202.` | Admite | 42 lecturas, 210 pares, 42 configuraciones | Igual, 10 vínculos |
+| DI `202` | Descarta | 42 lecturas, 210 pares, 42 configuraciones | 0 lecturas, ambos bloqueados |
+| DI `0202.` | Descarta | 42 lecturas, 210 pares, 42 configuraciones | 0 lecturas, ambos bloqueados |
+| DI sin campo o vacío | Descarta | 42 lecturas, 210 pares, 42 configuraciones | 0 lecturas, ambos bloqueados |
+| Solo matrícula `202` | Admite la oferta antes de recibir matrícula | Rechazo tras 22 lecturas o 1 en orden inverso, 42 configuraciones | 0 lecturas, ambos bloqueados |
+
+**Regresión local.** [Casos de admisión](../src/app/core/reporting/automation-lab.spec.ts) con literal ausente, vacío, sin punto, con cero añadido o sustituido, en cada una de las tres fuentes. Se ensayaron tanto la autoridad inicial conservada como una creada tras el cambio. Se separaron ausencia de matrícula, matrícula incompleta, referencia de matrícula vacía y referencia curricular vacía. Sustituir coherentemente las tres entradas después del sello requiere nueva autoridad. El control positivo con `101.` y `0101.` conserva los dos cursos. Una contradicción aparecida durante la primera lectura detiene el lote tras esa lectura. El histórico sin los dos campos nuevos se recupera con permiso actual y se deniega al retirarlo, sin leer actividades.
+
+Se conservaron las 60 combinaciones de base, orden, mezcla y constancias con 10 vínculos, 210 pares, 42 configuraciones y 21 lecturas por curso. Siguen cubiertos Estatus pendiente, nivel perdido, reutilización entre niveles y cambio de edición. [Inventario y publicación en emulador](../preview/functions/moodle/cycle-batch.test.mjs) y [límites de la comprobación](CORTES-ACADEMICOS.md). El [ensayo de M10.4b](MOODLE-LECTURA-PILOTO.md) es independiente de este dictamen.
+
 ## V6 · IMP-2026-12-26-001 · Tecplayacar 0.3.0
 
 | Requisito | Evaluación acotada | Prueba y resultado |

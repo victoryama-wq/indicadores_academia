@@ -1,5 +1,15 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-26-002 · Revisión local de V6 y simulación de M10.4b · 26 de diciembre de 2026
+
+**Punto de reanudación para Sistemas.** Revisar el [dictamen local y contraste](MATRIZ-CUMPLIMIENTO-020.md#contraste-con-la-candidata-publicada) y decidir si se autoriza publicar la corrección de `codex/localizadores-literales-meturs` en el [borrador #71](https://github.com/victoryama-wq/indicadores_academia/pull/71). Exigir CI sobre el SHA nuevo tras una publicación autorizada. La [sesión M10.4b](MOODLE-LECTURA-PILOTO.md) requiere otra decisión. Ficha de autorización separada bajo custodia de Sistemas, sin modificar libros ni lanzar consultas. Saldo de 14 solicitudes sobre 30, cero consumidas en esta revisión.
+
+**GitHub comprobado.** V6 de IMP-2026-12-26-001 quedó publicada en #71, SHA `3a304fd95cebf15763c62f6d72bbf3ce2c4b3881`, árbol `2625a64104625f32947876833a984dc4e945e672`. [Validación Angular](https://github.com/victoryama-wq/indicadores_academia/actions/runs/51975847292/job/160700904770) y [E2E Edge](https://github.com/victoryama-wq/indicadores_academia/actions/runs/51975847292/job/160700904435) aprobaron esa punta. Main `c1586e4`. #67 → #68 → #69 → #70 (`48a29a4`) → #71 siguen en borrador. El registro anterior se conserva como historia de la preparación previa al envío.
+
+**Solo local.** Sobre esa punta, `93b5471` alinea la [oferta DI](CRUCE-SAEKO-SPAI-27-1.md), la matrícula y la [admisión del lote](CORTES-ACADEMICOS.md). `cbd2b0f` limita la búsqueda literal y ensaya el piloto con transporte ficticio. [Archivos y contratos](INVENTARIO-COMPONENTES.md). Sin cambios de regla curricular, inclusión por matrícula, vistas, filtros o iconos. Se conserva el histórico. El proveedor institucional de edición DI y el recorrido completo siguen pendientes. Sin push, CI nueva, integración, cambios en Firebase, permisos, cargas ni despliegues.
+
+**Validación en Ubuntu.** Node 24.14.1, Edge 159.0.4402.72, Firestore exclusivamente en loopback. TypeScript sin emisión y `npm test` 401/401, incluidas 162 de laboratorio. Dependencias 4/4, lector Moodle simulado 70/70, gateway y contratos 25/25, Firestore 34/34 y navegador con emulador 14/14. Compilaciones Angular y privada correctas con avisos iniciales de 15,53 y 15,39 kB sobre el presupuesto. Edge E2E 40/40, piloto con axe y vista privada 27/27 aprobados. Sin nuevo dictamen humano de accesibilidad ni prueba de capacidad institucional. Evidencia sintética local en `tmp/revision-literal` (red, full2, edge, axe, vista y final). Se conserva el [plan y sus dependencias](PLAN-MEJORA-TECNICA.md).
+
 ## IMP-2026-12-26-001 · Selección DI y admisión de cortes V6 · 26 de diciembre de 2026
 
 **Vigente en laboratorio.** Sistemas debe revisar los dos commits locales en `codex/localizadores-literales-meturs`, el árbol final y el expediente V6 bajo custodia. Autorizar por separado su publicación en el [borrador #71](https://github.com/victoryama-wq/indicadores_academia/pull/71) si acepta la [comparación antes y después](MATRIZ-CUMPLIMIENTO-020.md). Mantener M10.4b sujeta a otra autorización. Saldo intacto de 14 solicitudes.

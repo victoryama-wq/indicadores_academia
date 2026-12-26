@@ -1,5 +1,13 @@
 # Cortes académicos recuperables de 27-2
 
+## Coherencia del lote · IMP-2026-12-26-002
+
+**Discrepancia reproducida en entradas directas.** El inventario ya descartaba dictámenes con localizador distinto. La ruta directa de laboratorio usaba la decisión curricular sin ese cotejo y solo contrastaba la matrícula con la lectura una vez obtenida la actividad. La configuración podía producir un total sin ese último paso. Véase la [comparación por caso](MATRIZ-CUMPLIMIENTO-020.md#contraste-con-la-candidata-publicada).
+
+**Adquisición nueva.** La [decisión compartida](../preview/functions/moodle/di-selection.mjs) y la [admisión del lote](../scripts/moodle/audience/discovery.ts) exigen el literal de la oferta. La matrícula se contrasta cuando la regla la requiere. [Configuración](../scripts/moodle/audience/configuration-report.ts) y [reporte](../scripts/moodle/audience/indicators.ts) pasan por esa admisión antes de generar resultados. La [autoridad de calendario](../scripts/moodle/audience/calendar-integrity.ts) ya cubría oferta, dictamen y población. Se comprueba la entrada vigente frente a su autoridad antes y después de observar, y la fila SPAI de cada respuesta contra la oferta fijada. Una pérdida de vigencia invalida el lote. No se publica un subtotal. Solo la interpretación de evidencia materializada admite el formato anterior sin ambos campos. Se mantiene el permiso actualizado al reabrir.
+
+**Alcance de servicio.** [runBatch](../preview/functions/moodle/cycle-batch.mjs) selecciona antes de buscar. El control sintético con una referencia descartada buscó únicamente la otra. La [composición de Functions](../preview/functions/index.mjs#L24) no inyecta `readEdition`. El [almacén](../preview/functions/moodle/batch-store.mjs#L40-L62) responde 409 en un cruce nuevo de 27-2 sin esa fuente. El emulador confirma el bloqueo previo al lector y que un cambio de edición impide sustituir el último corte válido. El fallo de las funciones directas no acredita una consulta equivocada en la institución.
+
 ## Admisión de cortes nuevos y reapertura · IMP-2026-12-26-001
 
 | Fase | Garantía de laboratorio |
