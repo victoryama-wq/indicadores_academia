@@ -1,0 +1,431 @@
+import { validDate } from '../../../src/app/core/reporting/input-validation';
+import { REPORT_TYPES } from '../../../src/app/core/reporting/report-models';
+import {
+  measures,
+  progress,
+  available,
+  type ReadScope,
+  type Kind,
+} from '../../../src/app/core/reporting/report-contract';
+import { canonical, parts } from '../../../src/app/core/reporting/population';
+import { progression, type Allocation } from './meturs';
+import { locate, type CourseInput, type Located } from './discovery';
+import { certify, provider, type CommonRule, type Reading } from './provider';
+
+// Una observación explícita por persona y módulo. La falta de una fila no acredita ausencia.
+// Nota de actividad sobre la evidencia vigente. La del libro no la reemplaza.
+export type Fact = { id: number; grade: number | null; book?: number | null } & (
+  | { kind: 'tarea'; state: 'sin-envío' | 'borrador' | 'definitiva'; at: string | null }
+  | { kind: 'foro'; initial: number; replies: number; evaluable: boolean | null; at: string | null }
+  | {
+      kind: 'examen';
+      state: 'sin-iniciar' | 'en-curso' | 'finalizado';
+      // Presencia de reactivos manuales y trabajo docente aún abierto son hechos distintos.
+      manual: boolean | null;
+      pendingManual: boolean | null;
+      gradeState: 'sin-nota' | 'provisional' | 'definitiva' | 'desconocida';
+      at: string | null;
+    }
+);
+export interface RecordSet {
+  reading: Reading;
+  rule: CommonRule;
+  facts: Fact[];
+  // Solo con periodo docente acreditado. Los recordatorios internos no son plazos.
+  teacherUntil: string | null;
+}
+export interface CourseEvidence {
+  input: CourseInput;
+  records: RecordSet[];
+}
+
+type State = 'futura' | 'en-plazo' | 'ausente' | 'en-curso' | 'calificada' | 'pendiente';
+// Concesiones ya vigentes y resueltas por la autoridad de servidor para el corte.
+interface LabScope extends ReadScope {
+  grants?: readonly { career: string; mode?: string; cohort?: string }[];
+}
+function permitted(scope: LabScope, p: Allocation, cohort: string) {
+  if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
+  return scope.grants.some(
+    (g) =>
+      canonical(g.career) === canonical(p.career) &&
+      (!g.mode || canonical(g.mode) === canonical(p.mode)) &&
+      (!g.cohort || canonical(g.cohort) === canonical(cohort)),
+  );
+}
+
+function inScope(input: CourseInput, scope: LabScope) {
+  if (!scope.courses.includes(String(input.courseId))) return false;
+  if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
+  return input.qualification.allocations.some(
+    (person) => !!person.cohort?.trim() && permitted(scope, person, person.cohort),
+  );
+}
+
+interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 'mode'> {
+  reference: string;
+  courseId: number;
+  cmid: number;
+  kind: Kind;
+  unit: string;
+  id: number;
+  cohort: string;
+  state: State;
+  late: boolean | null;
+  overdue: boolean | null;
+  draft: boolean;
+  bookOnly: boolean | null;
+}
+function status(f: Fact, slot: Located, cut: number): State | null {
+  const { apertura, corte } = slot.schedule;
+  if (
+    f.grade === undefined ||
+    f.kind !== slot.kind ||
+    [f.grade, f.book].some((n) => n != null && (!Number.isFinite(n) || n < 0))
+  )
+    return null;
+  if (f.at !== null && (!validDate(f.at) || Date.parse(f.at) > cut)) return null;
+  let received = false;
+  switch (f.kind) {
+    case 'tarea':
+      if (!['sin-envío', 'borrador', 'definitiva'].includes(f.state)) return null;
+      received = f.state === 'definitiva';
+      if ((f.state === 'sin-envío') !== (f.at === null)) return null;
+      break;
+    case 'foro': {
+      if (![f.initial, f.replies].every((n) => Number.isSafeInteger(n) && n >= 0)) return null;
+      received = f.initial + f.replies > 0;
+      if (received !== (f.at !== null) || (!received && f.evaluable)) return null;
+      if (received && f.evaluable !== true) return null;
+      break;
+    }
+    case 'examen':
+      if (!['sin-iniciar', 'en-curso', 'finalizado'].includes(f.state)) return null;
+      if ((f.state === 'sin-iniciar') !== (f.at === null)) return null;
+      if (f.state !== 'finalizado') {
+        if (f.grade !== null || f.gradeState !== 'sin-nota' || f.pendingManual === true)
+          return null;
+        if (f.state === 'en-curso') return 'en-curso';
+      } else {
+        if (f.gradeState === 'definitiva')
+          return f.grade !== null && f.pendingManual === false ? 'calificada' : null;
+        if (f.manual !== true || f.pendingManual !== true) return null;
+        return (f.gradeState === 'sin-nota' && f.grade === null) ||
+          (f.gradeState === 'provisional' && f.grade !== null)
+          ? 'pendiente'
+          : null;
+      }
+  }
+  if (received) return f.grade === null ? 'pendiente' : 'calificada';
+  if (f.grade !== null) return null;
+  if (cut < Date.parse(apertura)) return 'futura';
+  return cut < Date.parse(corte) ? 'en-plazo' : 'ausente';
+}
+
+function pairsFor(
+  record: RecordSet,
+  slot: Located,
+  input: CourseInput,
+  generation: string,
+  scope: LabScope,
+): Pair[] | null {
+  const { reading, rule, facts, teacherUntil } = record;
+  const { context: c } = reading;
+  const at = Date.parse(input.at);
+  const offer = input.offering;
+  if (
+    c.cycle !== input.cycle ||
+    c.at !== input.at ||
+    c.activity.courseId !== input.courseId ||
+    c.activity.cmid !== slot.cmid ||
+    c.activity.instance !== slot.instance ||
+    c.activity.kind !== slot.kind ||
+    c.offering.sheet !== offer.sheet ||
+    c.offering.row !== offer.row ||
+    c.offering.group !== offer.group ||
+    c.offering.mode !== offer.mode ||
+    c.offering.program !== offer.program ||
+    c.delivery?.from !== slot.schedule.apertura ||
+    c.delivery.until !== slot.schedule.corte ||
+    rule.generation !== generation ||
+    (teacherUntil !== null && !validDate(teacherUntil))
+  )
+    return null;
+  const result = certify(reading, rule);
+  const users = new Set(result.certified);
+  if (!result.certified || facts.length !== users.size) return null;
+  const pairs: Pair[] = [];
+  const source = reading.spai?.imparticiones?.find(
+    (r) => r.hoja === offer.sheet && r.fila === offer.row,
+  );
+  if (!source) return null;
+  const offered = new Set([source.grupo, ...parts(source.comparte)].map(canonical));
+  if (
+    offered.size !== input.qualification.groups.length ||
+    input.qualification.groups.some((g) => !offered.has(canonical(g.group)))
+  )
+    return null;
+  const members = new Map(result.membership.map((m) => [m.id, m]));
+  const q = input.qualification;
+  const attribution = new Map(q.allocations.map((a) => [a.id, a]));
+  if (attribution.size !== q.allocations.length) return null;
+  const sent = new Set(result.submitted);
+  for (const f of facts) {
+    const member = members.get(f.id);
+    const cohort = member?.cohort;
+    if (!users.delete(f.id) || !cohort) return null;
+    const person = attribution.get(f.id);
+    if (!person || canonical(person.cohort) !== canonical(cohort)) return null;
+    const { career, coordination, program, mode, placement } = person;
+    if (![career, coordination, program, mode].every((x) => x.trim())) return null;
+    const submitted = sent.delete(f.id);
+    if (!permitted(scope, person, cohort)) continue;
+    const plan = progression(q.policy, program, placement);
+    if (!plan.confirmed) return null;
+    if (plan.plan === 'anterior') continue;
+    // Una matrícula personal acreditada nunca amplía la oferta publicada.
+    if (member.direct || member.ca) {
+      if (placement.assignment !== 'meturs') return null;
+    } else if (
+      !q.groups.some(
+        (g) =>
+          canonical(g.group) === canonical(cohort) && canonical(g.program) === canonical(program),
+      )
+    )
+      return null;
+    const state = status(f, slot, at);
+    if (!state) return null;
+    const received = state === 'calificada' || state === 'pendiente';
+    if (received !== submitted) return null;
+    const due = slot.schedule.entrega ?? slot.schedule.corte;
+    pairs.push({
+      career,
+      coordination,
+      program,
+      mode,
+      reference: placement.reference!,
+      courseId: slot.courseId,
+      cmid: slot.cmid,
+      kind: slot.kind,
+      unit: slot.schedule.unidad,
+      id: f.id,
+      state,
+      cohort,
+      draft: f.kind === 'tarea' && f.state === 'borrador',
+      bookOnly:
+        f.book === undefined && f.grade === null ? null : f.book != null && f.grade === null,
+      late: received && f.at ? Date.parse(f.at) > Date.parse(due) : null,
+      overdue: state === 'pendiente' && teacherUntil ? at >= Date.parse(teacherUntil) : null,
+    });
+  }
+  return sent.size ? null : pairs;
+}
+
+function totals(pairs: Pair[], scope: ReadScope) {
+  const count = (state: State) => pairs.filter((p) => p.state === state).length;
+  const graded = count('calificada'),
+    pending = count('pendiente');
+  const measure = measures(scope, available, 'simulación');
+  return {
+    participants: new Set(pairs.map((p) => p.id)).size,
+    expected: pairs.length,
+    graded,
+    pending,
+    absent: count('ausente'),
+    future: count('futura'),
+    inWindow: count('en-plazo'),
+    inProgress: count('en-curso'),
+    overdue: pairs.filter((p) => p.overdue === true).length,
+    onTime: pairs.filter((p) => p.overdue === false).length,
+    withoutTeacherDeadline: pairs.filter((p) => p.state === 'pendiente' && p.overdue === null)
+      .length,
+    late: pairs.filter((p) => p.late === true).length,
+    drafts: pairs.filter((p) => p.draft).length,
+    bookOnly: pairs.some((p) => p.bookOnly === null)
+      ? null
+      : pairs.filter((p) => p.bookOnly).length,
+    progress: progress(measure, graded, graded + pending, false),
+  };
+}
+
+// Alcance ya resuelto por el servidor. Si falta evidencia en el ámbito seleccionado
+// no se publican sumas parciales como si representasen el conjunto.
+export function laboratoryReport(
+  courses: CourseEvidence[],
+  scope: LabScope,
+  generation: () => string | null,
+) {
+  const current = () => {
+    try {
+      return generation();
+    } catch {
+      return null;
+    }
+  };
+  const revision = current();
+  const pairs: Pair[] = [];
+  const slots: Located[] = [];
+  const seen = new Set<number>();
+  const issues: string[] = [];
+  let excluded = 0;
+  const cuts = new Set<string>();
+  for (const { input, records } of courses) {
+    if (!inScope(input, scope)) continue;
+    const result = locate(input);
+    if (seen.has(input.courseId)) issues.push('Curso duplicado');
+    seen.add(input.courseId);
+    if (result.state === 'excluida' || result.coverage === 'desarrollo pendiente') {
+      excluded++;
+      continue;
+    }
+    if (result.state !== 'identificada' || result.coverage !== 'acreditada') {
+      if (!result.issues.length) issues.push(result.coverage);
+      issues.push(...result.issues);
+      continue;
+    }
+    cuts.add(JSON.stringify([input.cycle, input.at, input.qualification.policy.version]));
+    if (records.length !== result.activities.length)
+      issues.push('Cobertura de actividades incompleta');
+    for (const slot of result.activities) {
+      const matched = records.filter((r) => r.reading.context.activity.cmid === slot.cmid);
+      const group =
+        matched.length === 1 && revision
+          ? pairsFor(matched[0], slot, input, revision, scope)
+          : null;
+      if (!group)
+        issues.push(slot.schedule.unidad + ' · ' + slot.kind + ' · evidencia no acreditada');
+      else {
+        if (group.length || (!scope.grants && scope.profile !== 'coordinacion')) slots.push(slot);
+        pairs.push(...group);
+      }
+    }
+  }
+  if (cuts.size > 1 || !revision || current() !== revision)
+    issues.push('Generación incompatible o revocada');
+  if (!slots.length || issues.length)
+    return {
+      summary: null,
+      issues,
+      excluded,
+      detail: null,
+      byKind: [],
+      byUnit: [],
+      byActivity: [],
+      byCourse: [],
+      byCohort: [],
+      byCareer: [],
+      byProgram: [],
+      byCoordination: [],
+      byMode: [],
+    };
+  const group = <T>(keys: T[], select: (p: Pair) => T) => {
+    const buckets = new Map<T, Pair[]>();
+    for (const key of keys) if (!buckets.has(key)) buckets.set(key, []);
+    for (const p of pairs) buckets.get(select(p))!.push(p);
+    return [...buckets].map(([key, values]) => ({ key, ...totals(values, scope) }));
+  };
+  const activityKey = (x: Pick<Pair, 'courseId' | 'cmid'>) => x.courseId + '/' + x.cmid;
+  return {
+    summary: totals(pairs, scope),
+    issues,
+    excluded,
+    detail: scope.detail ? pairs : null,
+    byCareer: group(
+      pairs.map((p) => p.career),
+      (p) => p.career,
+    ),
+    byProgram: group(
+      pairs.map((p) => p.program),
+      (p) => p.program,
+    ),
+    byCoordination: group(
+      pairs.map((p) => p.coordination),
+      (p) => p.coordination,
+    ),
+    byMode: group(
+      pairs.map((p) => p.mode),
+      (p) => p.mode,
+    ),
+    byCohort: group(
+      pairs.map((p) => p.cohort),
+      (p) => p.cohort,
+    ),
+    byKind: group([...REPORT_TYPES], (p) => p.kind),
+    byUnit: group(
+      slots.map((s) => s.schedule.unidad),
+      (p) => p.unit,
+    ),
+    byActivity: group(slots.map(activityKey), activityKey),
+    byCourse: group(
+      slots.map((s) => s.courseId),
+      (p) => p.courseId,
+    ),
+  };
+}
+
+// Composición de laboratorio. Solo el proveedor del servidor decide ámbito y versión.
+// No hay rutas de red ni identificadores de actividad suministrados por el cliente.
+export async function collectReport(
+  inputs: CourseInput[],
+  authorize: () => LabScope,
+  generation: () => string | null,
+  observe: (slot: Located) => Promise<RecordSet>,
+  now = Date.now,
+  // La autorización institucional de curso es independiente.
+  mayReadWholeCourse: (courseId: number) => boolean = () => false,
+) {
+  const revision = generation();
+  const authorized = structuredClone(authorize());
+  const targets = structuredClone(inputs.filter((input) => inScope(input, authorized)));
+  const records: CourseEvidence[] = [];
+  const check = () => {
+    const current = authorize();
+    if (
+      !revision ||
+      generation() !== revision ||
+      current.profile !== authorized.profile ||
+      JSON.stringify(current.grants) !== JSON.stringify(authorized.grants) ||
+      targets.some((input) => !inScope(input, current) || !mayReadWholeCourse(input.courseId))
+    )
+      throw Error('Lectura sin vigencia o fuera del ámbito');
+    return current;
+  };
+  const guards: (() => boolean)[] = [];
+  const ids = new Set<number>();
+  for (const input of targets) {
+    check();
+    if (ids.has(input.courseId)) throw Error('Curso duplicado');
+    ids.add(input.courseId);
+    const plan = locate(input);
+    const course: CourseEvidence = { input, records: [] };
+    records.push(course);
+    if (plan.state !== 'identificada' || plan.coverage !== 'acreditada') continue;
+    for (const slot of plan.activities) {
+      check();
+      const record = structuredClone(await observe(structuredClone(slot)));
+      check();
+      const observed = record.reading.context.activity;
+      if (
+        observed.courseId !== slot.courseId ||
+        observed.cmid !== slot.cmid ||
+        observed.instance !== slot.instance ||
+        observed.kind !== slot.kind
+      )
+        throw Error('La respuesta no corresponde al módulo solicitado');
+      const guard = provider(record.reading, record.rule, generation, now);
+      if (!guard.isCurrent()) throw Error('Certificado no vigente');
+      guards.push(guard.isCurrent);
+      course.records.push(record);
+    }
+  }
+  const current = check();
+  const report = laboratoryReport(
+    records,
+    { ...current, detail: authorized.detail && current.detail },
+    generation,
+  );
+  if (!guards.every((valid) => valid()))
+    throw Error('Pérdida de vigencia durante la consolidación');
+  if (!check().detail) report.detail = null;
+  return report;
+}

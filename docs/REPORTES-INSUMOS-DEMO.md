@@ -2,6 +2,8 @@
 
 ## Catálogo curricular ficticio
 
+**IMP-2026-12-17-002.** En AREA se admite también AXIOMATICA. No expandir Genéricas ni Axiomáticas por cada carrera. Para profesionalizantes se rechaza el mismo identificador entre carreras. Los varios grupos de una carrera pertenecen a SPAI. El [análisis por ciclo](CRUCE-SAEKO-SPAI-27-1.md#regla-meturs--imp-2026-12-17-002) sigue separado del flujo de activación de la demo. Se conservan la tarjeta, las acciones, el foco y el recorrido aprobado sin nuevos controles.
+
 Con `npm start`, en Sistemas simulado abre `/admin/insumos?periodo=p02`. En la tarjeta de Desarrollo Instruccional descarga el ejemplo, selecciónalo y pulsa **Validar archivo**. Se esperan tres pertenencias, dos programas y dos identidades. DI-001 es común, con claves distintas. La clave 007 existe también en otro plan. Verifica **Activar simulación** con Tab e Intro y recarga la misma pestaña. La edición de prueba DEMO-1 y la versión local 1 deben persistir. No aparece en 27-1. Repetir la edición, quitar una pertenencia o sustituirla por un libro de otra estructura no debe borrar la última versión válida.
 
 Usar exclusivamente el [contrato de 17 columnas](INVENTARIO-COMPONENTES.md#extracto-uniforme-de-desarrollo-instruccional) con datos inventados, programas DEMO-… y versiones DEMO-1 a DEMO-999999999 crecientes. Archivo XLSX de valores planos, sin fórmulas ni combinaciones, hasta 2 MiB y 5000 filas. La fecha se escribe como texto. Verificar los valores planos antes de exportar. El lector puede recibir valores precalculados de fórmulas y no certifica la estructura interna del XLSX. El prefijo de prueba tampoco garantiza anonimato. No hay importación por lotes de hojas originales.
