@@ -1,3 +1,4 @@
+import './audience/pilot-session.test.mjs';
 import { courseReference } from '../../preview/functions/moodle/course-match.mjs';
 import { reconcileOwnership } from './audience/coordination.mjs';
 import assert from 'node:assert/strict';
@@ -960,6 +961,8 @@ test('La búsqueda literal envía la materia original, filtra vecinos y exige la
   const search = api({
     core_course_search_courses: (params) => {
       assert.equal(params.get('criteriavalue'), query);
+      assert.equal(params.get('page'), '0');
+      assert.equal(params.get('perpage'), '100');
       return { total, courses };
     },
   }).reader;

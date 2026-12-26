@@ -89,35 +89,59 @@ export function readerFromService(read, readAudience) {
     return site;
   }
 
-  function participants(id) {
+  function participants(id, skip = 0, limit = 0) {
+    if (![skip, limit].every((n) => Number.isSafeInteger(n) && n >= 0) || (skip && !limit))
+      throw invalid();
     return read('mod_assign_list_participants', {
       assignid: String(id),
       groupid: '0',
       filter: '',
-      skip: '0',
-      limit: '0',
+      skip: String(skip),
+      limit: String(limit),
       onlyids: '1',
       includeenrolments: '0',
       tablesort: '0',
     });
   }
 
-  async function searchCourses(cycle) {
-    const result = await read('core_course_search_courses', {
-      criterianame: 'search',
-      criteriavalue: cycle,
-      perpage: '0',
-    });
-    const courses = list(result.courses);
-    if (
-      result.total !== courses.length ||
-      courses.some(
-        (c) => !Number.isSafeInteger(c?.id) || c.id < 1 || typeof c.fullname !== 'string',
-      ) ||
-      new Set(courses.map((c) => c.id)).size !== courses.length
-    )
-      throw invalid();
-    return courses.map(({ id, fullname }) => ({ id, fullname }));
+  async function searchCourses(query, { secondPage = false } = {}) {
+    // El catálogo general por ciclo conserva su contrato. Una referencia literal
+    // siempre tiene límite y solo el ensayo acotado puede solicitar una página más.
+    const size = /^\d{2}-\d+$/.test(query) ? 0 : 100;
+    const courses = [];
+    const seen = new Set();
+    let total;
+    for (let page = 0; ; page++) {
+      const result = await read('core_course_search_courses', {
+        criterianame: 'search',
+        criteriavalue: query,
+        page: String(page),
+        perpage: String(size),
+      });
+      total ??= result.total;
+      const items = list(result.courses);
+      const remaining = total - courses.length;
+      if (
+        !Number.isSafeInteger(total) ||
+        total !== result.total ||
+        items.length !== (size ? Math.min(size, remaining) : remaining)
+      )
+        throw invalid();
+      for (const c of items) {
+        if (
+          !Number.isSafeInteger(c?.id) ||
+          c.id < 1 ||
+          typeof c.fullname !== 'string' ||
+          !c.fullname.trim() ||
+          seen.has(c.id)
+        )
+          throw invalid();
+        seen.add(c.id);
+        courses.push({ id: c.id, fullname: c.fullname });
+      }
+      if (courses.length === total) return courses;
+      if (page !== 0 || secondPage !== true || total > size * 2) throw invalid();
+    }
   }
 
   async function catalog(link) {
