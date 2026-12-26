@@ -1,5 +1,16 @@
 # Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
 
+## V6 · IMP-2026-12-26-001 · Tecplayacar 0.3.0
+
+| Requisito | Evaluación acotada | Prueba y resultado |
+|---|---|---|
+| AR02, QA01 · selección y población | Cumple en laboratorio | [Regresiones](../src/app/core/reporting/automation-lab.spec.ts). En `6711295`, 21 pruebas nuevas fallaron con 124 controles verdes. Con referencia perdida y regla anterior se observaron 21 lecturas, 126 pares y 21 configuraciones presentados tras descartar el segundo curso. Sin nivel, el ejemplo antiguo permitió 21 lecturas y 63 pares. Ahora ambos lotes se rechazan con cero lecturas y sin subtotal. El histórico legítimo sigue disponible con permiso actual. |
+| QA01 · paridad | Cumple en laboratorio | Dos órdenes × dos bases × tres variantes de mezcla × cinco constancias. Las 60 combinaciones mantienen 10 vínculos, 210 pares y 42 configuraciones. El curso válido aislado conserva 126 pares. El Estatus prevalece sobre el conteo de unidades y los usos entre niveles requieren resolución específica. |
+| FT01 · filtros | Cumplimiento parcial | [Modelo](../src/app/core/institutional/cycle-cut.spec.ts) y [Edge](../preview/functions/academic-cuts.browser.test.mjs). Enlaces ajenos, navegación atrás, edición retirada y reapertura con permiso vigente. Sin opciones fabricadas ni detalle ampliado. Sin cambios a iconografía o disposición. No se repitió una evaluación integral con tecnología de asistencia. |
+| FB03, SE03 · integridad y acceso | Cumplimiento parcial | [Emulador](../preview/functions/moodle/cycle-batch.test.mjs). Solo dos búsquedas de nueve ofertas sintéticas, ninguna a las descartadas. El cambio de Estatus invalida la edición en caché y la publicación pendiente. Se conserva el corte previo, con denegación de detalle sin permiso y sin nuevas lecturas externas. Falta acreditar el proveedor institucional, permisos, vigencia y coste a escala. |
+
+No se extrapolan los ensayos a producción. Los recuentos, referencias y resoluciones por oferta del dictamen curricular quedan fuera del repositorio.
+
 ## Matrícula DI · IMP-2026-12-23-001
 
 **0.3.0 · laboratorio, 23 de diciembre.** AR02 y QA01 comprobados para el [contrato de laboratorio](INVENTARIO-COMPONENTES.md#matrícula-completa-en-cursos-di--imp-2026-12-23-001) y estas regresiones. FT01, FB03 y SE03 continúan parciales. Faltan la comprobación institucional de las fuentes, la incorporación operativa y su validación de permisos y recuperación. Los resultados siguientes son ficticios.

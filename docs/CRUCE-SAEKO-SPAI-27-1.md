@@ -1,5 +1,17 @@
 # Cruce del padrón activo y las imparticiones · 27-1
 
+## Selección por oferta y edición DI · IMP-2026-12-26-001
+
+**Regla vigente de laboratorio, 26 de diciembre.** Para el ciclo elegido se conserva el inventario completo de SPAI. Por oferta se requiere dictamen de identidad curricular, plan METURS, finalidad académica, programa, nivel y Estatus explícito «Finalizado» de la edición DI correspondiente. Ni el título ni el avance por unidades acreditan ese estado. Una contradicción entre las unidades y el Estatus se informa por separado. Una edición nueva obliga a evaluar de nuevo cada vínculo. El piloto histórico sigue fuera de esta ampliación.
+
+En la proyección privada se localizan encabezados por hoja, se leen claves como texto y se conserva la hoja, fila, versión y estado original. Se distinguen clave DI, fila e identidad SPAI, localizador literal e ID interno Moodle. El punto final, los ceros y la denominación de búsqueda se preservan. Un uso de contenido entre programas o niveles exige un dictamen ligado a la impartición. No cambia su nivel, calendario, ni las atribuciones de acceso. Las especialidades requieren acreditación explícita de alcance.
+
+La generación de origen sirve para el análisis. Un grupo avanzado puede cursar una asignatura METURS. Una materia del plan anterior sigue fuera aunque tenga el mismo título. Se conservan las decisiones de identidad por oferta, sin equivalencias globales entre claves. Los casos sin correspondencia se agrupan para revisión, sin consultas por aproximación ni dictámenes individuales innecesarios.
+
+**Población.** Una vez acreditado el curso, la matrícula activa al corte determina los vínculos de licenciatura y maestría bajo `matricula-di-v1`. Se deduplica por estudiante y curso, incluso con vías de ingreso múltiples. Una carrera, grupo, modalidad o plan de origen diferente no excluye a la persona. Se conservan conciliación con Saeko, excepciones por actividad, exclusión del personal y reglas de acceso. Una brecha de grupo no prueba una baja. Curso, población, actividad y calificación sin comprobar siguen sin determinar.
+
+El expediente privado V6 conserva V5, dictámenes, referencias, descartes motivados, brechas y controles de integridad. Las tres muestras de M10.4b no cambian. El libro no acredita matrículas ni constituye una edición activada del servidor.
+
 ## Matrícula activa en la oferta DI · IMP-2026-12-23-001
 
 **Decisión de Sistemas del 23 de diciembre de 2026.** Para los nuevos cortes de laboratorio de licenciatura y maestría, en todas las modalidades, se aplica `matricula-di-v1`. Sustituye el filtro individual por plan o equivalencia. Las especialidades conservan el criterio previo.

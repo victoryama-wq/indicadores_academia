@@ -1,5 +1,12 @@
 # Inventario de pantallas, componentes y servicios
 
+## Selección curricular común · IMP-2026-12-26-001
+
+- [Contrato DI](../preview/functions/moodle/di-selection.d.mts) y [decisión compartida](../preview/functions/moodle/di-selection.mjs). La edición del servidor relaciona cada fila SPAI con su origen DI y posibles usos autorizados. [Proveedor ficticio](../scripts/fixtures/di.mjs) exclusivo del laboratorio.
+- [Cruce](../preview/functions/moodle/cycle-batch.mjs) y [almacén](../preview/functions/moodle/batch-store.mjs). Insumos y auditoría conservan el inventario completo. El catálogo de consulta solo proyecta vínculos elegibles y vigentes, sujetos al ámbito del servidor. Una coordinación acreditada puede restringir la selección, sin deducir acceso de nombres.
+- [Selección](../src/app/core/institutional/cycle-cut.ts), [recuperación](../src/app/core/institutional/cycle-cut-store.ts) y [vistas institucionales](../src/app/features/institutional/cycle-academics.ts). Inicio, Grupos, Docentes y Reportes comparten el conjunto permitido. Opciones, detalle de asignatura y cifras se derivan de él. Una clave ajena no se incorpora como opción ni abre el total. Se conserva el control compartido de filtros y la navegación aprobada. No se añade una exportación ni una vista nueva.
+- [Admisión y recuperación](CORTES-ACADEMICOS.md). El motor mixto y la conexión institucional al catálogo permanecen en laboratorio. El selector operativo solo ofrece los tipos que admite su fuente.
+
 ## Matrícula completa en cursos DI · IMP-2026-12-23-001
 
 | Operación de laboratorio | Componentes y contrato |

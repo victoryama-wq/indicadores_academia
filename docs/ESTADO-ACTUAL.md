@@ -1,5 +1,19 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-26-001 · Selección DI y admisión de cortes V6 · 26 de diciembre de 2026
+
+**Vigente en laboratorio.** Sistemas debe revisar los dos commits locales en `codex/localizadores-literales-meturs`, el árbol final y el expediente V6 bajo custodia. Autorizar por separado su publicación en el [borrador #71](https://github.com/victoryama-wq/indicadores_academia/pull/71) si acepta la [comparación antes y después](MATRIZ-CUMPLIMIENTO-020.md). Mantener M10.4b sujeta a otra autorización. Saldo intacto de 14 solicitudes.
+
+**Referencias.** Main `c1586e4`. Cadena en borrador #67 → #68 → #69 → #70 (`48a29a4`) → #71 (`671129549570abb50b00f0c2d327308e2f65daf7`). La [CI aprobada](https://github.com/victoryama-wq/indicadores_academia/actions/runs/51443491687) corresponde al dictamen anterior publicado el 23. El registro IMP-2026-12-23-002 de V5 sigue en la rama local independiente `docs/continuidad-curricular-v5`, commit `c482e37`. No se ha integrado ni reescrito.
+
+**Cambio técnico local** `0608590b324905394d4068a785c56aa0bcdc7761`. El [cruce](CRUCE-SAEKO-SPAI-27-1.md) aplica Estatus explícito y uso acreditado por oferta. Las opciones y resultados dependen del conjunto habilitado y el permiso. Se separa la admisión del lote completo de la [recuperación histórica](CORTES-ACADEMICOS.md). Componentes, pruebas y proveedor ficticio en el [inventario](INVENTARIO-COMPONENTES.md). Se conservaron los originales, las muestras y los expedientes anteriores. La proyección versionada y el libro privado V6 se validaron por identidad de fila, procedencia, conciliación de totales, recálculo independiente y huellas. Sin referencias de oferta reales en los cambios.
+
+**Validación local en Ubuntu.** Node 24.14.1, Edge 159.0.4402.72, identidades ficticias y Firestore en loopback. TypeScript sin emisión, `npm test` 387/387 (148 del laboratorio), dependencias 4/4, lector simulado 38/38, gateway y unidades 25/25, emulador 33/33. `npm run build` y `npm run build:vista` correctas con avisos de 15,53 y 15,39 kB por encima del presupuesto inicial. Control M7 de seis cursos con cero lecturas adicionales al recuperar. Sin repetir la escala completa.
+
+**Recorridos.** Edge E2E 40/40, piloto con axe aprobado, vista privada 27/27 y navegador con emulador 14/14. Se corrigió el aislamiento de los pendientes ficticios entre pruebas y se separó la recarga del ID histórico de la entrada sin ID. Se comprobaron filtros, teclado, retorno del foco, enlaces, atrás, vigencia de edición y cambio de permisos. Sin rediseño, iconos nuevos ni evaluación integral de lector de pantalla. Evidencia sintética local en `tmp/d23v6` (before, latest, edge2, vista3, browserfinal, volume y shots) y `test-results/corte-guardado`.
+
+**Límites.** V6 sigue sin push ni CI remota. Sin integración, consulta institucional, carga oficial, cambio de permisos, servicios ni despliegue. Falta acreditar el proveedor DI de servidor y la capacidad del cruce por referencias antes de usar datos reales. Véase el [control del 26 y ruta crítica](PLAN-MEJORA-TECNICA.md).
+
 ## IMP-2026-12-23-001 · Identidad y equivalencias por oferta · 23 de diciembre de 2026
 
 ### Vigente · matrícula completa por curso DI · solo local

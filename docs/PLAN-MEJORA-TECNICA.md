@@ -1,5 +1,21 @@
 # Plan priorizado de mejora
 
+## Control técnico del 26 de diciembre · IMP-2026-12-26-001
+
+**Riesgo alto para el 8 de enero de 2027.** V6 corrige el sesgo de selección y la adquisición parcial en laboratorio. No habilita datos reales. El dictamen de oferta no sustituye la comprobación técnica de Moodle. La cifra de capacidad del 21 sigue sin confirmarse. Se mantiene la estimación de V5 en jornadas-persona, sin descontar verificaciones no realizadas.
+
+| Orden | Responsable y condición de salida | Esfuerzo restante |
+|---|---|---:|
+| 1 | DI, Escolares y Sistemas verifican edición, correspondencias y grupos de la muestra. Sistemas revisa el SHA y árbol locales antes de autorizar su publicación en el borrador. | 0,5–1,5 |
+| 2 | Sistemas autoriza por separado M10.4b. Verificar referencias, rol y matrícula por curso, alcance de actividad y paginación. Interrumpir ante ambigüedad, falta de permiso o cobertura. | 1–2 |
+| 3 | Sistemas y Academia acreditan el proveedor de edición DI, el vínculo M10.4c y los totales de M10.5. Comparar selección y desglose por ámbito. Conservar los desconocidos. | 2–4 |
+| 4 | Sistemas ensaya tiempo y cuota por referencia, fragmentación, publicación íntegra, permisos y recuperación de cortes. Validar que el último corte válido se conserva ante fallos. | 4–7 |
+| 5 | Sistemas revisa la cadena de borradores en orden, CI por SHA y autorizaciones independientes de integración y publicación. | 2–3 |
+
+**Total de ejecución estimado de 9,5 a 17,5 jornadas-persona**, más 1–2 para otra ronda de aceptación si procede y la espera de autorizaciones. La búsqueda literal del laboratorio supone una solicitud por referencia distinta en lugar de una búsqueda por ciclo. El saldo institucional solo cubre la muestra bajo autorización. No ejecutar un barrido con ese presupuesto. Si el volumen exige cambiar de estrategia o infraestructura, dimensionarlo aparte antes de autorizar.
+
+Descanso del 28 de diciembre al 3 de enero. Reanudación el 4. Del 4 al 7 quedan cuatro jornadas por persona. Dos personas aportarían ocho y tres aportarían doce como máximo. La revisión de la cadena y las pruebas ficticias de recuperación pueden avanzar en paralelo al dictamen, pero las lecturas y la certificación dependen de él. Aplazar M6 P2 y ampliaciones. Si faltan capacidad o pruebas, entregar el alcance de laboratorio y dejar explícita la activación pendiente.
+
 ## Capacidad del 23 de diciembre · IMP-2026-12-23-001
 
 **Revisión de capacidad en Cancún.** Sigue sin constancia la capacidad real del 21. El escenario anterior de cinco jornadas suponía disponible el 24. Con el 24 y el 25 inhábiles, quedan **cuatro jornadas completas potenciales por persona**, del 4 al 7 de enero. El 8 de enero de 2027 se reserva para entrega.

@@ -1,5 +1,17 @@
 # Cortes académicos recuperables de 27-2
 
+## Admisión de cortes nuevos y reapertura · IMP-2026-12-26-001
+
+| Fase | Garantía de laboratorio |
+|---|---|
+| Inventario | [selectInventory](../preview/functions/moodle/di-selection.mjs) contrasta ciclo, versión SPAI, oferta y resolución de la edición DI del servidor. Conserva los motivos de descarte para Sistemas. El lector solo busca las referencias literales elegibles distintas. El cliente no aporta la edición ni adquiere permisos por el dictamen. |
+| Nueva adquisición | [preselect y admit](../scripts/moodle/audience/discovery.ts) determinan el criterio por oferta. [collectReport](../scripts/moodle/audience/indicators.ts) valida el lote del ámbito y la autoridad de calendario antes de llamar al lector. La regla histórica solo se admite en una especialidad acreditada bajo su criterio. Una oferta en revisión o sin el respaldo requerido impide el resumen conjunto. Se puede pedir el curso válido aparte. |
+| Configuración nueva | [configurationReport](../scripts/moodle/audience/configuration-report.ts) exige la misma admisión. Conserva la distinción entre dato de configuración, visibilidad y evidencia de la actividad. No publica configuraciones parciales como totales. |
+| Persistencia | El sello de la edición se contrasta en el catálogo, en la caché y en las transacciones de generación. Si la fuente deja de coincidir, se rechaza la consolidación y se conserva el último corte publicado. |
+| Recuperación | [reviewCut](../scripts/moodle/audience/review-cut.ts) reabre evidencia materializada con `laboratoryReport` y `storedConfiguration`. Estas proyecciones y `locate` no autorizan adquisición. El formato anterior conserva su regla. Abrir por ID o fecha aplica permisos actuales y no consulta Moodle. La entrada actual sin ID ni fecha contrasta la edición antes de reutilizar un guardado. |
+
+**Alcance.** La edición sintética solo se inyecta en ensayos. Sin proveedor acreditado, el nuevo cruce operativo responde con conflicto antes de invocar al lector. La pérdida de evidencia de una oferta ya elegida no equivale a un descarte previo válido. Validar vigencia, presupuesto, paginación y trazabilidad antes de conectar una fuente real.
+
 ## Matrícula por versión · IMP-2026-12-23-001
 
 La autoridad del laboratorio prepara el curso a partir del [cruce vigente](CRUCE-SAEKO-SPAI-27-1.md#matrícula-activa-en-la-oferta-di--imp-2026-12-23-001). La proyección `matricula-di-v1` identifica curso, ciclo, instante, referencia, cobertura, localizador literal y versiones de fuente. Separa estado de cuenta, rol y estado de cada vía de matrícula. `plan-v1` conserva la interpretación histórica y las especialidades. Un histórico sin marca mantiene su huella anterior. No se migran registros.
