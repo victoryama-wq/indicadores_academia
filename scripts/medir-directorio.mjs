@@ -19,7 +19,8 @@ const app = initializeApp({ projectId: 'demo-m4-' + randomUUID().slice(0, 8) });
 const db = getFirestore(app);
 const systems = 'sistemas-demo';
 const registry = accessDirectory(db, () => new Date('2027-01-05T04:59:59Z'));
-const batchStore = firestoreBatchStore(db);
+const {demoEdition}=await import('./fixtures/di.mjs');
+const batchStore = firestoreBatchStore(db, undefined, demoEdition);
 const server = previewGateway({
   registry,
   batchStore,

@@ -1,3 +1,4 @@
+import { demoEdition } from '../../scripts/fixtures/di.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { once } from 'node:events';
@@ -20,12 +21,19 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   const app = initializeApp({ projectId }, projectId);
   t.after(() => deleteApp(app));
   const db = getFirestore(app);
-  const batchStore = firestoreBatchStore(db);
+  let activeDI=true;
+  const batchStore = firestoreBatchStore(db, undefined, ctx=>{
+    const edition=demoEdition(ctx);
+    if(!activeDI) edition.proofs[0].source.status='En proceso';
+    edition.proofs[1].source.status='Pendiente';
+    return edition;
+  });
   const cutStore = academicCuts(db, batchStore);
   let fail = false, pending = 2, calls = 0;
   const longTask = 'Actividad integradora de planeación y seguimiento de proyectos interdisciplinarios con revisión por pares · Entrega final';
   const reader = {
-    searchCourses: async () => {
+    searchCourses: async name => {
+      assert.equal(name,'1. Materia ficticia 27-2');
       calls++;
       return [{ id: 701, fullname: '1. Materia ficticia 27-2' }];
     },
@@ -47,7 +55,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   };
   const row = { fila: 2, numero: '1.', grupo: '27-2 DEMO A', materia: 'Materia ficticia',
     carrera: 'Demo', modalidad: 'Virtual', comparte: '', docente: 'Docente Demo', cicloOrigen: '27-2' };
-  await runBatch(batchStore, reader, 'p02', { revision: 0, rows: [row], sourceHash: '1'.repeat(64) });
+  await runBatch(batchStore, reader, 'p02', { revision: 0, rows: [row,{...row,fila:3,numero:'2.',materia:'Solo auditoría'}], sourceHash: '1'.repeat(64) });
   const registry = accessDirectory(db);
   const email = uid => uid + '@tecplayacar.edu.mx';
   const grant = program => ({program, modality:'*',group:'*',start:'2020-01-01'});
@@ -163,6 +171,45 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
     }
   });
 
+  await t.test('DI · URL ajena, detalle y navegación atrás no agregan opciones', async (t) => {
+    const tab = await ctx.newPage();
+    t.after(() => tab.close());
+    const base = origin + '/reportes?fuente=moodle&periodo=p02';
+    await tab.goto(base);
+    const region = tab.getByRole('region', { name: 'Reporte de Moodle' });
+    await expect(region.getByText(/1 imparticiones vinculadas/)).toBeVisible();
+    await tab.goto(base + '&asignatura=999&detalleId=70');
+    await expect(region.getByText(/Sin coincidencias en el ámbito/)).toBeVisible();
+    await expect(region).not.toContainText(/999|Solo auditoría/);
+    await tab.goto(origin + '/asignaturas/todas?fuente=moodle&periodo=p02');
+    await expect(region.getByText(/Sin coincidencias en el ámbito/)).toBeVisible();
+    await tab.goBack();
+    await expect(region.getByText(/Sin coincidencias en el ámbito/)).toBeVisible();
+    await tab.goBack();
+    await expect(region.getByText(/1 imparticiones vinculadas/)).toBeVisible();
+  });
+
+  await t.test('una edición DI retirada no vuelve desde la caché de una pestaña', async (t) => {
+    const tab = await ctx.newPage();
+    t.after(() => tab.close());
+    await tab.goto(origin + '/reportes?fuente=moodle&periodo=p02');
+    const region = tab.getByRole('region', { name: 'Reporte de Moodle' });
+    const pendingButton = region.getByRole('button', {
+      name: /2 entregas pendientes de Actividad/,
+    });
+    await expect(pendingButton).toBeVisible();
+    const previous = calls;
+    activeDI = false;
+    try {
+      await pendingButton.press('Enter');
+      await expect(region).toContainText('cruce pendiente');
+      await expect(region).not.toContainText('Materia ficticia');
+      assert.equal(calls, previous);
+    } finally {
+      activeDI = true;
+    }
+  });
+
   const edit = panel.getByRole('button', { name: 'Cambiar corte', exact: true });
   if (!(await edit.isVisible())) await panel.getByRole('button', { name: 'Más filtros' }).click();
   await edit.click();
@@ -202,6 +249,28 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   await page.goto(origin + '/reportes?fuente=moodle&periodo=p02&fechaReal=' + saved.day);
   await check(page, '/reportes');
   assert.equal(calls, before, 'Recarga, fecha y segunda pestaña deben hacer cero lecturas Moodle');
+
+  await t.test('la selección actual contrasta DI también al reutilizar el último guardado', async t => {
+    const tab = await ctx.newPage();
+    t.after(() => tab.close());
+    const url = origin + '/reportes?fuente=moodle&periodo=p02';
+    await tab.goto(url);
+    await check(tab, '/reportes');
+    activeDI = false;
+    try {
+      // El enlace se ancla automáticamente al ID recuperado. Recargarlo es histórico.
+      await expect(tab).toHaveURL(new RegExp('corteId=' + id));
+      await tab.reload();
+      await check(tab, '/reportes');
+      await tab.goto(url);
+      await expect(tab.getByRole('region', { name: 'Reporte de Moodle' })).toContainText('cruce pendiente');
+      await tab.goto(url + '&corteId=' + id);
+      await check(tab, '/reportes');
+      assert.equal(calls, before);
+    } finally {
+      activeDI = true;
+    }
+  });
 
   async function api(uid, params = {}, write = false) {
     return fetch(origin + '/api/cortes/p02?' + new URLSearchParams(params), {
@@ -464,7 +533,7 @@ test('Edge recupera el corte en cuatro vistas con Firestore emulado', async t =>
   // Changing the SPAI revision during collection invalidates only the candidate.
   const changing = await begin();
   assert.equal((await collect(changing)).status, 204);
-  await runBatch(batchStore, reader, 'p02', { revision: 1, rows: [row], sourceHash: '2'.repeat(64) });
+  await runBatch(batchStore, reader, 'p02', { revision: 1, rows: [row,{...row,fila:3,numero:'2.',materia:'Solo auditoría'}], sourceHash: '2'.repeat(64) });
   assert.equal((await finish(changing)).status, 409);
   assert.equal((await (await api('sis')).json()).id, newer);
 });

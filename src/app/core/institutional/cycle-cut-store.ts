@@ -1,7 +1,7 @@
 import { academicFetch } from './cycle-catalog';
 import { readCourseTasks } from '../../../../preview/functions/moodle/read-course.mjs';
 import { NavigationContext } from '../navigation-context';
-import { cycleRevision } from './cycle-revision';
+import { cycleRevision, liveSelection } from './cycle-revision';
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { CycleCut, Evidence, Offering, Task } from './cycle-cut';
 
@@ -10,6 +10,7 @@ interface Result {
   unresolved?: Record<string, number>;
   status: string;
   revision?: number;
+  diStamp?: string;
   serial?: number;
   at?: string;
   courses?: Offering[];
@@ -39,6 +40,7 @@ export class CycleCutStore {
           }
         : undefined,
     loader: async ({ params, abortSignal }) => {
+      liveSelection.set(null);
       const cycle = params.cycle;
       const selector = new URLSearchParams();
       if (params.id) selector.set('id', params.id);
@@ -64,6 +66,30 @@ export class CycleCutStore {
           (!params.id && params.day && saved.day !== params.day))
       ) {
         throw Error('El corte no corresponde a la selección');
+      }
+      if (saved?.id && !params.id && !params.day) {
+        const response = await academicFetch(
+          cycle,
+          '/api/sistemas/reportes/' + encodeURIComponent(cycle),
+          {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            signal: abortSignal,
+          },
+        );
+        if (!response.ok) throw Error('No se pudo contrastar la edición');
+        const current: Result = await response.json();
+        if (
+          current.cycle !== cycle ||
+          current.status !== 'complete' ||
+          !saved.diStamp ||
+          current.revision === undefined ||
+          current.diStamp !== saved.diStamp ||
+          current.revision !== saved.revision
+        )
+          return this.read(cycle, abortSignal);
+        abortSignal.throwIfAborted();
+        liveSelection.set({ cycle, diStamp: saved.diStamp, revision: current.revision });
       }
       if (saved?.id) {
         const id = saved.id;
@@ -163,6 +189,7 @@ export class CycleCutStore {
     };
     if (base.status !== 'complete') return cut;
     const same = (r: Result) =>
+      r.diStamp === base.diStamp &&
       r.revision === base.revision &&
       r.status === base.status &&
       r.at === base.at &&
@@ -170,6 +197,9 @@ export class CycleCutStore {
     const results = await this.perCourse(courses, async course =>
       (await readCourseTasks(course, query, same, signal)).tasks);
     if (!same(await query())) throw Error('El cruce cambió durante la lectura');
+    signal.throwIfAborted();
+    if (base.diStamp && base.revision !== undefined)
+      liveSelection.set({cycle, diStamp:base.diStamp, revision:base.revision});
     cut.tasks = results.flat();
     cut.readAt = this.lastReading(cut.tasks);
     return cut;

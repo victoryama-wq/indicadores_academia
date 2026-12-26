@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { indicators, selectCourses, selectTasks, type CycleCut, type Task } from './cycle-cut';
+import { coursesFor, filterOptions, indicators, selectCourses, selectTasks, type CycleCut, type Task } from './cycle-cut';
 
 const a = {
   id: 101,
@@ -98,4 +98,21 @@ describe('Corte académico común', () => {
       expected: null,
     });
   });
+});
+
+it('usa solo el conjunto autorizado para opciones, detalle y totales entre ciclos', () => {
+  const reduced={...cut,courses:[{...a,coordination:'Norte'}]};
+  expect(coursesFor(reduced,{coordinacion:'Sur'})).toEqual([]);
+  expect(coursesFor(reduced,{coordinacion:'Norte'})).toHaveLength(1);
+  expect(coursesFor(reduced,{periodo:'27-3'})).toEqual([]);
+  expect(selectTasks(reduced,{periodo:'27-3'})).toEqual([]);
+  for(const invalid of [{asignatura:'102'},{docente:'y'},{grupo:'B'},{tareaReal:'12'},{detalleId:'12'},{unidad:'1'}]) {
+    expect(coursesFor(reduced,invalid)).toEqual([]);
+    expect(selectTasks(reduced,invalid)).toEqual([]);
+    expect(indicators(selectTasks(reduced,invalid)).received).toBeNull();
+  }
+  expect(filterOptions([['todas','Todas'],['101','Curso A']],'102')).toEqual({
+    value:'',options:[{value:'todas',label:'Todas'},{value:'101',label:'Curso A'}],
+  });
+  expect(selectTasks(reduced,{asignatura:'todas'})).toEqual([tasks[0]]);
 });

@@ -37,11 +37,32 @@ function programSummary(rows) {
   return payload.length <= 32768 ? { programCodesV1: payload } : {};
 }
 
-export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
+export function firestoreBatchStore(db, ensureEnabled = async () => {}, readEdition) {
   const root = (cycle) => db.collection('academiaCrucesSpai').doc(cycle);
   let cachedOffering;
   const courseCatalogs = new Map();
+  // La edición de origen y el estatus se comprueban incluso con catálogo en caché.
+  async function selection(cycle, spaiVersion, rows, tx) {
+    if (cycle === 'p01') return { stamp: null };
+    const edition = await readEdition?.({ cycle, spaiVersion, rows, tx });
+    if (!edition) throw new BatchError(409, 'Falta acreditar la edición DI de la oferta.');
+    return { edition, stamp: createHash('sha256').update(JSON.stringify(edition)).digest('hex') };
+  }
+  const immutableRows = new Map();
+  async function verifySelection(cycle, version, expected, tx) {
+    if (cycle === 'p01') return true;
+    if (!expected || !readEdition) return false;
+    const ref = root(cycle).collection('versiones').doc(version);
+    const cached = immutableRows.get(cycle);
+    const rows =
+      cached?.version === version
+        ? cached.rows
+        : await readPages(tx, ref, 'insumo', (await tx.get(ref)).get('pages'));
+    immutableRows.set(cycle, { version, rows });
+    return (await selection(cycle, version, rows, tx)).stamp === expected;
+  }
   return {
+    verifySelection,
     async programs(cycle) {
       return db.runTransaction(async tx => {
         const head = root(cycle);
@@ -78,6 +99,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
           const input = await tx.get(ref);
           const result = input.get('result');
           if (result?.linkRule !== linkRule) return null;
+          if (!await verifySelection(cycle,version,result.diStamp,tx)) return null;
           // Una reejecución puede cambiar el vínculo incluso para el mismo XLSX.
           const key = [ref.path, result.linkRule, result.revision, result.at, courseId].join('|');
           if (cachedOffering?.key === key) return cachedOffering.value;
@@ -114,12 +136,14 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         if (!state?.version) return { cycle, status: 'empty', courses: [] };
         if (state.status === 'complete' && state.linkRule !== linkRule)
           return {cycle, revision:state.revision, status:'prepared', courses:[]};
-        const cacheKey = [linkRule, state.version, state.revision, state.status].join('/');
+        if(state.status==='complete' && !await verifySelection(cycle,state.version,state.diStamp,tx))
+          return {cycle,revision:state.revision,status:'prepared',courses:[]};
+        const cacheKey = [linkRule, state.version, state.revision, state.status,state.diStamp].join('/');
         const cached = courseCatalogs.get(cycle);
         if (cached?.key === cacheKey) return cached.value;
         const ref = head.collection('versiones').doc(state.version);
         const input = await tx.get(ref);
-        const summary = { cycle, revision: state.revision, status: state.status, serial: input.get('serial'), at: state.at, courses: [] };
+        const summary = { cycle, diStamp:state.diStamp??null, revision: state.revision, status: state.status, serial: input.get('serial'), at: state.at, courses: [] };
         if (state.status !== 'complete' || state.version !== state.lastValid) return summary;
         const result = input.get('result');
         if (result?.linkRule !== linkRule || result.revision !== state.revision)
@@ -129,7 +153,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         const classified = await readPages(tx, ref, 'resultado', result.pages);
         const unresolved = new Map();
         for (const link of classified) {
-          if (!link.courseId) {
+          if (!link.courseId && !link.discarded) {
             const program = canonical(byRow.get(link.fila).carrera);
             unresolved.set(program,(unresolved.get(program) ?? 0)+1);
           }
@@ -138,7 +162,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
           .filter(link => link.courseId)
           .map(link => {
             const {numero, materia, grupo, carrera, comparte, docente, modalidad} = byRow.get(link.fila);
-            return {id: link.courseId, numero, materia, program: canonical(carrera), teacher: docente || null,
+            return {id: link.courseId, numero, materia, ...(link.coordination ? {coordination:link.coordination}:{}), program: canonical(carrera), teacher: docente || null,
               teacherId: docente ? createHash('sha256').update(docente).digest('hex') : null, modality: modalidad || null,
               groups: [...new Set([grupo, ...comparte.split(/[,;\n]/)].map(g => g.trim()).filter(Boolean))]};
           });
@@ -159,6 +183,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
         if (!input.exists && !uploaded)
           throw new BatchError(404, 'La versión no existe en este ciclo.');
         const rows = uploaded ?? (await readPages(tx, ref, 'insumo', input.get('pages')));
+        const di=status==='running' ? await selection(cycle,version,rows,tx) : null;
         let serial = current.serial ?? 0;
         if (!input.exists) {
           serial++;
@@ -170,7 +195,7 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
           { serial, revision, version, status, at: new Date().toISOString() },
           { merge: true },
         );
-        return { revision, rows };
+        return { revision, rows, di };
       });
     },
     finish(cycle, version, revision, result) {
@@ -185,13 +210,14 @@ export function firestoreBatchStore(db, ensureEnabled = async () => {}) {
           return;
         }
         const ref = head.collection('versiones').doc(version);
-        const { counts, controlLinked, links, exceptions } = result;
+        const { counts, controlLinked, links, exceptions, diStamp=null } = result;
+        if(!await verifySelection(cycle,version,diStamp,tx)) throw stale();
         // Immutable input fixes the number of rows; store one classification per eligible row.
         const rows = [...links, ...exceptions];
         tx.update(ref, {
-          result: { linkRule, revision, counts, controlLinked, at, pages: writePages(tx, ref, 'resultado', rows) },
+          result: { linkRule, revision, diStamp, counts, controlLinked, at, pages: writePages(tx, ref, 'resultado', rows) },
         });
-        tx.update(head, { status: 'complete', linkRule, at, lastValid: version });
+        tx.update(head, { status: 'complete', linkRule, diStamp, at, lastValid: version });
       });
     },
     state(cycle) {

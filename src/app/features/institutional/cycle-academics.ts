@@ -20,7 +20,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { NavigationContext } from '../../core/navigation-context';
 import { CycleCutStore } from '../../core/institutional/cycle-cut-store';
-import { indicators, selectCourses, selectTasks, Task } from '../../core/institutional/cycle-cut';
+import { indicators, coursesFor, filterOptions, selectTasks, Task } from '../../core/institutional/cycle-cut';
 import { ContextFilters, ReportFilterField } from '../../shared/context-filters/context-filters';
 import { deliveryLabels, ReportResults } from '../reports/report-results/report-results';
 
@@ -60,7 +60,11 @@ export class CycleAcademics {
           actividades: 'tareaReal',
         } as Record<string, string>
       )[page];
-      if (key) f[key] = decodeURIComponent(id);
+      if (key) {
+        let value='';
+        try {value=decodeURIComponent(id);} catch { /* Enlace no válido */ }
+        f[key]=all(value) ? '∅' : value;
+      }
     }
     return f;
   });
@@ -69,7 +73,7 @@ export class CycleAcademics {
   readonly heading = computed(() => {
     if (this.isDetailPage()) {
       const f = this.filters();
-      if (this.section() === 'grupos') return 'Grupo ' + f['grupo'];
+      if (this.section() === 'grupos') return this.courses().length ? 'Grupo ' + f['grupo'] : 'Grupo por confirmar';
       if (this.section() === 'asignaturas')
         return this.courses()[0]?.materia ?? 'Impartición por confirmar';
       if (this.section() === 'docentes')
@@ -90,7 +94,7 @@ export class CycleAcademics {
     const query = this.filters()['reporte'];
     return this.report() && (query === 'estudiantes' || query === 'docentes') ? query : 'entregas';
   });
-  readonly courses = computed(() => selectCourses(this.cut()?.courses ?? [], this.filters()));
+  readonly courses = computed(() => this.cut() ? coursesFor(this.cut()!, this.filters()) : []);
   readonly tasks = computed(() => this.cut() ? selectTasks(this.cut()!, this.filters()) : []);
   readonly unlinked = computed(() => {
     const byProgram = this.cut()?.unresolved ?? {};
@@ -261,7 +265,7 @@ export class CycleAcademics {
   readonly groups = computed(() => [...new Set(this.courses().flatMap((c) => c.groups))]);
   readonly fields = computed<ReportFilterField[]>(() => {
     const f = this.filters(),
-      cs = this.cut()?.courses ?? [];
+      cut = this.cut();
     const unique = (values: (string | null | undefined)[]) =>
       [...new Set(values.filter((v): v is string => !!v))].sort().map((v) => [v, v]);
     const field = (
@@ -277,12 +281,10 @@ export class CycleAcademics {
         return { key, label, value: '', disabled: true, options: [{ value: '', label: placeholder }] };
       }
       const value = key === 'corte' ? initial : String(f[key] ?? initial);
-      const opts = options.some((o) => o[0] === value)
-        ? options
-        : [...options, [value, value + ' · sin cobertura']];
-      return { key, label, value, options: opts.map(([value, label]) => ({ value, label })) };
+      return { key, label, ...filterOptions(options, value) };
     };
-    const csFor = (key: string) => selectCourses(cs, { ...f, [key]: undefined });
+    const csFor = (key: string) => cut ? coursesFor(cut, { ...f, [key]: undefined }) : [];
+    const tasksFor = (key: string) => cut ? selectTasks(cut, { ...f, [key]: undefined }) : [];
     return [
       field('periodo', this.report() ? 'Ciclo' : 'Periodo', this.nav.cycles.options().map(c => [c.value,c.label]),this.nav.cycle()),
       field('corte', this.report() ? 'Información al…' : 'Corte', [
@@ -317,11 +319,11 @@ export class CycleAcademics {
       ]),
       field('tipo', 'Tipo de actividad', [
         ['todos', 'Todas las actividades'],
-        ...((this.cut()?.tasks ?? []).some(t => t.id !== null) ? [['tarea', TASK_LABEL]] : []),
+        ...(tasksFor('tipo').some(t => t.id !== null) ? [['tarea', TASK_LABEL]] : []),
       ]),
       field('unidad', 'Unidad', [
         ['todas', 'Todas las unidades'],
-        ...unique((this.cut()?.tasks ?? []).map((t) => t.unit)).map(([v]) => [v, 'Unidad ' + v]),
+        ...unique(tasksFor('unidad').map((t) => t.unit)).map(([v]) => [v, 'Unidad ' + v]),
       ]),
     ];
   });

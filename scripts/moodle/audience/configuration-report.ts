@@ -1,5 +1,5 @@
 import { configuration, type ConfigurationEntry, type Observation } from './configuration';
-import { locate, type CourseInput } from './discovery';
+import { admit, locate, type CourseInput } from './discovery';
 import { verifiedCalendar, type CutAuthority } from './calendar-integrity';
 import { enrollmentView, inScope, permitted, type LabScope } from './indicators';
 import { eligibility } from './eligibility';
@@ -17,6 +17,29 @@ export function configurationReport(
   at: string,
 ) {
   const grant = structuredClone(current());
+  const versions = new Set<string>();
+  for (const { input } of sources) {
+    if (!inScope(input, grant)) continue;
+    const offer = admit(input);
+    if (
+      offer.state === 'candidata' &&
+      versions.add(
+        JSON.stringify([input.cycle, offer.link.version, input.qualification.policy.version]),
+      ).size > 1
+    )
+      throw Error('Ediciones de configuración incompatibles');
+  }
+  return storedConfiguration(sources, current, generation, at, grant);
+}
+
+// Solo para evidencia ya materializada en un corte. No concede acceso al lector.
+export function storedConfiguration(
+  sources: ConfigurationSource[],
+  current: () => LabScope,
+  generation: CutAuthority,
+  at: string,
+  grant = structuredClone(current()),
+) {
   const revision = generation();
   const entries: ConfigurationEntry[] = [];
   const common = new Set<string>();

@@ -95,6 +95,7 @@ export function calendarIdentity(input: CourseInput, source: string, generation:
     input.courseId,
     input.offering.mode,
     input.link.block,
+    ...(input.di ? ['di/1', input.di, input.catalog.filas, input.link, input.offering] : []),
     ordered(exemptions),
     ordered(deadlines),
     ordered(extensions),

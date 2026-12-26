@@ -1,3 +1,4 @@
+import { demoEdition } from './fixtures/di.mjs';
 // Node 22, Firestore en loopback. Solo datos generados. Ejecutar en proceso independiente.
 import assert from 'node:assert/strict';
 import { createHash, createHmac, randomUUID } from 'node:crypto';
@@ -32,7 +33,7 @@ async function run([count, units, extended]) {
   const app = initializeApp({ projectId: key }, key);
   const db = getFirestore(app);
   const cycles = cycleCatalog(db);
-  const batches = firestoreBatchStore(db, cycles.ensure);
+  const batches = firestoreBatchStore(db, cycles.ensure, demoEdition);
   const cuts = academicCuts(db, batches, 'p02', cycles.ensure);
   const registry = accessDirectory(db, () => new Date('2027-01-04T12:00Z'));
   const { rows, reader, requestReader, control, calls } = sample(count, units, extended);
@@ -144,7 +145,7 @@ async function run([count, units, extended]) {
     stats.batch = await measure(async () => {
       await batch(0);
     });
-    assert.equal(calls.services.core_course_search_courses, 1);
+    assert.equal(calls.services.core_course_search_courses, count);
     let id;
     stats.generate = await measure(async (request) => {
       const created = await request(() => send(post('begin')), 'begin');
@@ -161,14 +162,14 @@ async function run([count, units, extended]) {
     const services = () => Object.values(calls.services).reduce((sum, n) => sum + n, 0);
     const initialCalls = services();
     if (coherent) {
-      assert.equal(initialCalls, 1 + count * (4 + 3 * units));
+      assert.equal(initialCalls, count + count * (4 + 3 * units));
       for (const name of [
         'mod_assign_get_submissions',
         'mod_assign_get_grades',
         'mod_assign_list_participants',
       ])
         assert.equal(calls.services[name], count * units);
-    } else assert.equal(initialCalls, 1 + count + 8 * count * units + calls.synthetic);
+    } else assert.equal(initialCalls, count + count + 8 * count * units + calls.synthetic);
     stats.reader = structuredClone(calls);
     stats.stored = await storage(db, id);
     assert.deepEqual(stats.stored.coverage, { courses: count, tasks, verified: tasks });

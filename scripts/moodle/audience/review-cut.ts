@@ -1,6 +1,6 @@
 import type { CutAuthority } from './calendar-integrity';
 import { inScope, laboratoryReport, type CourseEvidence, type LabScope } from './indicators';
-import { configurationReport, type ConfigurationSource } from './configuration-report';
+import { storedConfiguration, type ConfigurationSource } from './configuration-report';
 
 // Ensayo de una proyección ya materializada. El almacenamiento real continúa en M10.3c.
 // Cada autorización es una decisión actual de servidor sobre el ID histórico.
@@ -20,7 +20,7 @@ export function reviewCut(
   const report = laboratoryReport(sources, scope, authority);
   if (!report.summary) throw Error('Resultado incompleto');
   const setup = histories.length
-    ? configurationReport(histories, () => scope, authority, at)
+    ? storedConfiguration(histories, () => scope, authority, at)
     : null;
   if (setup) {
     const expected = report.byActivity.map((a) => a.key).sort();

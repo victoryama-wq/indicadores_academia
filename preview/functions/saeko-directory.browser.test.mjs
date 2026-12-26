@@ -1,3 +1,4 @@
+import { demoEdition } from '../../scripts/fixtures/di.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -33,7 +34,7 @@ for (const width of [1440, 375, 320])
     const db = getFirestore(app);
     // UTC is already January 5; the inclusive grant day in Cancún is still January 4.
     const registry = accessDirectory(db, () => new Date('2027-01-05T04:59:59Z'));
-    const batchStore = firestoreBatchStore(db);
+    const batchStore = firestoreBatchStore(db,undefined,demoEdition);
     const options = [
       { id: 'p02', name: '27-2' },
       { id: '27-3', name: '27-3' },

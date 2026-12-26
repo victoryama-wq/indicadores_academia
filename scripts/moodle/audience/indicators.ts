@@ -13,7 +13,7 @@ import { canonical, parts } from '../../../src/app/core/reporting/population';
 import { enrolled } from './enrollment';
 import { progression, type Allocation } from './meturs';
 import { trace, eligibility } from './eligibility';
-import { locate, preselect, type CourseInput, type Located } from './discovery';
+import { locate, admit, type CourseInput, type Located } from './discovery';
 import { certify, provider, type CommonRule, type Reading } from './provider';
 
 // Una observación explícita por persona y módulo. La falta de una fila no acredita ausencia.
@@ -600,6 +600,7 @@ export async function collectReport(
   const authorized = structuredClone(authorize());
   const targets = structuredClone(inputs.filter((input) => inScope(input, authorized)));
   const records: CourseEvidence[] = [];
+  const required = new Set<number>();
   const check = () => {
     const current = authorize();
     if (
@@ -607,7 +608,11 @@ export async function collectReport(
       generation() !== revision ||
       current.profile !== authorized.profile ||
       JSON.stringify(current.grants) !== JSON.stringify(authorized.grants) ||
-      targets.some((input) => !inScope(input, current) || !mayReadWholeCourse(input.courseId))
+      targets.some(
+        (input) =>
+          !inScope(input, current) ||
+          (required.has(input.courseId) && !mayReadWholeCourse(input.courseId)),
+      )
     )
       throw Error('Lectura sin vigencia o fuera del ámbito');
     return current;
@@ -615,29 +620,37 @@ export async function collectReport(
   const guards: (() => boolean)[] = [];
   const ids = new Set<number>();
   const calendars = new Set<string>();
-  for (const input of targets) {
-    check();
+  check();
+  const batch = targets.map((input) => {
     if (ids.has(input.courseId)) throw Error('Curso duplicado');
     ids.add(input.courseId);
-    // Una edición histórica se reabre sin adquirir datos. Para una nueva
-    // lectura de licenciatura o maestría no se puede optar por plan-v1.
-    if (
-      input.population?.rule !== 'matricula-di-v1' &&
-      input.link.state === 'confirmada' &&
-      input.link.evidence
-    ) {
-      const selection = preselect(input);
-      if (selection.state === 'candidata' && selection.rule === 'matricula-di-v1')
-        throw Error('Falta matrícula de la oferta DI');
-    }
-    const plan = locate(input);
     const course: CourseEvidence = { input, records: [] };
     records.push(course);
-    if (plan.state !== 'identificada' || plan.coverage !== 'acreditada') continue;
+    const selected = admit(input);
+    if (selected.state === 'excluida') return { course, activities: [] };
+    required.add(input.courseId);
     const digest = revision && verifiedCalendar(input, generation, revision);
-    if (!digest || calendars.add(digest).size > 1)
+    if (
+      !digest ||
+      calendars.add(
+        JSON.stringify([
+          input.at,
+          input.cycle,
+          selected.link.version,
+          input.qualification.policy.version,
+          digest,
+        ]),
+      ).size > 1
+    )
       throw Error('Calendario incompatible o sin acreditar');
-    for (const slot of plan.activities) {
+    const plan = locate(input);
+    if (plan.state !== 'identificada' || plan.coverage !== 'acreditada')
+      throw Error('Cobertura del curso sin acreditar');
+    return { course, activities: plan.activities };
+  });
+  for (const { course, activities } of batch) {
+    const { input } = course;
+    for (const slot of activities) {
       check();
       const record = structuredClone(await observe(structuredClone(slot)));
       check();

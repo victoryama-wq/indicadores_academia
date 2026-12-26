@@ -111,7 +111,9 @@
             total completo está por confirmar.
           </p>
         }
-        @if (!tasks().length && courses().length) {
+        @if (!courses().length) {
+          <p>Sin coincidencias en el ámbito seleccionado.</p>
+        } @else if (!tasks().length) {
           <p>Sin cobertura para esta selección.</p>
         }
         @if (groupPending()) {

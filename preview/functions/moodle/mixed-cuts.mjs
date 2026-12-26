@@ -87,6 +87,7 @@ export function mixedCuts({
     assertTime(inputs?.expires);
     const batch = await tx.get(spai);
     if (
+      !await batches.verifySelection(cycle,batch.get('version'),batch.get('diStamp'),tx) ||
       batch.get('linkRule') !== linkRule || batch.get('status') !== 'complete' ||
       batch.get('lastValid') !== batch.get('version') ||
       !batch.get('version') ||

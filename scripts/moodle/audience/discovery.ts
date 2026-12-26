@@ -1,3 +1,4 @@
+import { decisionFor, type DiProof } from '../../../preview/functions/moodle/di-selection.mjs';
 import type { Enrollment } from './enrollment';
 import { equivalentGroups } from './eligibility';
 import {
@@ -22,6 +23,8 @@ import { progression, reach, type Binding, type Coverage, type Qualification } f
 import { discover, type Section } from './moodle.mjs';
 
 export interface CourseInput {
+  // Ausente en cortes previos. Estatus literal y uso autorizados para esta fila.
+  di?: DiProof;
   // Regla de servidor. plan-v1 conserva cortes previos y especialidades.
   population: Enrollment | { rule: 'plan-v1' };
   cycle: string;
@@ -114,7 +117,7 @@ function assessOffer(input: Omit<CourseInput, 'population'>, active: boolean) {
   if (
     active &&
     link.state === 'confirmada' &&
-    link.evidence &&
+    link.evidence?.reference?.trim() &&
     link.evidence.purpose !== 'académica'
   )
     return { ...exclude('fuera'), issues: ['Formación interna o docente'] };
@@ -231,9 +234,18 @@ function assessOffer(input: Omit<CourseInput, 'population'>, active: boolean) {
       return review('Dictamen de identidad incompatible', 'ambigua');
     key = target;
   }
-  const access = reach(matches, { ...link, key });
+  const origin = input.di?.source;
+  const reuse = input.di?.reuse?.trim() && origin;
+  const content = reuse
+    ? matches.filter((r) => r.PROGRAMA === reuse.program && r.PLAN === reuse.plan)
+    : matches;
+  const access = reach(content, { ...link, key });
+  const permits = (program: string) =>
+    reuse
+      ? canonical(program) === canonical(offering.program) && access?.permits(reuse.program)
+      : access?.permits(program);
   if (access?.scope === 'pendiente') return review('Clasificación curricular pendiente');
-  if (!access?.permits(offering.program))
+  if (!access || !permits(offering.program))
     return review('Pertenencia curricular no unívoca', matches.length ? 'ambigua' : 'insuficiente');
   let owners = q.groups.filter((g) => !g.participationOnly);
   if (!active) {
@@ -254,10 +266,10 @@ function assessOffer(input: Omit<CourseInput, 'population'>, active: boolean) {
     new Set(q.groups.map((g) => canonical(g.group))).size !== q.groups.length
   )
     return review('Oferta por grupo sin acreditar');
-  const development = matches[0].ESTADO;
+  const development = content[0].ESTADO;
   if (access.area === 'PROFESIONALIZANTE' && programs.size > 1)
     return review('Profesionalizante compartida entre carreras', 'ambigua');
-  if ([...programs].some((p) => !access.permits(p)))
+  if ([...programs].some((p) => !permits(p)))
     return review('Programa sin correspondencia curricular', 'ambigua');
   if (
     (link.block === 'profesionalizante' && access.area !== 'PROFESIONALIZANTE') ||
@@ -266,7 +278,7 @@ function assessOffer(input: Omit<CourseInput, 'population'>, active: boolean) {
   )
     return { ...review('Bloque no acreditado para el área curricular'), development };
 
-  return { state: 'candidata' as const, scope: access.scope, development, link, row: matches[0] };
+  return { state: 'candidata' as const, scope: access.scope, development, link, row: content[0] };
 }
 
 function ownerMemberships(input: Omit<CourseInput, 'population'>) {
@@ -279,20 +291,93 @@ function ownerMemberships(input: Omit<CourseInput, 'population'>) {
 }
 export function preselect(input: Omit<CourseInput, 'population'>) {
   const owners = ownerMemberships(input);
-  const specialty = owners?.length === 1 && owners[0].level === 'especialidad';
+  const { link, di, offering } = input;
+  const specialty =
+    owners?.length === 1 &&
+    owners[0].level === 'especialidad' &&
+    !!(link.state === 'confirmada' && link.evidence?.reference.trim());
+  if (specialty && di && di.level !== 'especialidad') return review('Nivel de origen incompatible');
+  if (
+    link.state === 'confirmada' &&
+    link.evidence &&
+    !['académica', 'capacitación', 'formación docente', 'formación interna'].includes(
+      link.evidence.purpose,
+    )
+  )
+    return review('Finalidad sin acreditar');
   const candidate = assessOffer(input, !specialty);
   if (candidate.state !== 'candidata') return candidate;
-  if (candidate.development !== 'DESARROLLADA')
-    return review('Desarrollo DI pendiente', 'desarrollo pendiente');
-  return { ...candidate, rule: specialty ? ('plan-v1' as const) : ('matricula-di-v1' as const) };
+  const { row, link: binding } = candidate;
+  const source = di?.source;
+  if (
+    !di ||
+    !source ||
+    !offering.materia ||
+    !binding.evidence?.reference.trim() ||
+    di.plan !== binding.plan ||
+    di.level !== owners?.[0]?.level ||
+    source.key !== row.CLAVE_VIGENTE ||
+    source.subjectId !== row.ID_MATERIA ||
+    source.title !== row.ASIGNATURA ||
+    source.program !== row.PROGRAMA ||
+    source.plan !== row.PLAN ||
+    source.sheet !== row.HOJA_ORIGEN ||
+    source.row !== row.FILA_ORIGEN ||
+    !binding.evidence.memberships.some(
+      (m) => m.program === source.program && m.plan === source.plan && m.level === source.level,
+    )
+  )
+    return review('Estatus o procedencia DI sin acreditar');
+  const reason = decisionFor(
+    {
+      fila: offering.row,
+      materia: offering.materia,
+      carrera: offering.program,
+      grupo: offering.group,
+    },
+    di,
+    input.cycle,
+    binding.version,
+  );
+  if (reason) return review(reason);
+  // La métrica de unidades es un control de calidad de la proyección, no el Estatus.
+  const qualityIssue =
+    candidate.development !== 'DESARROLLADA' ||
+    row.MEDIDA !== 'UNIDAD' ||
+    row.TOTAL !== 7 ||
+    row.DESARROLLADAS !== 7;
+  return {
+    ...candidate,
+    development: 'DESARROLLADA' as const,
+    qualityIssue,
+    rule: specialty ? ('plan-v1' as const) : ('matricula-di-v1' as const),
+  };
 }
 
+// El descarte de inventario ocurre antes de seleccionar. Una pérdida posterior
+// de acreditación invalida la adquisición completa, sin recurrir al plan del grupo.
+export function admit(input: CourseInput) {
+  const selected = preselect(input);
+  if (selected.state === 'excluida') return selected;
+  if (selected.state !== 'candidata')
+    throw Error('Oferta DI por revisar: ' + selected.issues.join(', '));
+  if (input.population?.rule !== selected.rule) throw Error('Falta matrícula de la oferta DI');
+  return selected;
+}
+
+// Intérprete de evidencias materializadas. No autoriza una adquisición.
 export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion' = 'evidencia') {
   const { cycle, at, courseId, sections, offering, qualification: q, population } = input;
+  if (input.di?.level === 'especialidad' && population?.rule !== 'plan-v1')
+    return review('Regla de especialidad incompatible');
   if (population && !['plan-v1', 'matricula-di-v1'].includes(population.rule))
     return review('Regla de población desconocida');
-  const offer = assessOffer(input, population?.rule === 'matricula-di-v1');
+  const offer = input.di
+    ? preselect(input)
+    : assessOffer(input, population?.rule === 'matricula-di-v1');
   if (offer.state !== 'candidata') return offer;
+  if ('rule' in offer && offer.rule !== population?.rule)
+    return review('Regla incompatible con la oferta');
   const { development, link, row: subject, scope } = offer;
   const issues: string[] = [];
   const activities: Located[] = [];
@@ -459,7 +544,8 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
   const coverage: Coverage =
     development !== 'DESARROLLADA'
       ? 'desarrollo pendiente'
-      : subject.MEDIDA !== 'UNIDAD' || subject.TOTAL !== 7 || subject.DESARROLLADAS !== 7
+      : !input.di &&
+          (subject.MEDIDA !== 'UNIDAD' || subject.TOTAL !== 7 || subject.DESARROLLADAS !== 7)
         ? 'insuficiente'
         : missing && !uncertain
           ? 'implementación incompleta'
@@ -468,6 +554,7 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
             : 'acreditada';
   return {
     coverage,
+    qualityIssue: 'qualityIssue' in offer && offer.qualityIssue === true,
     scope,
     state: issues.length ? ('revisar' as const) : ('identificada' as const),
     issues: issues.sort(),

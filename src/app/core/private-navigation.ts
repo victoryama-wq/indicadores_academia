@@ -1,3 +1,4 @@
+import { currentSelection } from './institutional/cycle-revision';
 import { inject, InjectionToken } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
@@ -16,7 +17,8 @@ export const checkPrivateScope: CanActivateFn = async (_route, state) => {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
     });
-    if (response.ok && (await response.json()).scope === scope) return true;
+    if (response.ok && (await response.json()).scope === scope && (await currentSelection(target)))
+      return true;
   } catch {
     /* A full navigation asks the gateway for the requested URL again. */
   }
