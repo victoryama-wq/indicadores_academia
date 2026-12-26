@@ -10,7 +10,7 @@ import {
   type Kind,
 } from '../../../src/app/core/reporting/report-contract';
 import { canonical, parts } from '../../../src/app/core/reporting/population';
-import { enrolled } from './enrollment';
+import { enrolled, spaiLocator } from './enrollment';
 import { progression, type Allocation } from './meturs';
 import { trace, eligibility } from './eligibility';
 import { locate, admit, type CourseInput, type Located } from './discovery';
@@ -598,7 +598,8 @@ export async function collectReport(
 ) {
   const revision = generation();
   const authorized = structuredClone(authorize());
-  const targets = structuredClone(inputs.filter((input) => inScope(input, authorized)));
+  const originals = inputs.filter((input) => inScope(input, authorized));
+  const targets = structuredClone(originals);
   const records: CourseEvidence[] = [];
   const required = new Set<number>();
   const check = () => {
@@ -609,9 +610,12 @@ export async function collectReport(
       current.profile !== authorized.profile ||
       JSON.stringify(current.grants) !== JSON.stringify(authorized.grants) ||
       targets.some(
-        (input) =>
+        (input, i) =>
           !inScope(input, current) ||
-          (required.has(input.courseId) && !mayReadWholeCourse(input.courseId)),
+          (required.has(input.courseId) &&
+            (!mayReadWholeCourse(input.courseId) ||
+              originals[i].offering.numero !== input.offering.numero ||
+              !verifiedCalendar(originals[i], generation, revision))),
       )
     )
       throw Error('Lectura sin vigencia o fuera del ámbito');
@@ -654,6 +658,8 @@ export async function collectReport(
       check();
       const record = structuredClone(await observe(structuredClone(slot)));
       check();
+      if (spaiLocator(input.offering, record.reading.spai) !== input.offering.numero)
+        throw Error('La lectura no corresponde al localizador de la oferta');
       const observed = record.reading.context.activity;
       if (
         observed.courseId !== slot.courseId ||

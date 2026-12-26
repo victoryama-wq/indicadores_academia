@@ -404,3 +404,42 @@ test(
     assert.deepEqual(calls.slice(used), ['007 Materia demo 27-2']);
   },
 );
+
+test('el inventario valida el literal antes de buscar y conserva la otra oferta', async () => {
+  const offers = ['202.', '0202.'].map((n, i) => ({
+    ...row(i + 1, n, '27-2 DEMO A'),
+    cicloOrigen: '27-2',
+  }));
+  for (const locator of ['202.', '202', '0202.', '', undefined]) {
+    const queries = [];
+    let saved;
+    const store = {
+      begin: async (cycle, spaiVersion, rows) => {
+        const edition = demoEdition({ cycle, spaiVersion, rows });
+        if (locator === undefined) delete edition.proofs[0].locator;
+        else edition.proofs[0].locator = locator;
+        return { revision: 1, rows, di: { edition, stamp: 'demo' } };
+      },
+      finish: async (_cycle, _version, _revision, result) => {
+        saved = result;
+      },
+    };
+    const reader = {
+      async searchCourses(fullname) {
+        queries.push(fullname);
+        return [{ id: fullname.startsWith('0') ? 802 : 801, fullname }];
+      },
+    };
+    await runBatch(store, reader, 'p02', { revision: 0, rows: offers, sourceHash });
+    const valid = locator === '202.';
+    assert.deepEqual(
+      queries,
+      offers.slice(valid ? 0 : 1).map((o) => o.numero + ' Materia demo 27-2'),
+    );
+    assert.deepEqual(
+      saved.links.map((l) => l.courseId),
+      valid ? [801, 802] : [802],
+    );
+    if (!valid) assert.equal(saved.exceptions[0].reason, 'Localizador SPAI sin acreditar');
+  }
+});

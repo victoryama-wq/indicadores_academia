@@ -1,5 +1,6 @@
 import {
   enrollmentAtCut,
+  spaiLocator,
   type EnrolmentPath,
 } from '../../../../scripts/moodle/audience/enrollment';
 import {
@@ -162,11 +163,18 @@ function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): C
   };
 }
 
-function certifyDi(input: CourseInput, level: 'especialidad' | 'licenciatura' | 'maestría') {
+function certifyDi(
+  input: CourseInput,
+  level: 'especialidad' | 'licenciatura' | 'maestría',
+  spai: Reading['spai'],
+) {
   if (input.link.state !== 'confirmada') throw Error();
   const { link, offering } = input;
   const row = input.catalog.filas[0];
   offering.materia = 'Seminario ficticio';
+  const literal = spaiLocator(offering, spai);
+  if (!literal) throw Error('Falta fila SPAI ficticia');
+  offering.numero = literal;
   link.evidence = {
     reference: 'dictamen demo',
     purpose: 'académica',
@@ -178,6 +186,7 @@ function certifyDi(input: CourseInput, level: 'especialidad' | 'licenciatura' | 
     cycle: input.cycle,
     version: link.version,
     reference: 'edición ficticia',
+    locator: literal,
     row: offering.row,
     materia: offering.materia,
     program: offering.program,
@@ -199,7 +208,7 @@ function certifyDi(input: CourseInput, level: 'especialidad' | 'licenciatura' | 
   return input;
 }
 function specialty() {
-  return certifyDi(course(), 'especialidad');
+  return certifyDi(course(), 'especialidad', sample(at).spai);
 }
 
 function courseWithDeadline(cmid: number, deadline: string) {
@@ -2330,7 +2339,7 @@ describe('Participación por equivalencia de oferta', () => {
   function activeCourse(data: CourseEvidence, level: 'licenciatura' | 'maestría' = 'licenciatura') {
     const { input, records } = data;
     if (input.link.state !== 'confirmada') throw Error();
-    certifyDi(input, level);
+    certifyDi(input, level, records[0].reading.spai);
     for (const g of input.qualification.groups) if (g.program === 'LEG') g.participationOnly = true;
     const reading = records[0].reading;
     const accounts = reading.observation.accounts;
@@ -2345,7 +2354,7 @@ describe('Participación por equivalencia de oferta', () => {
     input.population = enrollmentAtCut(input, reading, accounts, paths, 'Matrícula ficticia', true);
     return data;
   }
-  function runBatch(data: CourseEvidence[]) {
+  function runBatch(data: CourseEvidence[], during?: () => void) {
     const inputs = data.map((c) => c.input);
     const stamp = authority(...inputs);
     const calls: number[] = [];
@@ -2356,6 +2365,7 @@ describe('Participación por equivalencia de oferta', () => {
         stamp,
         async (slot) => {
           calls.push(slot.courseId);
+          during?.();
           return data
             .find((c) => c.input.courseId === slot.courseId)!
             .records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
@@ -2373,17 +2383,143 @@ describe('Participación por equivalencia de oferta', () => {
     return { acquire, setup, calls };
   }
 
+  describe('V6 · literal de la edición SPAI', () => {
+    for (const previous of [true, false])
+      for (const reverse of [false, true]) {
+        const label = ' · base anterior ' + previous + ' · invertido ' + reverse;
+        it('contrasta cada fuente antes de observar el lote' + label, async () => {
+          for (const source of ['DI', 'matrícula', 'oferta']) {
+            for (const literal of [undefined, '', '202', '0202.', '999.']) {
+              const data = twoCourses(previous);
+              const second = data[1],
+                x = second.input;
+              const row = second.records[0].reading.spai!.imparticiones![0];
+              expect(row.numero).toBe('202.');
+              const { population, ...offer } = x;
+              if (population.rule !== 'matricula-di-v1' || x.link.state !== 'confirmada')
+                throw Error();
+              const ordered = reverse ? [...data].reverse() : data;
+              const frozen = runBatch(ordered);
+              const original = structuredClone(offer);
+              const obj = source === 'DI' ? x.di! : source === 'oferta' ? x.offering : population;
+              const key = source === 'oferta' ? 'numero' : 'locator';
+              if (literal === undefined) Reflect.deleteProperty(obj, key);
+              else Object.assign(obj, { [key]: literal });
+              if (source === 'matrícula') {
+                expect(offer).toEqual(original);
+                expect(preselect(offer)).toMatchObject({
+                  state: 'candidata',
+                  rule: 'matricula-di-v1',
+                });
+                expect(x.link.evidence?.reference).toBeTruthy();
+                expect(x.di).toMatchObject({ level: 'maestría', locator: row.numero });
+              }
+              expect(preselect(x).state).toBe('revisar');
+              for (const batch of [frozen, runBatch(ordered)]) {
+                await expect(batch.acquire()).rejects.toThrow(/revisar/);
+                expect(batch.setup).toThrow(/revisar/);
+                expect(batch.calls).toEqual([]);
+              }
+            }
+          }
+        });
+        it('separa matrícula ausente, incompleta y referencia vacía' + label, async () => {
+          for (const missing of ['ausente', 'incompleta', 'referencia']) {
+            const data = twoCourses(previous),
+              x = data[1].input;
+            if (x.link.state !== 'confirmada') throw Error();
+            if (missing === 'ausente') Reflect.deleteProperty(x, 'population');
+            else if (missing === 'incompleta') snapshot(data[1]).complete = false;
+            else snapshot(data[1]).reference = '';
+            expect(x.link.evidence?.reference).toBeTruthy();
+            const batch = runBatch(reverse ? data.reverse() : data);
+            await expect(batch.acquire()).rejects.toThrow(/matrícula|revisar/i);
+            expect(batch.setup).toThrow(/matrícula|revisar/i);
+            expect(batch.calls).toEqual([]);
+          }
+        });
+        it(
+          'conserva dos literales distintos válidos y rechaza sustitución posterior' + label,
+          async () => {
+            const data = twoCourses(previous);
+            const x = data[1].input;
+            expect(data.map((c) => c.input.offering.numero)).toEqual(['101.', '202.']);
+            const ordered = reverse ? [...data].reverse() : data;
+            const initial = runBatch(ordered);
+            // Sustitución coherente en las tres fuentes, pero posterior a la autoridad.
+            for (const { reading } of data[1].records) {
+              reading.spai!.imparticiones![0].numero = '0101.';
+              reading.courses[0].fullname = '0101. Seminario ficticio 27-2';
+            }
+            x.offering.numero = spaiLocator(x.offering, data[1].records[0].reading.spai);
+            x.di!.locator = '0101.';
+            refresh(data[1]);
+            await expect(initial.acquire()).rejects.toThrow(/Calendario/);
+            expect(initial.setup).toThrow();
+            expect(initial.calls).toEqual([]);
+            const current = runBatch(ordered);
+            expect((await current.acquire()).summary).toMatchObject({
+              studentCourses: 10,
+              expected: 210,
+            });
+            expect(current.calls).toHaveLength(42);
+            expect(current.setup().expected).toBe(42);
+          },
+        );
+      }
+
+    it('interrumpe si el dictamen o la fila leída cambian durante la primera observación', async () => {
+      for (const source of ['dictamen', 'lectura']) {
+        const data = twoCourses(true);
+        const batch = runBatch(data, () => {
+          if (source === 'dictamen') data[1].input.di!.locator = '202';
+          else data[0].records[0].reading.spai!.imparticiones![0].numero = '101';
+        });
+        await expect(batch.acquire()).rejects.toThrow(/vigencia|localizador/);
+        expect(batch.calls).toEqual([701]);
+      }
+    });
+    it('reabre el formato V6 previo sin literal solo como histórico y con permiso actual', async () => {
+      const data = twoCourses(true);
+      for (const { input } of data) {
+        delete input.offering.numero;
+        Reflect.deleteProperty(input.di!, 'locator');
+      }
+      const batch = runBatch(data);
+      await expect(batch.acquire()).rejects.toThrow();
+      expect(batch.setup).toThrow();
+      let granted = true;
+      const open = reviewCut(
+        'anterior',
+        at,
+        data,
+        data.map(({ input }) => ({ input, history: new Map() })),
+        authority(...data.map((c) => c.input)),
+        () => (granted ? both : null),
+      );
+      expect(open().report.summary?.expected).toBe(210);
+      granted = false;
+      expect(open).toThrow();
+      expect(batch.calls).toEqual([]);
+    });
+  });
   describe('V6 · admisión previa de todo el corte', () => {
     for (const previous of [true, false])
       for (const reverse of [false, true]) {
-        for (const missing of ['referencia', 'evidencia', 'materia', 'pertenencias', 'matrícula']) {
+        for (const missing of [
+          'referencia',
+          'evidencia',
+          'materia',
+          'pertenencias',
+          'referencia vacía con matrícula',
+        ]) {
           it(
             'rechaza ' + missing + ' · anterior ' + previous + ' · invertido ' + reverse,
             async () => {
               const data = twoCourses(previous);
               const x = data[1].input;
               if (x.link.state !== 'confirmada') throw Error();
-              if (missing !== 'matrícula') x.population = { rule: 'plan-v1' };
+              if (missing !== 'referencia vacía con matrícula') x.population = { rule: 'plan-v1' };
               if (missing === 'materia') delete x.offering.materia;
               else if (missing === 'evidencia') delete x.link.evidence;
               else if (missing === 'pertenencias') x.link.evidence!.memberships = [];

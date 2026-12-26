@@ -41,6 +41,27 @@ type Evidence = Pick<
   Reading,
   'context' | 'saeko' | 'saekoComplete' | 'spai' | 'courses' | 'movements'
 >;
+// Tomar el literal de la fila de la edición de referencia, nunca del dictamen ni de la matrícula.
+export function spaiLocator(offering: Context['offering'], spai: Evidence['spai']) {
+  const rows = spai?.imparticiones?.filter(
+    (r) => r.hoja === offering.sheet && r.fila === offering.row,
+  );
+  return rows?.length === 1 ? rows[0].numero : undefined;
+}
+
+export function matchesOffer(snapshot: Enrollment, input: Omit<CourseInput, 'population'>) {
+  return (
+    snapshot.complete === true &&
+    snapshot.courseId === input.courseId &&
+    snapshot.cycle === input.cycle &&
+    snapshot.at === input.at &&
+    !!snapshot.reference?.trim() &&
+    !!snapshot.sources?.trim() &&
+    !!input.offering.numero &&
+    snapshot.locator === input.offering.numero
+  );
+}
+
 function sourceKey(c: Context) {
   return JSON.stringify([
     c.site,
@@ -101,6 +122,8 @@ export function enrollmentAtCut(
     canonical(course.group) !== canonical(input.offering.group) ||
     canonical(course.mode ?? '') !== canonical(input.offering.mode) ||
     course.subject !== input.offering.materia ||
+    course.number !== input.offering.numero ||
+    course.number !== input.di?.locator ||
     !c.site.endsWith('.invalid') ||
     !Number.isSafeInteger(c.serviceId) ||
     c.serviceId <= 0 ||
@@ -196,12 +219,10 @@ export function enrollmentAtCut(
 export function matchesReading(snapshot: Enrollment, reading: Reading) {
   const accounts = new Map(reading.observation.accounts.map((a) => [a.id, a]));
   const offer = reading.context.offering;
-  const row = reading.spai?.imparticiones?.find(
-    (r) => r.hoja === offer.sheet && r.fila === offer.row,
-  );
+
   if (
     !snapshot.complete ||
-    row?.numero !== snapshot.locator ||
+    spaiLocator(offer, reading.spai) !== snapshot.locator ||
     snapshot.sources !== sourceKey(reading.context) ||
     accounts.size !== reading.observation.accounts.length ||
     accounts.size !== snapshot.members.length

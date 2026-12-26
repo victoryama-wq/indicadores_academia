@@ -4,6 +4,7 @@ export interface DiProof {
   version: string;
   reference: string;
   row: number;
+  locator: string;
   materia: string;
   program: string;
   plan: string;
@@ -25,8 +26,20 @@ export interface DiProof {
     status: string | null;
   };
 }
+interface Offer {
+  fila: number;
+  materia: string;
+  carrera: string;
+  grupo: string;
+}
+export function curriculumDecision(
+  row: Offer,
+  proof: DiProof | undefined,
+  cycle: string,
+  version: string,
+): string | null;
 export function decisionFor(
-  row: { fila: number; materia: string; carrera: string; grupo: string },
+  row: Offer & { numero?: string },
   proof: DiProof | undefined,
   cycle: string,
   version: string,

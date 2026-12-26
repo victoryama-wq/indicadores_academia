@@ -2,6 +2,19 @@ import { canonical, excludedCourse, fold } from './offering-rules.mjs';
 
 // Evidencia privada del proveedor de servidor. Nunca aceptar esta selección del navegador.
 export function decisionFor(row, proof, cycle, version) {
+  const reason = curriculumDecision(row, proof, cycle, version);
+  if (reason) return reason;
+  if (
+    typeof row.numero !== 'string' ||
+    !/^\d+\.?$/.test(row.numero) ||
+    proof.locator !== row.numero
+  )
+    return 'Localizador SPAI sin acreditar';
+  return null;
+}
+
+// El formato histórico anterior al literal solo acreditaba el currículo.
+export function curriculumDecision(row, proof, cycle, version) {
   if (excludedCourse(row)) return 'Exclusión institucional';
   if (
     !proof ||
@@ -65,9 +78,7 @@ export function selectInventory(rows, cycle, spaiVersion, edition) {
     discarded = [];
   for (const row of rows) {
     const proof = index.get(row.fila);
-    const reason =
-      decisionFor(row, proof, cycle, edition.version) ??
-      (proof.locator === row.numero ? null : 'Localizador SPAI sin acreditar');
+    const reason = decisionFor(row, proof, cycle, edition.version);
     if (reason)
       discarded.push({
         fila: row.fila,

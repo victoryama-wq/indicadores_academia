@@ -1,5 +1,9 @@
-import { decisionFor, type DiProof } from '../../../preview/functions/moodle/di-selection.mjs';
-import type { Enrollment } from './enrollment';
+import {
+  curriculumDecision,
+  decisionFor,
+  type DiProof,
+} from '../../../preview/functions/moodle/di-selection.mjs';
+import { matchesOffer, type Enrollment } from './enrollment';
 import { equivalentGroups } from './eligibility';
 import {
   confirmedIdentity,
@@ -30,7 +34,7 @@ export interface CourseInput {
   cycle: string;
   at: string;
   courseId: number;
-  offering: Context['offering'] & { materia?: string; mixed?: boolean };
+  offering: Context['offering'] & { materia?: string; mixed?: boolean; numero?: string };
   qualification: Qualification;
   // Relación de la oferta con DI acreditada por versión, nunca por similitud de título.
   link:
@@ -289,7 +293,13 @@ function ownerMemberships(input: Omit<CourseInput, 'population'>) {
       )
     : undefined;
 }
-export function preselect(input: Omit<CourseInput, 'population'>) {
+type OfferInput = Omit<CourseInput, 'population'> & Partial<Pick<CourseInput, 'population'>>;
+
+export function preselect(input: OfferInput) {
+  return selection(input, false);
+}
+
+function selection(input: OfferInput, materialized: boolean) {
   const owners = ownerMemberships(input);
   const { link, di, offering } = input;
   const specialty =
@@ -328,9 +338,14 @@ export function preselect(input: Omit<CourseInput, 'population'>) {
     )
   )
     return review('Estatus o procedencia DI sin acreditar');
-  const reason = decisionFor(
+  // Solo una proyección materializada puede interpretar el formato anterior.
+  const legacy =
+    materialized && !Object.hasOwn(offering, 'numero') && !Object.hasOwn(di, 'locator');
+  const decide = legacy ? curriculumDecision : decisionFor;
+  const reason = decide(
     {
       fila: offering.row,
+      numero: offering.numero,
       materia: offering.materia,
       carrera: offering.program,
       grupo: offering.group,
@@ -340,6 +355,12 @@ export function preselect(input: Omit<CourseInput, 'population'>) {
     binding.version,
   );
   if (reason) return review(reason);
+  if (
+    !legacy &&
+    input.population?.rule === 'matricula-di-v1' &&
+    !matchesOffer(input.population, input)
+  )
+    return review('Matrícula incompatible con la oferta SPAI');
   // La métrica de unidades es un control de calidad de la proyección, no el Estatus.
   const qualityIssue =
     candidate.development !== 'DESARROLLADA' ||
@@ -373,7 +394,7 @@ export function locate(input: CourseInput, purpose: 'evidencia' | 'configuracion
   if (population && !['plan-v1', 'matricula-di-v1'].includes(population.rule))
     return review('Regla de población desconocida');
   const offer = input.di
-    ? preselect(input)
+    ? selection(input, true)
     : assessOffer(input, population?.rule === 'matricula-di-v1');
   if (offer.state !== 'candidata') return offer;
   if ('rule' in offer && offer.rule !== population?.rule)
