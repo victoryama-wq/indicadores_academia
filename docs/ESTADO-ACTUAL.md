@@ -1,5 +1,33 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-26-005 · Calendario integrado y cumplimiento docente en revisión · 26 de diciembre de 2026
+
+**Integrado en laboratorio.** El [recibo del #68](https://github.com/victoryama-wq/indicadores_academia/pull/68#issuecomment-8101406287) confirma el merge `81cfdc8941848d5933c109a6d9c5d404e687f843` con el árbol de `7f3ae95`. [Angular y Edge en main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/51996220810) aprobaron. Se conserva el aislamiento del #67.
+
+**En revisión.** En `codex/meturs-cumplimiento-docente` se incorporó ese main a `49042c7`. Solo se concilió este historial. Reconstruir el parche original de #69 sobre la nueva base reprodujo todos los demás archivos. El laboratorio separa configuración por actividad de evaluación por estudiante. Los 14 exámenes automáticos calificados no generan pendientes manuales. Se conservan el calendario, los plazos ya reconocidos, las prórrogas y la exclusión de foros informativos acreditados.
+
+**Pruebas locales.** Pasaron TypeScript, 314 pruebas Angular, 35 del lector simulado, 4 de dependencias, 25 de gateway y contratos, 31 de Firestore emulado y 11 de navegador con emulador. Edge aprobó 40 recorridos, el piloto con axe y 27 pruebas privadas. Ambas compilaciones conservan avisos de tamaño. Datos ficticios en Ubuntu. Los 21 pares autorizados se conservan con o sin entregas externas. Se mantiene el bloqueo ante identidad contradictoria o plan interno sin acreditar.
+
+**Reanudación.** Comprobar [la nueva punta del #69 y sus controles](https://github.com/victoryama-wq/indicadores_academia/pull/69) y revisar las observaciones antes de aplicar la autorización condicionada de Sistemas. Preparar #70 solo después de verificar el árbol, la CI de main y el recibo del #69. Sin cambios de vistas, despliegue ni cortes institucionales. Los localizadores con punto final siguen pendientes hasta #71. M10.4b conserva 14 solicitudes.
+
+## IMP-2026-12-26-004 · Integración del aislamiento y revisión del calendario · 26 de diciembre de 2026
+
+**Integrado en laboratorio.** El [recibo del #67](https://github.com/victoryama-wq/indicadores_academia/pull/67#issuecomment-8100680634) acredita el merge `50d02b896b087a504fc537935df7f6bfbdc9150c` de `c1586e4` y `427b206`, con el árbol autorizado. [Angular y Edge en main](https://github.com/victoryama-wq/indicadores_academia/actions/runs/51991763774) aprobaron. El [P2 de IMP-2026-12-26-003](https://github.com/victoryama-wq/indicadores_academia/pull/67#discussion_r5062219504) quedó resuelto. Las entradas siguientes se conservan como antecedentes.
+
+**En revisión.** El [borrador #68](https://github.com/victoryama-wq/indicadores_academia/pull/68) incorpora ese main a `codex/calendario-operativo-versionado` desde `8f81432`. La única resolución manual está en este historial. Git combinó [indicadores](../scripts/moodle/audience/indicators.ts) y [regresiones](../src/app/core/reporting/automation-lab.spec.ts) sin intervención. Se conservan las líneas del calendario sobre `c870d32` y las de la corrección por cohorte. Sin cambios de vistas ni publicación en Firebase.
+
+**Pruebas locales.** Ubuntu, Node 24 y 22, Edge 159 y datos ficticios. Pasaron TypeScript, formato, ambas compilaciones, 289 pruebas Angular (83 de calendario y automatización), 35 del lector simulado, 4 de dependencias, 25 del gateway, 31 de Firestore emulado y 11 de navegador con emulador. Edge aprobó 40 recorridos, el piloto con axe y 27 pruebas de la vista privada. Persisten los avisos de tamaño inicial de 14,93 y 14,79 kB.
+
+**Siguiente decisión.** Sistemas debe contrastar la punta y el árbol del #68, revisar [la integridad del calendario](CORTES-ACADEMICOS.md#integridad-del-calendario--imp-2026-12-17-006) y comprobar [ambos controles de la nueva punta](https://github.com/victoryama-wq/indicadores_academia/pull/68/checks) antes de autorizar su integración. Mantener #69 a #71 en borrador. En #71 revisar el aislamiento de `plan-v1` sin alterar `matricula-di-v1`. No generar cortes institucionales en las etapas intermedias por el riesgo de confundir localizadores con y sin punto final. M10.4b y la autoridad de edición quedan pendientes. Saldo intacto de 14 solicitudes.
+
+## IMP-2026-12-26-003 · Aislamiento por cohorte en M10.5 · 26 de diciembre de 2026
+
+**Revisión de Sistemas.** [PR #67](https://github.com/victoryama-wq/indicadores_academia/pull/67) en `codex/m104c-m105-laboratorio` sobre main `c1586e4`. El [P2](https://github.com/victoryama-wq/indicadores_academia/pull/67#discussion_r5062046184) se reprodujo en `c870d32` tras la pausa de IMP-2026-12-26-002. La [CI anterior](https://github.com/victoryama-wq/indicadores_academia/actions/runs/51986489321) corresponde a esa punta. Revisar los controles de la nueva punta, el hilo y el estado de integración antes de emitir otro dictamen. Sin autorización de merge.
+
+**Laboratorio.** [pairsFor](../scripts/moodle/audience/indicators.ts) conserva la certificación del curso, comprueba identidad y atribución, consume la entrega una vez y aplica el permiso antes de exigir el plan individual. En la [suite de automatización](../src/app/core/reporting/automation-lab.spec.ts), dos regresiones fallaron antes del cambio. Con la corrección, Angular pasó 282/282 en Ubuntu y el lector simulado 35/35. El permiso de una cohorte conserva 21 pares y sus desgloses con o sin entregas externas. Si falta respaldo dentro del ámbito o se contradice una identidad compartida, el informe se bloquea. Sin cambios de vistas, permisos, fuentes ni operación institucional.
+
+**Continuidad.** Conservar la cadena #68 → #71 sin modificar sus puntas. Al propagar el cambio, revisar en #71 la separación entre la elegibilidad por plan y la selección por matrícula activa. La falta de procedencia individual no debe reducir la matrícula acreditada. Mantener por separado la referencia independiente de matrícula y roles, la acreditación de la edición DI y la prueba positiva del gateway con localizadores contradictorios. M10.4b sigue pendiente, con 14 solicitudes disponibles.
+
 ## IMP-2026-12-18-001 · Plazos y cierre efectivo · 18 de diciembre
 
 Sistemas revisa [#69](https://github.com/victoryama-wq/indicadores_academia/pull/69) después de #67 y #68. Base 8f81432. Cinco [regresiones](../src/app/core/reporting/configuration.spec.ts) fallaron en 7d5d40d. Con la corrección de configuration e indicators pasaron las 310 unitarias locales con npm test. Consultar el SHA y los dos controles en el PR. Alcance de laboratorio, sin vistas, lecturas reales, integración ni publicación. [Contrato](CORTES-ACADEMICOS.md#plazos-efectivos--imp-2026-12-18-001).
