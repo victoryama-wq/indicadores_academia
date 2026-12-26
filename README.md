@@ -12,6 +12,10 @@ La vista privada incorpora **Sistemas → Cruce por ciclo**. Selecciona el ciclo
 
 **Sistemas → Usuarios y carreras** administra accesos y vigencias desde la aplicación. El rediseño integrado en `main` permite buscar por correo o carrera e importar el catálogo Saeko con revisión previa. Su publicación requiere autorización de Sistemas. [Ingreso, preparación de cuentas y recuperación](docs/DIRECTORIO.md).
 
+## Laboratorio METURS
+
+[Reglas y contratos de prueba](docs/INVENTARIO-COMPONENTES.md#laboratorio-de-cumplimiento--imp-2026-12-17-007) de elegibilidad, configuración, prórrogas y calificación. Ejecutar `npm test -- --include='**/automation-lab.spec.ts' --include='**/configuration.spec.ts'` con datos ficticios. No requiere credenciales. La [matriz de servicios y muestras](docs/MOODLE-LECTURA-PILOTO.md#m104b--capacidades-y-muestra-meturs) documenta lo que falta certificar antes de plantear su activación. El laboratorio no cambia las vistas publicadas.
+
 ## Cómo retomar el proyecto
 
 1. Lee el [estado actual](docs/ESTADO-ACTUAL.md) para identificar la última implementación, la publicación confirmada y la siguiente acción.

@@ -9,6 +9,8 @@ export interface CommonRule extends Omit<Certificate, 'scope' | 'userIds'> {
   exceptions: { id: number; reference: string }[];
   // Incluye la revisión de la regla, DI y calendario. El emisor invalida la generación completa.
   generation: string;
+  // Solo dictamen expreso para una excepción manual de esta instancia y corte.
+  manualException?: string;
   moodleVersion: string;
   restrictionsChecked: boolean;
 }

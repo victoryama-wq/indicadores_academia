@@ -1,5 +1,15 @@
 # Matriz de cumplimiento · Tecplayacar Webapp Standards 0.3.0
 
+## Cumplimiento y fuentes · IMP-2026-12-17-007 y 008 · 0.3.0
+
+| Control | Evidencia y alcance | Pendiente |
+|---|---|---|
+| AR02 y QA01 | Cumple en [laboratorio](../src/app/core/reporting/automation-lab.spec.ts). GEN, AX, profesionalizante, roles, discusión evaluable, exámenes automáticos, cero y cocientes agregados. 28 de 42 evidencias, 66,67 %. | Ratificar procedencia de variantes, ciclos y vigencias. |
+| FT01 y AR02 | Cumplimiento parcial. Reprocesamiento privado con procedencia, claves textuales y dictámenes sin fusión. [Criterios](CRUCE-SAEKO-SPAI-27-1.md#alcance-confirmado-por-sistemas--imp-2026-12-17-008). | Resolución de área y coordinación. No hay carga ni cambios de formularios. |
+| QA01 y PE03 | Cumple para [casos ficticios](../src/app/core/reporting/configuration.spec.ts). 75 de 84 correctas, 6 con ampliación, 9 vencidas. Primera semana, restricciones, plazo individual y reentrega. | Cobertura real por modalidad y pruebas de volumen con las reglas nuevas. |
+| SE03 y FB03 | Cumplimiento parcial. Huella, denegación al cambiar el ámbito, reproducción en memoria y regresiones del emulador para las rutas existentes. | Persistencia del nuevo contrato, trazabilidad histórica y revisión de permisos efectivos en los tres contextos. |
+| AX02 y QA02 | Se conservan controles de M9, Edge, axe y geometría sin cambios visuales. | Escucha humana de M9 aún pendiente. Sin dictamen general de accesibilidad. |
+
 IMP-2026-12-16-004 · Referencia vigente desde el [recibo del #63](https://github.com/victoryama-wq/indicadores_academia/pull/63#issuecomment-7784703751). [Controles por vista](#controles-prospectivos-de-030). Los recuentos de la auditoría original se conservan bajo 0.2.0.
 
 Evaluación de `59f4fa8`. Cada ID identifica una comprobación acotada a un módulo y entorno. **Cumple** acredita el requisito descrito. **Cumplimiento parcial** identifica evidencia favorable con una brecha explícita. **No cumple** requiere una observación concreta que contradiga el requisito. **Pendiente de verificar** requiere otra medición o intervención autorizada. **No aplica** incluye el motivo. La prioridad corresponde al impacto del hallazgo. «—» en esa columna identifica controles que se conservan o requisitos inaplicables.

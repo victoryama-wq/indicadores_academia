@@ -1,3 +1,4 @@
+import { deadlines } from './configuration';
 import { verifiedCalendar, gradingDeadline, type CutAuthority } from './calendar-integrity';
 import { validDate } from '../../../src/app/core/reporting/input-validation';
 import { REPORT_TYPES } from '../../../src/app/core/reporting/report-models';
@@ -15,13 +16,19 @@ import { certify, provider, type CommonRule, type Reading } from './provider';
 
 // Una observación explícita por persona y módulo. La falta de una fila no acredita ausencia.
 // Nota de actividad sobre la evidencia vigente. La del libro no la reemplaza.
-export type Fact = { id: number; grade: number | null; book?: number | null } & (
+export type Fact = {
+  id: number;
+  grade: number | null;
+  gradedAt?: string | null;
+  book?: number | null;
+} & (
   | { kind: 'tarea'; state: 'sin-envío' | 'borrador' | 'definitiva'; at: string | null }
   | { kind: 'foro'; initial: number; replies: number; evaluable: boolean | null; at: string | null }
   | {
       kind: 'examen';
       state: 'sin-iniciar' | 'en-curso' | 'finalizado';
       // Presencia de reactivos manuales y trabajo docente aún abierto son hechos distintos.
+      attempts?: number;
       manual: boolean | null;
       pendingManual: boolean | null;
       gradeState: 'sin-nota' | 'provisional' | 'definitiva' | 'desconocida';
@@ -34,28 +41,32 @@ export interface RecordSet {
   facts: Fact[];
   // Solo con periodo docente acreditado. Los recordatorios internos no son plazos.
   teacherUntil: string | null;
+  // Clasificación verificada de la instancia por el lector, independiente del título.
+  discussion?: { reference: string; grading: boolean | null };
 }
 export interface CourseEvidence {
   input: CourseInput;
   records: RecordSet[];
 }
 
-type State = 'futura' | 'en-plazo' | 'ausente' | 'en-curso' | 'calificada' | 'pendiente';
+type State =
+  'no evaluable' | 'futura' | 'en-plazo' | 'ausente' | 'en-curso' | 'calificada' | 'pendiente';
 // Concesiones ya vigentes y resueltas por la autoridad de servidor para el corte.
-interface LabScope extends ReadScope {
-  grants?: readonly { career: string; mode?: string; cohort?: string }[];
+export interface LabScope extends ReadScope {
+  grants?: readonly { career: string; mode?: string; cohort?: string; coordination?: string }[];
 }
-function permitted(scope: LabScope, p: Allocation, cohort: string) {
+export function permitted(scope: LabScope, p: Allocation, cohort: string) {
   if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
   return scope.grants.some(
     (g) =>
+      (!g.coordination || canonical(g.coordination) === canonical(p.coordination)) &&
       canonical(g.career) === canonical(p.career) &&
       (!g.mode || canonical(g.mode) === canonical(p.mode)) &&
       (!g.cohort || canonical(g.cohort) === canonical(cohort)),
   );
 }
 
-function inScope(input: CourseInput, scope: LabScope) {
+export function inScope(input: CourseInput, scope: LabScope) {
   if (!scope.courses.includes(String(input.courseId))) return false;
   if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
   return input.qualification.allocations.some(
@@ -64,6 +75,20 @@ function inScope(input: CourseInput, scope: LabScope) {
 }
 
 interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 'mode'> {
+  cycle: string;
+  teacher: string | null;
+  group: string | null;
+  grade: number | null;
+  receivedAt: string | null;
+  gradedAt: string | null;
+  initial: number;
+  replies: number;
+  attempts: number | null;
+  manualException: boolean;
+  teacherUntil: string | null;
+  teacherConflict: boolean;
+  duringExtension: boolean;
+  gradedLate: boolean | null;
   reference: string;
   courseId: number;
   cmid: number;
@@ -77,8 +102,14 @@ interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 
   draft: boolean;
   bookOnly: boolean | null;
 }
-function status(f: Fact, slot: Located, cut: number): State | null {
-  const { apertura, corte } = slot.schedule;
+function status(
+  f: Fact,
+  slot: Located,
+  cut: number,
+  close: string,
+  manualApproved: boolean,
+): State | null {
+  const { apertura } = slot.schedule;
   if (
     f.grade === undefined ||
     f.kind !== slot.kind ||
@@ -86,6 +117,15 @@ function status(f: Fact, slot: Located, cut: number): State | null {
   )
     return null;
   if (f.at !== null && (!validDate(f.at) || Date.parse(f.at) > cut)) return null;
+  if (
+    f.gradedAt != null &&
+    (f.grade === null ||
+      !f.at ||
+      !validDate(f.gradedAt) ||
+      Date.parse(f.gradedAt) > cut ||
+      Date.parse(f.gradedAt) < Date.parse(f.at))
+  )
+    return null;
   let received = false;
   switch (f.kind) {
     case 'tarea':
@@ -97,12 +137,20 @@ function status(f: Fact, slot: Located, cut: number): State | null {
       if (![f.initial, f.replies].every((n) => Number.isSafeInteger(n) && n >= 0)) return null;
       received = f.initial + f.replies > 0;
       if (received !== (f.at !== null) || (!received && f.evaluable)) return null;
+      if (received && f.evaluable === false && f.grade === null) return 'no evaluable';
       if (received && f.evaluable !== true) return null;
       break;
     }
     case 'examen':
       if (!['sin-iniciar', 'en-curso', 'finalizado'].includes(f.state)) return null;
       if ((f.state === 'sin-iniciar') !== (f.at === null)) return null;
+      if (
+        f.attempts !== undefined &&
+        (!Number.isSafeInteger(f.attempts) ||
+          f.attempts < 0 ||
+          (f.attempts === 0) !== (f.state === 'sin-iniciar'))
+      )
+        return null;
       if (f.state !== 'finalizado') {
         if (f.grade !== null || f.gradeState !== 'sin-nota' || f.pendingManual === true)
           return null;
@@ -110,7 +158,7 @@ function status(f: Fact, slot: Located, cut: number): State | null {
       } else {
         if (f.gradeState === 'definitiva')
           return f.grade !== null && f.pendingManual === false ? 'calificada' : null;
-        if (f.manual !== true || f.pendingManual !== true) return null;
+        if (!manualApproved || f.manual !== true || f.pendingManual !== true) return null;
         return (f.gradeState === 'sin-nota' && f.grade === null) ||
           (f.gradeState === 'provisional' && f.grade !== null)
           ? 'pendiente'
@@ -120,7 +168,7 @@ function status(f: Fact, slot: Located, cut: number): State | null {
   if (received) return f.grade === null ? 'pendiente' : 'calificada';
   if (f.grade !== null) return null;
   if (cut < Date.parse(apertura)) return 'futura';
-  return cut < Date.parse(corte) ? 'en-plazo' : 'ausente';
+  return cut < Date.parse(close) ? 'en-plazo' : 'ausente';
 }
 
 function pairsFor(
@@ -195,12 +243,29 @@ function pairsFor(
       )
     )
       return null;
-    const state = status(f, slot, at);
+    const timing = deadlines(slot, f, teacherUntil, input.at, input.extensions?.[slot.cmid]);
+    if (timing.review) return null;
+    const state = status(f, slot, at, timing.close, !!rule.manualException?.trim());
     if (!state) return null;
     const received = state === 'calificada' || state === 'pendiente';
-    if (received !== submitted) return null;
-    const due = slot.schedule.entrega ?? slot.schedule.corte;
+    const performed = received || state === 'no evaluable';
+    if (performed !== submitted) return null;
+    const limit = received ? timing.teacherUntil : null;
     pairs.push({
+      teacher: input.teacher?.trim() || null,
+      cycle: q.policy.cycle,
+      group: member.direct || member.ca ? null : cohort,
+      grade: f.grade,
+      receivedAt: performed ? f.at : null,
+      gradedAt: f.gradedAt ?? null,
+      initial: f.kind === 'foro' ? f.initial : 0,
+      replies: f.kind === 'foro' ? f.replies : 0,
+      attempts: f.kind === 'examen' ? (f.attempts ?? (f.state === 'sin-iniciar' ? 0 : null)) : 0,
+      manualException: f.kind === 'examen' && f.manual === true,
+      teacherUntil: limit,
+      teacherConflict: timing.teacherConflict,
+      duringExtension: performed && timing.duringExtension,
+      gradedLate: f.gradedAt && limit ? Date.parse(f.gradedAt) > Date.parse(limit) : null,
       career,
       coordination,
       program,
@@ -216,8 +281,8 @@ function pairsFor(
       draft: f.kind === 'tarea' && f.state === 'borrador',
       bookOnly:
         f.book === undefined && f.grade === null ? null : f.book != null && f.grade === null,
-      late: received && f.at ? Date.parse(f.at) > Date.parse(due) : null,
-      overdue: state === 'pendiente' && teacherUntil ? at >= Date.parse(teacherUntil) : null,
+      late: performed ? timing.late : null,
+      overdue: state === 'pendiente' && limit ? at >= Date.parse(limit) : null,
     });
   }
   return sent.size ? null : pairs;
@@ -229,6 +294,30 @@ function totals(pairs: Pair[], scope: ReadScope) {
     pending = count('pendiente');
   const measure = measures(scope, available, 'simulación');
   return {
+    gradingPercent:
+      graded + pending ? Math.round((10000 * graded) / (graded + pending)) / 100 : null,
+    gradedOnTime: pairs.filter((p) => p.gradedLate === false).length,
+    gradedAfterDeadline: pairs.filter((p) => p.gradedLate === true).length,
+    gradedWithoutDeadline: pairs.filter((p) => p.state === 'calificada' && !p.teacherUntil).length,
+    gradedWithoutTimestamp: pairs.filter(
+      (p) => p.state === 'calificada' && p.teacherUntil && !p.gradedAt,
+    ).length,
+    duringExtension: pairs.filter((p) => p.duringExtension).length,
+    pendingExtended: pairs.filter((p) => p.duringExtension && p.state === 'pendiente').length,
+    submissions: pairs.filter((p) => p.kind === 'tarea' && p.receivedAt).length,
+    forumParticipations: pairs.filter((p) => p.kind === 'foro' && p.receivedAt).length,
+    initialPosts: pairs.reduce((a, p) => a + p.initial, 0),
+    replies: pairs.reduce((a, p) => a + p.replies, 0),
+    notEvaluable: count('no evaluable'),
+    examsCompleted: pairs.filter((p) => p.kind === 'examen' && p.receivedAt).length,
+    notStarted: pairs.filter((p) => p.kind === 'examen' && !p.receivedAt && p.state !== 'en-curso')
+      .length,
+    examAttempts: pairs.some((p) => p.attempts === null)
+      ? null
+      : pairs.reduce((a, p) => a + (p.attempts ?? 0), 0),
+    manualExceptions: new Set(
+      pairs.filter((p) => p.manualException).map((p) => p.courseId + '/' + p.cmid),
+    ).size,
     participants: new Set(pairs.map((p) => p.id)).size,
     expected: pairs.length,
     graded,
@@ -295,6 +384,19 @@ export function laboratoryReport(
       issues.push('Cobertura de actividades incompleta');
     for (const slot of result.activities) {
       const matched = records.filter((r) => r.reading.context.activity.cmid === slot.cmid);
+      if (slot.kind === 'foro' && matched.length === 1) {
+        const evidence = matched[0].discussion;
+        if (!evidence?.reference?.trim() || evidence.grading !== true) {
+          issues.push(
+            slot.schedule.unidad +
+              ' · foro · ' +
+              (evidence?.grading === false
+                ? 'incidencia de implementación sin calificación'
+                : 'discusión o evaluación sin acreditar'),
+          );
+          continue;
+        }
+      }
       const group =
         matched.length === 1 && revision
           ? pairsFor(matched[0], slot, input, revision, scope)
@@ -324,6 +426,10 @@ export function laboratoryReport(
       byProgram: [],
       byCoordination: [],
       byMode: [],
+      byGroup: [],
+      byTeacher: [],
+      byCycle: [],
+      byStudent: [],
     };
   const group = <T>(keys: T[], select: (p: Pair) => T) => {
     const buckets = new Map<T, Pair[]>();
@@ -337,6 +443,24 @@ export function laboratoryReport(
     issues,
     excluded,
     detail: scope.detail ? pairs : null,
+    byGroup: group(
+      pairs.map((p) => p.group),
+      (p) => p.group,
+    ),
+    byTeacher: group(
+      pairs.map((p) => p.teacher),
+      (p) => p.teacher,
+    ),
+    byCycle: group(
+      pairs.map((p) => p.cycle),
+      (p) => p.cycle,
+    ),
+    byStudent: scope.detail
+      ? group(
+          pairs.map((p) => p.id),
+          (p) => p.id,
+        )
+      : [],
     byCareer: group(
       pairs.map((p) => p.career),
       (p) => p.career,
@@ -437,6 +561,9 @@ export async function collectReport(
   );
   if (!guards.every((valid) => valid()))
     throw Error('Pérdida de vigencia durante la consolidación');
-  if (!check().detail) report.detail = null;
+  if (!check().detail) {
+    report.detail = null;
+    report.byStudent = [];
+  }
   return report;
 }
