@@ -1,5 +1,56 @@
 # Plan priorizado de mejora
 
+## Dos decisiones independientes · IMP-2026-12-26-002
+
+1. **Sistemas, laboratorio.** V6 se publicó en el borrador #71 con CI aprobada sobre `3a304fd`. Revisar el nuevo árbol local y el [contraste de admisión](MATRIZ-CUMPLIMIENTO-020.md#contraste-con-la-candidata-publicada). Si se autoriza su publicación, exigir ambos controles en el nuevo SHA antes de valorar la integración de la cadena.
+2. **Sistemas, sesión privada.** Exigir la [certificación de edición](CRUCE-SAEKO-SPAI-27-1.md), confirmar identidad, muestras, cobertura de permisos, recepción transitoria y reserva de [M10.4b](MOODLE-LECTURA-PILOTO.md). Si no se permite recibir campos adicionales, mantener la tabla bloqueada hasta disponer de una vía compatible y autorizada. No redirigir el saldo a otros cursos.
+
+Continúa el riesgo alto del control del 26. El ensayo no descuenta trabajo de certificación ni garantiza que alcance la reserva. El acceso real de extremo a extremo, la escala, los permisos y la recuperación institucional siguen pendientes. Conservar la estimación y los hitos indicados a continuación.
+
+## Control técnico del 26 de diciembre · IMP-2026-12-26-001
+
+**Riesgo alto para el 8 de enero de 2027.** V6 corrige el sesgo de selección y la adquisición parcial en laboratorio. No habilita datos reales. El dictamen de oferta no sustituye la comprobación técnica de Moodle. La cifra de capacidad del 21 sigue sin confirmarse. Se mantiene la estimación de V5 en jornadas-persona, sin descontar verificaciones no realizadas.
+
+| Orden | Responsable y condición de salida | Esfuerzo restante |
+|---|---|---:|
+| 1 | DI, Escolares y Sistemas verifican edición, correspondencias y grupos de la muestra. Sistemas revisa el SHA y árbol locales antes de autorizar su publicación en el borrador. | 0,5–1,5 |
+| 2 | Sistemas autoriza por separado M10.4b. Verificar referencias, rol y matrícula por curso, alcance de actividad y paginación. Interrumpir ante ambigüedad, falta de permiso o cobertura. | 1–2 |
+| 3 | Sistemas y Academia acreditan el proveedor de edición DI, el vínculo M10.4c y los totales de M10.5. Comparar selección y desglose por ámbito. Conservar los desconocidos. | 2–4 |
+| 4 | Sistemas ensaya tiempo y cuota por referencia, fragmentación, publicación íntegra, permisos y recuperación de cortes. Validar que el último corte válido se conserva ante fallos. | 4–7 |
+| 5 | Sistemas revisa la cadena de borradores en orden, CI por SHA y autorizaciones independientes de integración y publicación. | 2–3 |
+
+**Total de ejecución estimado de 9,5 a 17,5 jornadas-persona**, más 1–2 para otra ronda de aceptación si procede y la espera de autorizaciones. La búsqueda literal del laboratorio supone una solicitud por referencia distinta en lugar de una búsqueda por ciclo. El saldo institucional solo cubre la muestra bajo autorización. No ejecutar un barrido con ese presupuesto. Si el volumen exige cambiar de estrategia o infraestructura, dimensionarlo aparte antes de autorizar.
+
+Descanso del 28 de diciembre al 3 de enero. Reanudación el 4. Del 4 al 7 quedan cuatro jornadas por persona. Dos personas aportarían ocho y tres aportarían doce como máximo. La revisión de la cadena y las pruebas ficticias de recuperación pueden avanzar en paralelo al dictamen, pero las lecturas y la certificación dependen de él. Aplazar M6 P2 y ampliaciones. Si faltan capacidad o pruebas, entregar el alcance de laboratorio y dejar explícita la activación pendiente.
+
+## Capacidad del 23 de diciembre · IMP-2026-12-23-001
+
+**Revisión de capacidad en Cancún.** Sigue sin constancia la capacidad real del 21. El escenario anterior de cinco jornadas suponía disponible el 24. Con el 24 y el 25 inhábiles, quedan **cuatro jornadas completas potenciales por persona**, del 4 al 7 de enero. El 8 de enero de 2027 se reserva para entrega.
+
+- 23 de diciembre, corte de planificación a las 16:25 de Cancún. Sin hora de cierre ni asignación confirmadas, se presupuestan 0 horas adicionales. Si se confirman, sumar solo las horas efectivamente libres desde ese corte, por persona, aparte de las jornadas completas.
+- 24 de diciembre, 0 jornadas en la base. Solo con disponibilidad expresa sumar por separado hasta 1 jornada por persona disponible. Sin trabajo previsto el 25, en fines de semana ni durante el descanso del 28 de diciembre al 3 de enero. El 26 es hito de cierre técnico sobre lo ya verificado.
+- Escenarios de enero antes del día 8 con dedicación plena hipotética de una, dos o tres personas equivalen a 4, 8 o 12 jornadas. Frente al intervalo estimado faltarían respectivamente 5,5–13,5 y 1,5–9,5 jornadas en los dos primeros escenarios. El tercero cubre el mínimo aritmético y puede faltar hasta 5,5. Ninguno acredita disponibilidad ni elimina dependencias secuenciales.
+
+**Prioridad.** Revisar localmente la regla DI y autorizar su publicación en #71 antes de solicitar los dos controles nuevos. Mantener #67 → #68 → #69 → #70 → #71. Para habilitar datos reales confirmar la edición curricular, después acreditar rol, matrícula, vigencia y cobertura en M10.4b con autorización independiente. La ausencia de una equivalencia por grupo no bloquea el conteo del curso acreditado. Mantener aparte la conexión institucional, la recuperación, el dictamen y el despliegue.
+
+| Ruta crítica | Jornadas-persona | Condición de salida |
+|---|---:|---|
+| Conciliar catálogo, grupos y titularidad DI | 0,5–1,5 | DI y Escolares respaldan las referencias pendientes |
+| M10.4b | 1–2 | Sistemas autoriza por separado y valida el cotejo mínimo |
+| Conexión controlada y aceptación M10.4c–5 | 2–4 | Población y resultados reconciliados con permisos actuales |
+| Persistencia operativa y recuperación | 4–7 | Presupuesto probado y último corte íntegro |
+| Controles y revisión de las bases | 2–3 | Ambas comprobaciones por SHA, acceso y aceptación |
+
+Mínimo estimado de 9,5–17,5 jornadas más 1–2 de aceptación institucional si se requiere una ronda adicional. Riesgo alto para el cierre y la entrega. Antes del cierre resolver autorizaciones y preservar lo comprobado en laboratorio. No presentar como operación completa una muestra parcial. Aplazar optimizaciones P2 de M6. Evitar que una excepción aislada bloquee el análisis de otras ofertas.
+
+## Capacidad a confirmar el 21 de diciembre · IMP-2026-12-18-003
+
+Sustituye el supuesto de cinco días en diciembre. Del 21 al 24 hay cuatro jornadas potenciales por persona. Sin contar el 25 ni el fin de semana, dos personas aportarían 8 jornadas, tres 12 y cuatro 16 frente a 9,5–17,5 P0. Del 4 al 7 de enero hay cuatro adicionales por persona si están disponibles. La capacidad no está confirmada.
+
+Se conserva la previsión de 10,5–19,5 jornadas-persona para el mínimo. Las identidades resueltas reducen revisión manual pero no eliminan las dependencias de autorización. En paralelo al dictamen DI, Escolares y Sistemas (0,5–1,5), preparar recuperación y controles (2–3). Camino serial de muestra autorizada (1–2), lectores y cobertura (2–4), persistencia y recuperación (4–7), aceptación y reversión (1–2). No se incluye espera institucional ni un nuevo servicio. El piloto de tareas no cubre los demás lectores.
+
+Cierre técnico previsto el 26 de diciembre en riesgo aun con refuerzos. Descanso del 28 al 3 de enero, reanudación el 4 y entrega objetivo el 8 de enero de 2027. Si el día 21 faltan autorizaciones o capacidad, Sistemas decide alcance verificable sin relajar privacidad, cobertura ni recuperación. Mantener M6 y mejoras opcionales diferidas.
+
 ## Ruta crítica · IMP-2026-12-18-002
 
 El 21 de diciembre Sistemas confirma capacidad y autorizaciones. P0 restante de 9,5–17,5 jornadas-persona. Del tramo curricular quedan 0,5–1,5 para acreditar planes, vigencias, responsables y excepciones. Se mantienen las estimaciones inferiores por tramo del registro 008 para muestra (1–2), lectores (2–4), persistencia y recuperación (4–7) y controles (2–3). P1 de aceptación y reversión 1–2. Total mínimo 10,5–19,5 y ampliado 13,5–25,5, sin esperas, nuevo servicio ni P2. No repetir el trabajo de clasificación o corrección ya probado.

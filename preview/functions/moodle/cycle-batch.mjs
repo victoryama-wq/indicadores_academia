@@ -1,6 +1,7 @@
+import {selectInventory} from './di-selection.mjs';
 import { excludedCourse, declaredCycles, canonical } from './offering-rules.mjs';
 import { createHash } from 'node:crypto';
-import { cycleName, matchCourses } from './course-match.mjs';
+import { cycleName, courseReference, matchCourses } from './course-match.mjs';
 
 export class BatchError extends Error {
   constructor(status, message) {
@@ -125,8 +126,35 @@ export async function runBatch(store, reader, cycle, body) {
   const attempt = await store.begin(cycle, version, rows, body.revision);
   let result;
   try {
-    const catalog = await reader.searchCourses(cycleName(cycle));
-    result = resolveBatch(cycle, attempt.rows, catalog);
+    if (cycle === 'p01') {
+      result = resolveBatch(cycle, attempt.rows, await reader.searchCourses(cycleName(cycle)));
+    } else {
+      const { selected, discarded } = selectInventory(
+        attempt.rows,
+        cycle,
+        version,
+        attempt.di?.edition,
+      );
+      const courses = new Map();
+      for (const reference of new Set(selected.map((row) => courseReference(cycle, row)))) {
+        for (const course of await reader.searchCourses(reference)) {
+          if (courses.has(course.id) && courses.get(course.id).fullname !== course.fullname)
+            throw Error('Curso inestable');
+          courses.set(course.id, course);
+        }
+      }
+      result = resolveBatch(cycle, selected, [...courses.values()]);
+      result.counts.received += discarded.length;
+      result.counts.excluded += discarded.length;
+      result.exceptions.push(...discarded);
+      const decisions = new Map(attempt.di.edition.proofs.map((p) => [p.row, p]));
+      for (const link of result.links) {
+        const coordination = decisions.get(link.fila)?.coordination;
+        if (typeof coordination === 'string' && coordination.trim())
+          link.coordination = coordination;
+      }
+      result.diStamp = attempt.di.stamp;
+    }
   } catch {
     await store.finish(cycle, version, attempt.revision, null);
     throw new BatchError(

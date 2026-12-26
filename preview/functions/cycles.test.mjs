@@ -1,3 +1,4 @@
+import { demoEdition } from '../../scripts/fixtures/di.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
@@ -20,7 +21,7 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
   let now = Date.parse('2027-01-04T17:00:00Z');
   const cycles = cycleCatalog(db, () => now),
     id = '27-3';
-  const batches = firestoreBatchStore(db, cycles.ensure);
+  const batches = firestoreBatchStore(db, cycles.ensure, demoEdition);
   const cutsFor = (cycle) => academicCuts(db, batches, cycle, cycles.ensure);
   const registry = accessDirectory(db, () => new Date(now));
   const person = { uid: 'coordinacion', email: 'coordinacion-ficticia@tecplayacar.edu.mx' };
@@ -53,13 +54,13 @@ test('27-3 usa sus permisos, cruce y corte; cierre, reapertura y depuración rea
   let calls = 0;
   const reader = {
     searchCourses: async (name) => {
-      assert.equal(name, id);
+      assert.equal(name, '1 Asignatura ficticia ' + id);
       calls++;
-      return [{ id: 701, fullname: '1. Asignatura ficticia 27-3' }];
+      return [{ id: 701, fullname: '1 Asignatura ficticia 27-3' }];
     },
     catalog: async () => {
       calls++;
-      return { courseId: 701, course: '1. Asignatura ficticia 27-3', activities: [] };
+      return { courseId: 701, course: '1 Asignatura ficticia 27-3', activities: [] };
     },
   };
   await runBatch(batches, reader, id, { revision: 0, sourceHash: '1'.repeat(64), rows: [row] });

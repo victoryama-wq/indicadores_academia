@@ -1,8 +1,8 @@
 import { configuration, type ConfigurationEntry, type Observation } from './configuration';
-import { locate, type CourseInput } from './discovery';
+import { admit, locate, type CourseInput } from './discovery';
 import { verifiedCalendar, type CutAuthority } from './calendar-integrity';
-import { inScope, permitted, type LabScope } from './indicators';
-import { progression } from './meturs';
+import { enrollmentView, inScope, permitted, type LabScope } from './indicators';
+import { eligibility } from './eligibility';
 
 export interface ConfigurationSource {
   input: CourseInput;
@@ -17,12 +17,37 @@ export function configurationReport(
   at: string,
 ) {
   const grant = structuredClone(current());
+  const versions = new Set<string>();
+  for (const { input } of sources) {
+    if (!inScope(input, grant)) continue;
+    const offer = admit(input);
+    if (
+      offer.state === 'candidata' &&
+      versions.add(
+        JSON.stringify([input.cycle, offer.link.version, input.qualification.policy.version]),
+      ).size > 1
+    )
+      throw Error('Ediciones de configuración incompatibles');
+  }
+  return storedConfiguration(sources, current, generation, at, grant);
+}
+
+// Solo para evidencia ya materializada en un corte. No concede acceso al lector.
+export function storedConfiguration(
+  sources: ConfigurationSource[],
+  current: () => LabScope,
+  generation: CutAuthority,
+  at: string,
+  grant = structuredClone(current()),
+) {
   const revision = generation();
   const entries: ConfigurationEntry[] = [];
   const common = new Set<string>();
   const recipients = new Map<number, Set<number>>();
+  let authorized = false;
   for (const { input, history } of sources) {
     if (!inScope(input, grant)) continue;
+    authorized = true;
     const located = locate(input, 'configuracion');
     if (located.state === 'excluida' || located.coverage === 'desarrollo pendiente') continue;
     const week = input.week;
@@ -37,17 +62,19 @@ export function configurationReport(
       recipients.has(input.courseId)
     )
       throw Error('Cobertura de configuración no acreditada');
-    const ids = new Set<number>();
-    for (const p of input.qualification.allocations) {
-      const plan = progression(input.qualification.policy, p.program, p.placement);
-      if (
-        plan.confirmed &&
-        plan.plan === 'meturs' &&
-        p.cohort?.trim() &&
-        permitted(grant, p, p.cohort)
-      )
-        ids.add(p.id);
-    }
+    if (
+      new Set(input.qualification.allocations.map((p) => p.id)).size !==
+      input.qualification.allocations.length
+    )
+      throw Error('Asignación ambigua');
+    const view = enrollmentView(input, grant);
+    const ids = new Set<number>(view?.selected.keys());
+    if (!view)
+      for (const p of input.qualification.allocations) {
+        const plan = eligibility(input, p);
+        if (!plan) throw Error('Población sin acreditar');
+        if (plan.included && permitted(grant, p, p.cohort)) ids.add(p.id);
+      }
     if (grant.grants && !ids.size) continue;
     recipients.set(input.courseId, ids);
     for (const slot of located.activities) {
@@ -59,6 +86,8 @@ export function configurationReport(
       });
     }
   }
+  if (!authorized && sources.some(({ input }) => input.population?.rule === 'matricula-di-v1'))
+    throw Error('Configuración fuera del ámbito');
   const report = configuration(
     entries,
     at,

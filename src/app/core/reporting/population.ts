@@ -141,7 +141,7 @@ export function crossPopulation(cycle: string, inputs: readonly InputBatch[]) {
     for (const link of local.values()) {
       const key = JSON.stringify([
         link.person.id,
-        fold(course.numero).replace(/\.$/, ''),
+        course.numero.trim(),
         fold(course.materia),
       ]);
       if (!candidates.has(key)) {

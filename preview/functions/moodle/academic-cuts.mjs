@@ -1,3 +1,4 @@
+import { linkRule } from './course-match.mjs';
 import { randomUUID } from 'node:crypto';
 import { BatchError } from './cycle-batch.mjs';
 import { operatingReport } from './operating-report.mjs';
@@ -60,22 +61,23 @@ export function academicCuts(db, batches, cycle = 'p02', ensureEnabled = async (
     await guard(tx);
     const [head, batch, attempt] = await tx.getAll(root, source, attempts.doc(id));
     if (!attempt.exists || head.get('attempt') !== id ||
-        batch.get('status') !== 'complete' || batch.get('revision') !== attempt.get('revision') ||
+        batch.get('linkRule') !== linkRule || batch.get('status') !== 'complete' || batch.get('revision') !== attempt.get('revision') ||
         batch.get('version') !== attempt.get('sourceVersion'))
       throw conflict();
+    if(!await batches.verifySelection(cycle, batch.get('version'),attempt.get('diStamp'),tx)) throw conflict();
     return attempt.data();
   }
 
   async function begin() {
     const state = await batches.reportCycle(cycle);
-    if (state.status !== 'complete') throw conflict();
+    if (state.status !== 'complete' || !state.courses.length) throw conflict();
     const id = randomUUID();
     const ref = attempts.doc(id);
     await db.runTransaction(async tx => {
       await guard(tx);
       const batch = await tx.get(source);
-      if (batch.get('revision') !== state.revision || batch.get('status') !== 'complete') throw conflict();
-      tx.create(ref, { revision: state.revision, sourceVersion: batch.get('version') });
+      if (batch.get('revision') !== state.revision || batch.get('linkRule') !== linkRule || batch.get('status') !== 'complete') throw conflict();
+      tx.create(ref, { diStamp:state.diStamp, revision: state.revision, sourceVersion: batch.get('version') });
       tx.set(root, { attempt: id }, { merge: true });
     });
     // Revalidate the attempt inside each write, including pages written after a slow reader.

@@ -1,5 +1,43 @@
 # Inventario de pantallas, componentes y servicios
 
+## Literal de oferta y ensayo privado · IMP-2026-12-26-002
+
+- [Contrato de edición](../preview/functions/moodle/di-selection.d.mts), [selección](../preview/functions/moodle/di-selection.mjs), [matrícula](../scripts/moodle/audience/enrollment.ts), [admisión](../scripts/moodle/audience/discovery.ts) y [recopilación](../scripts/moodle/audience/indicators.ts). La admisión estricta de configuración y reporte se separa del intérprete histórico. [Evidencia](MATRIZ-CUMPLIMIENTO-020.md#contraste-con-la-candidata-publicada).
+- [Lector compartido](../preview/functions/moodle/reader.mjs) con límites de búsqueda literal y paginación explícita de participantes. [Ensayo M10.4b](../scripts/moodle/audience/pilot-session.mjs) aislado en scripts, con transporte ficticio y [pruebas incluidas en el control del lector](../scripts/moodle/audience/pilot-session.test.mjs). Sin ruta de aplicación, vista nueva ni cambios de presentación.
+
+## Selección curricular común · IMP-2026-12-26-001
+
+- [Contrato DI](../preview/functions/moodle/di-selection.d.mts) y [decisión compartida](../preview/functions/moodle/di-selection.mjs). La edición del servidor relaciona cada fila SPAI con su origen DI y posibles usos autorizados. [Proveedor ficticio](../scripts/fixtures/di.mjs) exclusivo del laboratorio.
+- [Cruce](../preview/functions/moodle/cycle-batch.mjs) y [almacén](../preview/functions/moodle/batch-store.mjs). Insumos y auditoría conservan el inventario completo. El catálogo de consulta solo proyecta vínculos elegibles y vigentes, sujetos al ámbito del servidor. Una coordinación acreditada puede restringir la selección, sin deducir acceso de nombres.
+- [Selección](../src/app/core/institutional/cycle-cut.ts), [recuperación](../src/app/core/institutional/cycle-cut-store.ts) y [vistas institucionales](../src/app/features/institutional/cycle-academics.ts). Inicio, Grupos, Docentes y Reportes comparten el conjunto permitido. Opciones, detalle de asignatura y cifras se derivan de él. Una clave ajena no se incorpora como opción ni abre el total. Se conserva el control compartido de filtros y la navegación aprobada. No se añade una exportación ni una vista nueva.
+- [Admisión y recuperación](CORTES-ACADEMICOS.md). El motor mixto y la conexión institucional al catálogo permanecen en laboratorio. El selector operativo solo ofrece los tipos que admite su fuente.
+
+## Matrícula completa en cursos DI · IMP-2026-12-23-001
+
+| Operación de laboratorio | Componentes y contrato |
+|---|---|
+| Seleccionar, identificar y descubrir | [discovery.ts](../scripts/moodle/audience/discovery.ts) comparte la evaluación de oferta entre `preselect` y `locate`. [meturs.ts](../scripts/moodle/audience/meturs.ts) distingue grupos de participación de programas titulares. |
+| Validar la fuente y las vías | [enrollment.ts](../scripts/moodle/audience/enrollment.ts) reutiliza [school.ts](../scripts/moodle/audience/school.ts) para el cotejo literal y los movimientos. Exige proyección de servidor y corte común. |
+| Determinar obligaciones y conservar procedencia | [provider.ts](../scripts/moodle/audience/provider.ts) y [reconcile.ts](../scripts/moodle/audience/reconcile.ts) distinguen las discrepancias escolares de impedimentos de certificación. [eligibility.ts](../scripts/moodle/audience/eligibility.ts) separa la traza de la regla histórica. |
+| Proyectar sin ampliar atribuciones | [indicators.ts](../scripts/moodle/audience/indicators.ts) entrega `enrollment` por curso y `summary.studentCourses` para el conjunto de cursos de la nueva versión. [configuration-report.ts](../scripts/moodle/audience/configuration-report.ts) reutiliza el ámbito y cuenta la actividad una vez. Sin detalle se omite también el desglose individual. |
+| Verificar y recuperar | [calendar-integrity.ts](../scripts/moodle/audience/calendar-integrity.ts) y [review-cut.ts](../scripts/moodle/audience/review-cut.ts) conservan huella y reglas en el ensayo de recuperación. |
+
+Solo contratos y pruebas de laboratorio. Sin nueva ruta, vista, acción, icono, cambio de foco, rol ni activación. [Evidencia](MATRIZ-CUMPLIMIENTO-020.md#matrícula-di--imp-2026-12-23-001).
+
+## Participación con plan de origen · IMP-2026-12-23-001
+
+**Referencia histórica de b44d15f.** La elegibilidad por constancia se sustituye en los nuevos cortes DI de licenciatura y maestría.
+
+[Identidad](../scripts/moodle/audience/curricular-rules.ts) compara la oferta original, vínculo y edición DI. [Descubrimiento](../scripts/moodle/audience/discovery.ts) comprueba el alcance antes de invocar lectores. [Elegibilidad](../scripts/moodle/audience/eligibility.ts) valida constancias por grupo o persona sin ampliar el programa de una profesionalizante. El [proveedor](../scripts/moodle/audience/provider.ts) sigue conciliando personas, asignaciones, restricciones y vigencia. Ninguna equivalencia acredita una matrícula.
+
+[Configuración](../scripts/moodle/audience/configuration-report.ts) aplica la selección a destinatarios y conserva una instancia común. [Indicadores](../scripts/moodle/audience/indicators.ts) agrega por plan original y conserva el respaldo en el detalle autorizado. [Pruebas](../src/app/core/reporting/automation-lab.spec.ts) con datos ficticios. Contratos internos de laboratorio sin nuevas rutas, servicios ni controles visuales.
+
+## Identidad de la oferta · IMP-2026-12-18-003
+
+[Importación](../src/app/core/reporting/population-import.ts) conserva el texto de la celda, incluso el literal numérico disponible en XLSX. [Población](../src/app/core/reporting/population.ts) distingue vínculos por persona, literal y título dentro del ciclo. [Cotejo](../preview/functions/moodle/course-match.mjs) separa el prefijo académico opcional del localizador. La caché del piloto por pestaña, ciclo y edición descarta el formato previo. Los selectores de Reportes y de las vistas institucionales reproducen el literal seguido de un espacio sin añadir otro punto. Se conservan controles, SVG, nombres por objeto, teclado y retorno del foco.
+
+[Descubrimiento](../scripts/moodle/audience/discovery.ts) aplica el dictamen de identidad antes del control de pertenencia. La clave derivada no modifica la oferta. Alcance de laboratorio, sin conexión de destinatarios ni nuevos recursos.
+
 ## Conciliación curricular · IMP-2026-12-18-002
 
 En el servidor de laboratorio [curricular-rules](../scripts/moodle/audience/curricular-rules.ts) recibe referencias de edición y procedencia bajo custodia, con programa, plan, nivel y trayectoria. La columna de licenciatura se enlaza por hoja y fila. La clave de DI se normaliza solo para el conjunto oficial y la especialidad aplicable. Una edición con dos filas de maestría compatibles conserva ambas coordenadas y entrega una sola pertenencia al validador de 17 columnas. Si hay conflicto se mantiene el rechazo. [Descubrimiento](../scripts/moodle/audience/discovery.ts) exige vigencia al corte, pertenencia y cobertura de los programas ofertados, antes de adquirir evidencia. [Alcance](../scripts/moodle/audience/meturs.ts) limita las excepciones, incluso si el área declarada es genérica. No altera las asignaciones individuales.

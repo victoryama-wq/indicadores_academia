@@ -9,10 +9,18 @@ function locator(number, subject) {
   return JSON.stringify([number, normalize(subject)]);
 }
 
+export const linkRule = 'spai-literal-v1';
+
+export function courseReference(cycle, { numero, materia }) {
+  if (!/^\d+\.?$/.test(numero.trim()) || !materia.trim())
+    throw new Error('Referencia SPAI incompleta');
+  return [numero.trim(), materia.trim(), cycleName(cycle)].join(' ');
+}
+
 export function matchCourses(cycle, offerings, courses) {
   const candidates = new Map();
   for (const course of courses) {
-    const name = /^(\d+)\.?\s+(.+?)\s+(\d{2}-\d+)$/.exec(normalize(course.fullname));
+    const name = /^(\d+\.?)\s+(.+?)\s+(\d{2}-\d+)$/.exec(course.fullname.trim());
     if (!name || name[3] !== cycleName(cycle)) continue;
     const key = locator(name[1], name[2]);
     const found = candidates.get(key) ?? [];
@@ -21,7 +29,7 @@ export function matchCourses(cycle, offerings, courses) {
   }
   const claims = new Map();
   const keyed = offerings.map(({ row, numero, materia }) => {
-    const number = /^(\d+)\.?$/.exec(numero.trim());
+    const number = /^(\d+\.?)$/.exec(numero.trim());
     const title = normalize(materia);
     const titles = new Set([title, title.replace(/^[A-Z]{2,8}\d{2,4} - /, '')]);
     const found = number
@@ -32,6 +40,12 @@ export function matchCourses(cycle, offerings, courses) {
   });
   return keyed.map(({ row, number, found }) => {
     if (!number) return { row, status: 'review', reason: 'Número de asignatura no reconocible.' };
+    if (number[1].endsWith('.') && cycleName(cycle) >= '27-3')
+      return {
+        row,
+        status: 'review',
+        reason: 'Localizador con punto desde 27-3. Verificar el original SPAI.',
+      };
     if (!found.length)
       return {
         row,

@@ -19,7 +19,8 @@ const app = initializeApp({ projectId: 'demo-m4-' + randomUUID().slice(0, 8) });
 const db = getFirestore(app);
 const systems = 'sistemas-demo';
 const registry = accessDirectory(db, () => new Date('2027-01-05T04:59:59Z'));
-const batchStore = firestoreBatchStore(db);
+const {demoEdition}=await import('./fixtures/di.mjs');
+const batchStore = firestoreBatchStore(db, undefined, demoEdition);
 const server = previewGateway({
   registry,
   batchStore,
@@ -135,7 +136,7 @@ try {
       batchStore,
       {
         searchCourses: async () =>
-          rows.map((r, i) => ({ id: i + 1337, fullname: r.numero + '. ' + r.materia + ' 27-2' })),
+          rows.map((r, i) => ({ id: i + 1337, fullname: r.numero + ' ' + r.materia + ' 27-2' })),
       },
       'p02',
       { revision: n === 6 ? 0 : 1, rows, sourceHash: (n === 6 ? 'c' : '5').repeat(64) },

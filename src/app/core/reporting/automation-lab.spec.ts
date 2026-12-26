@@ -1,11 +1,19 @@
 import {
+  enrollmentAtCut,
+  spaiLocator,
+  type EnrolmentPath,
+} from '../../../../scripts/moodle/audience/enrollment';
+import {
+  confirmedIdentity,
   curricularKey,
+  socialResponsibility,
   masterMemberships,
   type Membership,
 } from '../../../../scripts/moodle/audience/curricular-rules';
 import { reviewCut } from '../../../../scripts/moodle/audience/review-cut';
 import {
   configurationReport,
+  storedConfiguration,
   configurationObservation,
 } from '../../../../scripts/moodle/audience/configuration-report';
 import { calendarIdentity } from '../../../../scripts/moodle/audience/calendar-integrity';
@@ -14,7 +22,7 @@ import { sample } from './audience-fixture';
 import { calendarTestSheets } from './calendar-test-fixture';
 import { parseCalendarSheets } from './calendar-xlsx';
 import type { CalendarBlock } from './calendar-schedule';
-import { locate, type CourseInput } from '../../../../scripts/moodle/audience/discovery';
+import { locate, preselect, type CourseInput } from '../../../../scripts/moodle/audience/discovery';
 import {
   certify,
   provider,
@@ -58,6 +66,7 @@ function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): C
   }
   return {
     at,
+    population: { rule: 'plan-v1' },
     cycle: 'p02',
     courseId: 701,
     offering: { ...sample().context.offering, program: 'DEMO-A', mode },
@@ -152,6 +161,54 @@ function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): C
       })),
     })),
   };
+}
+
+function certifyDi(
+  input: CourseInput,
+  level: 'especialidad' | 'licenciatura' | 'maestría',
+  spai: Reading['spai'],
+) {
+  if (input.link.state !== 'confirmada') throw Error();
+  const { link, offering } = input;
+  const row = input.catalog.filas[0];
+  offering.materia = 'Seminario ficticio';
+  const literal = spaiLocator(offering, spai);
+  if (!literal) throw Error('Falta fila SPAI ficticia');
+  offering.numero = literal;
+  link.evidence = {
+    reference: 'dictamen demo',
+    purpose: 'académica',
+    memberships: [{ program: offering.program, plan: link.plan, level, track: 'otra' }],
+  };
+  input.di = {
+    academic: true,
+    specialtyApproved: level === 'especialidad',
+    cycle: input.cycle,
+    version: link.version,
+    reference: 'edición ficticia',
+    locator: literal,
+    row: offering.row,
+    materia: offering.materia,
+    program: offering.program,
+    plan: link.plan,
+    regime: 'meturs',
+    level,
+    source: {
+      level,
+      program: row.PROGRAMA,
+      plan: row.PLAN,
+      key: row.CLAVE_VIGENTE,
+      title: row.ASIGNATURA,
+      sheet: row.HOJA_ORIGEN,
+      row: row.FILA_ORIGEN,
+      subjectId: row.ID_MATERIA,
+      status: 'Finalizado',
+    },
+  };
+  return input;
+}
+function specialty() {
+  return certifyDi(course(), 'especialidad', sample(at).spai);
 }
 
 function courseWithDeadline(cmid: number, deadline: string) {
@@ -663,7 +720,7 @@ describe('M10.5 · Indicadores y desgloses ficticios', () => {
 
 describe('M10.4c → M10.5 · recorrido sintético', () => {
   it('encuentra las instancias sin pasar IDs al lanzador y omite cursos ajenos o excluidos', async () => {
-    const x = evidence(),
+    const x = evidence(specialty()),
       excluded = course(),
       other = course();
     excluded.courseId = 702;
@@ -673,27 +730,27 @@ describe('M10.4c → M10.5 · recorrido sintético', () => {
     const report = await collectReport(
       [excluded, other, x.input],
       () => ({ ...scope, courses: ['701', '702'] }),
-      generation,
+      authority(specialty()),
       async (slot) => {
         expect(slot.courseId).toBe(701);
         calls.add(slot.cmid);
         return x.records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
       },
       () => Date.parse(at),
-      () => true,
+      (id) => id === 701,
     );
     expect(calls.size).toBe(21);
     expect(report.summary?.expected).toBe(84);
     expect(report.excluded).toBe(1);
   });
   it('rechaza la revocación durante la lectura y la caducidad al consolidar', async () => {
-    const x = evidence();
+    const x = evidence(specialty());
     let access = true;
     await expect(
       collectReport(
         [x.input],
         () => (access ? scope : { ...scope, courses: [] }),
-        generation,
+        authority(specialty()),
         async () => {
           access = false;
           return x.records[0];
@@ -708,7 +765,7 @@ describe('M10.4c → M10.5 · recorrido sintético', () => {
       collectReport(
         [x.input],
         () => scope,
-        generation,
+        authority(specialty()),
         async (slot) => {
           const record = x.records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
           if (record === x.records.at(-1)) time += 60000;
@@ -931,7 +988,7 @@ describe('METURS · generación, alcance y cobertura de laboratorio', () => {
 });
 
 it('no pide evidencias de otra carrera y descarta una revocación durante la consulta', async () => {
-  const x = evidence();
+  const x = evidence(specialty());
   const restricted = { ...scope, profile: 'coordinacion' as const };
   let grants = [{ career: 'DEMO-B' }];
   const authorize = () => ({ ...restricted, grants });
@@ -942,12 +999,13 @@ it('no pide evidencias de otra carrera y descarta una revocación durante la con
     return x.records[0];
   };
   expect(
-    (await collectReport([x.input], authorize, generation, read, Date.now, () => true)).summary,
+    (await collectReport([x.input], authorize, authority(specialty()), read, Date.now, () => true))
+      .summary,
   ).toBeNull();
   expect(calls).toBe(0);
   grants = [{ career: 'DEMO-A' }];
   await expect(
-    collectReport([x.input], authorize, generation, read, Date.now, () => true),
+    collectReport([x.input], authorize, authority(specialty()), read, Date.now, () => true),
   ).rejects.toThrow(/ámbito/);
   expect(calls).toBe(1);
 });
@@ -1114,7 +1172,7 @@ it.each([
 );
 
 it('separa servicio de curso de proyección, adquisición y recuperación por cohorte', async () => {
-  const x = evidence();
+  const x = evidence(specialty());
   let calls = 0;
   const read = async (s: Activity) => {
     calls++;
@@ -1123,14 +1181,14 @@ it('separa servicio de curso de proyección, adquisición y recuperación por co
   const grant = { career: 'DEMO-A', mode: 'Escolarizada', cohort: '27-2 PED 11 04A' };
   const authorize = () => ({ ...scope, profile: 'coordinacion' as const, grants: [grant] });
   const clock = () => Date.parse(at);
-  await expect(collectReport([x.input], authorize, generation, read, clock)).rejects.toThrow(
-    'ámbito',
-  );
+  await expect(
+    collectReport([x.input], authorize, authority(specialty()), read, clock),
+  ).rejects.toThrow('ámbito');
   expect(calls).toBe(0);
   const report = await collectReport(
     [x.input],
     authorize,
-    generation,
+    authority(specialty()),
     read,
     clock,
     (id) => id === 701,
@@ -1139,15 +1197,15 @@ it('separa servicio de curso de proyección, adquisición y recuperación por co
   expect(report.summary).toMatchObject({ expected: 21, participants: 1, pending: 21 });
   expect(report.detail?.every((p) => p.id === 2)).toBe(true);
   grant.cohort = '27-2 MBA 24 04A';
-  expect(laboratoryReport([x], authorize(), generation).detail?.every((p) => p.id === 3)).toBe(
-    true,
-  );
+  expect(
+    laboratoryReport([x], authorize(), authority(specialty())).detail?.every((p) => p.id === 3),
+  ).toBe(true);
   grant.cohort = 'otra';
-  expect(laboratoryReport([x], authorize(), generation).summary).toBeNull();
+  expect(laboratoryReport([x], authorize(), authority(specialty())).summary).toBeNull();
   expect(calls).toBe(21);
   grant.cohort = '27-2 PED 11 04A';
   await expect(
-    collectReport([x.input], authorize, generation, read, clock, () => calls < 22),
+    collectReport([x.input], authorize, authority(specialty()), read, clock, () => calls < 22),
   ).rejects.toThrow('ámbito');
   expect(calls).toBe(22);
 });
@@ -1194,7 +1252,7 @@ it.each([
 
 describe('Contenido del calendario y autoridad independiente del corte', () => {
   it('rechaza una modificación aun cuando solo se lea un curso, sin adquirir evidencias', async () => {
-    const original = evidence();
+    const original = evidence(specialty());
     const edited = structuredClone(original);
     edited.input.calendar.programacion![0].entrega = '2027-02-08T23:59:00-05:00';
     let calls = 0;
@@ -1202,7 +1260,7 @@ describe('Contenido del calendario y autoridad independiente del corte', () => {
       collectReport(
         [edited.input],
         () => scope,
-        generation,
+        authority(specialty()),
         async () => {
           calls++;
           return original.records[0];
@@ -1212,10 +1270,10 @@ describe('Contenido del calendario y autoridad independiente del corte', () => {
       ),
     ).rejects.toThrow('Calendario');
     expect(calls).toBe(0);
-    expect(laboratoryReport([edited], scope, generation).summary).toBeNull();
+    expect(laboratoryReport([edited], scope, authority(specialty())).summary).toBeNull();
     expect(laboratoryReport([original], scope, () => generation()).summary).toBeNull();
     original.input.calendar.programacion!.reverse();
-    expect(laboratoryReport([original], scope, generation).summary?.expected).toBe(84);
+    expect(laboratoryReport([original], scope, authority(specialty())).summary?.expected).toBe(84);
     expect(calls).toBe(0);
   });
   it('vincula origen, generación, bloque, hora, unidad, distribución, plazo y dispensas', () => {
@@ -1425,7 +1483,7 @@ describe('Decisiones de Sistemas · METURS', () => {
     expect(laboratoryReport([saved], scope, stamp)).toEqual(report);
   });
   it('examina la configuración de 21 instancias aunque estén ocultas o no abran todavía', () => {
-    const input = course();
+    const input = specialty();
     input.week = {
       version: 'v1',
       cycle: '27-2',
@@ -1563,6 +1621,73 @@ it('diferencia fecha explícitamente vacía, fecha publicada y dato que el servi
 });
 
 describe('Alcance acreditado por pertenencia', () => {
+  it('separa dictamen de oferta, extracto y título original sin propagar códigos entre programas', () => {
+    const { x, row, link, membership } = fixture('PSIC103', 'Origen');
+    row.AREA = 'PROFESIONALIZANTE';
+    const materia = 'Taller ficticio';
+    x.offering.materia = materia;
+    row.ASIGNATURA = link.title = materia;
+    const scope = {
+      program: x.offering.program,
+      group: x.offering.group,
+      level: membership.level,
+      plan: link.plan,
+      cycle: '27-2',
+      materia,
+    };
+    const nursing = {
+      ...scope,
+      target: 'PSIC103',
+      reference: 'demo',
+      title: materia,
+      status: 'confirmada' as const,
+    };
+    const psych = { ...nursing, program: 'DEMO-B', target: 'PSIC0103' };
+    for (const decision of [nursing, psych]) {
+      expect(confirmedIdentity(decision, decision)).toBe(decision.target);
+      expect(confirmedIdentity({ ...scope, program: 'DEMO-C' }, decision)).toBeNull();
+    }
+    link.decision = nursing;
+    link.key = '';
+    expect(locate(x).coverage).toBe('acreditada');
+    row.CLAVE_VIGENTE = psych.target;
+    expect(locate(x).state).toBe('revisar');
+    link.decision = psych;
+    expect(locate(x).state).toBe('revisar');
+  });
+  it('corrige un prefijo solo por dictamen y mantiene el literal numérico en origen', () => {
+    const { x, row, link, membership } = fixture('1024.0', 'Esp. Enfermería');
+    membership.level = 'especialidad';
+    membership.track = 'especialidad-enfermería';
+    x.offering.materia = 'ABC01 - Seminario ficticio';
+    link.key = '1024';
+    link.decision = {
+      program: x.offering.program,
+      group: x.offering.group,
+      level: membership.level,
+      plan: link.plan,
+      cycle: '27-2',
+      materia: x.offering.materia,
+      target: link.key,
+      reference: 'demo',
+      title: link.title,
+      status: 'confirmada',
+    };
+    row.COMPARTIDA = 'SI';
+    x.catalog.filas.push({ ...row, PROGRAMA: 'DEMO-B', PLAN: 'B' });
+    link.evidence!.memberships = [membership, { ...membership, program: 'DEMO-B', plan: 'B' }];
+    x.qualification.groups[1].program = 'DEMO-B';
+    expect(locate(x)).toMatchObject({ coverage: 'acreditada', scope: 'compartida' });
+    expect(row.CLAVE_VIGENTE).toBe('1024.0');
+    expect(x.offering.materia).toBe('ABC01 - Seminario ficticio');
+    const decision = link.decision;
+    delete link.decision;
+    expect(locate(x).state).toBe('revisar');
+    link.decision = decision;
+    x.offering.materia += ' II';
+    expect(locate(x).state).toBe('revisar');
+    expect(curricularKey('1024.0', { ...membership, track: 'otra' })).toBe('1024.0');
+  });
   function fixture(code: string, sheet: string) {
     const x = course(),
       row = x.catalog.filas[0];
@@ -1580,6 +1705,99 @@ describe('Alcance acreditado por pertenencia', () => {
     link.evidence = { reference: 'prueba', purpose: 'académica', memberships: [membership] };
     return { x, row, link, membership };
   }
+  for (const [materia, key] of [
+    [undefined, ''],
+    ['RESPONSABILIDAD SOCIAL II', 'GEN05'],
+    ['GEN04-INTERCULTURALIDAD', 'GEN05'],
+    ['OTRA ASIGNATURA', 'GEN05'],
+    ['', ''],
+    ['   ', ''],
+  ] as const) {
+    for (const purpose of ['evidencia', 'configuracion'] as const) {
+      it('revisa SPAI con GEN05 · ' + purpose + ' · ' + (materia ?? 'sin materia'), () => {
+        const { x, row, link } = fixture('GEN05', 'Origen');
+        row.AREA = 'GENERICA';
+        row.ASIGNATURA = link.title = 'Responsabilidad Social';
+        link.key = key;
+        x.offering.mixed = false;
+        if (materia === undefined) delete x.offering.materia;
+        else x.offering.materia = materia;
+        x.qualification.placement = { ...x.qualification.placement, admission: '27-1', term: 2 };
+        const result = locate(x, purpose);
+        expect.soft(result.state).toBe('revisar');
+        expect.soft(result.activities).toHaveLength(0);
+        expect.soft(result.coverage).not.toBe('acreditada');
+      });
+    }
+  }
+  for (const [code, title] of [
+    ['GEN04', 'Interculturalidad'],
+    ['GEN05', 'Responsabilidad Social'],
+  ]) {
+    it('contrasta prefijo y título sin reescribir la oferta ' + code, () => {
+      const { x, row, link } = fixture(code, 'Origen');
+      row.AREA = 'GENERICA';
+      row.ASIGNATURA = link.title = title;
+      for (const separator of ['-', '  - ', ' ', '  ']) {
+        const original = code + separator + title;
+        x.offering.materia = original;
+        for (const purpose of ['evidencia', 'configuracion'] as const)
+          expect(locate(x, purpose).activities).toHaveLength(21);
+        expect(x.offering.materia).toBe(original);
+      }
+      row.CLAVE_VIGENTE = code === 'GEN04' ? 'GEN05' : 'GEN04';
+      expect(locate(x).state).toBe('revisar');
+    });
+  }
+  it('separa clave curricular, título SPAI, alcance de generación y vigencia DI', () => {
+    const input = {
+      materia: 'Responsabilidad social',
+      cycle: '27-2',
+      term: 2,
+      generation: '27-1',
+      plan: 'meturs',
+      mixed: false,
+    };
+    expect(socialResponsibility(input)).toBe('GEN05');
+    for (const other of [
+      { generation: '26-3' },
+      { plan: 'anterior' },
+      { cycle: '27-3' },
+      { term: 1 },
+    ])
+      expect(socialResponsibility({ ...input, ...other })).toBe('insuficiente');
+    for (const other of [
+      { materia: 'Responsabilidad social II' },
+      { materia: 'Interculturalidad' },
+    ])
+      expect(socialResponsibility({ ...input, ...other })).toBeNull();
+    expect(socialResponsibility({ ...input, mixed: true })).toBe('separar');
+    for (const materia of ['GEN04 Responsabilidad social', 'GEN05 - Interculturalidad'])
+      expect(socialResponsibility({ ...input, materia })).toBe('conflicto');
+    const { x, row, link } = fixture('GEN05', 'Origen');
+    row.AREA = 'GENERICA';
+    row.ASIGNATURA = link.title = x.offering.materia = input.materia;
+    link.key = '';
+    x.qualification.placement = {
+      ...x.qualification.placement,
+      admission: input.generation,
+      term: 2,
+    };
+    expect(x.qualification.groups).toHaveLength(2);
+    expect(locate(x).state).toBe('revisar');
+    x.offering.mixed = false;
+    expect(locate(x).activities).toHaveLength(21);
+    expect(link.key).toBe('');
+    expect(x.offering.materia).toBe(input.materia);
+    x.offering.mixed = true;
+    expect(locate(x).activities).toHaveLength(0);
+    x.offering.mixed = false;
+    link.key = 'GEN04';
+    expect(locate(x).coverage).toBe('ambigua');
+    link.key = '';
+    row.VIGENTE_HASTA = '2027-01-15T00:00:00-05:00';
+    expect(locate(x).activities).toHaveLength(0);
+  });
   it('aplica Licenciatura solo a los planes de Salud respaldados por E', () => {
     const { x, row, link, membership } = fixture('DEMO01', 'Nutrición y enfermería');
     const origin = { sheet: row.HOJA_ORIGEN, row: row.FILA_ORIGEN, licenciatura: 'Enfermería' };
@@ -1683,6 +1901,8 @@ describe('Alcance acreditado por pertenencia', () => {
   it('excluye formación y aísla claves GEN contradictorias aunque se declaren antecedentes', () => {
     const { x, row, link } = fixture('GEN05', 'Origen');
     row.AREA = 'GENERICA';
+    row.ASIGNATURA = link.title = 'Responsabilidad Social';
+    x.offering.materia = 'GEN05 Responsabilidad Social';
     row.CLAVES_ANTERIORES = 'GEN04';
     link.key = 'GEN04';
     expect(locate(x).coverage).toBe('ambigua');
@@ -1695,5 +1915,1018 @@ describe('Alcance acreditado por pertenencia', () => {
     delete link.evidence;
     row.HOJA_ORIGEN = 'Capacitación docente';
     expect(locate(x).coverage).toBe('fuera');
+  });
+});
+
+describe('Participación por equivalencia de oferta', () => {
+  const both = { ...scope, courses: ['701', '702'] };
+  function view(data: CourseEvidence[], grant: Parameters<typeof laboratoryReport>[1] = both) {
+    const stamp = authority(...data.map((d) => structuredClone(d.input)));
+    const report = laboratoryReport(data, grant, stamp);
+    const setup = () =>
+      configurationReport(
+        data.map(({ input }) => ({ input, history: new Map() })),
+        () => grant,
+        stamp,
+        at,
+      );
+    return { report, setup, stamp };
+  }
+  function snapshot(data: CourseEvidence) {
+    const snapshot = data.input.population;
+    if (snapshot.rule !== 'matricula-di-v1') throw Error();
+    return snapshot;
+  }
+  function refresh(data: CourseEvidence, paths = snapshot(data).members.flatMap((m) => m.paths)) {
+    const reading = data.records[0].reading;
+    data.input.population = enrollmentAtCut(
+      data.input,
+      reading,
+      reading.observation.accounts,
+      paths,
+      'prueba',
+      true,
+    );
+  }
+  function except(data: CourseEvidence, id: number, onlyFirst = false) {
+    for (const record of onlyFirst ? data.records.slice(0, 1) : data.records) {
+      const o = record.reading.observation;
+      o.participants = o.participants.filter((i) => i !== id);
+      record.facts = record.facts.filter((f) => f.id !== id);
+    }
+  }
+  describe('Matrícula DI al corte', () => {
+    it('cuenta seis estudiantes, dos de plan anterior, sin duplicar vías ni configuración', () => {
+      const data = twoCourses(true)[0];
+      const { report, setup, stamp } = view([data]);
+      expect(report.summary).toMatchObject({ studentCourses: 6, participants: 6, expected: 126 });
+      expect(report.byOriginPlan.find((r) => r.key === 'anterior')?.expected).toBe(42);
+      expect(report.byActivity).toHaveLength(21);
+      expect(report.byActivity.every((r) => r.expected === 6)).toBe(true);
+      expect(setup().expected).toBe(21);
+      expect(snapshot(data).members.find((m) => m.id === 4)?.paths).toHaveLength(2);
+      data.input.qualification.equivalences = [];
+      expect(laboratoryReport([data], scope, stamp).summary).toBeNull();
+      const refreshed = view([data]);
+      expect(refreshed.report.summary).toEqual(report.summary);
+      expect(refreshed.report.detail?.every((p) => p.equivalenceTrace === null)).toBe(true);
+    });
+    it('separa la cuenta estudiantil sin cruce de identidad de la ausencia de permiso', () => {
+      const data = twoCourses(true)[0];
+      for (const r of data.records)
+        delete r.reading.observation.accounts.find((a) => a.id === 6)!.username;
+      refresh(data);
+      const { report } = view([data]);
+      expect(report.summary?.expected).toBe(126);
+      expect(report.enrollment).toMatchObject([
+        { observed: 6, links: 6, pendingGroup: 1, expectedWithoutEnrollment: 1 },
+      ]);
+      const partial = view([data], {
+        ...scope,
+        profile: 'coordinacion',
+        grants: [{ career: 'LEG' }],
+      }).report;
+      expect(partial.byStudent.map((p) => p.key)).toEqual([4]);
+      expect(partial.enrollment).toMatchObject([
+        { observed: 1, links: 1, expectedWithoutEnrollment: null },
+      ]);
+    });
+    it('no traslada una lectura a otra oferta ni acredita un grupo por título', () => {
+      const data = twoCourses(false)[0];
+      const r = data.records[1].reading;
+      r.spai!.imparticiones![0].numero = '101';
+      r.courses[0].fullname = '101 Seminario ficticio 27-2';
+      expect(view([data]).report.summary).toBeNull();
+      const x = data.input;
+      if (x.link.state !== 'confirmada') throw Error();
+      x.link.key = '';
+      expect(preselect(x).state).toBe('revisar');
+      x.link.evidence!.purpose = 'capacitación';
+      expect(preselect(x).state).toBe('excluida');
+    });
+    it('protege la adquisición y la lectura histórica por coordinación', async () => {
+      const data = twoCourses(true);
+      const { stamp } = view(data);
+      const grant = {
+        ...both,
+        profile: 'coordinacion' as const,
+        grants: [{ career: 'OTRA', mode: 'Virtual', coordination: 'Sur' }],
+      };
+      const history = data.map(({ input }) => ({ input, history: new Map() }));
+      let current = grant;
+      const open = reviewCut('limitado', at, data, history, stamp, () => current);
+      expect(open().report.summary?.expected).toBe(21);
+      expect(open().setup?.expected).toBe(21);
+      let calls = 0;
+      await expect(
+        collectReport(
+          data.map((c) => c.input),
+          () => current,
+          stamp,
+          async (slot) => {
+            calls++;
+            return data[1].records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
+          },
+          () => Date.parse(at),
+          () => false,
+        ),
+      ).rejects.toThrow('ámbito');
+      expect(calls).toBe(0);
+      current = { ...grant, grants: [] };
+      expect(open).toThrow();
+    });
+    it('distingue cero acreditado de un listado parcial de matrículas', () => {
+      const data = twoCourses(false)[0];
+      const paths = snapshot(data).members.flatMap((m) =>
+        m.paths.map((p) => ({ ...p, status: 'revoked' as const })),
+      );
+      for (const r of data.records) {
+        r.facts = [];
+        r.reading.observation.participants = [];
+        r.reading.observation.submissions = [];
+      }
+      refresh(data, paths);
+      expect(view([data]).report.summary).toMatchObject({ studentCourses: 0, expected: 0 });
+      snapshot(data).complete = false;
+      expect(view([data]).report.summary).toBeNull();
+      expect(view([data]).setup).toThrow();
+    });
+    for (const previous of [true, false])
+      for (const mixed of [true, false, undefined]) {
+        it(
+          'incluye sin depender de constancia · base ' +
+            (previous ? 'anterior' : 'METURS') +
+            ' · mezcla ' +
+            String(mixed),
+          () => {
+            const data = twoCourses(previous);
+            const q = data[0].input.qualification;
+            const proof = q.equivalences![0];
+            for (const c of data) c.input.offering.mixed = mixed;
+            for (const [expected, proofs] of [
+              [undefined, undefined],
+              [undefined, []],
+              ['vencida', [{ ...proof, until: at }]],
+              ['revocada', [{ ...proof, revoked: true }]],
+              ['vigente', [proof]],
+            ] as const) {
+              q.equivalences = proofs;
+              const { report, setup } = view(data);
+              expect(report.summary).toMatchObject({
+                studentCourses: 10,
+                expected: 210,
+                participants: 10,
+              });
+              expect(report.byCourse.map((c) => c.expected)).toEqual([126, 84]);
+              expect(
+                report.detail?.filter((p) => p.courseId === 701 && p.originPlan === 'anterior'),
+              ).toHaveLength(42);
+              const old = report.detail!.find((p) => p.id === 4)!;
+              expect(old.equivalenceTrace?.state).toBe(expected);
+              expect(old.equivalence).toBe(expected === 'vigente' ? proof.reference : null);
+              expect(report.byOriginPlan.reduce((a, b) => a + b.expected, 0)).toBe(210);
+              expect(setup().expected).toBe(42);
+            }
+          },
+        );
+      }
+    it('varía solo la constancia individual del segundo curso en ambos órdenes y marcas', () => {
+      for (const previous of [true, false])
+        for (const mixed of [true, false, undefined]) {
+          const data = twoCourses(previous);
+          for (const d of data) d.input.offering.mixed = mixed;
+          const q = data[1].input.qualification;
+          const p = q.allocations.find((a) => a.id === 12)!;
+          const proof = {
+            ...data[0].input.qualification.equivalences![0],
+            studentId: p.id,
+            courseId: 702,
+            row: 17,
+            program: p.program,
+            cohort: p.cohort,
+          };
+          for (const [state, proofs] of [
+            [undefined, undefined],
+            [undefined, []],
+            ['vencida', [{ ...proof, until: at }]],
+            ['revocada', [{ ...proof, revoked: true }]],
+            ['vigente', [proof]],
+          ] as const) {
+            q.equivalences = proofs;
+            const { report, setup } = view(data);
+            expect(report.issues).toEqual([]);
+            expect(report.excluded).toBe(0);
+            expect(report.summary).toMatchObject({ expected: 210, studentCourses: 10 });
+            expect(setup().expected).toBe(42);
+            expect(report.detail?.find((row) => row.id === p.id)?.equivalenceTrace?.state).toBe(
+              state,
+            );
+          }
+        }
+    });
+    it('adquiere las dos ofertas una vez y rechaza reutilizar el criterio histórico', async () => {
+      for (const previous of [true, false]) {
+        const data = twoCourses(previous);
+        const inputs = data.map((d) => d.input);
+        const visited = new Set<string>();
+        const acquire = () =>
+          collectReport(
+            inputs,
+            () => both,
+            authority(...inputs),
+            async (slot) => {
+              const key = slot.courseId + '/' + slot.cmid;
+              expect(visited.has(key)).toBe(false);
+              visited.add(key);
+              return data
+                .find((d) => d.input.courseId === slot.courseId)!
+                .records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
+            },
+            () => Date.parse(at),
+            () => true,
+          );
+        expect((await acquire()).summary).toMatchObject({ studentCourses: 10, expected: 210 });
+        expect(visited.size).toBe(42);
+        inputs[0].population = { rule: 'plan-v1' };
+        visited.clear();
+        await expect(acquire()).rejects.toThrow('Falta matrícula');
+        expect(visited.size).toBe(0);
+      }
+    });
+    it('selecciona DI avanzada aun con toda la matrícula del plan anterior', async () => {
+      const data = twoCourses(true)[0],
+        x = data.input;
+      x.qualification.placement = {
+        term: 6,
+        regular: true,
+        plan: 'anterior',
+        reference: 'base demo',
+      };
+      delete x.qualification.equivalences;
+      for (const p of x.qualification.allocations) p.placement = { ...x.qualification.placement };
+      expect(preselect(x)).toMatchObject({ state: 'candidata', rule: 'matricula-di-v1' });
+      const { report, setup, stamp } = view([data]);
+      expect(report.byOriginPlan).toMatchObject([{ key: 'anterior', expected: 126 }]);
+      expect(setup().expected).toBe(21);
+      let calls = 0;
+      const acquired = await collectReport(
+        [x],
+        () => scope,
+        stamp,
+        async (slot) => {
+          calls++;
+          return data.records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
+        },
+        () => Date.parse(at),
+        () => true,
+      );
+      expect(calls).toBe(21);
+      expect(acquired.summary?.studentCourses).toBe(6);
+    });
+    it('separa discrepancias Saeko, grupo pendiente y asignación ausente sin perder el vínculo', () => {
+      const data = twoCourses(false)[0];
+      for (const { reading } of data.records)
+        reading.saeko!.filas = reading.saeko!.filas.filter((r) => r.matricula !== 'TUP0004');
+      data.input.qualification.allocations = data.input.qualification.allocations.filter(
+        (p) => p.id !== 4,
+      );
+      refresh(data);
+      const { report, setup } = view([data]);
+      expect(report.enrollment).toMatchObject([
+        { observed: 6, reconciled: 5, discrepancies: 1, pendingGroup: 1, links: 6 },
+      ]);
+      expect(report.summary?.expected).toBe(126);
+      expect(report.byCohort.find((c) => c.key === null)?.expected).toBe(21);
+      expect(report.detail?.find((p) => p.id === 4)).toMatchObject({
+        originPlan: 'pendiente',
+        cohort: null,
+      });
+      expect(setup().expected).toBe(21);
+      expect(view([data], { ...scope, grants: [{ career: 'LEG' }] }).report.summary?.expected).toBe(
+        21,
+      );
+    });
+    it('la cuenta habilitada sin matrícula, revocada o suspendida queda fuera', () => {
+      for (const status of ['none', 'revoked', 'suspended'] as const) {
+        const data = twoCourses(false)[0];
+        except(data, 6);
+        const paths = snapshot(data).members.flatMap((m) => m.paths);
+        paths.find((p) => p.id === 6)!.status = status;
+        refresh(data, paths);
+        const { report } = view([data]);
+        expect(report.summary).toMatchObject({ expected: 105, studentCourses: 5 });
+        expect(report.detail?.some((p) => p.id === 6)).toBe(false);
+      }
+    });
+    it('respeta la baja y suspensión escolar efectivas al corte', () => {
+      for (const kind of ['baja', 'suspension'] as const) {
+        const data = twoCourses(true)[0];
+        for (const { reading } of data.records)
+          reading.movements = [{ kind, at, id: 'acto', cycle: 'p02', registration: 'TUP0006' }];
+        except(data, 6);
+        refresh(data);
+        expect(view([data]).report.enrollment).toMatchObject([
+          { observed: 6, reconciled: 5, withdrawn: 1, links: 5 },
+        ]);
+        expect(view([data]).report.summary?.expected).toBe(105);
+      }
+    });
+    it('aplica la dispensa de un módulo sin cambiar matrícula ni duplicar configuraciones', () => {
+      const data = twoCourses(false)[0];
+      except(data, 6, true);
+      data.records[0].rule.exceptions = [{ id: 6, reference: 'dispensa individual' }];
+      const { report, setup } = view([data]);
+      expect(report.summary).toMatchObject({ expected: 125, studentCourses: 6 });
+      expect(setup().expected).toBe(21);
+      data.records[0].rule.exceptions[0].reference = '';
+      expect(view([data]).report.summary).toBeNull();
+    });
+    it('rechaza rol incierto, matrícula incompleta, duplicados contradictorios y sustituciones', () => {
+      const data = twoCourses(true)[0];
+      const paths = snapshot(data).members.flatMap((m) => m.paths);
+      refresh(data, [...paths, paths[0]]);
+      expect(view([data]).report.summary?.expected).toBe(126);
+      for (const variant of [
+        paths.slice(1),
+        [...paths, { ...paths[0], status: 'revoked' as const }],
+      ]) {
+        refresh(data, variant);
+        const { report, setup } = view([data]);
+        expect(report.summary).toBeNull();
+        expect(setup).toThrow();
+      }
+      refresh(data, paths);
+      const observation = data.records[1].reading.observation;
+      observation.accounts[0].username = 'TUP0077';
+      expect(view([data]).report.summary).toBeNull();
+      observation.accounts[0].username = 'tup0001';
+      observation.coverage = { state: 'parcial', reason: 'página faltante' };
+      expect(view([data]).report.summary).toBeNull();
+      Object.assign(data.records[0].reading.observation.accounts[0], { role: 'pendiente' });
+      refresh(data, paths);
+      expect(locate(data.input).state).toBe('revisar');
+    });
+    it('concilia las coordinaciones sin mostrar otras carreras, personas ni detalles', () => {
+      const data = twoCourses(false);
+      let sum = 0;
+      for (const [career, expected] of [
+        ['DEMO-A', 147],
+        ['LEG', 42],
+        ['OTRA', 21],
+      ] as const) {
+        const access = { ...both, profile: 'coordinacion' as const, grants: [{ career }] };
+        const { report, setup } = view(data, access);
+        expect(report.summary?.expected).toBe(expected);
+        expect(report.detail?.every((p) => p.career === career)).toBe(true);
+        expect(report.byCareer.map((g) => g.key)).toEqual([career]);
+        expect(report.enrollment?.reduce((a, b) => a + b.observed, 0)).toBe(expected / 21);
+        expect(setup().expected).toBe(career === 'DEMO-A' ? 42 : 21);
+        sum += expected;
+      }
+      expect(sum).toBe(view(data).report.summary?.expected);
+      const denied = view(data, { ...both, grants: [] });
+      expect(denied.report.summary).toBeNull();
+      expect(denied.report.enrollment).toBeNull();
+      expect(denied.setup).toThrow('fuera del ámbito');
+      const masked = view(data, { ...both, detail: false }).report;
+      expect(masked.detail).toBeNull();
+      expect(masked.byStudent).toEqual([]);
+    });
+    it('no confunde pertenencia del estudiante con titularidad DI ni rescata cursos ajenos', () => {
+      const [a, b] = twoCourses(false);
+      const x = a.input;
+      x.qualification.groups[2].participationOnly = false;
+      expect(preselect(x).state).toBe('revisar');
+      x.link = { state: 'fuera' };
+      expect(locate(x).state).toBe('excluida');
+      const report = laboratoryReport([a, b], both, authority(b.input));
+      expect(report.excluded).toBe(1);
+      expect(report.summary?.expected).toBe(84);
+      b.input.catalog.filas[0].VIGENTE_HASTA = at;
+      expect(locate(b.input).state).toBe('revisar');
+    });
+    it('conserva históricos y especialidades con su regla, revalida edición y acceso', () => {
+      const data = shared().data;
+      const x = data.input;
+      const q = x.qualification;
+      delete q.equivalences;
+      q.placement.plan = 'anterior';
+      expect(locate(x).coverage).toBe('plan anterior');
+      const prior = evidence();
+      prior.input.qualification.allocations[0].placement.assignment = 'anterior';
+      const old = reviewCut('histórico', at, [prior], [], authority(prior.input), () => scope);
+      const fresh = activeCourse(data);
+      const { stamp } = view([fresh]);
+      let read = true;
+      const saved = reviewCut('actual', at, [fresh], [], stamp, () => (read ? scope : null));
+      expect(saved().rules).toEqual(['matricula-di-v1']);
+      expect(saved().report.summary?.expected).toBe(126);
+      expect(old().rules).toEqual(['plan-v1']);
+      expect(old().report.summary?.expected).toBe(63);
+      snapshot(fresh).reference = 'otra versión';
+      expect(laboratoryReport([fresh], scope, stamp).summary).toBeNull();
+      read = false;
+      expect(saved).toThrow();
+      if (x.link.state !== 'confirmada') throw Error();
+      x.link.evidence!.memberships[0].level = 'especialidad';
+      expect(preselect(x).state).toBe('revisar');
+      x.di!.level = x.di!.source.level = 'especialidad';
+      x.di!.specialtyApproved = true;
+      expect(preselect(x)).toMatchObject({ coverage: 'plan anterior' });
+      expect(locate(x).state).toBe('revisar');
+    });
+  });
+  function activeCourse(data: CourseEvidence, level: 'licenciatura' | 'maestría' = 'licenciatura') {
+    const { input, records } = data;
+    if (input.link.state !== 'confirmada') throw Error();
+    certifyDi(input, level, records[0].reading.spai);
+    for (const g of input.qualification.groups) if (g.program === 'LEG') g.participationOnly = true;
+    const reading = records[0].reading;
+    const accounts = reading.observation.accounts;
+    const paths: EnrolmentPath[] = accounts
+      .filter((a) => a.role === 'student')
+      .map((a) => ({
+        id: a.id,
+        via: reading.observation.direct.some((d) => d.id === a.id) ? 'directa' : 'cohorte',
+        status: 'active',
+      }));
+    if (input.courseId === 701) paths.push({ id: 4, via: 'cohorte', status: 'active' });
+    input.population = enrollmentAtCut(input, reading, accounts, paths, 'Matrícula ficticia', true);
+    return data;
+  }
+  function runBatch(data: CourseEvidence[], during?: () => void) {
+    const inputs = data.map((c) => c.input);
+    const stamp = authority(...inputs);
+    const calls: number[] = [];
+    const acquire = () =>
+      collectReport(
+        inputs,
+        () => both,
+        stamp,
+        async (slot) => {
+          calls.push(slot.courseId);
+          during?.();
+          return data
+            .find((c) => c.input.courseId === slot.courseId)!
+            .records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
+        },
+        () => Date.parse(at),
+        () => true,
+      );
+    const setup = () =>
+      configurationReport(
+        inputs.map((input) => ({ input, history: new Map() })),
+        () => both,
+        stamp,
+        at,
+      );
+    return { acquire, setup, calls };
+  }
+
+  describe('V6 · literal de la edición SPAI', () => {
+    for (const previous of [true, false])
+      for (const reverse of [false, true]) {
+        const label = ' · base anterior ' + previous + ' · invertido ' + reverse;
+        it('contrasta cada fuente antes de observar el lote' + label, async () => {
+          for (const source of ['DI', 'matrícula', 'oferta']) {
+            for (const literal of [undefined, '', '202', '0202.', '999.']) {
+              const data = twoCourses(previous);
+              const second = data[1],
+                x = second.input;
+              const row = second.records[0].reading.spai!.imparticiones![0];
+              expect(row.numero).toBe('202.');
+              const { population, ...offer } = x;
+              if (population.rule !== 'matricula-di-v1' || x.link.state !== 'confirmada')
+                throw Error();
+              const ordered = reverse ? [...data].reverse() : data;
+              const frozen = runBatch(ordered);
+              const original = structuredClone(offer);
+              const obj = source === 'DI' ? x.di! : source === 'oferta' ? x.offering : population;
+              const key = source === 'oferta' ? 'numero' : 'locator';
+              if (literal === undefined) Reflect.deleteProperty(obj, key);
+              else Object.assign(obj, { [key]: literal });
+              if (source === 'matrícula') {
+                expect(offer).toEqual(original);
+                expect(preselect(offer)).toMatchObject({
+                  state: 'candidata',
+                  rule: 'matricula-di-v1',
+                });
+                expect(x.link.evidence?.reference).toBeTruthy();
+                expect(x.di).toMatchObject({ level: 'maestría', locator: row.numero });
+              }
+              expect(preselect(x).state).toBe('revisar');
+              for (const batch of [frozen, runBatch(ordered)]) {
+                await expect(batch.acquire()).rejects.toThrow(/revisar/);
+                expect(batch.setup).toThrow(/revisar/);
+                expect(batch.calls).toEqual([]);
+              }
+            }
+          }
+        });
+        it('separa matrícula ausente, incompleta y referencia vacía' + label, async () => {
+          for (const missing of ['ausente', 'incompleta', 'referencia']) {
+            const data = twoCourses(previous),
+              x = data[1].input;
+            if (x.link.state !== 'confirmada') throw Error();
+            if (missing === 'ausente') Reflect.deleteProperty(x, 'population');
+            else if (missing === 'incompleta') snapshot(data[1]).complete = false;
+            else snapshot(data[1]).reference = '';
+            expect(x.link.evidence?.reference).toBeTruthy();
+            const batch = runBatch(reverse ? data.reverse() : data);
+            await expect(batch.acquire()).rejects.toThrow(/matrícula|revisar/i);
+            expect(batch.setup).toThrow(/matrícula|revisar/i);
+            expect(batch.calls).toEqual([]);
+          }
+        });
+        it(
+          'conserva dos literales distintos válidos y rechaza sustitución posterior' + label,
+          async () => {
+            const data = twoCourses(previous);
+            const x = data[1].input;
+            expect(data.map((c) => c.input.offering.numero)).toEqual(['101.', '202.']);
+            const ordered = reverse ? [...data].reverse() : data;
+            const initial = runBatch(ordered);
+            // Sustitución coherente en las tres fuentes, pero posterior a la autoridad.
+            for (const { reading } of data[1].records) {
+              reading.spai!.imparticiones![0].numero = '0101.';
+              reading.courses[0].fullname = '0101. Seminario ficticio 27-2';
+            }
+            x.offering.numero = spaiLocator(x.offering, data[1].records[0].reading.spai);
+            x.di!.locator = '0101.';
+            refresh(data[1]);
+            await expect(initial.acquire()).rejects.toThrow(/Calendario/);
+            expect(initial.setup).toThrow();
+            expect(initial.calls).toEqual([]);
+            const current = runBatch(ordered);
+            expect((await current.acquire()).summary).toMatchObject({
+              studentCourses: 10,
+              expected: 210,
+            });
+            expect(current.calls).toHaveLength(42);
+            expect(current.setup().expected).toBe(42);
+          },
+        );
+      }
+
+    it('interrumpe si el dictamen o la fila leída cambian durante la primera observación', async () => {
+      for (const source of ['dictamen', 'lectura']) {
+        const data = twoCourses(true);
+        const batch = runBatch(data, () => {
+          if (source === 'dictamen') data[1].input.di!.locator = '202';
+          else data[0].records[0].reading.spai!.imparticiones![0].numero = '101';
+        });
+        await expect(batch.acquire()).rejects.toThrow(/vigencia|localizador/);
+        expect(batch.calls).toEqual([701]);
+      }
+    });
+    it('reabre el formato V6 previo sin literal solo como histórico y con permiso actual', async () => {
+      const data = twoCourses(true);
+      for (const { input } of data) {
+        delete input.offering.numero;
+        Reflect.deleteProperty(input.di!, 'locator');
+      }
+      const batch = runBatch(data);
+      await expect(batch.acquire()).rejects.toThrow();
+      expect(batch.setup).toThrow();
+      let granted = true;
+      const open = reviewCut(
+        'anterior',
+        at,
+        data,
+        data.map(({ input }) => ({ input, history: new Map() })),
+        authority(...data.map((c) => c.input)),
+        () => (granted ? both : null),
+      );
+      expect(open().report.summary?.expected).toBe(210);
+      granted = false;
+      expect(open).toThrow();
+      expect(batch.calls).toEqual([]);
+    });
+  });
+  describe('V6 · admisión previa de todo el corte', () => {
+    for (const previous of [true, false])
+      for (const reverse of [false, true]) {
+        for (const missing of [
+          'referencia',
+          'evidencia',
+          'materia',
+          'pertenencias',
+          'referencia vacía con matrícula',
+        ]) {
+          it(
+            'rechaza ' + missing + ' · anterior ' + previous + ' · invertido ' + reverse,
+            async () => {
+              const data = twoCourses(previous);
+              const x = data[1].input;
+              if (x.link.state !== 'confirmada') throw Error();
+              if (missing !== 'referencia vacía con matrícula') x.population = { rule: 'plan-v1' };
+              if (missing === 'materia') delete x.offering.materia;
+              else if (missing === 'evidencia') delete x.link.evidence;
+              else if (missing === 'pertenencias') x.link.evidence!.memberships = [];
+              else x.link.evidence!.reference = '';
+              expect(preselect(x).state).toBe('revisar');
+              const batch = runBatch(reverse ? data.reverse() : data);
+              const acquired = await batch.acquire().catch(() => null);
+              const config = (() => {
+                try {
+                  return batch.setup().expected;
+                } catch {
+                  return null;
+                }
+              })();
+              expect({
+                reads: batch.calls.length,
+                expected: acquired?.summary?.expected ?? null,
+                excluded: acquired?.excluded ?? null,
+                config,
+              }).toEqual({ reads: 0, expected: null, excluded: null, config: null });
+            },
+          );
+        }
+      }
+    it('compara matrículas ficticias en ambos órdenes, mezclas y constancias', async () => {
+      for (const previous of [true, false])
+        for (const reverse of [false, true])
+          for (const mixed of [true, false, undefined])
+            for (const proof of ['ninguna', 'vacía', 'vencida', 'revocada', 'vigente']) {
+              const data = twoCourses(previous);
+              const q = data[0].input.qualification;
+              const certificate = q.equivalences![0];
+              for (const c of data) c.input.offering.mixed = mixed;
+              q.equivalences =
+                proof === 'ninguna'
+                  ? undefined
+                  : proof === 'vacía'
+                    ? []
+                    : [
+                        {
+                          ...certificate,
+                          revoked: proof === 'revocada',
+                          until: proof === 'vencida' ? at : expires,
+                        },
+                      ];
+              const batch = runBatch(reverse ? data.reverse() : data);
+              const report = await batch.acquire();
+              expect(report.summary).toMatchObject({ studentCourses: 10, expected: 210 });
+              expect(batch.setup().expected).toBe(42);
+              expect(batch.calls.filter((id) => id === 701)).toHaveLength(21);
+              expect(batch.calls.filter((id) => id === 702)).toHaveLength(21);
+            }
+    }, 30000);
+    it('no rescata una oferta sin estatus, ni traslada un uso de especialidad a otra oferta', async () => {
+      const data = twoCourses(true);
+      const x = data[1].input;
+      if (x.link.state !== 'confirmada') throw Error();
+      const proof = x.di!;
+      for (const status of [null, '', 'Pendiente', 'En proceso', 'Otro']) {
+        proof.source.status = status;
+        const batch = runBatch(data);
+        await expect(batch.acquire()).rejects.toThrow(/revisar/);
+        expect(batch.setup).toThrow();
+        expect(batch.calls).toHaveLength(0);
+      }
+      const single = runBatch([data[0]]);
+      expect((await single.acquire()).summary?.expected).toBe(126);
+      proof.source.status = 'Finalizado';
+      proof.regime = 'anterior';
+      expect(preselect(x).state).toBe('revisar');
+      proof.regime = 'meturs';
+      proof.source.program = x.catalog.filas[0].PROGRAMA = 'DEMO-ORIGEN';
+      proof.source.level = 'especialidad';
+      proof.level = 'licenciatura';
+      x.link.evidence!.memberships[0].level = 'licenciatura';
+      x.link.evidence!.memberships = [
+        ...x.link.evidence!.memberships,
+        { program: 'DEMO-ORIGEN', level: 'especialidad', plan: 'A', track: 'otra' },
+      ];
+      expect(preselect(x).state).toBe('revisar');
+      proof.reuse = 'Dictamen sintético acotado';
+      expect(preselect(x)).toMatchObject({ state: 'candidata', rule: 'matricula-di-v1' });
+      expect((await runBatch(data).acquire()).summary?.studentCourses).toBe(10);
+      proof.row++;
+      expect(preselect(x).state).toBe('revisar');
+    });
+    it('registra contradicciones de unidades sin sustituir el Estatus literal', async () => {
+      const first = twoCourses(false)[0];
+      const row = first.input.catalog.filas[0];
+      row.DESARROLLADAS = 0;
+      row.ESTADO = 'PENDIENTE';
+      expect(preselect(first.input)).toMatchObject({ state: 'candidata', qualityIssue: true });
+      expect((await runBatch([first]).acquire()).summary?.studentCourses).toBe(6);
+      delete first.input.di;
+      const missing = runBatch([first]);
+      await expect(missing.acquire()).rejects.toThrow(/revisar/);
+      expect(missing.calls).toHaveLength(0);
+    });
+    it('no adquiere un histórico sin nivel y sí permite reabrirlo hasta revocación', async () => {
+      const prior = evidence();
+      prior.input.qualification.allocations[0].placement.assignment = 'anterior';
+      let granted = true;
+      const open = reviewCut('previo', at, [prior], [], authority(prior.input), () =>
+        granted ? scope : null,
+      );
+      const batch = runBatch([prior]);
+      const report = await batch.acquire().catch(() => null);
+      expect({ reads: batch.calls.length, expected: report?.summary?.expected ?? null }).toEqual({
+        reads: 0,
+        expected: null,
+      });
+      expect(open().report.summary?.expected).toBe(63);
+      granted = false;
+      expect(open).toThrow();
+      expect(batch.calls).toEqual([]);
+    });
+  });
+  function twoCourses(previous: boolean) {
+    const first = shared().data;
+    const second = evidence();
+    const x = second.input;
+    if (x.link.state !== 'confirmada') throw Error();
+    x.week = structuredClone(first.input.week);
+    x.courseId = x.link.courseId = 702;
+    x.offering.row = x.link.row = 17;
+    const q = x.qualification;
+    x.offering.mixed = true;
+    q.placement.plan = previous ? 'anterior' : 'meturs';
+    if (previous) q.groups.reverse();
+    x.offering.group = q.groups[0].group;
+    for (const person of q.allocations) {
+      const old = person.id === 2;
+      person.placement.assignment = old ? 'anterior' : 'meturs';
+      if (person.id === 3) {
+        person.career = person.program = 'OTRA';
+        person.coordination = 'Sur';
+        person.mode = 'Virtual';
+        person.placement = { term: 7, regular: false };
+      }
+      person.id += 10;
+    }
+    for (const { reading, rule, facts } of second.records) {
+      const o = reading.observation;
+      for (const ctx of [reading.context, o.context, rule.context]) {
+        ctx.activity.courseId = 702;
+        ctx.offering = { ...x.offering };
+      }
+      for (const mod of reading.modules) mod.courseId = 702;
+      const row = reading.spai!.imparticiones![0];
+      row.fila = 17;
+      row.numero = '202.';
+      row.grupo = x.offering.group;
+      row.comparte = q.groups[1].group;
+      reading.courses = [{ id: 702, fullname: '202. Seminario ficticio 27-2' }];
+      for (const a of reading.saeko!.filas)
+        a.matricula = 'TUP00' + (Number(a.matricula.slice(3)) + 10);
+      for (const a of o.accounts) {
+        a.id += 10;
+        a.username = 'tup00' + a.id;
+      }
+      o.accounts.push(
+        { id: 99, role: 'service', state: 'active' },
+        { id: 98, role: 'staff', state: 'active', staffType: 'administrativo' },
+        { id: 97, role: 'staff', state: 'active', staffType: 'docente' },
+      );
+      for (const proof of o.direct) {
+        proof.courseId = 702;
+        proof.id += 10;
+      }
+      o.participants = o.participants.map((id) => id + 10);
+      o.submissions = o.submissions.map((id) => id + 10);
+      for (const fact of facts) fact.id += 10;
+    }
+    return [activeCourse(first), activeCourse(second, 'maestría')];
+  }
+  for (const previous of [true, false]) {
+    it(
+      'DI activa · dos cursos con base ' +
+        (previous ? 'anterior' : 'METURS') +
+        ' sin constancia en el segundo',
+      () => {
+        const data = twoCourses(previous);
+        const stamp = authority(...data.map((d) => d.input));
+        const report = laboratoryReport(data, both, stamp);
+        expect.soft(report.excluded).toBe(0);
+        expect.soft(report.issues).toEqual([]);
+        expect.soft(report.summary?.expected).toBe(210);
+        expect(
+          configurationReport(
+            data.map(({ input }) => ({ input, history: new Map() })),
+            () => both,
+            stamp,
+            at,
+          ).expected,
+        ).toBe(42);
+      },
+    );
+  }
+  function shared() {
+    const x = course();
+    x.week = {
+      version: 'v1',
+      cycle: '27-2',
+      zone: 'America/Cancun',
+      block: 'escolarizada',
+      startsAt: '2027-01-04T00:00:00-05:00',
+      deadline: '2027-01-11T00:00:00-05:00',
+      checkGrading: true,
+    };
+    x.offering.mixed = true;
+    const q = x.qualification;
+    const cohort = '27-2 DEM 11 03A';
+    q.policy.durations['LEG'] = 8;
+    x.catalog.filas[0].AREA = 'PROFESIONALIZANTE';
+    q.groups.push({ program: 'LEG', group: cohort, origin: 'anterior' });
+    const original = q.allocations[0];
+    q.allocations = [1, 2, 3, 5, 4, 6].map((id, i) => {
+      const { program, group } = q.groups[Math.floor(i / 2)];
+      return {
+        ...original,
+        id,
+        program,
+        career: program,
+        cohort: group,
+        placement: {
+          regular: true,
+          term: i >= 4 ? 3 : i < 2 ? 1 : 2,
+          plan: i >= 4 ? 'anterior' : 'meturs',
+          assignment: i >= 4 ? 'anterior' : 'meturs',
+          reference: 'asignación ' + id,
+        },
+      };
+    });
+    const proof = {
+      reference: 'acta demo',
+      courseId: x.courseId,
+      cycle: q.policy.cycle,
+      sheet: x.offering.sheet,
+      row: x.offering.row,
+      origin: 'anterior' as const,
+      program: 'LEG',
+      cohort,
+      targetProgram: x.offering.program,
+      targetPlan: 'A',
+      subjectId: 'CI',
+      catalogVersion: 'DEMO-1',
+      policyVersion: q.policy.version,
+      from: submitted,
+      until: expires,
+      revoked: false,
+    };
+    q.equivalences = [proof];
+    const data = evidence(x);
+    for (const { reading, facts } of data.records) {
+      const active = reading.observation;
+      reading.spai!.imparticiones![0].comparte = q.groups
+        .slice(1)
+        .map((g) => g.group)
+        .join(', ');
+      for (const person of q.allocations) {
+        const row = reading.saeko!.filas[person.id - 1];
+        row.grupo = person.cohort;
+        row.plan = person.program;
+      }
+      active.direct = [{ ...active.direct![0], id: 4 }];
+      for (const id of [4, 6]) {
+        active.accounts.push({ ...active.accounts[0], id, username: 'tup000' + id });
+        active.participants!.push(id);
+        facts.push({ ...facts[2], id });
+      }
+    }
+    return {
+      data,
+      proof,
+      stamp: authority(structuredClone(x)),
+      history: [{ input: x, history: new Map() }],
+    };
+  }
+  it('concilia tres cohortes, sin duplicar por matrícula directa ni trasladar permisos', () => {
+    const { data, stamp, history } = shared();
+    const report = laboratoryReport([data], scope, stamp);
+    expect(report.issues).toEqual([]);
+    expect(report.summary).toMatchObject({
+      expected: 126,
+      participants: 6,
+      graded: 21,
+      pending: 21,
+    });
+    expect(report.byOriginPlan.map((p) => [p.key, p.expected])).toEqual([
+      ['meturs', 84],
+      ['anterior', 42],
+    ]);
+    expect(report.byCohort.map((p) => p.expected)).toEqual([42, 42, 42]);
+    expect(report.byActivity).toHaveLength(21);
+    expect(report.detail?.filter((p) => p.equivalence === 'acta demo')).toHaveLength(42);
+    const access = { ...scope, grants: [{ career: 'LEG' }] };
+    expect(laboratoryReport([data], access, stamp).summary?.expected).toBe(42);
+    for (const grant of [scope, access])
+      expect(storedConfiguration(history, () => grant, stamp, at).expected).toBe(21);
+    let permitted = true;
+    const open = reviewCut('demo', at, [data], history, stamp, () => (permitted ? access : null));
+    data.input.qualification.equivalences = [];
+    expect(open().report.summary?.expected).toBe(42);
+    permitted = false;
+    expect(open).toThrow();
+  });
+  it('no publica una fracción ante pérdida o cambio de constancia', () => {
+    const { data, stamp, history, proof } = shared();
+    for (const changed of [
+      { reference: '' },
+      { revoked: true },
+      { until: at },
+      { from: expires },
+      { targetPlan: 'B' },
+      { policyVersion: 'otra' },
+      { catalogVersion: 'vieja' },
+      { courseId: 999 },
+      { program: 'DEMO-A' },
+      { row: 8 },
+      { subjectId: 'otro' },
+      { cohort: 'otra' },
+      { cycle: '27-3' },
+    ]) {
+      data.input.qualification.equivalences = [{ ...proof, ...changed }];
+      expect(locate(data.input).state).toBe('revisar');
+      expect(laboratoryReport([data], scope, stamp).summary).toBeNull();
+      expect(() => storedConfiguration(history, () => scope, stamp, at)).toThrow();
+    }
+    for (const proofs of [
+      undefined,
+      [],
+      [proof, proof],
+      [{ ...proof, reference: 'sustitución' }],
+    ]) {
+      data.input.qualification.equivalences = proofs;
+      expect(laboratoryReport([data], scope, stamp).summary).toBeNull();
+      expect(() => storedConfiguration(history, () => scope, stamp, at)).toThrow();
+    }
+  });
+  it('una constancia individual admite una matrícula C.A. sin extenderse al grupo', () => {
+    const x = course();
+    const q = x.qualification;
+    const p = q.allocations.find((a) => a.id === 5)!;
+    p.placement.assignment = 'anterior';
+    const proof = {
+      reference: 'constancia personal',
+      courseId: x.courseId,
+      cycle: q.policy.cycle,
+      sheet: x.offering.sheet,
+      row: x.offering.row,
+      origin: 'anterior' as const,
+      studentId: p.id,
+      program: p.program,
+      cohort: p.cohort,
+      targetProgram: x.offering.program,
+      targetPlan: 'A',
+      subjectId: 'CI',
+      catalogVersion: 'DEMO-1',
+      policyVersion: q.policy.version,
+      from: at,
+      until: expires,
+      revoked: false,
+    };
+    q.equivalences = [proof];
+    const data = evidence(x);
+    expect(
+      laboratoryReport([data], scope, authority(x)).byOriginPlan.find((g) => g.key === 'anterior')
+        ?.expected,
+    ).toBe(21);
+    proof.studentId = 1;
+    expect(locate(x).state).toBe('revisar');
+  });
+  it('no excluye prematuramente la cohorte base anterior que cuenta con respaldo de oferta', () => {
+    const { data, proof } = shared();
+    const x = data.input;
+    const q = x.qualification;
+    q.placement.plan = 'anterior';
+    expect(locate(x).state).toBe('revisar');
+    const base = q.groups[0];
+    base.origin = 'anterior';
+    for (const person of q.allocations.slice(0, 2)) person.placement = { ...q.placement };
+    q.equivalences = [proof, { ...proof, program: base.program, cohort: base.group }];
+    expect(
+      laboratoryReport([data], scope, authority(x)).byOriginPlan.find((p) => p.key === 'anterior'),
+    ).toMatchObject({ expected: 84, graded: 21, pending: 21 });
+  });
+  it('una identidad incierta impide la adquisición', async () => {
+    const x = course();
+    if (x.link.state !== 'confirmada') throw Error();
+    x.link.key = x.catalog.filas[0].CLAVE_VIGENTE = 'GEN05';
+    x.catalog.filas[0].AREA = 'GENERICA';
+    x.link.title = x.catalog.filas[0].ASIGNATURA = 'Responsabilidad Social';
+    x.offering.materia = 'Otra materia';
+    let calls = 0;
+    await expect(
+      collectReport(
+        [x],
+        () => scope,
+        generation,
+        async () => {
+          calls++;
+          throw Error();
+        },
+        Date.now,
+        () => true,
+      ),
+    ).rejects.toThrow(/revisar/);
+    expect(calls).toBe(0);
   });
 });

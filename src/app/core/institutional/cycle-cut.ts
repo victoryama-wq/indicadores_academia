@@ -6,6 +6,7 @@ export interface Offering {
   materia: string;
   program: string;
   groups: string[];
+  coordination?: string;
   teacher?: string | null;
   teacherId?: string | null;
   modality?: string | null;
@@ -35,6 +36,8 @@ export interface CycleCut {
   savedAt?: string;
   day?: string;
   sourceVersion?: string;
+  diStamp?: string;
+  revision?: number;
   unresolved?: Record<string, number>;
   status: string;
   serial?: number;
@@ -50,6 +53,7 @@ const matches = (filter: string | undefined, value: string | null | undefined) =
 export function selectCourses(courses: Offering[], filters: Selection) {
   return courses.filter(
     (c) =>
+      matches(filters['coordinacion'], c.coordination) &&
       matches(filters['carrera'], c.program) &&
       matches(filters['modalidad'], c.modality) &&
       matches(filters['docente'], c.teacherId) &&
@@ -59,14 +63,43 @@ export function selectCourses(courses: Offering[], filters: Selection) {
 }
 
 export function selectTasks(cut: CycleCut, filters: Selection) {
+  if (filters['periodo'] && filters['periodo'] !== cut.cycle) return [];
   const courses = new Set(selectCourses(cut.courses, filters).map((c) => c.id));
-  return cut.tasks.filter(
+  const detail = filters['detalleId'];
+  const tasks = cut.tasks.filter(
     (t) =>
       courses.has(t.course.id) &&
       matches(reportType(filters['tipoReal'] ?? filters['tipo']), reportType(t.type ?? 'tarea')) &&
       matches(filters['unidad'], t.unit) &&
-      matches(filters['tareaReal'], String(t.id)),
+      (!filters['tareaReal'] || (t.id !== null && String(t.id) === filters['tareaReal'])),
   );
+  if (
+    detail &&
+    detail !== 'tipo-tarea' &&
+    !tasks.some((t) => t.id !== null && String(t.id) === detail)
+  )
+    return [];
+  return tasks;
+}
+
+// Una URL ajena a la selección no crea opciones ni se interpreta como «Todos».
+export function filterOptions(options: string[][], value: string) {
+  const known = options.some(([id]) => id === value);
+  return {
+    value: known ? value : '',
+    options: options.map(([value, label]) => ({ value, label })),
+  };
+}
+
+export function coursesFor(cut: CycleCut, filters: Selection) {
+  if (filters['periodo'] && filters['periodo'] !== cut.cycle) return [];
+  const courses = selectCourses(cut.courses, filters);
+  const narrowed = ['tipo', 'tipoReal', 'unidad', 'tareaReal', 'detalleId'].some(
+    (k) => filters[k] && !['todos', 'todas'].includes(filters[k]!),
+  );
+  if (!narrowed) return courses;
+  const ids = new Set(selectTasks(cut, filters).map((t) => t.course.id));
+  return courses.filter((c) => ids.has(c.id));
 }
 
 // El curso tiene un único vínculo vigente. El ID de tarea es de Moodle y cada intento

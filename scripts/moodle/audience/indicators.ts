@@ -10,8 +10,10 @@ import {
   type Kind,
 } from '../../../src/app/core/reporting/report-contract';
 import { canonical, parts } from '../../../src/app/core/reporting/population';
+import { enrolled, spaiLocator } from './enrollment';
 import { progression, type Allocation } from './meturs';
-import { locate, type CourseInput, type Located } from './discovery';
+import { trace, eligibility } from './eligibility';
+import { locate, admit, type CourseInput, type Located } from './discovery';
 import { certify, provider, type CommonRule, type Reading } from './provider';
 
 // Una observación explícita por persona y módulo. La falta de una fila no acredita ausencia.
@@ -69,6 +71,8 @@ export function permitted(scope: LabScope, p: Allocation, cohort: string) {
 export function inScope(input: CourseInput, scope: LabScope) {
   if (!scope.courses.includes(String(input.courseId))) return false;
   if (!scope.grants) return scope.profile === 'sistemas' || scope.profile === 'direccion';
+  if (input.population?.rule === 'matricula-di-v1' && input.population.complete)
+    return !!enrollmentView(input, scope)?.selected.size;
   return input.qualification.allocations.some(
     (person) => !!person.cohort?.trim() && permitted(scope, person, person.cohort),
   );
@@ -76,6 +80,9 @@ export function inScope(input: CourseInput, scope: LabScope) {
 
 interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 'mode'> {
   cycle: string;
+  originPlan: 'anterior' | 'meturs' | 'pendiente';
+  equivalenceTrace: ReturnType<typeof trace>;
+  equivalence: string | null;
   teacher: string | null;
   group: string | null;
   grade: number | null;
@@ -89,13 +96,13 @@ interface Pair extends Pick<Allocation, 'career' | 'coordination' | 'program' | 
   teacherConflict: boolean;
   duringExtension: boolean;
   gradedLate: boolean | null;
-  reference: string;
+  reference: string | null;
   courseId: number;
   cmid: number;
   kind: Kind;
   unit: string;
   id: number;
-  cohort: string;
+  cohort: string | null;
   state: State;
   late: boolean | null;
   overdue: boolean | null;
@@ -171,12 +178,55 @@ function status(
   return cut < Date.parse(close) ? 'en-plazo' : 'ausente';
 }
 
+// Misma proyección de servidor para configuración y resultados. Una adscripción
+// pendiente permanece en el total institucional sin habilitar ámbitos por defecto.
+export function enrollmentView(input: CourseInput, scope: LabScope) {
+  const snapshot = input.population;
+  if (snapshot?.rule !== 'matricula-di-v1') return null;
+  const byId = new Map(input.qualification.allocations.map((p) => [p.id, p]));
+  const selected = new Map<number, Allocation | null>();
+  let observed = 0,
+    reconciled = 0,
+    withdrawn = 0,
+    pendingGroup = 0;
+  for (const m of snapshot.members) {
+    if (!m.observed) continue;
+    const p = byId.get(m.id);
+    const matched =
+      p && m.cohort && canonical(p.cohort) !== canonical(m.cohort) ? null : (p ?? null);
+    if (scope.grants && (!matched || !m.reconciled || !permitted(scope, matched, m.cohort ?? '')))
+      continue;
+    observed++;
+    if (m.reconciled) reconciled++;
+    if (m.withdrawn) {
+      withdrawn++;
+      continue;
+    }
+    if (!m.cohort) pendingGroup++;
+    if (enrolled(m)) selected.set(m.id, matched);
+  }
+  return {
+    selected,
+    counts: {
+      courseId: input.courseId,
+      observed,
+      reconciled,
+      withdrawn,
+      pendingGroup,
+      expectedWithoutEnrollment: scope.grants ? null : snapshot.expectedWithoutEnrollment,
+      discrepancies: observed - reconciled,
+      links: selected.size,
+    },
+  };
+}
+type View = ReturnType<typeof enrollmentView>;
 function pairsFor(
   record: RecordSet,
   slot: Located,
   input: CourseInput,
   generation: string,
   scope: LabScope,
+  view: View,
 ): Pair[] | null {
   const { reading, rule, facts, teacherUntil } = record;
   const { context: c } = reading;
@@ -201,14 +251,18 @@ function pairsFor(
     (teacherUntil !== null && !validDate(teacherUntil))
   )
     return null;
-  const result = certify(reading, rule);
+  const result = certify(
+    reading,
+    rule,
+    input.population?.rule === 'matricula-di-v1' ? input.population : undefined,
+  );
   const users = new Set(result.certified);
   if (!result.certified || facts.length !== users.size) return null;
   const pairs: Pair[] = [];
   const source = reading.spai?.imparticiones?.find(
     (r) => r.hoja === offer.sheet && r.fila === offer.row,
   );
-  if (!source) return null;
+  if (!source || (offer.materia !== undefined && source.materia !== offer.materia)) return null;
   const offered = new Set([source.grupo, ...parts(source.comparte)].map(canonical));
   if (
     offered.size !== input.qualification.groups.length ||
@@ -222,26 +276,39 @@ function pairsFor(
   const sent = new Set(result.submitted);
   for (const f of facts) {
     const member = members.get(f.id);
-    const cohort = member?.cohort;
-    if (!users.delete(f.id) || !cohort) return null;
-    const person = attribution.get(f.id);
-    if (!person || canonical(person.cohort) !== canonical(cohort)) return null;
-    const { career, coordination, program, mode, placement } = person;
-    if (![career, coordination, program, mode].every((x) => x.trim())) return null;
-    const plan = progression(q.policy, program, placement);
-    if (!plan.confirmed) return null;
+    if (!users.delete(f.id) || !member) return null;
     const submitted = sent.delete(f.id);
-    if (plan.plan === 'anterior' || !permitted(scope, person, cohort)) continue;
-    // Una matrícula personal acreditada nunca amplía la oferta publicada.
-    if (member.direct || member.ca) {
-      if (placement.assignment !== 'meturs') return null;
-    } else if (
-      !q.groups.some(
-        (g) =>
-          canonical(g.group) === canonical(cohort) && canonical(g.program) === canonical(program),
+    const cohort = member.cohort ?? null;
+    if (view && !view.selected.has(f.id)) continue;
+    const person = view ? view.selected.get(f.id) : attribution.get(f.id);
+    const proof = view && person ? trace(input, person) : null;
+    let equivalence = proof?.state === 'vigente' ? proof.reference : null;
+    let originPlan: Pair['originPlan'] = 'pendiente';
+    if (view) {
+      if (person) {
+        const plan = progression(q.policy, person.program, person.placement);
+        if (plan.confirmed) originPlan = plan.plan;
+      }
+    } else {
+      if (!person || !cohort || canonical(person.cohort) !== canonical(cohort)) return null;
+      if (![person.career, person.coordination, person.program, person.mode].every((x) => x.trim()))
+        return null;
+      const plan = eligibility(input, person);
+      if (!plan) return null;
+      if (!plan.included || !permitted(scope, person, cohort)) continue;
+      if (member.direct || member.ca) {
+        if (!plan.reference && person.placement.assignment !== 'meturs') return null;
+      } else if (
+        !q.groups.some(
+          (g) =>
+            canonical(g.group) === canonical(cohort) &&
+            canonical(g.program) === canonical(person.program),
+        )
       )
-    )
-      return null;
+        return null;
+      originPlan = plan.origin;
+      equivalence = plan.reference;
+    }
     const timing = deadlines(slot, f, teacherUntil, input.at, input.extensions?.[slot.cmid]);
     if (timing.review) return null;
     const state = status(f, slot, at, timing.close, !!rule.manualException?.trim());
@@ -251,6 +318,9 @@ function pairsFor(
     if (performed !== submitted) return null;
     const limit = received ? timing.teacherUntil : null;
     pairs.push({
+      originPlan,
+      equivalenceTrace: proof,
+      equivalence,
       teacher: input.teacher?.trim() || null,
       cycle: q.policy.cycle,
       group: member.direct || member.ca ? null : cohort,
@@ -265,11 +335,11 @@ function pairsFor(
       teacherConflict: timing.teacherConflict,
       duringExtension: performed && timing.duringExtension,
       gradedLate: f.gradedAt && limit ? Date.parse(f.gradedAt) > Date.parse(limit) : null,
-      career,
-      coordination,
-      program,
-      mode,
-      reference: placement.reference!,
+      career: person?.career || 'Pendiente',
+      coordination: person?.coordination || 'Pendiente',
+      program: person?.program || 'Pendiente',
+      mode: person?.mode || 'Pendiente',
+      reference: person?.placement.reference ?? null,
       courseId: slot.courseId,
       cmid: slot.cmid,
       kind: slot.kind,
@@ -359,6 +429,8 @@ export function laboratoryReport(
   const issues: string[] = [];
   let excluded = 0;
   const cuts = new Set<string>();
+  const enrollment: NonNullable<View>['counts'][] = [];
+
   for (const { input, records } of courses) {
     if (!inScope(input, scope)) continue;
     const result = locate(input);
@@ -379,6 +451,8 @@ export function laboratoryReport(
       continue;
     }
     cuts.add(JSON.stringify([input.cycle, input.at, input.qualification.policy.version, digest]));
+    const view = enrollmentView(input, scope);
+    if (view) enrollment.push(view.counts);
     if (records.length !== result.activities.length)
       issues.push('Cobertura de actividades incompleta');
     for (const slot of result.activities) {
@@ -398,12 +472,17 @@ export function laboratoryReport(
       }
       const group =
         matched.length === 1 && revision
-          ? pairsFor(matched[0], slot, input, revision, scope)
+          ? pairsFor(matched[0], slot, input, revision, scope, view)
           : null;
       if (!group)
         issues.push(slot.schedule.unidad + ' · ' + slot.kind + ' · evidencia no acreditada');
       else {
-        if (group.length || (!scope.grants && scope.profile !== 'coordinacion')) slots.push(slot);
+        if (
+          view?.selected.size ||
+          group.length ||
+          (!scope.grants && scope.profile !== 'coordinacion')
+        )
+          slots.push(slot);
         pairs.push(...group);
       }
     }
@@ -413,6 +492,7 @@ export function laboratoryReport(
   if (!slots.length || issues.length)
     return {
       summary: null,
+      enrollment: null,
       issues,
       excluded,
       detail: null,
@@ -425,6 +505,7 @@ export function laboratoryReport(
       byProgram: [],
       byCoordination: [],
       byMode: [],
+      byOriginPlan: [],
       byGroup: [],
       byTeacher: [],
       byCycle: [],
@@ -438,10 +519,21 @@ export function laboratoryReport(
   };
   const activityKey = (x: Pick<Pair, 'courseId' | 'cmid'>) => x.courseId + '/' + x.cmid;
   return {
-    summary: totals(pairs, scope),
+    enrollment,
+    summary: {
+      ...totals(pairs, scope),
+      studentCourses:
+        enrollment.length === new Set(slots.map((s) => s.courseId)).size
+          ? enrollment.reduce((sum, row) => sum + row.links, 0)
+          : null,
+    },
     issues,
     excluded,
     detail: scope.detail ? pairs : null,
+    byOriginPlan: group(
+      pairs.map((p) => p.originPlan),
+      (p) => p.originPlan,
+    ),
     byGroup: group(
       pairs.map((p) => p.group),
       (p) => p.group,
@@ -506,8 +598,10 @@ export async function collectReport(
 ) {
   const revision = generation();
   const authorized = structuredClone(authorize());
-  const targets = structuredClone(inputs.filter((input) => inScope(input, authorized)));
+  const originals = inputs.filter((input) => inScope(input, authorized));
+  const targets = structuredClone(originals);
   const records: CourseEvidence[] = [];
+  const required = new Set<number>();
   const check = () => {
     const current = authorize();
     if (
@@ -515,7 +609,14 @@ export async function collectReport(
       generation() !== revision ||
       current.profile !== authorized.profile ||
       JSON.stringify(current.grants) !== JSON.stringify(authorized.grants) ||
-      targets.some((input) => !inScope(input, current) || !mayReadWholeCourse(input.courseId))
+      targets.some(
+        (input, i) =>
+          !inScope(input, current) ||
+          (required.has(input.courseId) &&
+            (!mayReadWholeCourse(input.courseId) ||
+              originals[i].offering.numero !== input.offering.numero ||
+              !verifiedCalendar(originals[i], generation, revision))),
+      )
     )
       throw Error('Lectura sin vigencia o fuera del ámbito');
     return current;
@@ -523,21 +624,42 @@ export async function collectReport(
   const guards: (() => boolean)[] = [];
   const ids = new Set<number>();
   const calendars = new Set<string>();
-  for (const input of targets) {
-    check();
+  check();
+  const batch = targets.map((input) => {
     if (ids.has(input.courseId)) throw Error('Curso duplicado');
     ids.add(input.courseId);
-    const plan = locate(input);
     const course: CourseEvidence = { input, records: [] };
     records.push(course);
-    if (plan.state !== 'identificada' || plan.coverage !== 'acreditada') continue;
+    const selected = admit(input);
+    if (selected.state === 'excluida') return { course, activities: [] };
+    required.add(input.courseId);
     const digest = revision && verifiedCalendar(input, generation, revision);
-    if (!digest || calendars.add(digest).size > 1)
+    if (
+      !digest ||
+      calendars.add(
+        JSON.stringify([
+          input.at,
+          input.cycle,
+          selected.link.version,
+          input.qualification.policy.version,
+          digest,
+        ]),
+      ).size > 1
+    )
       throw Error('Calendario incompatible o sin acreditar');
-    for (const slot of plan.activities) {
+    const plan = locate(input);
+    if (plan.state !== 'identificada' || plan.coverage !== 'acreditada')
+      throw Error('Cobertura del curso sin acreditar');
+    return { course, activities: plan.activities };
+  });
+  for (const { course, activities } of batch) {
+    const { input } = course;
+    for (const slot of activities) {
       check();
       const record = structuredClone(await observe(structuredClone(slot)));
       check();
+      if (spaiLocator(input.offering, record.reading.spai) !== input.offering.numero)
+        throw Error('La lectura no corresponde al localizador de la oferta');
       const observed = record.reading.context.activity;
       if (
         observed.courseId !== slot.courseId ||
@@ -546,7 +668,13 @@ export async function collectReport(
         observed.kind !== slot.kind
       )
         throw Error('La respuesta no corresponde al módulo solicitado');
-      const guard = provider(record.reading, record.rule, generation, now);
+      const guard = provider(
+        record.reading,
+        record.rule,
+        generation,
+        now,
+        input.population?.rule === 'matricula-di-v1' ? input.population : undefined,
+      );
       if (!guard.isCurrent()) throw Error('Certificado no vigente');
       guards.push(guard.isCurrent);
       course.records.push(record);

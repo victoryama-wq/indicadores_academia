@@ -1,3 +1,4 @@
+import { demoEdition } from '../../scripts/fixtures/di.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -25,10 +26,10 @@ test('Sistemas abre 27-3, el lector conserva su carrera y recupera el enlace des
   let clock = Date.parse('2027-01-04T16:00:00Z');
   const cycles = cycleCatalog(db, () => clock),
     registry = accessDirectory(db, () => new Date(clock));
-  const batchStore = firestoreBatchStore(db, cycles.ensure);
+  const batchStore = firestoreBatchStore(db, cycles.ensure, demoEdition);
   const reader = {
-    searchCourses: async () => [{ id: 801, fullname: '1. Materia demo 27-3' }],
-    catalog: async () => ({ courseId: 801, course: '1. Materia demo 27-3', activities: [] }),
+    searchCourses: async () => [{ id: 801, fullname: '1 Materia demo 27-3' }],
+    catalog: async () => ({ courseId: 801, course: '1 Materia demo 27-3', activities: [] }),
   };
   const claims = (uid) => ({
     uid,

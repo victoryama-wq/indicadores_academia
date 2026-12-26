@@ -74,12 +74,13 @@ function compare<T extends number | string>(left: T[], right: T[]) {
   };
 }
 
-function accountsOf({ observation, context }: Sample, issues: Set<string>) {
+function accountsOf({ observation, context }: Sample, issues: Set<string>, byEnrollment: boolean) {
   const accounts = [...observation.accounts].sort((a, b) => a.id - b.id);
   const students = accounts.filter((a) => a.role === 'student' && a.state === 'active');
   const repeated = duplicates(accounts.map((a) => a.id));
   const identified = new Map<number, string>();
   const exceptions = [];
+  const pending: number[] = [];
   for (const a of accounts) {
     if (!id(a.id) || repeated.has(a.id)) {
       issues.add('ID Moodle duplicado o inválido: ' + a.id);
@@ -93,7 +94,8 @@ function accountsOf({ observation, context }: Sample, issues: Set<string>) {
     }
     try {
       const key = registrationOf(a);
-      if (!key) issues.add('Cuenta activa sin matrícula: ' + a.id);
+      if (!key && byEnrollment) pending.push(a.id);
+      else if (!key) issues.add('Cuenta activa sin matrícula: ' + a.id);
       else identified.set(a.id, key);
     } catch {
       issues.add('Identidades contradictorias en la cuenta: ' + a.id);
@@ -101,6 +103,7 @@ function accountsOf({ observation, context }: Sample, issues: Set<string>) {
   }
   try {
     if (
+      !byEnrollment &&
       students.length &&
       roster(students, context.serviceId, registrationOf).size !== students.length
     )
@@ -116,7 +119,9 @@ function accountsOf({ observation, context }: Sample, issues: Set<string>) {
     }
   }
   return {
-    active: [...identified].map(([id, registration]) => ({ id, registration })),
+    active: [...identified]
+      .map(([id, registration]) => ({ id, registration }))
+      .concat(pending.map((id) => ({ id, registration: '' }))),
     exceptions,
   };
 }
@@ -241,7 +246,7 @@ function coverageOf(sample: Sample, missing: boolean, issues: string[]): Coverag
   return { state: 'disponible' };
 }
 
-export function reconcile(sample: Sample) {
+export function reconcile(sample: Sample, byEnrollment = false) {
   const { context, observation, certificate, modules } = sample;
   const { activity, at, serviceId } = context;
   const sameObservation = sameContext(context, observation.context);
@@ -277,9 +282,9 @@ export function reconcile(sample: Sample) {
     issues.add('Actividad o lectura incompatible');
 
   const validContext = !missing && issues.size === 0;
-  const population = missing ? null : school(sample, issues);
+  const population = missing ? null : school(sample, issues, byEnrollment);
   if (!missing && !population) issues.add('No se pudo validar el padrón o la oferta');
-  const { active, exceptions } = accountsOf(sample, issues);
+  const { active, exceptions } = accountsOf(sample, issues, byEnrollment);
   const activeIds = active.map((a) => a.id);
   const membership =
     population &&
@@ -287,8 +292,12 @@ export function reconcile(sample: Sample) {
       population.spai.map((p) => p.registration),
       active.map((a) => a.registration).sort(),
     );
+  const differences = new Set<string>();
+  if (byEnrollment && !sample.saekoComplete) issues.add('Padrón incompleto');
   const assignment =
-    population && validContext ? assignmentsOf(sample, population, active, issues) : null;
+    population && validContext
+      ? assignmentsOf(sample, population, active, byEnrollment ? differences : issues)
+      : null;
   const delivery = deliveryPhase(context);
   if (!delivery || !context.assignmentReference.trim())
     issues.add('Falta evidencia temporal o de asignación académica');
@@ -353,6 +362,7 @@ export function reconcile(sample: Sample) {
     coverage,
     certified,
     expected: certified?.length ?? null,
+    reconciliationIssues: [...differences],
     findings,
   };
 }

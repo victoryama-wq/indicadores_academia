@@ -1,3 +1,5 @@
+import './audience/pilot-session.test.mjs';
+import { courseReference } from '../../preview/functions/moodle/course-match.mjs';
 import { reconcileOwnership } from './audience/coordination.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -548,7 +550,7 @@ test('La vinculación exige el número, la materia y el ciclo final; una colisi�
   ];
   const courses = [
     [51, '01. HISTORIA 27-1'],
-    [52, '1. Historia 27-2'],
+    [52, '1 Historia 27-2'],
     [53, '2. Geografia 27-1'],
     [54, '3 Biología 27-1'],
     [55, '3. Biología 27-1'],
@@ -558,11 +560,11 @@ test('La vinculación exige el número, la materia y el ciclo final; una colisi�
   const links = matchCourses('p01', offerings, courses);
   assert.deepEqual(
     links.map((l) => l.status),
-    ['linked', 'missing', 'review', 'review', 'review', 'missing'],
+    ['linked', 'missing', 'missing', 'linked', 'linked', 'missing'],
   );
   assert.deepEqual(
     links.flatMap((l) => l.courseId ?? []),
-    [51],
+    [51, 53, 54],
   );
   assert.equal(matchCourses('p02', offerings, courses)[1].courseId, 52);
 });
@@ -588,12 +590,13 @@ test('Una clave académica de SPAI admite el título completo de Moodle sin ocul
 test('M10.4b · corregir el localizador exige comprobar de nuevo materia, ciclo y unicidad', () => {
   const original = Object.freeze({ row: 8, numero: '408.', materia: 'Seminario ficticio' });
   const corrected = Object.freeze({ ...original, numero: '408' });
-  const current = Object.freeze({ id: 901, fullname: '408. Seminario ficticio 27-2' });
+  const current = Object.freeze({ id: 901, fullname: '408 Seminario ficticio 27-2' });
   const duplicate = { id: 902, fullname: '408 Seminario ficticio 27-2' };
-  const other = { id: 903, fullname: '408. Otro seminario 27-2' };
+  const other = { id: 903, fullname: '408 Otro seminario 27-2' };
   const match = (rows, courses) => matchCourses('p02', rows, courses);
 
-  const claims = match([original, { ...corrected, row: 9 }], [current]);
+  assert.equal(match([original], [current])[0].status, 'missing');
+  const claims = match([corrected, { ...corrected, row: 9 }], [current]);
   assert.deepEqual(
     claims.map((r) => r.status),
     ['review', 'review'],
@@ -607,7 +610,7 @@ test('M10.4b · corregir el localizador exige comprobar de nuevo materia, ciclo 
     assert.equal(conflict.status, 'review');
     assert.ok(!Object.hasOwn(conflict, 'courseId'));
   }
-  for (const candidate of [other, { ...current, fullname: '408. Seminario ficticio 27-1' }]) {
+  for (const candidate of [other, { ...current, fullname: '408 Seminario ficticio 27-1' }]) {
     const [mismatch] = match([corrected], [candidate]);
     assert.equal(mismatch.status, 'missing');
     assert.ok(!Object.hasOwn(mismatch, 'courseId'));
@@ -618,7 +621,7 @@ test('M10.4b · corregir el localizador exige comprobar de nuevo materia, ciclo 
 
 test('M10.4b · una nueva lectura sin el curso descarta el vínculo anterior y bloquea el detalle', async () => {
   const row = { row: 4, numero: '408', materia: 'Taller ficticio' };
-  const course = { id: 901, fullname: '408. Taller ficticio 27-2' };
+  const course = { id: 901, fullname: '408 Taller ficticio 27-2' };
   let courses = [course];
   const fixture = api({
     core_course_search_courses: () => ({ total: courses.length, courses }),
@@ -678,7 +681,7 @@ test('Un reemplazo invalida la lectura anterior aunque falle la conexión; cada 
     fetch(base + path, {
       method: 'POST',
       headers,
-      body: JSON.stringify([{ row: 0, numero: '11', materia: 'Curso ficticio' }]),
+      body: JSON.stringify([{ row: 0, numero: '11.', materia: 'Curso ficticio' }]),
     });
   assert.equal((await (await post('p01/1')).json())[0].courseId, 91);
   assert.equal((await (await post('p02/1')).json())[0].courseId, 92);
@@ -902,4 +905,68 @@ test('SPAI · atribución por fila y vigencia independiente de docente y permiso
   assert.equal(check(), 'sin ficha vigente');
   offer.owner = '';
   assert.equal(check(), 'responsable ausente');
+});
+
+test('El localizador literal separa puntos, ceros, ciclos y reclamaciones duplicadas', () => {
+  const dotted = { id: 101, fullname: '59. Taller artístico 27-2' };
+  const plain = { id: 102, fullname: '59 Taller artístico 27-2' };
+  const match = (numbers, courses, cycle = '27-2') =>
+    matchCourses(
+      cycle,
+      numbers.map((numero, row) => ({ row, numero, materia: 'TALLER  ARTISTICO' })),
+      courses,
+    );
+  for (const [number, candidate] of [
+    ['59.', plain],
+    ['59', dotted],
+    ['059.', dotted],
+    ['59.', { ...dotted, fullname: '59. Taller artístico 27-1' }],
+    ['59.', { ...dotted, fullname: '59. Taller artístico II 27-2' }],
+  ]) {
+    const [link] = match([number], [candidate]);
+    assert.equal(link.status, 'missing');
+    assert.ok(!Object.hasOwn(link, 'courseId'));
+  }
+  for (const courses of [
+    [dotted, plain],
+    [plain, dotted],
+  ]) {
+    assert.equal(match(['59.'], courses)[0].courseId, 101);
+    assert.deepEqual(
+      match(['59', '59.'], courses).map((x) => x.courseId),
+      [102, 101],
+    );
+  }
+  for (const links of [
+    match(['59.'], [dotted, { ...dotted, id: 103 }]),
+    match(['59.', '59.'], [dotted]),
+    match(['59.', '59'], [dotted, { ...plain, id: 101 }]),
+  ])
+    assert.ok(links.every((x) => x.status === 'review' && !Object.hasOwn(x, 'courseId')));
+  assert.equal(
+    match(['59.'], [{ ...dotted, fullname: '59. Taller artístico 27-3' }], '27-3')[0].status,
+    'review',
+  );
+});
+
+test('La búsqueda literal envía la materia original, filtra vecinos y exige la página completa', async () => {
+  const offer = { row: 2, numero: '007.', materia: 'ABC01 - Árboles' };
+  const query = courseReference('p02', offer);
+  assert.equal(query, '007. ABC01 - Árboles 27-2');
+  const courses = [
+    { id: 101, fullname: query },
+    { id: 102, fullname: '007 ABC01 - Árboles 27-2' },
+  ];
+  let total = 2;
+  const search = api({
+    core_course_search_courses: (params) => {
+      assert.equal(params.get('criteriavalue'), query);
+      assert.equal(params.get('page'), '0');
+      assert.equal(params.get('perpage'), '100');
+      return { total, courses };
+    },
+  }).reader;
+  assert.equal(matchCourses('p02', [offer], await search.searchCourses(query))[0].courseId, 101);
+  total++;
+  await assert.rejects(search.searchCourses(query));
 });

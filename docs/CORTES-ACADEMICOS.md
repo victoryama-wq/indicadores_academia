@@ -1,5 +1,47 @@
 # Cortes académicos recuperables de 27-2
 
+## Coherencia del lote · IMP-2026-12-26-002
+
+**Discrepancia reproducida en entradas directas.** El inventario ya descartaba dictámenes con localizador distinto. La ruta directa de laboratorio usaba la decisión curricular sin ese cotejo y solo contrastaba la matrícula con la lectura una vez obtenida la actividad. La configuración podía producir un total sin ese último paso. Véase la [comparación por caso](MATRIZ-CUMPLIMIENTO-020.md#contraste-con-la-candidata-publicada).
+
+**Adquisición nueva.** La [decisión compartida](../preview/functions/moodle/di-selection.mjs) y la [admisión del lote](../scripts/moodle/audience/discovery.ts) exigen el literal de la oferta. La matrícula se contrasta cuando la regla la requiere. [Configuración](../scripts/moodle/audience/configuration-report.ts) y [reporte](../scripts/moodle/audience/indicators.ts) pasan por esa admisión antes de generar resultados. La [autoridad de calendario](../scripts/moodle/audience/calendar-integrity.ts) ya cubría oferta, dictamen y población. Se comprueba la entrada vigente frente a su autoridad antes y después de observar, y la fila SPAI de cada respuesta contra la oferta fijada. Una pérdida de vigencia invalida el lote. No se publica un subtotal. Solo la interpretación de evidencia materializada admite el formato anterior sin ambos campos. Se mantiene el permiso actualizado al reabrir.
+
+**Alcance de servicio.** [runBatch](../preview/functions/moodle/cycle-batch.mjs) selecciona antes de buscar. El control sintético con una referencia descartada buscó únicamente la otra. La [composición de Functions](../preview/functions/index.mjs#L24) no inyecta `readEdition`. El [almacén](../preview/functions/moodle/batch-store.mjs#L40-L62) responde 409 en un cruce nuevo de 27-2 sin esa fuente. El emulador confirma el bloqueo previo al lector y que un cambio de edición impide sustituir el último corte válido. El fallo de las funciones directas no acredita una consulta equivocada en la institución.
+
+## Admisión de cortes nuevos y reapertura · IMP-2026-12-26-001
+
+| Fase | Garantía de laboratorio |
+|---|---|
+| Inventario | [selectInventory](../preview/functions/moodle/di-selection.mjs) contrasta ciclo, versión SPAI, oferta y resolución de la edición DI del servidor. Conserva los motivos de descarte para Sistemas. El lector solo busca las referencias literales elegibles distintas. El cliente no aporta la edición ni adquiere permisos por el dictamen. |
+| Nueva adquisición | [preselect y admit](../scripts/moodle/audience/discovery.ts) determinan el criterio por oferta. [collectReport](../scripts/moodle/audience/indicators.ts) valida el lote del ámbito y la autoridad de calendario antes de llamar al lector. La regla histórica solo se admite en una especialidad acreditada bajo su criterio. Una oferta en revisión o sin el respaldo requerido impide el resumen conjunto. Se puede pedir el curso válido aparte. |
+| Configuración nueva | [configurationReport](../scripts/moodle/audience/configuration-report.ts) exige la misma admisión. Conserva la distinción entre dato de configuración, visibilidad y evidencia de la actividad. No publica configuraciones parciales como totales. |
+| Persistencia | El sello de la edición se contrasta en el catálogo, en la caché y en las transacciones de generación. Si la fuente deja de coincidir, se rechaza la consolidación y se conserva el último corte publicado. |
+| Recuperación | [reviewCut](../scripts/moodle/audience/review-cut.ts) reabre evidencia materializada con `laboratoryReport` y `storedConfiguration`. Estas proyecciones y `locate` no autorizan adquisición. El formato anterior conserva su regla. Abrir por ID o fecha aplica permisos actuales y no consulta Moodle. La entrada actual sin ID ni fecha contrasta la edición antes de reutilizar un guardado. |
+
+**Alcance.** La edición sintética solo se inyecta en ensayos. Sin proveedor acreditado, el nuevo cruce operativo responde con conflicto antes de invocar al lector. La pérdida de evidencia de una oferta ya elegida no equivale a un descarte previo válido. Validar vigencia, presupuesto, paginación y trazabilidad antes de conectar una fuente real.
+
+## Matrícula por versión · IMP-2026-12-23-001
+
+La autoridad del laboratorio prepara el curso a partir del [cruce vigente](CRUCE-SAEKO-SPAI-27-1.md#matrícula-activa-en-la-oferta-di--imp-2026-12-23-001). La proyección `matricula-di-v1` identifica curso, ciclo, instante, referencia, cobertura, localizador literal y versiones de fuente. Separa estado de cuenta, rol y estado de cada vía de matrícula. `plan-v1` conserva la interpretación histórica y las especialidades. Un histórico sin marca mantiene su huella anterior. No se migran registros.
+
+La [huella de curso](../scripts/moodle/audience/calendar-integrity.ts) liga la nueva proyección a oferta, vínculo, política, grupos, asignaciones, constancias y calendario. Al cambiar evidencia se debe renovar la autoridad del corte. Con referencia antigua se rechaza la operación. Al renovar solo la constancia puede cambiar la trazabilidad sin modificar las cifras. El [proveedor](../scripts/moodle/audience/provider.ts) contrasta el origen, las cuentas y las versiones en cada actividad y mantiene las dispensas acreditadas. Una página incompleta no acredita cero. Una matrícula completa y vacía sí puede acreditar cero vínculos.
+
+La adquisición requiere permiso independiente para leer el curso completo. La proyección de coordinación se acota antes de agrupar. Las personas sin conciliación suficiente permanecen en el institucional y quedan pendientes de atribución. Los totales por coordinación solo son aditivos con ámbitos disjuntos y cobertura completa. No sumar configuraciones compartidas. La [reapertura](../scripts/moodle/audience/review-cut.ts) usa la copia materializada y revalida acceso sin nuevas lecturas. Ante cambio de permiso se deniega esa proyección. La persistencia y el proveedor institucional de esta regla siguen pendientes.
+
+## Participación por equivalencia · IMP-2026-12-23-001
+
+**Antecedente de b44d15f.** Los requisitos de inclusión de esta sección corresponden a la regla anterior.
+
+Laboratorio. Exigir referencia de servidor, ciclo, curso, hoja y fila de oferta, programa y cohorte de origen, destino curricular con su plan, versiones de catálogo y política, intervalo desde inclusivo hasta exclusivo y ausencia de revocación. Una constancia individual vincula además a la persona. Comprobar siempre asignación, plan, cuenta y destinatarios mediante sus propias fuentes. Las vías de matrícula no multiplican los pares. Aplicar el ámbito de consulta independientemente del respaldo académico.
+
+La huella específica incluye dictámenes, constancias, grupos y asignaciones cuando existen los nuevos respaldos. Se conserva la huella anterior sin ellos. La autoridad debe cambiar la generación al sustituir o revocar evidencia. Un respaldo exigido ausente o incoherente impide publicar un subtotal como si estuviera completo. La reapertura comprueba el permiso actual y conserva el resultado histórico sin nuevas lecturas. No hay migración ni nuevo publicador.
+
+## Regla del vínculo · IMP-2026-12-18-003
+
+El [cruce](../preview/functions/moodle/batch-store.mjs) registra `spai-literal-v1` en la cabecera y el resultado de una ejecución satisfactoria. Un cruce previo sin esa regla debe volver a ejecutarse para alimentar otra lectura. El servidor comprueba la revisión al resolver cursos y al avanzar los cortes de tareas y mixtos. La versión de SPAI y el ciclo siguen delimitando la caché. Una edición antigua sin la marca queda disponible como insumo, sin habilitar el detalle por vínculos heredados.
+
+[Prueba en emulador](../preview/functions/moodle/mixed-cuts.cases.mjs) de cambio de ciclo, rechazo de consolidación y reapertura por ID sin Moodle. No hay migración de cortes publicados. Su recuperación conserva los datos originales y vuelve a comprobar el permiso actual.
+
 ## Plazos efectivos · IMP-2026-12-18-001
 
 En la opción C se conserva el mayor plazo docente acreditado hasta la primera ampliación que cubre el envío. Si la propuesta lo recorta se registra teacherConflict sin adelantar la mora. Ejemplo ficticio con cierre del 24 al 26 y propuesta docente del 28 frente al 30 reconocido. Se conserva el 30. Una entrega extendida al 26 y cierre definitivo del 24 no reabre la actividad. Sin ampliación efectiva de cierre, el porcentaje afectado queda indeterminado y se registra incidencia, sin imputar incumplimiento. La excepción individual solo vale para su destinatario y se revisa dentro del ámbito visible. Un foro o examen sin fecha de entrega exigible se valida por sus campos aplicables. Se preservan los cortes originales.

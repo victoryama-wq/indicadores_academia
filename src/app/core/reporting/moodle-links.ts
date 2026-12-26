@@ -33,7 +33,7 @@ export async function localQuery<T>(
 @Injectable({ providedIn: 'root' })
 export class MoodleLinks {
   readonly local = location.origin === 'http://127.0.0.1:4380';
-  private readonly storage = 'academia-vinculos-spai';
+  private readonly storage = 'academia-vinculos-spai-literal-v1';
   private readonly results = signal<Record<string, LinkResult>>(this.restore());
   private readonly attempts = new Map<string, number>();
 

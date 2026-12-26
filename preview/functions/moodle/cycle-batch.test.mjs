@@ -1,3 +1,4 @@
+import { demoEdition } from '../../../scripts/fixtures/di.mjs';
 import './mixed-cuts.cases.mjs';
 import test from 'node:test';
 import { execFile } from 'node:child_process';
@@ -21,7 +22,7 @@ const row = (fila, numero, grupo = '27-1 DEMO A') => ({
   comparte: '',
   cicloOrigen: '27-1',
 });
-const course = (id, number) => ({ id, fullname: number + '. Materia demo 27-1' });
+const course = (id, number) => ({ id, fullname: number + ' Materia demo 27-1' });
 const rows = [
   { ...row(4, '005'), comparte: '27-1 DEMO B' },
   row(5, '5'),
@@ -83,7 +84,7 @@ test(
     const app = initializeApp({ projectId: name }, name);
     t.after(() => deleteApp(app));
     const db = getFirestore(app);
-    const store = firestoreBatchStore(db);
+    const store = firestoreBatchStore(db, undefined, demoEdition);
     const reader = { searchCourses: async () => courses };
     const run = (body, source = reader) => runBatch(store, source, 'p01', body);
     await run({ revision: 0, rows, sourceHash });
@@ -95,7 +96,7 @@ test(
     assert.equal(await store.offering('p01',61),null);
     const version = first.version;
     await run({ revision: 1, rows, sourceHash });
-    const again = await firestoreBatchStore(db).state('p01');
+    const again = await firestoreBatchStore(db, undefined, demoEdition).state('p01');
     assert.equal(again.versions.length, 1);
     assert.deepEqual(again.result.counts, first.result.counts);
     assert.equal((await store.state('p02')).result, null);
@@ -135,7 +136,7 @@ test(
     }));
     const batchReader = {
       searchCourses: async () =>
-        large.map((r) => ({ id: r.fila, fullname: r.numero + '. Materia demo 27-2' })),
+        large.map((r) => ({ id: r.fila, fullname: r.numero + ' Materia demo 27-2' })),
     };
     assert.equal((await store.reportCycle('p02')).status,'empty');
     await saveBatchInput(store, 'p02', {revision:0, sourceHash, rows:large});
@@ -160,7 +161,7 @@ test(
 );
 
 test('el informe operativo valida ciclo, vínculo, tarea y diferencia cero de lectura pendiente', async () => {
-  const linked = {id:781,numero:'005',materia:'Materia demo',program:'Demo',groups:['27-2 DEMO A']};
+  const linked = {id:781,numero:'005.',materia:'Materia demo',program:'Demo',groups:['27-2 DEMO A']};
   let status = 'empty', title = '005. Materia demo 27-2', calls = 0, fail = false;
   const store = {reportCycle:async cycle=>({cycle,status,courses:status==='complete'?[linked]:[],serial:1})};
   const reader = {
@@ -190,7 +191,7 @@ test('el informe operativo valida ciclo, vínculo, tarea y diferencia cero de le
 });
 
 test('el corte comparte identidades seudónimas y solo proyecta una lectura validada', async () => {
-  const store={reportCycle:async()=>({status:'complete',courses:[{id:81,numero:'018',materia:'Materia Demo',groups:[]}]})};
+  const store={reportCycle:async()=>({status:'complete',courses:[{id:81,numero:'018.',materia:'Materia Demo',groups:[]}]})};
   const activity={id:99,name:'Tarea demo sin fecha',supported:true};
   let state='calificadas';
   const reader={
@@ -216,16 +217,16 @@ test('tres perfiles ven solo sus imparticiones y sus entregas en el cruce emulad
   const projectId = 'demo-perfiles-' + randomUUID().slice(0, 8);
   const app = initializeApp({ projectId }, projectId);
   t.after(() => deleteApp(app));
-  const batchStore = firestoreBatchStore(getFirestore(app));
+  const batchStore = firestoreBatchStore(getFirestore(app), undefined, demoEdition);
   const offers = ['A', 'B', 'C'].map((group, i) => ({
     ...row(i + 2, String(i + 1), '27-2 DEMO ' + group),
     cicloOrigen: '27-2', modalidad: i === 2 ? 'Presencial' : 'Virtual',
     comparte: i === 1 ? '27-2 DEMO A' : '',
   }));
   const reader = {
-    searchCourses: async () => offers.map(r => ({ id: r.fila, fullname: r.numero + '. Materia demo 27-2' })),
+    searchCourses: async () => offers.map(r => ({ id: r.fila, fullname: r.numero + ' Materia demo 27-2' })),
     catalog: async ({ courseId }) => ({
-      courseId, course: (courseId - 1) + '. Materia demo 27-2',
+      courseId, course: (courseId - 1) + ' Materia demo 27-2',
       activities: [{ id: courseId * 10, name: 'Unidad 1', supported: true }],
     }),
     snapshot: async (id, { courseId }) => ({
@@ -278,7 +279,7 @@ test('cobertura por versión, confirmación vigente y lectura histórica sin res
   const app = initializeApp({ projectId: 'demo-oferta-' + randomUUID().slice(0, 8) });
   t.after(() => deleteApp(app));
   const db = getFirestore(app);
-  const store = firestoreBatchStore(db);
+  const store = firestoreBatchStore(db, undefined, demoEdition);
   const input = ['COMPUB','CONPUB','LAF'].map(carrera => ({carrera}));
   await store.begin('p02','v1',input,0);
   const original = {programs:['CONPUB','LAF'],version:'v1',revision:1,complete:false};
@@ -311,4 +312,134 @@ test('M7 · recuperar el corte por ámbito sin releer Moodle ni escribir página
   assert.equal(result.latePages, 0);
   assert.equal(result.extraReaderCalls, 0);
   assert.deepEqual(result.integrity.partial, { courses: 6, tasks: 7, verified: 6 });
+});
+
+test(
+  'DI versionada antes de buscar y antes de publicar, sin contaminar el histórico',
+  {
+    skip: !process.env.FIRESTORE_EMULATOR_HOST,
+  },
+  async (t) => {
+    assert.match(process.env.FIRESTORE_EMULATOR_HOST, /^127\.0\.0\.1:\d+$/);
+    const projectId = 'demo-di-' + randomUUID().slice(0, 8);
+    const app = initializeApp({ projectId }, projectId);
+    t.after(() => deleteApp(app));
+    const db = getFirestore(app);
+    const offers = ['001.', '001', '002', '003', '004', '005', '006', '007', '008'].map(
+      (numero, i) => ({
+        ...row(i + 2, numero, '27-2 DEMO A'),
+        docente: 'Demo',
+        modalidad: 'Virtual',
+        cicloOrigen: '27-2',
+      }),
+    );
+    let status = 'Finalizado';
+    const edition = (ctx) => {
+      const data = demoEdition(ctx);
+      const [first, old, pending, partial, blank, unknown, other, shared] = data.proofs;
+      first.source.status = status;
+      old.regime = 'anterior';
+      pending.source.status = 'Pendiente';
+      partial.source.status = 'En proceso';
+      blank.source.status = '';
+      unknown.source.status = null;
+      other.source.program = 'Otra';
+      other.source.key = first.source.key;
+      shared.source.program = 'Otra';
+      shared.source.level = 'especialidad';
+      shared.reuse = 'Uso por dictamen de esta fila';
+      data.proofs.pop();
+      return data;
+    };
+    const store = firestoreBatchStore(db, undefined, edition);
+    const calls = [];
+    const reader = {
+      async searchCourses(name) {
+        calls.push(name);
+        const i = offers.findIndex((r) => r.numero + ' ' + r.materia + ' 27-2' === name);
+        assert.ok(i === 0 || i === 7);
+        return [{ id: 900 + i, fullname: name }];
+      },
+      async catalog({ courseId }) {
+        calls.push(courseId);
+        return { courseId, course: calls[courseId - 900 === 0 ? 0 : 1], activities: [] };
+      },
+    };
+    const body = { revision: 0, rows: offers, sourceHash };
+    await assert.rejects(runBatch(firestoreBatchStore(db), reader, 'p02', body), { status: 409 });
+    await runBatch(store, reader, 'p02', body);
+    assert.deepEqual(calls, ['001. Materia demo 27-2', '007 Materia demo 27-2']);
+    const state = await store.state('p02');
+    assert.equal(state.result.counts.received, 9);
+    assert.equal(state.result.exceptions.length, 7);
+    assert.deepEqual(
+      (await store.reportCycle('p02')).courses.map((c) => c.id),
+      [900, 907],
+    );
+    await operatingReport(store, reader, 'p02', '901');
+    assert.equal(calls.length, 2);
+    const { academicCuts } = await import('./academic-cuts.mjs');
+    const cuts = academicCuts(db, store);
+    const initial = await cuts.begin();
+    for (const id of initial.courses) await cuts.collect(initial.id, id, reader);
+    await cuts.finish(initial.id);
+    const next = await cuts.begin();
+    for (const id of next.courses) await cuts.collect(next.id, id, reader);
+    const used = calls.length;
+    status = 'Pendiente';
+    assert.deepEqual((await store.reportCycle('p02')).courses, []);
+    await assert.rejects(cuts.finish(next.id), { status: 409 });
+    assert.equal((await cuts.find({ role: 'sistemas' }, {})).id, initial.id);
+    assert.equal((await cuts.find({ role: 'sistemas' }, { id: initial.id })).courses.length, 2);
+    await assert.rejects(
+      cuts.find({ role: 'coordinacion', grants: [] }, { id: initial.id, courseId: 900 }),
+      { status: 403 },
+    );
+    assert.equal(calls.length, used);
+    await runBatch(store, reader, 'p02', { version: state.version, revision: state.revision });
+    assert.deepEqual(
+      (await store.reportCycle('p02')).courses.map((c) => c.id),
+      [907],
+    );
+    assert.deepEqual(calls.slice(used), ['007 Materia demo 27-2']);
+  },
+);
+
+test('el inventario valida el literal antes de buscar y conserva la otra oferta', async () => {
+  const offers = ['202.', '0202.'].map((n, i) => ({
+    ...row(i + 1, n, '27-2 DEMO A'),
+    cicloOrigen: '27-2',
+  }));
+  for (const locator of ['202.', '202', '0202.', '', undefined]) {
+    const queries = [];
+    let saved;
+    const store = {
+      begin: async (cycle, spaiVersion, rows) => {
+        const edition = demoEdition({ cycle, spaiVersion, rows });
+        if (locator === undefined) delete edition.proofs[0].locator;
+        else edition.proofs[0].locator = locator;
+        return { revision: 1, rows, di: { edition, stamp: 'demo' } };
+      },
+      finish: async (_cycle, _version, _revision, result) => {
+        saved = result;
+      },
+    };
+    const reader = {
+      async searchCourses(fullname) {
+        queries.push(fullname);
+        return [{ id: fullname.startsWith('0') ? 802 : 801, fullname }];
+      },
+    };
+    await runBatch(store, reader, 'p02', { revision: 0, rows: offers, sourceHash });
+    const valid = locator === '202.';
+    assert.deepEqual(
+      queries,
+      offers.slice(valid ? 0 : 1).map((o) => o.numero + ' Materia demo 27-2'),
+    );
+    assert.deepEqual(
+      saved.links.map((l) => l.courseId),
+      valid ? [801, 802] : [802],
+    );
+    if (!valid) assert.equal(saved.exceptions[0].reason, 'Localizador SPAI sin acreditar');
+  }
 });

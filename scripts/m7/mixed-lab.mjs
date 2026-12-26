@@ -1,3 +1,4 @@
+import { demoEdition } from '../fixtures/di.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
@@ -26,7 +27,7 @@ export async function laboratory({
   const app = initializeApp({ projectId }, projectId);
   const db = getFirestore(app);
   const cycles = cycleCatalog(db, now);
-  const batches = firestoreBatchStore(db, cycles.ensure);
+  const batches = firestoreBatchStore(db, cycles.ensure, demoEdition);
   const { rows, reader, calls: legacyCalls } = sample(courses, units, false);
   const upload = (revision = 0) =>
     runBatch(batches, reader, 'p02', {

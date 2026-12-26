@@ -21,7 +21,7 @@ export function sample(count, units, extended) {
     const id = i + 1;
     return {
       fila: id + 1,
-      numero: String(id),
+      numero: String(id) + '.',
       materia: name(id),
       grupo: group(id),
       carrera: program(id),
