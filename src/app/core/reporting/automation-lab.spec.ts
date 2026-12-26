@@ -1091,6 +1091,135 @@ it.each([
   },
 );
 
+describe('M10.5 · aislamiento del plan individual por cohorte', () => {
+  const ped = '27-2 PED 11 04A';
+  const mba = '27-2 MBA 24 04A';
+  const access = (cohort: string) => ({
+    ...scope,
+    profile: 'coordinacion' as const,
+    grants: [{ career: 'DEMO-A', mode: 'Escolarizada', cohort }],
+  });
+
+  for (const submittedOutside of [false, true]) {
+    it(
+      'conserva la proyección y la adquisición ' +
+        (submittedOutside ? 'con' : 'sin') +
+        ' entregas externas',
+      async () => {
+        const x = evidence();
+        const allocations = x.input.qualification.allocations;
+        const external = allocations.find((a) => a.id === 5)!;
+        expect(external.cohort).not.toBe(ped);
+        for (const record of x.records) {
+          const source = record.facts.find((f) => f.id === (submittedOutside ? 1 : 5))!;
+          const target = submittedOutside ? 5 : 1;
+          record.facts = record.facts.map((f) => (f.id === target ? { ...source, id: target } : f));
+          record.reading.observation.submissions = submittedOutside ? [1, 2, 5] : [2];
+        }
+        const project = (cohort: string) => laboratoryReport([x], access(cohort), generation);
+        const summaryOnly = () =>
+          laboratoryReport([x], { ...access(ped), detail: false }, generation);
+        const initial = project(ped);
+        const restricted = summaryOnly();
+        expect(restricted.summary).toEqual(initial.summary);
+        expect(restricted.detail).toBeNull();
+        const other = project(mba);
+        expect(initial.issues).toEqual([]);
+        expect(initial.summary).toMatchObject({ participants: 1, expected: 21, pending: 21 });
+        expect(initial.detail?.map((p) => p.id)).toEqual(Array(21).fill(2));
+        expect(other.detail?.map((p) => p.id)).toEqual(Array(21).fill(3));
+
+        delete external.placement.reference;
+        for (const record of x.records) record.facts.reverse();
+        allocations.reverse();
+        const reversed = project(mba);
+        expect(project(ped)).toEqual(initial);
+        expect(reversed).toEqual(other);
+        expect(summaryOnly()).toEqual(restricted);
+        expect(project('otra')).toEqual(laboratoryReport([], access('otra'), generation));
+
+        let calls = 0;
+        const acquire = (cohort: string) =>
+          collectReport(
+            [x.input],
+            () => access(cohort),
+            generation,
+            async (slot) => {
+              calls++;
+              return x.records.find((r) => r.reading.context.activity.cmid === slot.cmid)!;
+            },
+            () => Date.parse(at),
+            (id) => id === 701,
+          );
+        expect(await acquire('otra')).toEqual(project('otra'));
+        expect(calls).toBe(0);
+        expect(await acquire(ped)).toEqual(initial);
+        expect(calls).toBe(21);
+      },
+    );
+  }
+
+  it('retiene el bloqueo dentro del ámbito y recupera todo el informe al restituir el plan', () => {
+    const x = evidence();
+    const project = () => laboratoryReport([x], access(ped), generation);
+    const initial = project();
+    const internal = x.input.qualification.allocations.find((a) => a.id === 2)!;
+    const reference = internal.placement.reference;
+    delete internal.placement.reference;
+    const blocked = project();
+    expect(blocked).toMatchObject({ summary: null, detail: null, byActivity: [], byCohort: [] });
+    expect(blocked.issues).toHaveLength(21);
+    expect(blocked.issues.every((message) => message.endsWith('evidencia no acreditada'))).toBe(
+      true,
+    );
+    internal.placement.reference = reference;
+    expect(project()).toEqual(initial);
+
+    const external = x.input.qualification.allocations.find((a) => a.id === 5)!;
+    delete external.placement.reference;
+    expect(laboratoryReport([x], scope, generation)).toEqual(blocked);
+    expect(
+      laboratoryReport(
+        [x],
+        { ...access(ped), grants: [...access(ped).grants, ...access(external.cohort).grants] },
+        generation,
+      ),
+    ).toEqual(blocked);
+  });
+
+  it('rechaza inconsistencias externas de identidad, atribución y entrega antes de proyectar', () => {
+    const original = evidence();
+    const cases: ((x: CourseEvidence) => void)[] = [
+      (x) => {
+        x.records[0].facts.find((f) => f.id === 5)!.id = 1;
+      },
+      (x) => {
+        x.records[0].facts.find((f) => f.id === 5)!.id = 99;
+      },
+      (x) => x.records[0].reading.observation.submissions.push(99),
+      (x) => {
+        x.input.qualification.allocations.find((a) => a.id === 5)!.cohort = mba;
+      },
+      (x) => {
+        x.input.qualification.allocations = x.input.qualification.allocations.filter(
+          (a) => a.id !== 5,
+        );
+      },
+      (x) => {
+        const allocations = x.input.qualification.allocations;
+        allocations.push({ ...allocations.find((a) => a.id === 5)!, career: 'Otra' });
+      },
+    ];
+    for (const change of cases) {
+      const x = structuredClone(original);
+      change(x);
+      const report = laboratoryReport([x], access(ped), generation);
+      expect(report).toMatchObject({ summary: null, detail: null, byActivity: [], byCohort: [] });
+      expect(report.issues[0]).toMatch(/evidencia no acreditada/);
+    }
+  });
+});
+
 it('separa servicio de curso de proyección, adquisición y recuperación por cohorte', async () => {
   const x = evidence();
   let calls = 0;

@@ -180,10 +180,11 @@ function pairsFor(
     if (!person || canonical(person.cohort) !== canonical(cohort)) return null;
     const { career, coordination, program, mode, placement } = person;
     if (![career, coordination, program, mode].every((x) => x.trim())) return null;
+    const submitted = sent.delete(f.id);
+    if (!permitted(scope, person, cohort)) continue;
     const plan = progression(q.policy, program, placement);
     if (!plan.confirmed) return null;
-    const submitted = sent.delete(f.id);
-    if (plan.plan === 'anterior' || !permitted(scope, person, cohort)) continue;
+    if (plan.plan === 'anterior') continue;
     // Una matrícula personal acreditada nunca amplía la oferta publicada.
     if (member.direct || member.ca) {
       if (placement.assignment !== 'meturs') return null;
