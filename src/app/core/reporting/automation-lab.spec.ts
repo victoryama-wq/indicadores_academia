@@ -1,3 +1,4 @@
+import { calendarIdentity } from '../../../../scripts/moodle/audience/calendar-integrity';
 import { progression, type Placement } from '../../../../scripts/moodle/audience/meturs';
 import { sample } from './audience-fixture';
 import { calendarTestSheets } from './calendar-test-fixture';
@@ -24,7 +25,16 @@ const at = '2027-02-25T12:00:00-05:00';
 const submitted = '2027-02-09T12:00:00-05:00';
 const expires = '2027-06-01T00:00:00-05:00';
 const scope = { profile: 'sistemas', courses: ['701'], detail: true } as const;
-const generation = () => 'demo-1';
+function authority(...approved: CourseInput[]) {
+  const references = new Map(
+    approved.map((input) => [
+      input.courseId,
+      calendarIdentity(input, 'archivo aprobado de prueba', 'demo-1'),
+    ]),
+  );
+  return Object.assign(() => 'demo-1', { calendar: (id: number) => references.get(id) });
+}
+const generation = authority(course());
 
 function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): CourseInput {
   const calendar = parseCalendarSheets(calendarTestSheets(), 'p02').batch;
@@ -132,6 +142,12 @@ function course(block: CalendarBlock = 'escolarizada', mode = 'Escolarizada'): C
       })),
     })),
   };
+}
+
+function courseWithDeadline(cmid: number, deadline: string) {
+  const reference = course();
+  reference.gradingDeadlines = { [cmid]: deadline };
+  return reference;
 }
 
 function facts(kind: Activity['kind']): Fact[] {
@@ -504,6 +520,8 @@ describe('M10.5 · Indicadores y desgloses ficticios', () => {
     const x = evidence();
     const [task, forum, quiz] = x.records;
     task.teacherUntil = at;
+    x.input.gradingDeadlines = { [task.reading.context.activity.cmid]: at };
+    const generation = authority(courseWithDeadline(task.reading.context.activity.cmid, at));
     task.facts[3] = { id: 5, kind: 'tarea', state: 'borrador', grade: null, at: submitted };
     quiz.facts[2] = {
       id: 3,
@@ -542,6 +560,7 @@ describe('M10.5 · Indicadores y desgloses ficticios', () => {
       record.facts[1] = { ...record.facts[2], id: 2 };
     }
     const both = { ...scope, courses: ['701', '702'] };
+    let generation = authority(course(), structuredClone(input));
     const r = laboratoryReport([first, second], both, generation);
     expect(r.issues).toEqual([]);
     expect(r.byCourse.map((c) => c.progress.value)).toEqual([50, 100]);
@@ -552,6 +571,34 @@ describe('M10.5 · Indicadores y desgloses ficticios', () => {
     expect(
       laboratoryReport([first, second], scope, generation).detail?.every((p) => p.courseId === 701),
     ).toBe(true);
+    // Dos calendarios válidos por separado no necesariamente pertenecen al mismo corte.
+    const edition = {
+      cycle: '27-2',
+      version: 'v1',
+      from: '2027-01-01T00:00:00-05:00',
+      until: '2027-05-01T00:00:00-05:00',
+    };
+    const combined = () => laboratoryReport([first, second], both, generation).summary?.expected;
+    first.input.calendarEdition = first.input.calendar.edicion = edition;
+    expect(combined()).toBeUndefined();
+    second.input.calendarEdition = second.input.calendar.edicion = { ...edition, version: 'v2' };
+    expect(combined()).toBeUndefined();
+    second.input.calendarEdition = second.input.calendar.edicion = {
+      ...edition,
+      until: '2027-05-02T00:00:00-05:00',
+    };
+    expect(combined()).toBeUndefined();
+    second.input.calendarEdition = second.input.calendar.edicion = { ...edition };
+    generation = authority(structuredClone(first.input), structuredClone(second.input));
+    expect(combined()).toBe(168);
+    const original = structuredClone(second);
+    const changed = second.input.calendar.programacion![0];
+    changed.entrega = '2027-02-08T23:59:00-05:00';
+    expect(laboratoryReport([first, second], both, generation).summary).toBeNull();
+    expect(laboratoryReport([first, original], both, generation).summary?.late).toBe(0);
+    // Incluso dos referencias válidas por separado no deben producir una suma incoherente.
+    const conflicting = authority(first.input, second.input);
+    expect(laboratoryReport([first, second], both, conflicting).summary).toBeNull();
     second.input.link = { state: 'fuera' };
     expect(laboratoryReport([first, second], both, generation)).toMatchObject({
       excluded: 1,
@@ -784,6 +831,7 @@ describe('METURS · generación, alcance y cobertura de laboratorio', () => {
   });
   it('la profesionalizante permite varios grupos de la misma carrera y directas individuales sin universalizarse', () => {
     const x = course('profesionalizante', 'Ejecutiva');
+    const generation = authority(course('profesionalizante', 'Ejecutiva'));
     const q = x.qualification;
     q.policy.durations['DEMO-B'] = 6;
     for (const a of q.allocations.slice(2)) a.program = a.career = 'DEMO-B';
@@ -818,6 +866,7 @@ describe('METURS · generación, alcance y cobertura de laboratorio', () => {
         a.program = a.career = 'DEMO-NUEVA';
         a.coordination = 'Sur';
       }
+      const generation = authority(course('escolarizada', 'Salud'));
       const courseData = evidence(x);
       const all = laboratoryReport([courseData], scope, generation);
       expect(all.summary).toMatchObject({ participants: 4, expected: 84, graded: 21, pending: 21 });
@@ -1208,4 +1257,101 @@ it('separa servicio de curso de proyección, adquisición y recuperación por co
     collectReport([x.input], authorize, generation, read, clock, () => calls < 22),
   ).rejects.toThrow('ámbito');
   expect(calls).toBe(22);
+});
+
+it.each([
+  ['27-3', 4, '2027-05-01', '2027-09-01'],
+  ['28-1', 8, '2027-09-01', '2028-01-01'],
+] as const)(
+  'exige la edición correcta antes de descubrir actividades de %s',
+  (cycle, offset, start, end) => {
+    const input = course();
+    const shift = (date: string) =>
+      date.replace(
+        /2027-0([1-4])-/g,
+        (_, m) => '2027-' + String(Number(m) + offset).padStart(2, '0') + '-',
+      );
+    input.cycle =
+      input.catalog.ciclo =
+      input.calendar.ciclo =
+      input.qualification.policy.cycle =
+        cycle;
+    if (input.link.state !== 'confirmada') throw Error('Falta el vínculo ficticio');
+    input.link.cycle = cycle;
+    input.at = shift(input.at);
+    const edition = {
+      cycle,
+      version: 'demo',
+      from: start + 'T00:00:00-05:00',
+      until: end + 'T00:00:00-05:00',
+    };
+    input.calendarEdition = edition;
+    input.calendar.edicion = { ...edition };
+    for (const row of input.calendar.programacion!) {
+      row.apertura = shift(row.apertura);
+      row.corte = shift(row.corte);
+      if (row.entrega) row.entrega = shift(row.entrega);
+    }
+    expect(locate(input).issues).toEqual([]);
+    expect(locate(input).activities).toHaveLength(21);
+    input.calendar.edicion.version = 'anterior';
+    expect(locate(input).activities).toEqual([]);
+  },
+);
+
+describe('Contenido del calendario y autoridad independiente del corte', () => {
+  it('rechaza una modificación aun cuando solo se lea un curso, sin adquirir evidencias', async () => {
+    const original = evidence();
+    const edited = structuredClone(original);
+    edited.input.calendar.programacion![0].entrega = '2027-02-08T23:59:00-05:00';
+    let calls = 0;
+    await expect(
+      collectReport(
+        [edited.input],
+        () => scope,
+        generation,
+        async () => {
+          calls++;
+          return original.records[0];
+        },
+        Date.now,
+        () => true,
+      ),
+    ).rejects.toThrow('Calendario');
+    expect(calls).toBe(0);
+    expect(laboratoryReport([edited], scope, generation).summary).toBeNull();
+    expect(laboratoryReport([original], scope, () => generation()).summary).toBeNull();
+    original.input.calendar.programacion!.reverse();
+    expect(laboratoryReport([original], scope, generation).summary?.expected).toBe(84);
+    expect(calls).toBe(0);
+  });
+  it('vincula origen, generación, bloque, hora, unidad, distribución, plazo y dispensas', () => {
+    const ref = course();
+    const fingerprint = (x: CourseInput, source = 'a', revision = '1') =>
+      calendarIdentity(x, source, revision).digest;
+    const id = fingerprint(ref);
+    expect(id).toMatch(/^[a-f0-9]{64}$/);
+    expect(fingerprint(ref, 'b')).not.toBe(id);
+    expect(fingerprint(ref, 'a', '2')).not.toBe(id);
+    const mutations: ((x: CourseInput) => void)[] = [
+      (x) => (x.calendar.programacion![0].corte = '2027-02-12T23:58:00-05:00'),
+      (x) => (x.calendar.programacion![0].unidad = 'u02'),
+      (x) => (x.calendar.programacion![0].bloque = 'transversal1'),
+      (x) => {
+        x.calendar.programacion![0].ponderacion--;
+        x.calendar.programacion![1].ponderacion++;
+      },
+      (x) => (x.offering.mode = 'Salud'),
+      (x) => (x.gradingDeadlines = { 100: at }),
+      (x) => (x.qualification.exemptions = [{ unit: 'u01', type: 'foro', reference: 'excepción' }]),
+    ];
+    for (const change of mutations) {
+      const x = structuredClone(ref);
+      change(x);
+      expect(fingerprint(x)).not.toBe(id);
+    }
+    const saved = structuredClone(ref);
+    saved.calendar.programacion!.reverse();
+    expect(fingerprint(saved)).toBe(id);
+  });
 });

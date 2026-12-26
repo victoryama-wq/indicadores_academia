@@ -570,3 +570,22 @@ Sistemas revisa el rechazo de huecos y el rescate por edición del #66. Antes de
 ### Revisión por Sistemas · IMP-2026-12-17-004
 
 En el #67 revisar la separación entre derecho a adquirir y derecho a visualizar y la tabla de estados del examen. Antes de conectar el lector, acreditar metadatos de finalidad y evaluación manual por intento, vigencia del ámbito y custodia temporal. El calendario configurable afecta al lector de hojas y al validador de insumos y se separa para revisión. El libro privado de decisiones no activa cambios ni sustituye el dictamen de DI. Mantener la revisión de capacidad el 21 de diciembre.
+
+### Dependencias y capacidad · IMP-2026-12-17-005
+
+Sistemas revisa el catálogo #66, después la evidencia de curso #67 y por separado la edición de calendario. Revalidar diferencial y ambos controles al mover cada base. El cambio de calendario alcanza lector, lote y validador compartido. No altera la oferta ni las vistas. Extender selector y persistencia a periodos reales posteriores requeriría 1–2 jornadas adicionales y autorización aparte.
+
+Estimación preliminar en jornadas-persona para enero, sin esperas de dictamen y sin duplicar trabajo realizado.
+
+| Trabajo restante | Rango | Condición de salida |
+|---|---:|---|
+| DI y versiones | 1,5–3 | Correspondencias y excepciones respaldadas, sin aplicar propuestas dudosas |
+| Muestra institucional | 1–2 | Alcance autorizado y cobertura suficiente o limitaciones registradas |
+| Lectores y decisión académica | 2–4 | Finalidad, obligación y evaluación manual acreditadas para los tres tipos |
+| Adaptación productiva de cortes mixtos | 4–7 | Verificar tiempo por solicitud y total, identidad del servicio, vigencia, reanudación, proyección, retención, coste y recuperación bajo volumen |
+| Controles transversales | 3–5 | Privacidad, permisos revocados, restauración, integridad y regresiones |
+| Aceptación y operación | 1–2 | Visto bueno, reversión ensayada y ventana autorizada |
+
+Total provisional 12,5–23. El tramo productivo es una reserva de planificación. Redimensionar con latencia, límites reales, certificación de vigencia y decisión sobre procesamiento en segundo plano. No incluye desarrollar servicios adicionales. Las 14 solicitudes quedan reservadas. En paralelo pueden revisarse los casos privados y la recuperación ficticia. La secuencia crítica pasa por autorización, muestra verificable, lectores, cortes recuperables y aceptación. M6 P2 y ampliaciones visuales siguen diferidas.
+
+Revisar capacidad el 21 de diciembre. Del 18 al 25 hay como máximo seis días de lunes a viernes antes del cierre técnico del 26, sin descontar festivos. Descanso del 28 de diciembre al 3 de enero. Del 4 al 8 de enero de 2027 hay cinco días más. Una persona a tiempo completo no cubre el mínimo en esas once jornadas. Dos aportarían hasta 22, sujetas a dependencias y disponibilidad sin confirmar. El objetivo del 8 sigue en riesgo. Sistemas debe priorizar alcance acreditado y confirmar recursos y ventanas antes de comprometer operación.

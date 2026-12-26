@@ -1,3 +1,4 @@
+import { verifiedCalendar, gradingDeadline, type CutAuthority } from './calendar-integrity';
 import { validDate } from '../../../src/app/core/reporting/input-validation';
 import { REPORT_TYPES } from '../../../src/app/core/reporting/report-models';
 import {
@@ -148,6 +149,7 @@ function pairsFor(
     c.delivery?.from !== slot.schedule.apertura ||
     c.delivery.until !== slot.schedule.corte ||
     rule.generation !== generation ||
+    teacherUntil !== gradingDeadline(input, slot) ||
     (teacherUntil !== null && !validDate(teacherUntil))
   )
     return null;
@@ -253,7 +255,7 @@ function totals(pairs: Pair[], scope: ReadScope) {
 export function laboratoryReport(
   courses: CourseEvidence[],
   scope: LabScope,
-  generation: () => string | null,
+  generation: CutAuthority,
 ) {
   const current = () => {
     try {
@@ -283,7 +285,12 @@ export function laboratoryReport(
       issues.push(...result.issues);
       continue;
     }
-    cuts.add(JSON.stringify([input.cycle, input.at, input.qualification.policy.version]));
+    const digest = revision && verifiedCalendar(input, generation, revision);
+    if (!digest) {
+      issues.push('Integridad de calendario no acreditada');
+      continue;
+    }
+    cuts.add(JSON.stringify([input.cycle, input.at, input.qualification.policy.version, digest]));
     if (records.length !== result.activities.length)
       issues.push('Cobertura de actividades incompleta');
     for (const slot of result.activities) {
@@ -368,7 +375,7 @@ export function laboratoryReport(
 export async function collectReport(
   inputs: CourseInput[],
   authorize: () => LabScope,
-  generation: () => string | null,
+  generation: CutAuthority,
   observe: (slot: Located) => Promise<RecordSet>,
   now = Date.now,
   // La autorización institucional de curso es independiente.
@@ -392,6 +399,7 @@ export async function collectReport(
   };
   const guards: (() => boolean)[] = [];
   const ids = new Set<number>();
+  const calendars = new Set<string>();
   for (const input of targets) {
     check();
     if (ids.has(input.courseId)) throw Error('Curso duplicado');
@@ -400,6 +408,9 @@ export async function collectReport(
     const course: CourseEvidence = { input, records: [] };
     records.push(course);
     if (plan.state !== 'identificada' || plan.coverage !== 'acreditada') continue;
+    const digest = revision && verifiedCalendar(input, generation, revision);
+    if (!digest || calendars.add(digest).size > 1)
+      throw Error('Calendario incompatible o sin acreditar');
     for (const slot of plan.activities) {
       check();
       const record = structuredClone(await observe(structuredClone(slot)));

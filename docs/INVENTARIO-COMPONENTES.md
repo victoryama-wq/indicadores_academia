@@ -447,3 +447,7 @@ La [detección](../scripts/moodle/audience/discovery.ts) distingue finalidad acr
 [Exámenes](../scripts/moodle/audience/indicators.ts). Distinguir presencia de reactivos manuales, trabajo pendiente y carácter definitivo de la nota. Solo un intento finalizado con trabajo manual acreditado y sin nota o con provisional coherente suma pendiente. Una definitiva, incluido cero, con trabajo cerrado suma calificada. Un intento sin iniciar conserva el criterio temporal y uno abierto sigue en curso. Las combinaciones contradictorias o sin evidencia retienen el cálculo dependiente. El libro no sustituye la nota de actividad.
 
 El proveedor todavía debe acreditar estas señales en una sesión autorizada. No se presume que la API institucional distinga por sí sola finalidad, provisionalidad o evaluación pendiente.
+
+### Edición de calendario · IMP-2026-12-17-005
+
+[calendar-schedule](../src/app/core/reporting/calendar-schedule.ts) concentra los alias históricos, el formato de edición y la comprobación de pesos que antes residía en el descubrimiento. [Lector XLSX](../src/app/core/reporting/calendar-xlsx.ts) → lote de [report-models](../src/app/core/reporting/report-models.ts) → [validación compartida](../src/app/core/reporting/input-validation.ts) → [descubrimiento](../scripts/moodle/audience/discovery.ts). El llamador autoriza ciclo y ventana para validar calendario y catálogo del laboratorio. No habilita otros insumos, no crea un ciclo operativo y no conecta el proveedor institucional.

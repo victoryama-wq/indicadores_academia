@@ -1,5 +1,5 @@
 import type { CurriculumRow } from './curriculum';
-import { CalendarScheduleRow } from './calendar-schedule';
+import type { CalendarEdition, CalendarScheduleRow } from './calendar-schedule';
 import type { RosterRow, TeachingRow } from './population';
 
 export const CYCLES = [
@@ -96,7 +96,7 @@ export type InputBatch = {
     ciclo: string;
     filas: InputRows[K][];
   } & (K extends 'calendario'
-    ? { programacion?: CalendarScheduleRow[] }
+    ? { programacion?: CalendarScheduleRow[]; edicion?: CalendarEdition }
     : K extends 'saeko'
       ? { fechaCorte?: string | null }
       : K extends 'spai'
