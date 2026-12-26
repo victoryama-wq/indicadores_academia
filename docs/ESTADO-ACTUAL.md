@@ -1,5 +1,13 @@
 # Indicadores de Academia · Estado actual e historial
 
+## IMP-2026-12-26-003 · Aislamiento por cohorte en M10.5 · 26 de diciembre de 2026
+
+**Revisión de Sistemas.** [PR #67](https://github.com/victoryama-wq/indicadores_academia/pull/67) en `codex/m104c-m105-laboratorio` sobre main `c1586e4`. El [P2](https://github.com/victoryama-wq/indicadores_academia/pull/67#discussion_r5062046184) se reprodujo en `c870d32` tras la pausa de IMP-2026-12-26-002. La [CI anterior](https://github.com/victoryama-wq/indicadores_academia/actions/runs/51986489321) corresponde a esa punta. Revisar los controles de la nueva punta, el hilo y el estado de integración antes de emitir otro dictamen. Sin autorización de merge.
+
+**Laboratorio.** [pairsFor](../scripts/moodle/audience/indicators.ts) conserva la certificación del curso, comprueba identidad y atribución, consume la entrega una vez y aplica el permiso antes de exigir el plan individual. En la [suite de automatización](../src/app/core/reporting/automation-lab.spec.ts), dos regresiones fallaron antes del cambio. Con la corrección, Angular pasó 282/282 en Ubuntu y el lector simulado 35/35. El permiso de una cohorte conserva 21 pares y sus desgloses con o sin entregas externas. Si falta respaldo dentro del ámbito o se contradice una identidad compartida, el informe se bloquea. Sin cambios de vistas, permisos, fuentes ni operación institucional.
+
+**Continuidad.** Conservar la cadena #68 → #71 sin modificar sus puntas. Al propagar el cambio, revisar en #71 la separación entre la elegibilidad por plan y la selección por matrícula activa. La falta de procedencia individual no debe reducir la matrícula acreditada. Mantener por separado la referencia independiente de matrícula y roles, la acreditación de la edición DI y la prueba positiva del gateway con localizadores contradictorios. M10.4b sigue pendiente, con 14 solicitudes disponibles.
+
 ## IMP-2026-12-17-004 · Revisión de M10.4c y M10.5 · 17 de diciembre de 2026
 
 **Sistemas revisa** el [#67](https://github.com/victoryama-wq/indicadores_academia/pull/67) en borrador sobre [#66](https://github.com/victoryama-wq/indicadores_academia/pull/66) `d026c25`. El merge de dependencia `2fd1d6b` conserva `725f44d` y ambas series de pruebas e historial. [#65](https://github.com/victoryama-wq/indicadores_academia/pull/65) integrado en `4a0cebf`. Sin otras integraciones ni despliegues. M9 sigue pendiente de escucha humana.
